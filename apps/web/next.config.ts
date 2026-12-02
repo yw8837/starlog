@@ -62,6 +62,8 @@ const nextConfig: NextConfig = {
     // STARLOG_DEV_FS_CACHE=0 turns Turbopack's on-disk dev cache off: on this exFAT disk its restore
     // panics now and then ("Restore of All … restoring failed") and takes the dev server down.
     turbopackFileSystemCacheForDev: process.env.STARLOG_DEV_FS_CACHE !== "0",
+    // Two root layouts (app/(ko), app/(intl)/[lang]) and no app/layout.tsx: an unmatched URL gets app/global-not-found.tsx.
+    globalNotFound: true,
   },
   // @starlog/core is resolved through tsconfig "paths" (D: is exFAT, so pnpm cannot symlink it).
   transpilePackages: ["@starlog/core"],
