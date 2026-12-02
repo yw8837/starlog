@@ -582,8 +582,8 @@ describe("the root domain's own pages: the two policies and 문의", () => {
     for (const path of ["/refund", "/pricing", "/how", "/evidence", "/help", "/faq"]) expectRedirect(APEX, path, to(308, `${SITE.url}${path}`));
   });
 
-  it("leave the app's own first segments to APP_SEGMENTS: every page directory under app/ but the guide, the API, these three and dev-only pages", () => {
-    const dirs = readdirSync(new URL("../app", import.meta.url), { withFileTypes: true })
+  it("leave the app's own first segments to APP_SEGMENTS: every page directory under app/(ko) but the guide, the API, these three and dev-only pages", () => {
+    const dirs = readdirSync(new URL("../app/(ko)", import.meta.url), { withFileTypes: true })
       .filter((entry) => entry.isDirectory() && !entry.name.includes("."))
       .map((entry) => entry.name);
     expect([...APP_SEGMENTS].sort()).toEqual(dirs.filter((name) => !["guide", "api", "dev", ...GUIDE_HOST_PAGES.map((path) => path.slice(1))].includes(name)).sort());

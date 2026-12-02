@@ -4,11 +4,11 @@ import { resolve } from "node:path";
 import { cleanup, render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { afterEach, describe, expect, it } from "vitest";
-import FaqPage from "@/app/faq/page";
-import GuideArticlePage from "@/app/guide/[slug]/page";
-import GuideLayout from "@/app/guide/layout";
-import GuideSajuPage from "@/app/guide/saju/page";
-import GuideTarotPage from "@/app/guide/tarot/page";
+import FaqPage from "@/app/(ko)/faq/page";
+import GuideArticlePage from "@/app/(ko)/guide/[slug]/page";
+import GuideLayout from "@/app/(ko)/guide/layout";
+import GuideSajuPage from "@/app/(ko)/guide/saju/page";
+import GuideTarotPage from "@/app/(ko)/guide/tarot/page";
 import { SiteJsonLd } from "@/components/seo/JsonLd";
 import { SITE } from "./config";
 import { GUIDE_ARTICLES, articlesIn, findArticle, guideSectionText } from "./guide";
@@ -165,8 +165,8 @@ describe("JSON-LD", () => {
     const jsonld = await import("./jsonld");
     expect("standardProductJsonLd" in jsonld).toBe(false);
     // jsdom tests have no file: import.meta.url; vitest runs from the repo root or from apps/web.
-    const web = ["apps/web", "."].map((dir) => resolve(process.cwd(), dir)).find((dir) => existsSync(resolve(dir, "app/tarot/new/page.tsx"))) ?? "";
-    for (const page of ["app/tarot/new/page.tsx", "app/saju/new/page.tsx"]) {
+    const web = ["apps/web", "."].map((dir) => resolve(process.cwd(), dir)).find((dir) => existsSync(resolve(dir, "app/(ko)/tarot/new/page.tsx"))) ?? "";
+    for (const page of ["app/(ko)/tarot/new/page.tsx", "app/(ko)/saju/new/page.tsx"]) {
       const source = readFileSync(resolve(web, page), "utf8");
       expect(source, page).not.toMatch(/Product/);
     }

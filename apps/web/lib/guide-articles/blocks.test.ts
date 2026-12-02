@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { BRANCHES, BRANCHES_KO, BRANCH_ELEMENTS, STEMS, STEMS_KO, STEM_ELEMENTS, TEMPLATES, computeChart, getCard, type SajuElement } from "@starlog/core";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { CELTIC_CROSS_POSITIONS } from "@/app/guide/GuideDiagram";
+import { CELTIC_CROSS_POSITIONS } from "@/app/(ko)/guide/GuideDiagram";
 import { DAY_MASTER_IMAGE, ELEMENT_HANJA, ORDER, SEASON } from "../ai/prompts/saju";
 import { ALL_GUIDE_ARTICLES, GUIDE_ARTICLES, findArticle, guideSectionText, type GuideArticle, type GuideBlock } from "../guide";
 

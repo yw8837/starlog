@@ -2,10 +2,10 @@
 import { cleanup, render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import PricingPage from "@/app/pricing/page";
-import PrivacyPage from "@/app/privacy/page";
-import RefundPage from "@/app/refund/page";
-import TermsPage from "@/app/terms/page";
+import PricingPage from "@/app/(ko)/pricing/page";
+import PrivacyPage from "@/app/(ko)/privacy/page";
+import RefundPage from "@/app/(ko)/refund/page";
+import TermsPage from "@/app/(ko)/terms/page";
 
 afterEach(() => {
   cleanup();

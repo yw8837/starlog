@@ -5,7 +5,7 @@ import type { D1Binding } from "@/lib/db/d1";
 import { releaseUnlock, reserveUnlock } from "@/lib/pay/ledger";
 import { mockToss } from "@/lib/pay/tossMock";
 import { TossError } from "@/lib/pay/tossTypes";
-import { meStatusMessage } from "@/app/me/meStatus";
+import { meStatusMessage } from "@/app/(ko)/me/meStatus";
 import { insertReadingStatement, newReadingId } from "@/lib/readings/store";
 import { resetMemoryLimiter } from "@/lib/security/rateLimit";
 import { browser, buy, grantGift, loginAs, me, useTestDb, type Browser } from "@/lib/testing/p4";

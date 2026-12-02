@@ -10,7 +10,7 @@ async function privacyAt(time: number, id: string): Promise<HTMLElement> {
   vi.stubEnv("NEXT_PUBLIC_META_PIXEL_ID", id);
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(time);
-  const { default: PrivacyPage } = await import("@/app/privacy/page");
+  const { default: PrivacyPage } = await import("@/app/(ko)/privacy/page");
   return render(createElement(PrivacyPage)).container;
 }
 

@@ -16,9 +16,9 @@ vi.mock("@/lib/config", async (importOriginal) => {
   };
 });
 
-const { default: HelpPage } = await import("@/app/help/page");
-const { default: FaqPage } = await import("@/app/faq/page");
-const { default: HowPage } = await import("@/app/how/page");
+const { default: HelpPage } = await import("@/app/(ko)/help/page");
+const { default: FaqPage } = await import("@/app/(ko)/faq/page");
+const { default: HowPage } = await import("@/app/(ko)/how/page");
 
 /** Inside 오픈 기념 무료 (its last second, KST) and the first second after it. */
 const LAST = Date.parse("2026-11-30T23:59:59+09:00");

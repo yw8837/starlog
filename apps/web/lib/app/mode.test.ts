@@ -26,7 +26,7 @@ describe("the app-mode <head> script", () => {
   });
 
   it("is in the root layout's <head>, with <html suppressHydrationWarning> (the script changes <html> before React hydrates)", () => {
-    const layout = readFileSync(new URL("../../app/layout.tsx", import.meta.url), "utf8");
+    const layout = readFileSync(new URL("../../app/(ko)/layout.tsx", import.meta.url), "utf8");
     expect(layout).toMatch(/<html [^>]*suppressHydrationWarning/);
     expect(layout).toMatch(/<head>\s*<script dangerouslySetInnerHTML=\{\{ __html: APP_MODE_SCRIPT \}\} \/>\s*<\/head>/);
   });

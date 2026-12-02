@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { NowOracle, nowAdOn } from "@/app/now/NowOracle";
-import { GradeView, gradeAdOn } from "@/app/saju/grade/GradeView";
+import { NowOracle, nowAdOn } from "@/app/(ko)/now/NowOracle";
+import { GradeView, gradeAdOn } from "@/app/(ko)/saju/grade/GradeView";
 import { resetBridgeForTests } from "@/lib/app/bridge";
 import { SAJU_PROFILE_KEY } from "@/lib/sajuFlow";
 import { DEFAULT_SAJU_FORM } from "@/lib/sajuForm";

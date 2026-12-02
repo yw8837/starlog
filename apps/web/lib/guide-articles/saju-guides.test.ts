@@ -31,7 +31,7 @@ const CONCEPT_UPDATED = "2026-10-27";
 const DAY_MASTER_UPDATED = "2026-10-27";
 /** Pages written or changed after that: their own date. */
 const NEW_PAGES: Readonly<Record<string, string>> = { "reunion-saju": "2026-10-31", "branch-relations": "2026-10-31" };
-const APP = fileURLToPath(new URL("../../app", import.meta.url));
+const APP = fileURLToPath(new URL("../../app/(ko)", import.meta.url));
 const full = (slug: string) => findArticle(slug) as GuideArticle;
 const DAY_MASTERS = DAY_MASTER_ARTICLES.map((article) => full(article.slug));
 const CONCEPTS = [...SAJU_ARTICLES, ...SAJU_CONCEPT_ARTICLES].map((article) => full(article.slug));

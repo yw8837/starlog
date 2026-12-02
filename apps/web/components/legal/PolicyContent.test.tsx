@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import PrivacyPage from "@/app/privacy/page";
-import RefundPage from "@/app/refund/page";
-import TermsPage from "@/app/terms/page";
+import PrivacyPage from "@/app/(ko)/privacy/page";
+import RefundPage from "@/app/(ko)/refund/page";
+import TermsPage from "@/app/(ko)/terms/page";
 
 const textOf = (Page: () => React.JSX.Element) => render(<Page />).container.textContent ?? "";
 

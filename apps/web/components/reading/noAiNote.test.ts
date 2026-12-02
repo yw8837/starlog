@@ -8,15 +8,15 @@ import { describe, expect, it } from "vitest";
  */
 const WEB = resolve(__dirname, "../..");
 const SCREENS = [
-  "app/chapter",
-  "app/tarot",
-  "app/saju",
-  "app/now",
-  "app/today",
-  "app/s",
-  "app/premium",
-  "app/b",
-  "app/bonds",
+  "app/(ko)/chapter",
+  "app/(ko)/tarot",
+  "app/(ko)/saju",
+  "app/(ko)/now",
+  "app/(ko)/today",
+  "app/(ko)/s",
+  "app/(ko)/premium",
+  "app/(ko)/b",
+  "app/(ko)/bonds",
   "components/share",
   "components/premium",
   "components/tarot",
@@ -42,6 +42,6 @@ describe("the AI line on reading screens (owner 2026-10-23)", () => {
   });
 
   it("stays in the terms", () => {
-    expect(readFileSync(join(WEB, "app/terms/page.tsx"), "utf8")).toMatch(/AI가 만든 콘텐츠의 표시/);
+    expect(readFileSync(join(WEB, "app/(ko)/terms/page.tsx"), "utf8")).toMatch(/AI가 만든 콘텐츠의 표시/);
   });
 });

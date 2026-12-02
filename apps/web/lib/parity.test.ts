@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { FOLLOW_UP_DAYS_MS } from "@/app/chapter/[id]/LocalChapter";
-import { CONFIRM_WINDOW_MS as PAGE_CONFIRM_WINDOW_MS, WAIT_MS } from "@/app/pay/success/PaySuccess";
+import { FOLLOW_UP_DAYS_MS } from "@/app/(ko)/chapter/[id]/LocalChapter";
+import { CONFIRM_WINDOW_MS as PAGE_CONFIRM_WINDOW_MS, WAIT_MS } from "@/app/(ko)/pay/success/PaySuccess";
 import { TIMEOUT_MS } from "@/lib/ai/anthropic";
 import { HistoryItemSchema } from "@/lib/ai/history";
 import { ALL as VALIDATED_TOPICS } from "@/lib/ai/validateSajuTopics";

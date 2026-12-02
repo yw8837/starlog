@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import PrivacyPage from "@/app/privacy/page";
-import RefundPage from "@/app/refund/page";
-import TermsPage from "@/app/terms/page";
+import PrivacyPage from "@/app/(ko)/privacy/page";
+import RefundPage from "@/app/(ko)/refund/page";
+import TermsPage from "@/app/(ko)/terms/page";
 import { setRefundRule } from "@/components/legal/PremiumLegal";
 import { resetPremiumStatusForTests } from "@/lib/premium/status";
 

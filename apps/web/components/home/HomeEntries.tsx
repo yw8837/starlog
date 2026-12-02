@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { GuideThumb } from "@/app/guide/GuideThumb";
+import { GuideThumb } from "@/app/(ko)/guide/GuideThumb";
 import { Cat } from "@/components/characters/Cat";
 import { Rabbit } from "@/components/characters/Rabbit";
 import { AccordionItem } from "@/components/info/InfoPage";

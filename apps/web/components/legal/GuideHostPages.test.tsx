@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import AboutPage from "@/app/about/page";
-import ContactPage from "@/app/contact/page";
-import PrivacyPage from "@/app/privacy/page";
-import TermsPage from "@/app/terms/page";
+import AboutPage from "@/app/(ko)/about/page";
+import ContactPage from "@/app/(ko)/contact/page";
+import PrivacyPage from "@/app/(ko)/privacy/page";
+import TermsPage from "@/app/(ko)/terms/page";
 import { SITE } from "@/lib/config";
 import { GUIDE_HOST_PAGES, guideHostServes } from "@/lib/hosts";
 

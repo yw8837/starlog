@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { getConstellation } from "@starlog/core";
-import type { WeekTop } from "@/app/ranking/loadLeaders";
+import type { WeekTop } from "@/app/(ko)/ranking/loadLeaders";
 import { storedLuckyNumbers } from "@/lib/bonds/client";
 import s from "./BondsMoreTiles.module.css";
 

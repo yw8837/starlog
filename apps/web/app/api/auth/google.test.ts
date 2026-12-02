@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { meStatusMessage } from "@/app/me/meStatus";
+import { meStatusMessage } from "@/app/(ko)/me/meStatus";
 import { loginMessage } from "@/lib/account/loginMessage";
 import { setTestDb } from "@/lib/db";
 import type { D1Binding } from "@/lib/db/d1";

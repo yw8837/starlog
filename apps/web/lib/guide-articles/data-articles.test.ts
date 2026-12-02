@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { render } from "@testing-library/react";
 import { KASI_DST_DISAGREEMENTS, KOREA_CIVIL_PERIODS, SajuError, computeChart } from "@starlog/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import GuideArticlePage from "@/app/guide/[slug]/page";
+import GuideArticlePage from "@/app/(ko)/guide/[slug]/page";
 import { aiTells } from "../ai/style";
 import { BIRTH_PLACE_ROWS } from "../birthPlaces";
 import { ALL_GUIDE_ARTICLES, GUIDE_ARTICLES, findArticle, guideSectionText, type GuideArticle, type GuideBlock } from "../guide";

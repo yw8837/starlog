@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import PrivacyPage from "@/app/privacy/page";
-import RefundPage from "@/app/refund/page";
-import TermsPage from "@/app/terms/page";
+import PrivacyPage from "@/app/(ko)/privacy/page";
+import RefundPage from "@/app/(ko)/refund/page";
+import TermsPage from "@/app/(ko)/terms/page";
 import { BOND_LOGIN_DATE, KEPT_RULE_DATE, LOGIN_RULE_DATE, koreanDate } from "@/lib/legal";
 
 /**

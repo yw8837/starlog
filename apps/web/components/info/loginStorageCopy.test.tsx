@@ -2,8 +2,8 @@
 import { cleanup, render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { afterEach, describe, expect, it } from "vitest";
-import AboutPage from "@/app/about/page";
-import PricingPage from "@/app/pricing/page";
+import AboutPage from "@/app/(ko)/about/page";
+import PricingPage from "@/app/(ko)/pricing/page";
 import { SajuGuide, TarotGuide } from "@/components/seo/toolGuides";
 import { faqGroups } from "@/lib/faq";
 import { helpGroups } from "@/lib/helpGuide";

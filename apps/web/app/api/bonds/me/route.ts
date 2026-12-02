@@ -1,4 +1,4 @@
-import { bestRecord, loadLeaders, type WeekTop } from "@/app/ranking/loadLeaders";
+import { bestRecord, loadLeaders, type WeekTop } from "@/app/(ko)/ranking/loadLeaders";
 import { bondsRoute, ok } from "@/lib/bonds/api";
 import { friendKeysOf } from "@/lib/bonds/identity";
 import { BondsError, joinedView, linkOffer, ownerView, type JoinedView } from "@/lib/bonds/service";
