@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { generateMetadata, generateStaticParams } from "./layout";
+import { dynamicParams, generateMetadata, generateStaticParams } from "./layout";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -14,6 +14,10 @@ describe("the locales the second root layout builds", () => {
     vi.stubEnv("NEXT_PUBLIC_LOCALES", undefined);
     vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", "en");
     expect(generateStaticParams()).toEqual([{ lang: "en" }]);
+  });
+
+  it("are the only ones: any other /<word> stays the Korean 404 of app/global-not-found.tsx", () => {
+    expect(dynamicParams).toBe(false);
   });
 });
 

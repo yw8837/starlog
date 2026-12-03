@@ -7,6 +7,11 @@ import "../../globals.css";
 /**
  * The root layout of every locale but Korean, under /<lang> (Korean is app/(ko), unprefixed). Only the locales this
  * build routes get pages: NEXT_PUBLIC_LOCALES and NEXT_PUBLIC_LOCALES_PREVIEW, read at build time (lib/i18n/locales.ts).
+ *
+ * `false`, unlike app/(ko)/2027-keyword/[ilju] (HKG, 2026-10-28): any /<word> matches [lang], and only `false` sends an
+ * unrouted one to the Korean 404 of app/global-not-found.tsx. With `true`, a routed locale whose built copy was gone
+ * rendered on demand, but notFound() here gave /fr, /ko and /nonexistent a bare 404 shell with Next's English text,
+ * no Korean page or title (Workers preview, 2026-12-02). So a routed locale whose copy is missing is a 404 too.
  */
 export const dynamicParams = false;
 
