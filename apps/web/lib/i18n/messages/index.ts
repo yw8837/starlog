@@ -1,4 +1,4 @@
-import type { Locale } from "../locales";
+import { LOCALES, type Locale } from "../locales";
 import type { Shape } from "../shape";
 import enCommon from "./en/common.json";
 import jaCommon from "./ja/common.json";
@@ -15,9 +15,18 @@ export type KoCatalog = typeof ko;
 export type Namespace = keyof KoCatalog;
 export const NAMESPACES = Object.keys(ko) as Namespace[];
 
-type Catalog = { readonly [N in Namespace]: Shape<KoCatalog[N]> };
+/**
+ * The locales each namespace has, one new locale at a time (plan 2026-12-02 Stage 0.4): `common` all four;
+ * a namespace added for the English screens is ["ko", "en"]. parity.test.ts checks only these pairs, and
+ * pickMessages throws for any other.
+ */
+export const NAMESPACE_LOCALES = { common: LOCALES } as const satisfies Readonly<Record<Namespace, readonly Locale[]>>;
 
-export const MESSAGES: Readonly<Record<Locale, Catalog>> = {
+/** The namespaces NAMESPACE_LOCALES gives a locale. */
+type NamespaceOf<L extends Locale> = { [N in Namespace]: L extends (typeof NAMESPACE_LOCALES)[N][number] ? N : never }[Namespace];
+type Catalog<L extends Locale> = { readonly [N in NamespaceOf<L>]: Shape<KoCatalog[N]> };
+
+export const MESSAGES: { readonly [L in Locale]: Catalog<L> } = {
   ko,
   en: { common: enCommon satisfies Shape<typeof koCommon> },
   ja: { common: jaCommon satisfies Shape<typeof koCommon> },

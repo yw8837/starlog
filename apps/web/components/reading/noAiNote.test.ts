@@ -17,6 +17,7 @@ const SCREENS = [
   "app/(ko)/premium",
   "app/(ko)/b",
   "app/(ko)/bonds",
+  "app/(intl)",
   "components/share",
   "components/premium",
   "components/tarot",
@@ -24,6 +25,8 @@ const SCREENS = [
   "components/bonds",
 ];
 const AI_LINE = /AI가 만든|AI로 만든|AI가 쓴|재미와 자기|자기 성찰을 위한/;
+/** The same line in English, for the screens under app/(intl) and the shared components they render. */
+const AI_LINE_EN = /\bAI[- ]generated\b|\b(?:[Mm]ade|[Ww]ritten|[Gg]enerated|[Cc]reated) (?:by|with) AI\b|\b[Ff]or fun and self|\b[Ss]elf-reflection\b/;
 
 function sources(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -36,9 +39,19 @@ function sources(dir: string): string[] {
 describe("the AI line on reading screens (owner 2026-10-23)", () => {
   it("is gone from every reading screen and the PDF's head and foot", () => {
     const hits = SCREENS.flatMap((dir) => sources(join(WEB, dir)))
-      .filter((path) => AI_LINE.test(readFileSync(path, "utf8")))
+      .filter((path) => {
+        const text = readFileSync(path, "utf8");
+        return AI_LINE.test(text) || AI_LINE_EN.test(text);
+      })
       .map((path) => relative(WEB, path).split(sep).join("/"));
     expect(hits).toEqual([]);
+  });
+
+  it("knows the English line (a fixture)", () => {
+    for (const line of ["AI-generated reading", "Made with AI", "This reading was written by AI.", "For fun and self-reflection only"]) {
+      expect(AI_LINE_EN.test(line), line).toBe(true);
+    }
+    for (const line of ["Your card for today", "Said again, plainly", "Ready when you are"]) expect(AI_LINE_EN.test(line), line).toBe(false);
   });
 
   it("stays in the terms", () => {
