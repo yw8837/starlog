@@ -3,12 +3,15 @@
 SP="${DEPLOY_SP:-/c/starlog-ops}"   # folder holding the isolated clone ./deploy: on the SSD (D: is a USB disk, 10x slower) and out of %TEMP% (Windows cleaned files out of the old one, 10/16 and 10/17)
 D="$SP/deploy"; LOG="${OPS_LOG:-$HOME/starlog-ops}/gate3"; mkdir -p "$LOG"; rm -f "$LOG"/*.log
 step() { echo "[$(date +%H:%M:%S)] $*" | tee -a "$LOG/summary.log"; }
+# Locale flags come from LOCALES_PREVIEW below only, never from a shell export (as deploy.sh:28 does).
+unset NEXT_PUBLIC_LOCALES NEXT_PUBLIC_LOCALES_PREVIEW NEXT_PUBLIC_SAJU_ABROAD
+BRANCH="${BRANCH:-feat/p1-foundation}"   # the branch the clone moves to (the English work, plan 2026-12-02, is on feat/en-routes)
 source "$(dirname "$0")/preclean.sh"; preclean
 # stale previews/dev servers from earlier gates would answer on ${PREVIEW_PORT:-8787}/3100 with an old build
 for port in ${PREVIEW_PORT:-8787} 3100; do for p in $(netstat -ano | grep -E "[:.]$port[[:space:]].*LISTENING" | awk '{print $NF}' | sort -u); do [ "$p" != "0" ] && taskkill //F //T //PID $p > /dev/null 2>&1; done; done
 # A failed fetch used to leave the clone on its old commit and the gate tested that (10/14): stop instead.
-cd "$D" && git checkout -q -- . && { git fetch -q /d/Money/apps/saju-tarot feat/p1-foundation || git -c fetch.negotiationAlgorithm=noop fetch -q /d/Money/apps/saju-tarot feat/p1-foundation; } && git checkout -q --detach FETCH_HEAD   || { step "STOP: could not move the clone to feat/p1-foundation (if objects are missing: git -c fetch.negotiationAlgorithm=noop fetch)"; exit 8; }
-[ "$(git rev-parse HEAD)" = "$(git -C /d/Money/apps/saju-tarot rev-parse feat/p1-foundation)" ] || { step "STOP: clone HEAD is not feat/p1-foundation"; exit 8; }
+cd "$D" && git checkout -q -- . && { git fetch -q /d/Money/apps/saju-tarot "$BRANCH" || git -c fetch.negotiationAlgorithm=noop fetch -q /d/Money/apps/saju-tarot "$BRANCH"; } && git checkout -q --detach FETCH_HEAD   || { step "STOP: could not move the clone to $BRANCH (if objects are missing: git -c fetch.negotiationAlgorithm=noop fetch)"; exit 8; }
+[ "$(git rev-parse HEAD)" = "$(git -C /d/Money/apps/saju-tarot rev-parse "$BRANCH")" ] || { step "STOP: clone HEAD is not $BRANCH"; exit 8; }
 step "HEAD $(git log --oneline -1)"
 pnpm install --frozen-lockfile > "$LOG/install.log" 2>&1; step "install exit=$?"
 STARLOG_AI=mock npx vitest run --maxWorkers=1 > "$LOG/unit.log" 2>&1; step "unit exit=$? $(grep -E 'Tests ' "$LOG/unit.log" | tail -1)"
@@ -17,11 +20,18 @@ cd apps/web && rm -rf .open-next .next/dev; [ -e .open-next ] && { step "STOP: .
 echo y | npx wrangler d1 migrations apply starlog --local > "$LOG/migrate-local.log" 2>&1; step "local D1 migrations exit=$?"; grep -oE "[0-9]{4}_[a-z_]+" "$LOG/migrate-local.log" | sort -u >> "$LOG/summary.log"
 export NEXT_PUBLIC_FEATURE_BONDS=1 NEXT_PUBLIC_BUILD_ID=$(git rev-parse --short=12 HEAD) STARLOG_AI=mock
 export NEXT_PUBLIC_KAKAO_JS_KEY="$(grep -E '^NEXT_PUBLIC_KAKAO_JS_KEY=' /d/Money/apps/saju-tarot/apps/web/.env.local | cut -d= -f2- | tr -d '\r\"')"
+# LOCALES_PREVIEW=en builds the English preview with its flags (plan 2026-12-02); without it the build is Korean only.
+if [ -n "${LOCALES_PREVIEW:-}" ]; then export NEXT_PUBLIC_LOCALES_PREVIEW="$LOCALES_PREVIEW" NEXT_PUBLIC_SAJU_ABROAD=1; step "locales preview: $LOCALES_PREVIEW (NEXT_PUBLIC_SAJU_ABROAD=1)"; fi
 pnpm cf:build > "$LOG/build.log" 2>&1; step "cf:build exit=$?"
 # Pages that read a runtime setting must not be prerendered: a build without the setting froze /login as a 404 (10/14),
 # and the premium pages and the tarot bridge as 404/redirect with STARLOG_PREMIUM off (10/17); the premium flows and the
-# policies too (10/20: the policies put the clauses and the change notice in by the clock).
-node -e 'const r=require("./.next/prerender-manifest.json").routes;const p=["deep-tarot","match","newyear-2027"].flatMap(s=>["/premium/"+s,"/premium/"+s+"/sample"]);const f=["/premium/deep-tarot/result","/premium/match/new","/premium/match/preview","/premium/newyear-2027/new","/premium/newyear-2027/preview","/privacy","/terms","/refund"];const bad=["/login","/tarot/start",...p,...f].filter(x=>x in r);console.log(bad.length?"prerendered: "+bad.join(" "):"ok");process.exit(bad.length?1:0)' > "$LOG/prerender.log" 2>&1; step "runtime pages not prerendered exit=$? $(tail -1 "$LOG/prerender.log")"
+# policies too (10/20: the policies put the clauses and the change notice in by the clock). On a preview build, each preview
+# locale's /login and /account as well (plan 2026-12-02 Stage 0.5).
+node -e 'const r=require("./.next/prerender-manifest.json").routes;const p=["deep-tarot","match","newyear-2027"].flatMap(s=>["/premium/"+s,"/premium/"+s+"/sample"]);const f=["/premium/deep-tarot/result","/premium/match/new","/premium/match/preview","/premium/newyear-2027/new","/premium/newyear-2027/preview","/privacy","/terms","/refund"];const l=(process.env.NEXT_PUBLIC_LOCALES_PREVIEW||"").split(",").filter(Boolean).flatMap(x=>["/"+x+"/login","/"+x+"/account"]);const bad=["/login","/tarot/start",...p,...f,...l].filter(x=>x in r);console.log(bad.length?"prerendered: "+bad.join(" "):"ok");process.exit(bad.length?1:0)' > "$LOG/prerender.log" 2>&1; step "runtime pages not prerendered exit=$? $(tail -1 "$LOG/prerender.log")"
+# Korean HTML (plan 2026-12-02 Stage 0.2): this build's prerendered pages against the last passing run's; no diff unless the
+# commit says why. A run that passes becomes the next base (end of this script); after a wanted change, move run/ to last/ by hand.
+KO_HTML="$SP/ko-html"; rm -rf "$KO_HTML/run"; mkdir -p "$KO_HTML/run" && cp .next/prerender-manifest.json .next/BUILD_ID "$KO_HTML/run/" && (cd .next && find server/app -name '*.html' -print0 | xargs -0 cp --parents -t "$KO_HTML/run/"); step "Korean HTML kept exit=$?"
+if [ -d "$KO_HTML/last" ]; then (cd ../.. && node scripts/i18n/ko-html-diff.mjs "$KO_HTML/last" "$KO_HTML/run" > "$LOG/ko-html.log" 2>&1); step "Korean HTML diff exit=$? $(head -1 "$LOG/ko-html.log")"; else step "Korean HTML diff: no passing run in $KO_HTML/last yet, not compared"; fi
 (cd ../.. && node scripts/check-client-bundle.mjs > "$LOG/bundle.log" 2>&1); step "bundle exit=$? $(tail -1 "$LOG/bundle.log")"
 if [ -f ../../scripts/check-worker-env.mjs ]; then (cd ../.. && node scripts/check-worker-env.mjs > "$LOG/worker-env.log" 2>&1); step "worker env exit=$? $(tail -1 "$LOG/worker-env.log")"; fi
 if grep -q '"check:worker"' package.json ../../package.json 2>/dev/null; then (cd ../.. && node scripts/check-worker-size.mjs > "$LOG/worker.log" 2>&1); step "worker size exit=$? $(tail -2 "$LOG/worker.log" | tr '\n' ' ')"; fi
@@ -32,7 +42,11 @@ WANT="\"build\":\"$NEXT_PUBLIC_BUILD_ID\""
 for i in $(seq 1 90); do v=$(curl -s --max-time 5 http://localhost:${PREVIEW_PORT:-8787}/api/version); echo "$v" | grep -qF "$WANT" && break; sleep 2; done
 echo "$v" | grep -qF "$WANT" || { step "STOP: :${PREVIEW_PORT:-8787} is not this build (want $NEXT_PUBLIC_BUILD_ID, /api/version answered: $(echo "$v" | head -c 200 | tr -d '\r\n')). If another app holds the port, free it and run the gate again."; kill $PREV 2>/dev/null; taskkill //F //T //PID $PREV > /dev/null 2>&1; exit 7; }
 step "preview build=$NEXT_PUBLIC_BUILD_ID"
-SPECS=$(ls e2e/*.spec.ts | grep -v pay-flow | grep -v saju-topics | tr '\n' ' ')
+SPECS=$(ls e2e/*.spec.ts | grep -v pay-flow | grep -v saju-topics | grep -vx 'e2e/en.spec.ts' | tr '\n' ' ')
+# The English e2e runs on the English preview only (LOCALES_PREVIEW=en); until it is in the commit the run says so and goes on.
+if [ -n "${LOCALES_PREVIEW:-}" ]; then
+  if [ -f e2e/en.spec.ts ]; then SPECS="$SPECS e2e/en.spec.ts"; else step "e2e en: e2e/en.spec.ts is not in this commit, not run"; fi
+fi
 # Saju has no free full reading (owner 10/14): the specs open it with the preview's owner pass (.dev.vars, never printed).
 # Tests tagged @login log in with the mock Kakao, which the preview refuses (production settings): the dev run below has them.
 E2E_OWNER_CODE="$(grep -E '^STARLOG_OWNER_CODE=' .dev.vars | cut -d= -f2- | tr -d '\r\"')" E2E_BASE_URL=http://localhost:${PREVIEW_PORT:-8787} E2E_ALLOW_LIVE=1 npx playwright test $SPECS --workers=2 --grep-invert "saju-chart-topic|@login" --output=test-results/preview --reporter=line > "$LOG/e2e-preview.log" 2>&1; step "e2e preview exit=$? $(grep -E '[0-9]+ (passed|failed|skipped|flaky)' "$LOG/e2e-preview.log" | tr '\n' ' ')"
@@ -65,3 +79,5 @@ STARLOG_ACCOUNT_SECRET="$(grep -E '^STARLOG_ACCOUNT_SECRET=' .dev.vars | cut -d=
 step "DONE"
 # A failed step used to end the script with 0 (11/06: "e2e preview exit=1", and the shell saw success).
 if grep -qE ' exit=[1-9]' "$LOG/summary.log"; then step "FAILED: $(grep -cE ' exit=[1-9]' "$LOG/summary.log") step(s) did not pass"; exit 1; fi
+# This passing run's Korean HTML is the next run's base.
+rm -rf "$KO_HTML/last" && mv "$KO_HTML/run" "$KO_HTML/last" && step "Korean HTML of this run kept as the base in $KO_HTML/last"
