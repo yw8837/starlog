@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { SITE } from "@/lib/config";
 import { isLocale, previewLocales, routedLocales } from "@/lib/i18n/locales";
-import { NOINDEX } from "@/lib/seo";
+import { NOINDEX, OG_IMAGE } from "@/lib/seo";
 import "../../globals.css";
 
 /**
@@ -16,11 +16,16 @@ export function generateStaticParams() {
     .map((lang) => ({ lang }));
 }
 
-/** A preview locale (previewLocales leaves the public ones out) stays out of search results. */
+/**
+ * A preview locale (previewLocales leaves the public ones out) stays out of search results. The site's picture by its
+ * path: app/opengraph-image.tsx resolves one segment above this metadataBase and came out as http://localhost:3000/….
+ * No alt: OG_IMAGE's is Korean.
+ */
 export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
   return {
     metadataBase: new URL(SITE.url),
+    openGraph: { images: [{ url: OG_IMAGE.url, width: OG_IMAGE.width, height: OG_IMAGE.height }] },
     ...(isLocale(lang) && previewLocales().includes(lang) ? { robots: NOINDEX } : {}),
   };
 }

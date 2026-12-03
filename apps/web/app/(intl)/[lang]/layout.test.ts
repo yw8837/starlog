@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { generateStaticParams } from "./layout";
+import { generateMetadata, generateStaticParams } from "./layout";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -14,5 +14,12 @@ describe("the locales the second root layout builds", () => {
     vi.stubEnv("NEXT_PUBLIC_LOCALES", undefined);
     vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", "en");
     expect(generateStaticParams()).toEqual([{ lang: "en" }]);
+  });
+});
+
+describe("the metadata of a locale's pages", () => {
+  it("links the site's shared picture (app/opengraph-image.tsx) by its path, so on the site's host (metadataBase)", async () => {
+    const meta = await generateMetadata({ params: Promise.resolve({ lang: "en" }) } as never);
+    expect(meta.openGraph?.images).toEqual([{ url: "/opengraph-image", width: 1200, height: 630 }]);
   });
 });
