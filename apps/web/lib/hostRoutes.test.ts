@@ -6,7 +6,6 @@ import { SITE } from "./config";
 import { guideIndexPath } from "./guide";
 import { APP_SEGMENTS, GUIDE_MOVED_TO_HELP, hostHeaders, hostRedirects, hostRewrites, movedGuideRedirects } from "./hostRoutes";
 import { GUIDE_HOST_PAGES } from "./hosts";
-import { unroutedLocaleRewrites } from "./i18n/locales";
 import { noindexHeaders } from "./robots";
 import { slashRedirect } from "./workerRedirects.mjs";
 
@@ -83,9 +82,14 @@ const { match, compile } = nodeRequire("next/dist/compiled/path-to-regexp") as {
   compile: (destination: string) => (params: Params) => string;
 };
 
-/** routes-manifest.json as `next build` writes it with NEXT_PUBLIC_SPLIT_HOSTS set to `flag`. */
-async function buildManifest(flag: string) {
+/**
+ * routes-manifest.json as `next build` writes it with NEXT_PUBLIC_SPLIT_HOSTS set to `flag` and the two locale flags as
+ * given: unset unless named, whatever the shell exports (the gate and deploy.sh unset them too).
+ */
+async function buildManifest(flag: string, locales: { public?: string; preview?: string } = {}) {
   vi.stubEnv(FLAG, flag);
+  vi.stubEnv("NEXT_PUBLIC_LOCALES", locales.public);
+  vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", locales.preview);
   try {
     const custom = await loadCustomRoutes(nextConfig);
     return {
@@ -193,6 +197,9 @@ function expectHsts(host: string, pathname: string, expected: string, headers: H
 
 const to = (status: number, location: string): Outcome => ({ status, to: location });
 
+/** next.config.ts's one rewrite in a build that does not route English (lib/i18n/locales.ts unroutedLocaleRewrites), spelled out. */
+const UNROUTED_EN = { source: "/:locale([eE][nN])/:path*", destination: "/_unrouted" };
+
 /** next.config.ts after the /guide rule: the two product entries that have no page of their own. */
 const ENTRY_REDIRECTS = [
   { source: "/tarot", destination: "/tarot/new", permanent: true },
@@ -228,8 +235,12 @@ const MIXED_CASE = [
   "/TERMS/x",
 ];
 
-// What follows is the deploy build's; the block for the other builds turns the flag off again.
-beforeEach(() => vi.stubEnv(FLAG, "1"));
+// What follows is the deploy build's, without locale flags (deploy.sh unsets them); the block for the other builds turns the flag off again.
+beforeEach(() => {
+  vi.stubEnv(FLAG, "1");
+  vi.stubEnv("NEXT_PUBLIC_LOCALES", undefined);
+  vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", undefined);
+});
 afterEach(() => vi.unstubAllEnvs());
 
 describe("the rules (NEXT_PUBLIC_SPLIT_HOSTS=1, the deploy build)", () => {
@@ -505,9 +516,10 @@ describe("without NEXT_PUBLIC_SPLIT_HOSTS (next dev, the OpenNext preview, e2e)"
     expect(hostHeaders(APEX_HSTS)).toEqual([]);
     expect(await nextConfig.redirects?.()).toEqual([...movedGuideRedirects(), { source: "/guide", destination: "/guide/tarot", permanent: true }, ...ENTRY_REDIRECTS]);
     // The one rewrite left is not a host rule: this build does not route English (lib/i18n/locales.ts unroutedLocaleRewrites).
-    expect(await nextConfig.rewrites?.()).toEqual({ beforeFiles: unroutedLocaleRewrites(), afterFiles: [], fallback: [] });
+    expect(await nextConfig.rewrites?.()).toEqual({ beforeFiles: [UNROUTED_EN], afterFiles: [], fallback: [] });
     expect(await nextConfig.headers?.()).toHaveLength(1 + noindexHeaders().length);
-    expect(LOCAL.beforeFiles.map((entry) => entry.source)).toEqual(["/en/:path*"]);
+    expect(LOCAL.beforeFiles.map(({ source, destination }) => ({ source, destination }))).toEqual([UNROUTED_EN]);
+    expect(LOCAL.beforeFiles.filter((entry) => entry.has)).toEqual([]);
     expect(LOCAL.redirects.filter((entry) => !entry.internal).map((entry) => entry.source)).toEqual([...Object.keys(GUIDE_MOVED_TO_HELP), "/guide", "/tarot", "/saju"]);
     expect(LOCAL.headers.filter((entry) => entry.has)).toEqual([]);
   });
@@ -541,7 +553,7 @@ describe("on every other host, with the flag on", () => {
 describe("next.config.ts", () => {
   it("hands Next the moved guide pages first, then the host rules ahead of the existing /guide rule, the apex rewrite (then the unrouted English one) before the files, and the apex HSTS after the global headers", async () => {
     expect(await nextConfig.redirects?.()).toEqual([...movedGuideRedirects(), ...hostRedirects(), { source: "/guide", destination: "/guide/tarot", permanent: true }, ...ENTRY_REDIRECTS]);
-    expect(await nextConfig.rewrites?.()).toEqual({ beforeFiles: [...hostRewrites(), ...unroutedLocaleRewrites()], afterFiles: [], fallback: [] });
+    expect(await nextConfig.rewrites?.()).toEqual({ beforeFiles: [...hostRewrites(), UNROUTED_EN], afterFiles: [], fallback: [] });
     const headers = (await nextConfig.headers?.()) ?? [];
     expect(headers).toHaveLength(2 + noindexHeaders().length);
     expect(headers[0]?.headers).toContainEqual({ key: HSTS, value: APP_HSTS });
@@ -552,14 +564,53 @@ describe("next.config.ts", () => {
   it("sends /en and /en/… to a path no route matches (the Korean 404) in a build that does not route English, in both runtimes; an English build keeps them", async () => {
     for (const path of ["/en", "/en/now", "/en/saju/chart"]) expectRewrite(STARLOG, path, { to: "/_unrouted" }, LOCAL.beforeFiles);
     for (const path of ["/english", "/enx", "/now", "/"]) expectRewrite(STARLOG, path, null, LOCAL.beforeFiles);
-    vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", "en");
-    const english = await buildManifest("");
+    const english = await buildManifest("", { preview: "en" });
     for (const path of ["/en", "/en/now"]) expectRewrite(STARLOG, path, null, english.beforeFiles);
+  });
+
+  it("sends /EN and /En/now there too, in both runtimes: Next's matcher ignores letter case and the Worker's regex does not, so the source spells both cases", () => {
+    for (const path of ["/EN", "/En", "/eN/now", "/En/now", "/EN/saju/chart"]) expectRewrite(STARLOG, path, { to: "/_unrouted" }, LOCAL.beforeFiles);
+    for (const path of ["/ENGLISH", "/Enx", "/E", "/N"]) expectRewrite(STARLOG, path, null, LOCAL.beforeFiles);
+  });
+
+  it("adds no English rewrite in a build where English is public (NEXT_PUBLIC_LOCALES=en)", async () => {
+    const pub = await buildManifest("", { public: "en" });
+    expect(pub.beforeFiles).toEqual([]);
+    for (const path of ["/en", "/en/now", "/EN"]) expectRewrite(STARLOG, path, null, pub.beforeFiles);
+  });
+
+  it("in the deploy build, rewrites the root domain's / first and /en after it; /en on the root domain goes to the app host for now (307), which rewrites it", () => {
+    expect(SPLIT.beforeFiles.map(({ source, destination, has }) => ({ source, destination, hosts: has?.length ?? 0 }))).toEqual([
+      { source: "/", destination: guideIndexPath("tarot"), hosts: 1 },
+      { ...UNROUTED_EN, hosts: 0 },
+    ]);
+    expectRewrite(APEX, "/", { to: guideIndexPath("tarot") });
+    for (const path of ["/en", "/en/now", "/EN"]) {
+      // The app host: no redirect, then the English rewrite to the Korean 404.
+      expectRedirect(STARLOG, path, null);
+      expectRewrite(STARLOG, path, { to: "/_unrouted" });
+      // The root domain: the redirects come before the rewrites in both runtimes, and "en" is neither one of its own
+      // segments nor a known app one, so the catch-all sends it to the same path on the app host for now.
+      expectRedirect(APEX, path, to(307, `${SITE.url}${path}`));
+    }
   });
 
   it("loads the rules through relative imports only: its loader has no '@/' alias", () => {
     for (const file of ["hostRoutes.ts", "hosts.ts", "config.ts", "robots.ts", "i18n/locales.ts"]) {
       expect(readFileSync(new URL(`./${file}`, import.meta.url), "utf8"), file).not.toMatch(/from\s+["']@\//);
+    }
+  });
+});
+
+describe("/_unrouted, where a build that does not route English sends /en", () => {
+  it("is matched by nothing: no file in public/, no dynamic or catch-all segment at the top of app/, app/(ko) or app/(intl)", () => {
+    expect(readdirSync(new URL("../public", import.meta.url)).filter((name) => name.startsWith("_unrouted"))).toEqual([]);
+    for (const dir of ["../app", "../app/(ko)", "../app/(intl)"]) {
+      const names = readdirSync(new URL(dir, import.meta.url), { withFileTypes: true })
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => entry.name);
+      expect(names.length, dir).toBeGreaterThan(0);
+      expect(names.filter((name) => name.startsWith("[")), dir).toEqual([]);
     }
   });
 });

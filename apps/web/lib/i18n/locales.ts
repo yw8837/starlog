@@ -64,9 +64,11 @@ export function routedLocales(pub: readonly Locale[] = publicLocales(), preview:
  * English is the static segment app/(intl)/en, built whatever the flags say. In a build that does not route it, this
  * rewrite before the files (next.config.ts) sends /en and /en/… to a path no route can match (a "_" folder is private),
  * so they get the Korean 404 of app/global-not-found.tsx like any unknown URL. No params in the destination: the Worker
- * leaves a destination alone when no param matched.
+ * leaves a destination alone when no param matched. "en" in either letter case, one class per letter (lib/hostRoutes.ts
+ * anyCase, not imported: this file stays import-free): Next's matcher ignores case, the Worker tests the regex as written,
+ * and /EN must get the same answer from both.
  */
 export function unroutedLocaleRewrites(): Array<{ source: string; destination: string }> {
-  return routedLocales().includes("en") ? [] : [{ source: "/en/:path*", destination: "/_unrouted" }];
+  return routedLocales().includes("en") ? [] : [{ source: "/:locale([eE][nN])/:path*", destination: "/_unrouted" }];
 }
 
