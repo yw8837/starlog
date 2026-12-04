@@ -6,7 +6,7 @@
 
 > **Note (2026-12-04):** the English segment is now the static `app/(intl)/en`; read every `app/(intl)/[lang]/…` below as `app/(intl)/en/…`. With `[lang]`, `dynamicParams = false` turned a missing prerendered copy into a 404 (the 2026-10-28 HKG failure) and `true` gave `/fr`, `/ko`, `/nonexistent` a bare English error shell; a static segment leaves any other word unmatched (the Korean 404 of `app/global-not-found.tsx`) and renders `/en` on demand. A build that does not route English rewrites `/en` and `/en/…` to that Korean 404 (`lib/i18n/locales.ts` `unroutedLocaleRewrites`). Measured on the Workers preview, both builds.
 
-**Branch / tree:** `feat/en-routes` (has `app/(ko)` + `app/(intl)/[lang]` and `globalNotFound`: commits e57ad0d3, 9f3e3581, 947647c5). Another agent is editing `app/(intl)/[lang]/layout.tsx`, `app/opengraph-image.tsx` and `next.config.ts`: Stage 1 starts from whatever lands there; re-read those three files before touching them.
+**Branch / tree:** `feat/en-routes` (has `app/(ko)` + `app/(intl)/[lang]` and `globalNotFound`: commits e57ad0d3, 9f3e3581, 947647c5). (2026-12-04: the other agent's edits to the layout, now `app/(intl)/en/layout.tsx`, `app/opengraph-image.tsx` and `next.config.ts` have landed, last in be3d6278 and eaad79ac; Stage 1 starts from those, so re-read the three files before touching them.)
 
 **Inputs:** the decisions in the 2026-12-02 brief (they supersede October D2, D20, D24); the October design `docs/superpowers/specs/2026-10-02-starlog-p6-languages-design.md` where it is not superseded; Phase 0 of `docs/superpowers/plans/2026-10-02-starlog-p6-languages.md` as built (see "Reuse and drops").
 
@@ -74,7 +74,7 @@ Recommended order: 0 → 1 → (T and 4 in parallel) → 2 → 3 → 5 → 6 →
 - [ ] **0.3 English probes in the client-bundle check.** `scripts/check-client-bundle.mjs`: collect 40-character probes from `messages/en/*.json` and, when present, `lib/decision.en.generated.json`; fail if any appears in a chunk named by a `<script src>` of a prerendered Korean page.
   - Test first: `apps/web/lib/i18n/clientBundle.test.ts` (script-src extraction; probe hit and miss on a temp tree). Verify: `pnpm vitest run apps/web/lib/i18n/clientBundle.test.ts`.
 - [ ] **0.4 i18n core for one new locale at a time.**
-  - delete `lib/i18n/routing.ts` and its block in `paths.test.ts` (dead: no rewrites any more);
+  - delete `lib/i18n/routing.ts` and its block in `paths.test.ts` (dead: none of its rewrites are left; 2026-12-04: the one rewrite now is `unroutedLocaleRewrites` in `lib/i18n/locales.ts`, `/en` and `/en/…` to the Korean 404 in a build that does not route English);
   - `lib/i18n/server.ts`: `getT(locale, ns)` over `MESSAGES` (restores the `translator` removed in afee95f1; a missing key throws in tests);
   - `components/i18n/LocaleProvider.tsx`: `useT(ns, koFallback?)` uses the provider's namespace, else the fallback when the context locale is `ko`, else throws;
   - `messages/index.ts`: `NAMESPACE_LOCALES` (`common`: all four; new namespaces: `["ko","en"]`), `MESSAGES` typed per locale, `pickMessages` throws for an undeclared pair;
@@ -91,6 +91,8 @@ Recommended order: 0 → 1 → (T and 4 in parallel) → 2 → 3 → 5 → 6 →
   - Verify (controller): one gate run each way; summary lines in the commit message.
 
 ## Stage 1 — Walking skeleton (L)
+
+**Every English page is guarded (2026-12-04):** each `page.tsx` under `app/(intl)/en` calls `assertEnglishRouted()` and, in its `generateMetadata` (no static `metadata`), `unroutedEnglishMetadata()` from `lib/i18n/enRouted.ts`; `lib/i18n/enRouted.test.ts` reads them all and fails a page without it. Never `notFound()` in a layout (Next's bare error shell).
 
 - [ ] **1.1 English scope and scoped links.** `lib/i18n/scope.ts`: `EN_PATHS` (patterns; Stage 1: `/`, `/login`, `/account`, `/privacy`, `/terms`; each later stage adds its own), `inScope(locale, barePath)`, `hrefIn(locale, path)` (Korean: unchanged; English: `/en` prefix, and throws for an unscoped page path in dev and tests). `LocaleLink` goes through it. Re-add `components/i18n/navigation.ts` `useLocaleRouter()` (from afee95f1) on top of `hrefIn`.
   - Test first: `lib/i18n/scope.test.ts`; `components/i18n/LocaleLink.test.tsx` cases (en unscoped throws, `/api/...` and files pass through, Korean identical); `lib/i18n/enLinks.test.tsx`: a helper `expectScopedLinks(container)` that every English page test calls (each `a[href]` is `/en/…` in scope, `mailto:`, the 한국어 link, or a `data-locale-exit` policy link), plus a static check that no file under `app/(intl)` imports `won`, `SITE.price`, `lib/pay/*`, `lib/kakaoShare` or `lib/guide`.
@@ -283,7 +285,7 @@ What an English visitor sees today: a share link `/s/<id>` is the Korean page wi
 
 | October | Here | Why |
 |---|---|---|
-| D2 `app/[lang]` + rewrites, `lib/i18n/routing.ts` | `(ko)`/`(intl)` route groups, no rewrites; `routing.ts` deleted (0.4) | decided 2026-12-02 |
+| D2 `app/[lang]` + rewrites, `lib/i18n/routing.ts` | `(ko)`/`(intl)` route groups, no locale-prefix rewrites; `routing.ts` deleted (0.4); 2026-12-04: one rewrite, `/en` to the Korean 404 in a build that does not route English (`unroutedLocaleRewrites`) | decided 2026-12-02 |
 | D20 Kakao only | Google only on English | decided |
 | D24 ja → en → zh-hant | en only | decided |
 | D4 every static page in every locale | only the phase-1 scope; the rest is an English 404 (R8) | hidden features must not be reachable |
