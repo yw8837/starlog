@@ -150,16 +150,18 @@ describe("/en/me, the English account page (plan 2026-12-02 Stage 1.6)", () => {
     expect(screen.queryByRole("link", { name: "This account can be deleted on the Korean page." })).toBeNull();
   });
 
-  it("offers a visitor Sign in, back to this page, while signing in is open; else only says they're not signed in", () => {
+  it("offers a visitor Sign in, back to this page, while signing in is open; else says they're not signed in and that signing in isn't available", () => {
     setAccountForTests(visitor(true));
     const { container } = view();
     expect(screen.getByText("You're not signed in")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Sign in" }).getAttribute("href")).toBe("/en/login?next=%2Fen%2Fme");
+    expect(screen.queryByText("Signing in isn't available right now. Please try again in a moment.")).toBeNull();
     expectScopedLinks(container);
     cleanup();
     setAccountForTests(visitor(false));
     view();
     expect(screen.getByText("You're not signed in")).toBeTruthy();
+    expect(screen.getByText("Signing in isn't available right now. Please try again in a moment.")).toBeTruthy();
     expect(screen.queryByRole("link")).toBeNull();
   });
 

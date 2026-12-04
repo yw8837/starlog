@@ -57,7 +57,7 @@ type EnAccountViewProps = {
  * The English account page's body (plan 2026-12-02 Stage 1.6): how the account signs in (Google, or no provider named),
  * sign out (lib/account/client.ts logout, then the page loads again, as on the Korean screen), and deleting the account
  * through the existing API (/api/account/delete-intent, then Google's re-check, coming back here with returnTo=/en/me),
- * confirmed in the page. A visitor gets Sign in while signing in is open. Every line is English from
+ * confirmed in the page. A visitor gets Sign in while signing in is open, else the line that it isn't. Every line is English from
  * messages/en: the API's error codes and the routes' flags are mapped, the server's (Korean) text and the account's
  * nickname never shown.
  */
@@ -147,7 +147,10 @@ export function EnAccountView({ status, navigate = (url) => window.location.assi
             <Button href={hrefIn("en", `/login?next=${encodeURIComponent(hrefIn("en", "/me"))}`)} block>
               {t("signIn")}
             </Button>
-          ) : null}
+          ) : (
+            // Signing in is closed: no button, but the line the sign-in page says then, so this box is not a dead end.
+            <p className={s.muted}>{tl("status.unavailable")}</p>
+          )}
         </section>
       ) : null}
 
