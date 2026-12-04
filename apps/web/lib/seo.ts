@@ -11,7 +11,7 @@ import { PREMIUM_IDS, premiumPath } from "./premium/products";
 import { WORRIES_PATH, visibleWorries, worryPath } from "./worries";
 
 /**
- * Every not-found state has this title and stays out of search: app/not-found.tsx, and each page
+ * Every not-found state has this title and stays out of search: app/(ko)/not-found.tsx, app/global-not-found.tsx, and each page
  * that calls notFound() returns it from its metadata too (otherwise the page's own title shows).
  */
 export const NOT_FOUND_METADATA: Metadata = { title: "페이지를 찾을 수 없어요", robots: { index: false, follow: false } };

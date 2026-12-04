@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { SITE } from "@/lib/config";
-import { previewLocales } from "@/lib/i18n/locales";
+import { publicLocales } from "@/lib/i18n/locales";
 import { NOINDEX, OG_IMAGE } from "@/lib/seo";
 import "../../globals.css";
 
@@ -13,15 +13,15 @@ import "../../globals.css";
  */
 
 /**
- * A preview locale (previewLocales leaves the public ones out) stays out of search results. The site's picture by its
- * path: app/opengraph-image.tsx resolves one segment above this metadataBase and came out as http://localhost:3000/….
- * No alt: OG_IMAGE's is Korean.
+ * Out of search results unless English is public (NEXT_PUBLIC_LOCALES): a preview build, or any build that forgot a
+ * flag, stays noindex. The site's picture by its path: app/opengraph-image.tsx resolves one segment above this
+ * metadataBase and came out as http://localhost:3000/…. No alt: OG_IMAGE's is Korean.
  */
 export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(SITE.url),
     openGraph: { images: [{ url: OG_IMAGE.url, width: OG_IMAGE.width, height: OG_IMAGE.height }] },
-    ...(previewLocales().includes("en") ? { robots: NOINDEX } : {}),
+    ...(publicLocales().includes("en") ? {} : { robots: NOINDEX }),
   };
 }
 

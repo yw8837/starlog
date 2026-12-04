@@ -1,7 +1,7 @@
 /**
  * The locales of P6 (spec §3). Korean is the default and the source of truth, served at the root with
- * no prefix; the others live under /en, /ja and /zh-hant. Pure and import-free: next.config.ts reaches
- * it through ./routing.ts, so it must not use the "@/" alias.
+ * no prefix; the others live under /en, /ja and /zh-hant. Pure and import-free: next.config.ts imports
+ * it (unroutedLocaleRewrites), so it must not use the "@/" alias.
  */
 
 export const LOCALES = ["ko", "en", "ja", "zh-hant"] as const;

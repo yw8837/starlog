@@ -8,7 +8,7 @@ export function JsonLd({ data }: { data: object | null | undefined }) {
 
 /**
  * The publisher (열매스튜디오), on every page from the root layout. The site's name (WebSite) is not here: the app's is
- * on its home (app/page.tsx), the root domain's on the guide pages (app/guide/layout.tsx), so no page names two sites.
+ * on its home (app/(ko)/page.tsx), the root domain's on the guide pages (app/(ko)/guide/layout.tsx), so no page names two sites.
  */
 export function SiteJsonLd() {
   return <JsonLd data={organizationJsonLd()} />;

@@ -59,7 +59,7 @@ export function organizationJsonLd() {
   };
 }
 
-/** The site's name in results: 스타로그, also known as Starlog. On the app's home only (app/page.tsx), where Google reads it. */
+/** The site's name in results: 스타로그, also known as Starlog. On the app's home only (app/(ko)/page.tsx), where Google reads it. */
 export function websiteJsonLd() {
   return {
     "@context": CONTEXT,
