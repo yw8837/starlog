@@ -1,9 +1,9 @@
 {
   "plan": "paid",
   "limitKiB": 10240,
-  "budgetKiB": 614,
-  "gzipKiB": 5130,
-  "rawKiB": 24505,
-  "measuredAt": "2026-10-02",
-  "source": "wrangler summary of the last production deploy before P6 (Total Upload: 24505 KiB / gzip: 5130 KiB), reported by the controller; Workers Paid, 10 MB gzip limit"
+  "budgetKiB": 150,
+  "gzipKiB": 5127.65,
+  "rawKiB": 23975.86,
+  "measuredAt": "2026-12-04",
+  "source": "wrangler deploy --dry-run of the build without locale flags at eaad79ac (Total Upload: 23975.86 KiB / gzip: 5127.65 KiB; the NEXT_PUBLIC_LOCALES_PREVIEW=en build: 23975.35 / 5127.64 KiB); budget 150 KiB for the English first phase (plan 2026-12-02 Stage 0.1); Workers Paid, 10 MB gzip limit"
 }
