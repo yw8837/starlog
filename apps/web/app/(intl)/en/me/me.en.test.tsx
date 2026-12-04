@@ -6,6 +6,10 @@ import { resetAccountForTests, setAccountForTests, type AccountState, type Accou
 import { EN_PATHS } from "@/lib/i18n/scope";
 import { pickMessages } from "@/lib/i18n/translate";
 import { NOT_FOUND_METADATA } from "@/lib/seoMeta";
+import { CHAPTERS_KEY } from "@/lib/storage/chapters";
+import { DAILY_KEY } from "@/lib/storage/daily";
+import { MATCH_SEALS_KEY } from "@/lib/storage/matchSeals";
+import { forgetAccountOnDevice } from "@/lib/storage/sync";
 import { expectScopedLinks } from "@/lib/testing/enLinks";
 import { EnAccountView, type EnAccountStatus } from "./EnAccountView";
 import EnMePage, { generateMetadata } from "./page";
@@ -34,6 +38,7 @@ afterEach(() => {
   resetAccountForTests();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
+  localStorage.clear();
 });
 
 const HANGUL = /[가-힣ᄀ-ᇿ㄰-㆏]/;
@@ -158,6 +163,76 @@ describe("/en/me, the English account page (plan 2026-12-02 Stage 1.6)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
     await waitFor(() => expect(device.reloads).toBe(1));
     expect(calls.map(([url, method]) => `${method} ${url}`)).toEqual(["POST /api/auth/logout", "GET /api/me"]);
+  });
+
+  describe("the account's readings on this device (review HIGH: the Korean screen takes them off, lib/storage/sync.ts forgetAccountOnDevice)", () => {
+    const SERVER_ID = "abcdefghij0123456789";
+    const SEALED_ID = "klmnopqrst0123456789";
+    /** A 궁합's chapter token as the server signs it: its payload carries the partner's seal (lib/storage/matchSeals.ts), live 10 more days. */
+    const SEALED_TOKEN = `${Buffer.from(JSON.stringify({ ctx: { kind: "match", partner: { sealed: "SEALED-PARTNER" } }, exp: Date.now() + 10 * 24 * 60 * 60 * 1000 })).toString("base64url")}.sig`;
+    /** This device: a reading opened here without the account, two of the account's (one a 궁합 with its seal), today's card, the saju profile. */
+    function seedDevice() {
+      localStorage.clear();
+      const base = { kind: "tarot", question: "q", conditions: [], note: "", cards: [], reading: {}, chapterToken: "t", createdAt: 1, turns: [], followUpsLeft: 3 };
+      localStorage.setItem(
+        CHAPTERS_KEY,
+        JSON.stringify({
+          v: 1,
+          chapters: [
+            { ...base, id: "device-only" },
+            { ...base, id: SERVER_ID, serverId: SERVER_ID },
+            { ...base, kind: "match", id: SEALED_ID, serverId: SEALED_ID, chapterToken: SEALED_TOKEN },
+          ],
+        }),
+      );
+      localStorage.setItem(DAILY_KEY, JSON.stringify({ day: "2026-12-04", account: "marker" }));
+      localStorage.setItem("starlog.saju-profile", JSON.stringify({ kept: true }));
+    }
+    const stored = () => Object.fromEntries(Object.keys(localStorage).sort().map((key) => [key, localStorage.getItem(key)]));
+    /** What the Korean screen leaves on the seeded device after a sign-out, or after the account's deletion. */
+    function koreanKeeps(accountDeleted: boolean) {
+      seedDevice();
+      forgetAccountOnDevice({ accountDeleted });
+      const kept = stored();
+      seedDevice();
+      return kept;
+    }
+
+    it("takes them and today's card off on sign-out, and keeps exactly what the Korean screen keeps", async () => {
+      const expected = koreanKeeps(false);
+      expect(expected[CHAPTERS_KEY]).toContain("device-only");
+      expect(expected[CHAPTERS_KEY]).not.toContain(SERVER_ID);
+      expect(expected).not.toHaveProperty(DAILY_KEY);
+      expect(expected[MATCH_SEALS_KEY]).toContain("SEALED-PARTNER");
+      setAccountForTests(signedIn());
+      api({ "/api/auth/logout": () => Response.json({ ok: true }), "/api/me": () => Response.json(visitor(true)) });
+      view();
+      fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
+      await waitFor(() => expect(device.reloads).toBe(1));
+      expect(stored()).toEqual(expected);
+    });
+
+    it("takes them, today's card and the seals off when the deletion comes back (?account=deleted), as the Korean screen does", () => {
+      const expected = koreanKeeps(true);
+      expect(expected[CHAPTERS_KEY]).toContain("device-only");
+      expect(expected[CHAPTERS_KEY]).not.toContain(SERVER_ID);
+      expect(expected).not.toHaveProperty(DAILY_KEY);
+      expect(expected).not.toHaveProperty(MATCH_SEALS_KEY);
+      setAccountForTests(visitor(true));
+      view({ account: "deleted" });
+      expect(stored()).toEqual(expected);
+    });
+
+    it("leaves them while signing out fails", async () => {
+      seedDevice();
+      const before = stored();
+      setAccountForTests(signedIn());
+      api({ "/api/auth/logout": () => Response.json({ code: "UPSTREAM" }, { status: 500 }), "/api/me": () => Response.json(signedIn()) });
+      view();
+      fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
+      await waitFor(() => expect(said()).toBe("We couldn't sign you out. Please try again."));
+      expect(stored()).toEqual(before);
+    });
   });
 
   it("says so in English when signing out fails, and stays", async () => {

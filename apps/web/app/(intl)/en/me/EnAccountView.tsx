@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useT } from "@/components/i18n/LocaleProvider";
 import { Button } from "@/components/ui/Button";
 import { logout, refreshAccount, useAccount, type AccountUser } from "@/lib/account/client";
@@ -8,6 +8,8 @@ import { withQuery } from "@/lib/account/returnTo";
 import { hrefIn } from "@/lib/i18n/scope";
 import { postJson } from "@/lib/reading/api";
 import { reloadPage } from "@/lib/reloadPage";
+import { removeServerChapters } from "@/lib/storage/chaptersStore";
+import { clearDaily } from "@/lib/storage/daily";
 import { loginStatusKey } from "../login/loginStatus";
 import s from "./EnAccountView.module.css";
 
@@ -32,6 +34,16 @@ const DELETE_STATUS = {
  * deleted on the Korean page, which says all of that, and never a word about Kakao here.
  */
 const deletableHere = (user: AccountUser) => Boolean(user.google) && !user.review && user.unused.length === 0 && user.opening.length === 0 && user.gift?.status !== "unused";
+
+/**
+ * After a sign-out or the account's deletion, what the Korean screen's forgetAccountOnDevice (lib/storage/sync.ts, which
+ * reaches lib/premium) does to this device's records: today's card and the account's readings leave, the ones opened
+ * here without the account stay; a match reading's partner seal stays after a sign-out only.
+ */
+function forgetAccountReadings(accountDeleted: boolean) {
+  clearDaily();
+  removeServerChapters({ keepSeals: !accountDeleted });
+}
 
 type EnAccountViewProps = {
   status: EnAccountStatus;
@@ -59,12 +71,16 @@ export function EnAccountView({ status, navigate = (url) => window.location.assi
     return login ? tl(login) : "";
   });
 
-  // The whole page loads again, as on the Korean screen: no page the router cached while signed in stays. (The Korean
-  // screen also drops the account's readings kept on this device, lib/storage/sync.ts, which reaches lib/premium:
-  // English pages never keep them.)
+  useEffect(() => {
+    if (status.account === "deleted") forgetAccountReadings(true);
+  }, [status.account]);
+
+  // The account's readings leave this device, then the whole page loads again, as on the Korean screen: no page the
+  // router cached while signed in stays.
   const signOut = () =>
     void logout().then((ok) => {
       if (!ok) return setNotice(t("signOutFailed"));
+      forgetAccountReadings(false);
       reloadPage();
     });
 
