@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Gowun_Batang, Noto_Sans_KR } from "next/font/google";
 import { CharacterDefs } from "@/components/characters/defs";
 import { LocaleProvider } from "@/components/i18n/LocaleProvider";
+import { EnRouteTracker } from "@/components/layout/RouteTracker.en";
 import { VersionCheck } from "@/components/layout/VersionCheck";
 import { SITE } from "@/lib/config";
 import { publicLocales, routedLocales } from "@/lib/i18n/locales";
@@ -67,6 +68,7 @@ export default function EnRootLayout({ children }: LayoutProps<"/en">) {
         ) : (
           children
         )}
+        <EnRouteTracker />
         <VersionCheck />
       </body>
     </html>

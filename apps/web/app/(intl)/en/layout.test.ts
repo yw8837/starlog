@@ -13,6 +13,9 @@ vi.mock("next/font/google", () => ({
   Noto_Sans_KR: (options: unknown) => (fontCalls.push(["Noto_Sans_KR", options]), { variable: "body-font" }),
 }));
 
+// The route tracker as a marker in the markup: the real one renders nothing and does its work in effects (RouteTracker.en.test.tsx).
+vi.mock("@/components/layout/RouteTracker.en", () => ({ EnRouteTracker: () => "[route tracker]" }));
+
 afterEach(() => vi.unstubAllEnvs());
 
 /** The two build flags (lib/i18n/locales.ts), as a build would have them. */
@@ -77,6 +80,13 @@ describe("the English document", () => {
     vi.stubEnv("NEXT_PUBLIC_LOCALES", undefined);
     vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", undefined);
     expect(rendered()).toContain('<p data-locale="ko">스타로그</p>');
+  });
+
+  it("mounts its own route tracker once, like the Korean layout's RouteTracker, whether or not the build routes English", () => {
+    for (const [publicFlag, previewFlag] of [[undefined, "en"], [undefined, undefined]] as const) {
+      build(publicFlag, previewFlag);
+      expect(rendered().split("[route tracker]"), `${publicFlag} ${previewFlag}`).toHaveLength(2);
+    }
   });
 
   it("has the Korean pages' viewport", async () => {
