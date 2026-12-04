@@ -111,12 +111,18 @@ export const SUPPORTED_TIME_ZONE = "Asia/Seoul";
 export const KOREA_LONGITUDE_RANGE = { min: 124, max: 132 } as const;
 
 /** Korea plus the P6 zones abroad (abroadPlaces.ts). Korea keeps its checked table; the others read tzdata. */
-export const SUPPORTED_TIME_ZONES = ["Asia/Seoul", "Asia/Tokyo", "Asia/Taipei", "Asia/Hong_Kong"] as const;
+export const SUPPORTED_TIME_ZONES = ["Asia/Seoul", "Asia/Tokyo", "Asia/Taipei", "Asia/Hong_Kong", "Asia/Singapore", "Asia/Kuala_Lumpur", "Asia/Kuching"] as const;
 export const ZONE_LONGITUDE_RANGE: Readonly<Record<(typeof SUPPORTED_TIME_ZONES)[number], { min: number; max: number }>> = {
   "Asia/Seoul": KOREA_LONGITUDE_RANGE,
   "Asia/Tokyo": { min: 122, max: 146 },
   "Asia/Taipei": { min: 118, max: 123 },
   "Asia/Hong_Kong": { min: 113.8, max: 114.5 },
+  // OpenStreetMap relation/536780 (Singapore) spans 103.57–104.57°E
+  "Asia/Singapore": { min: 103.5, max: 104.6 },
+  // Peninsular Malaysia: Langkawi ~99.6°E .. Johor's east islands ~104.5°E, with margin
+  "Asia/Kuala_Lumpur": { min: 99.5, max: 104.6 },
+  // Sabah and Sarawak (tz gives both Asia/Kuching's history): Sarawak's west tip ~109.6°E .. Sabah's east ~119.3°E
+  "Asia/Kuching": { min: 109.5, max: 119.5 },
 };
 
 /**

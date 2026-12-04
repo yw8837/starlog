@@ -1,10 +1,11 @@
 import type { CoreLocale } from "../i18n";
 
-export const ABROAD_ZONES = ["Asia/Tokyo", "Asia/Taipei", "Asia/Hong_Kong"] as const;
+/** Asia/Kuching is Sabah's zone too: tz gives Sabah and Sarawak the same history. */
+export const ABROAD_ZONES = ["Asia/Tokyo", "Asia/Taipei", "Asia/Hong_Kong", "Asia/Singapore", "Asia/Kuala_Lumpur", "Asia/Kuching"] as const;
 
 export interface AbroadPlace {
   id: string;
-  country: "JP" | "TW" | "HK";
+  country: "JP" | "TW" | "HK" | "SG" | "MY";
   timeZone: (typeof ABROAD_ZONES)[number];
   /** degrees east, city centre */
   longitude: number;

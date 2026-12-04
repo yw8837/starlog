@@ -70,3 +70,59 @@ describe("charts for births abroad", () => {
     for (const place of ABROAD_PLACES) for (const name of Object.values(place.names)) expect(name.length, place.id).toBeGreaterThan(0);
   });
 });
+
+// Singapore and Malaysia (plan 4.2). Longitudes from OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0), read with
+// Nominatim on 2026-12-05: Singapore relation/17140517, Kuala Lumpur relation/2939672, Kuching node/4834272899.
+const singapore = { name: "Singapore", longitude: 103.852, timeZone: "Asia/Singapore" };
+const kualaLumpur = { name: "Kuala Lumpur", longitude: 101.694, timeZone: "Asia/Kuala_Lumpur" };
+const kuching = { name: "Kuching", longitude: 110.345, timeZone: "Asia/Kuching" };
+const errorOf = (fn: () => unknown) => {
+  try { fn(); } catch (e) { return { code: (e as SajuError).code, message: (e as SajuError).message }; }
+  return null;
+};
+
+describe("births in Singapore and Malaysia", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("reads a 1975 Singapore birth on UTC+7:30 and Singapore's longitude", () => {
+    vi.stubEnv("NEXT_PUBLIC_SAJU_ABROAD", "1");
+    // 12:00 at UTC+7:30 is 04:30 UTC; 103.852° × 4 min = 415.408 min = 6:55:24.48, so the clock is 11:25:24.48
+    // (shown 11:25, seconds truncated), 34.592 min behind the wall clock (-34.6 to a tenth).
+    const chart = computeChart(input(singapore, 12, 0, { year: 1975 }));
+    expect(chart.instantUTC).toBe("1975-06-15T04:30:00.000Z");
+    expect(chart.correctedLocalTime).toBe("11:25");
+    expect(chart.correctionMinutes).toBe(-34.6);
+  });
+
+  it("reads a 1990 Kuala Lumpur birth on UTC+8", () => {
+    vi.stubEnv("NEXT_PUBLIC_SAJU_ABROAD", "1");
+    // 12:00 at UTC+8 is 04:00 UTC; 101.694° × 4 min = 406.776 min = 6:46:46.56, so the clock is 10:46:46.56.
+    const chart = computeChart(input(kualaLumpur, 12, 0));
+    expect(chart.instantUTC).toBe("1990-06-15T04:00:00.000Z");
+    expect(chart.correctedLocalTime).toBe("10:46");
+  });
+
+  it("reads a Kuching birth in the 1938 +08:20 summer", () => {
+    vi.stubEnv("NEXT_PUBLIC_SAJU_ABROAD", "1");
+    // 15:00 at UTC+8:20 is 06:40 UTC; 110.345° × 4 min = 441.38 min = 7:21:22.8, so the clock is 14:01:22.8.
+    const chart = computeChart(input(kuching, 15, 0, { year: 1938, month: 10, day: 1 }));
+    expect(chart.instantUTC).toBe("1938-10-01T06:40:00.000Z");
+    expect(chart.correctedLocalTime).toBe("14:01");
+  });
+
+  it("refuses a longitude outside the zone (a Borneo longitude on Singapore's clock)", () => {
+    vi.stubEnv("NEXT_PUBLIC_SAJU_ABROAD", "1");
+    expect(errorOf(() => computeChart(input({ ...singapore, longitude: kuching.longitude }, 12, 0)))?.code).toBe("UNSUPPORTED_PLACE");
+  });
+
+  it("with the flag off refuses them exactly as an unsupported place", () => {
+    vi.stubEnv("NEXT_PUBLIC_SAJU_ABROAD", "");
+    const unsupported = errorOf(() => computeChart(input({ name: "NYC", longitude: -74, timeZone: "America/New_York" }, 12, 0)));
+    expect(unsupported?.code).toBe("UNSUPPORTED_PLACE");
+    for (const place of [singapore, kualaLumpur, kuching]) {
+      expect(errorOf(() => computeChart(input(place, 12, 0, { year: 1975 }))), place.name).toEqual(unsupported);
+    }
+  });
+});

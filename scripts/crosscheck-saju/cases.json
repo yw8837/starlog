@@ -1782,5 +1782,100 @@
    "longitude": 126.978
   },
   "note": ""
+ },
+ {
+  "id": "AB01",
+  "group": "abroad",
+  "calendar": "solar",
+  "year": 1975,
+  "month": 6,
+  "day": 15,
+  "time": {
+   "hour": 12,
+   "minute": 0
+  },
+  "gender": "female",
+  "place": {
+   "name": "싱가포르",
+   "longitude": 103.852,
+   "timeZone": "Asia/Singapore"
+  },
+  "note": "Singapore UTC+7:30 (1945-09-12..1981-12-31)"
+ },
+ {
+  "id": "AB02",
+  "group": "abroad",
+  "calendar": "solar",
+  "year": 1943,
+  "month": 3,
+  "day": 10,
+  "time": {
+   "hour": 8,
+   "minute": 30
+  },
+  "gender": "male",
+  "place": {
+   "name": "싱가포르",
+   "longitude": 103.852,
+   "timeZone": "Asia/Singapore"
+  },
+  "note": "Singapore UTC+9 (1942-02-16..1945-09-12)"
+ },
+ {
+  "id": "AB03",
+  "group": "abroad",
+  "calendar": "solar",
+  "year": 1995,
+  "month": 11,
+  "day": 21,
+  "time": {
+   "hour": 0,
+   "minute": 30
+  },
+  "gender": "male",
+  "place": {
+   "name": "싱가포르",
+   "longitude": 103.852,
+   "timeZone": "Asia/Singapore"
+  },
+  "note": "Singapore UTC+8; corrected clock 23:25 the day before"
+ },
+ {
+  "id": "AB04",
+  "group": "abroad",
+  "calendar": "solar",
+  "year": 1990,
+  "month": 6,
+  "day": 15,
+  "time": {
+   "hour": 12,
+   "minute": 0
+  },
+  "gender": "female",
+  "place": {
+   "name": "쿠알라룸푸르",
+   "longitude": 101.694,
+   "timeZone": "Asia/Kuala_Lumpur"
+  },
+  "note": "Kuala Lumpur UTC+8"
+ },
+ {
+  "id": "AB05",
+  "group": "abroad",
+  "calendar": "solar",
+  "year": 1938,
+  "month": 10,
+  "day": 1,
+  "time": {
+   "hour": 15,
+   "minute": 0
+  },
+  "gender": "male",
+  "place": {
+   "name": "쿠칭",
+   "longitude": 110.345,
+   "timeZone": "Asia/Kuching"
+  },
+  "note": "Kuching UTC+8:20 summer time (14 Sep..14 Dec, 1935-41)"
  }
 ]
