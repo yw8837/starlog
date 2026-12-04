@@ -15,10 +15,13 @@ const LINKS = [
 /** The Korean footer's business fields in its order (lib/config.ts FOOTER_FIELDS; Footer.en.test.tsx holds the two equal). */
 const BUSINESS = ["name", "ceo", "regNo", "mailOrderNo", "address", "email", "phone", "hosting"] as const satisfies ReadonlyArray<keyof (typeof SITE)["business"]>;
 
+/** Hangul syllables and jamo: a value holding any is marked lang="ko" (a number, an email or "Cloudflare, Inc." is not). */
+const HANGUL = /[가-힣ᄀ-ᇿ㄰-㆏]/;
+
 /**
  * The English pages' footer (plan 2026-12-02 Stage 1.3): the wordmark and the English tagline, the policies in the English
  * scope, the contact email, and the business block with its Korean values (the registration's own words, marked
- * lang="ko" and data-i18n-allow="ko") under English labels. The Korean Footer's markup and styles; a server component of
+ * data-i18n-allow="ko", and lang="ko" where a value holds Hangul) under English labels. The Korean Footer's markup and styles; a server component of
  * its own rather than a `locale` prop on Footer: Footer.tsx imports lib/guideMeta and the 프리미엄 풀이 island
  * (lib/premium), which no English page may reach (lib/i18n/enLinks.test.tsx). Under the tagline, a language row with
  * the 한국어 link to the same page in Korean (LangSwitch, plan 1.4). `path`: the page's path without /en (an EN_PATHS entry).
@@ -69,7 +72,7 @@ export function EnFooter({ path }: { path: string }) {
             {fields.map(([key, value]) => (
               <li key={key} className={styles.field}>
                 <span className={styles.fieldLabel}>{shell(`business.${key}`)}</span>{" "}
-                <span lang="ko" data-i18n-allow="ko">
+                <span lang={HANGUL.test(value) ? "ko" : undefined} data-i18n-allow="ko">
                   {value}
                 </span>
               </li>

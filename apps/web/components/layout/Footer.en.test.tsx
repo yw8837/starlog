@@ -73,11 +73,11 @@ describe("the English footer (plan 2026-12-02 Stage 1.3)", () => {
     expectScopedLinks(screen.getByRole("contentinfo"));
   });
 
-  it("keeps the business block's Korean values under English labels, marked Korean, as the Korean footer lists them", () => {
+  it("keeps the business block's Korean values under English labels, allowed as Korean, as the Korean footer lists them", () => {
     render(<EnFooter path="/" />);
     const block = screen.getByRole("list", { name: "Business information" });
     const rows = [...block.querySelectorAll("li")];
-    expect(rows.map((row) => row.querySelector('[lang="ko"][data-i18n-allow="ko"]')?.textContent)).toEqual(businessFields().map(([, value]) => value));
+    expect(rows.map((row) => row.querySelector('[data-i18n-allow="ko"]')?.textContent)).toEqual(businessFields().map(([, value]) => value));
     expect(rows.map((row) => row.firstElementChild?.textContent)).toEqual([
       "Business name",
       "Representative",
@@ -88,6 +88,22 @@ describe("the English footer (plan 2026-12-02 Stage 1.3)", () => {
       "Phone",
       "Hosting provider",
     ]);
+  });
+
+  it('marks lang="ko" only on a value that holds Hangul: the name, the representative, the mail-order no. and the address today', () => {
+    const langs = () => [...screen.getByRole("list", { name: "Business information" }).querySelectorAll("[data-i18n-allow]")].map((value) => value.getAttribute("lang"));
+    render(<EnFooter path="/" />);
+    expect(langs()).toEqual(["ko", "ko", null, "ko", "ko", null, null, null]);
+    cleanup();
+    // decided on the value, not by field: swap which fields hold Hangul
+    const today = { ...SITE.business };
+    Object.assign(SITE.business, { name: "Yeolmae Studio", hosting: "클라우드플레어" });
+    try {
+      render(<EnFooter path="/" />);
+      expect(langs()).toEqual([null, "ko", null, "ko", "ko", null, null, "ko"]);
+    } finally {
+      Object.assign(SITE.business, today);
+    }
   });
 
   it("has no Hangul outside the parts marked Korean, and only links in the English scope", () => {
