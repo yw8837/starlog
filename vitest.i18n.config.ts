@@ -20,6 +20,8 @@ export default defineConfig({
   test: {
     // Each package script names its one job file (a CLI filter), so no env prefix is needed on Windows.
     include: ["scripts/i18n/*.test.ts"],
+    // the Stage T kinds the default suite does not load (scripts/i18n/units/index.ts addSources)
+    setupFiles: ["scripts/i18n/units/stageT.ts"],
     environment: "node",
     env: { ...loadEnv("", fromRoot("./apps/web"), ""), ...process.env } as Record<string, string>,
     testTimeout: 3_600_000,

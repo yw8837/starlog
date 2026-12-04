@@ -2,11 +2,11 @@ import { isLocale, type Locale } from "@/lib/i18n/locales";
 import { birthCardText, birthCardUnits } from "./birthCard";
 import { corePresent, coreUnits } from "./core";
 import { decisionText, decisionUnits } from "./decision";
-import { gradeUnits } from "./grade";
 import { kbPresent, kbUnits } from "./kb";
-import { legalUnits } from "./legal";
 import { messagePresent, messageUnits } from "./messages";
 import { nowTypeUnits } from "./nowTypes";
+// Type-only, erased at run time: keeps tsc checking the heavy kinds (stageT.ts, grade.ts, legal.ts) without loading them.
+import type {} from "./stageT";
 
 /** One translatable piece with its Korean source. Phase B kinds only gate a locale once their feature ships there. */
 export type UnitKind = "messages" | "core" | "kb" | "info" | "legal" | "decision" | "guide" | "birthCard" | "nowTypes" | "grade";
@@ -41,7 +41,7 @@ const HANGUL = /[가-힣ᄀ-ᇿ㄰-㆏]/;
  * A Stage T kind (plan 2026-12-02 T1): English only, as phase 1 translates English only; present where its English file
  * has the unit's text without Hangul. `translation` is undefined for a kind whose English file the plan has not shaped yet.
  */
-function englishKind(units: () => Unit[], translation?: (unit: Unit) => Translation | undefined): Source {
+export function englishKind(units: () => Unit[], translation?: (unit: Unit) => Translation | undefined): Source {
   const textIn = (locale: Locale, unit: Unit) => (locale === "en" ? translation?.(unit) : undefined);
   return {
     units: (locale) => (locale === "en" ? units() : []),
@@ -62,9 +62,16 @@ const SOURCES: Partial<Record<UnitKind, Source>> = {
   decision: englishKind(decisionUnits, decisionText),
   birthCard: englishKind(birthCardUnits, birthCardText),
   nowTypes: englishKind(nowTypeUnits),
-  grade: englishKind(gradeUnits),
-  legal: englishKind(legalUnits),
 };
+
+/**
+ * The Stage T kinds whose sources are heavy (grade loads the TypeScript compiler; grade and legal render Korean pages) are
+ * added by stageT.ts, the i18n jobs' setup file (vitest.i18n.config.ts), so the default suite, which imports this file
+ * (apps/web/lib/i18n/units.test.ts), loads neither. They are added last, after nowTypes, as they were listed before.
+ */
+export function addSources(more: Partial<Record<UnitKind, Source>>): void {
+  Object.assign(SOURCES, more);
+}
 
 /** Every unit `locale` has to translate: status, the gate, the ledger and review count these and nothing else. */
 export const allUnits = (locale: Locale): Unit[] => Object.values(SOURCES).flatMap((source) => source!.units(locale));

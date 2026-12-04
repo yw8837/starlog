@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import PrivacyPage from "@/app/(ko)/privacy/page";
 import TermsPage from "@/app/(ko)/terms/page";
 import type { Unit } from "./index";
@@ -5,26 +6,38 @@ import { pageBlocks } from "./pageText";
 
 /**
  * The privacy policy and the terms (plan 2026-12-02 Stage T, 1.7), inventoried for counting and the review sheets only:
- * nothing here writes, changes or translates a policy. One unit per top-level block of the page's <article> as rendered
- * today (the header, each notice, each article), `legal:<privacy|terms>:<anchor>`. The pages show dated notices and
- * clauses by the clock and the build's flags (lib/legal.ts, SITE.features), so the units follow what a visitor reads on
- * the day the job runs. Phase A, as the October plan's Task 30 had it: an English policy is reviewed (and signed off,
- * plan open question 5) before `en` goes public.
+ * nothing here writes, changes or translates a policy. One unit per top-level block of the page's <article> (the header,
+ * each notice, each article), `legal:<privacy|terms>:<slug of the block's first line>`, so an id follows the block's own
+ * heading, not its place on the page. The pages show dated notices and clauses by the clock (lib/legal.ts), so they are
+ * rendered at RENDERED_AT and the set does not move between runs; the build's flags (SITE.features) still apply. Phase B:
+ * the body of the policies ships in English only if the owner approves, so `en` going public does not wait on it.
  *
  * English: no reading yet. The plan names content/i18n/en/legal/{privacy,terms}.json (1.7) but not their shape, which
  * that task and T2 settle; until then these units read as missing.
  */
+
+/** The instant the pages are rendered at for the inventory (the day it was fixed). Move it when the policies change. */
+const RENDERED_AT = Date.parse("2026-12-05T00:00:00+09:00");
 
 const DOCS = [
   ["privacy", PrivacyPage, "/privacy"],
   ["terms", TermsPage, "/terms"],
 ] as const;
 
+/** A block's first line, letters and digits kept, every other run one "-": "제1조 (목적)" → "제1조-목적". */
+const slug = (text: string) => text.split("\n")[0]!.replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
+
 let units: Unit[] | undefined;
 
 export function legalUnits(): Unit[] {
-  units ??= DOCS.flatMap(([doc, Page, screen]) =>
-    pageBlocks(Page, "article").map((block): Unit => ({ id: `legal:${doc}:${block.anchor}`, kind: "legal", ko: block.text, phase: "A", screen })),
-  );
+  if (units) return units;
+  vi.setSystemTime(RENDERED_AT);
+  try {
+    units = DOCS.flatMap(([doc, Page, screen]) =>
+      pageBlocks(Page, "article").map((block): Unit => ({ id: `legal:${doc}:${slug(block.text)}`, kind: "legal", ko: block.text, phase: "B", screen })),
+    );
+  } finally {
+    vi.useRealTimers();
+  }
   return units;
 }
