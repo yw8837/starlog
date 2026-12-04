@@ -1,5 +1,8 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync } from "node:fs";
+import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { NOT_FOUND_METADATA } from "../seo";
 import { assertEnglishRouted, unroutedEnglishMetadata } from "./enRouted";
 
 afterEach(() => vi.unstubAllEnvs());
@@ -39,26 +42,56 @@ describe("the English pages' own guard (the second one: next.config.ts rewrites 
   });
 });
 
-/** Every page.tsx under app/(intl)/en, as a path relative to it with "/" separators. */
+/** Every file under app/(intl)/en, as a path relative to it with "/" separators. */
 const EN_DIR = new URL("../../app/(intl)/en/", import.meta.url);
-const pages = readdirSync(EN_DIR, { recursive: true })
-  .map((path) => String(path).replaceAll("\\", "/"))
-  .filter((path) => path === "page.tsx" || path.endsWith("/page.tsx"));
+const files = readdirSync(EN_DIR, { recursive: true, withFileTypes: true })
+  .filter((entry) => entry.isFile())
+  .map((entry) => relative(fileURLToPath(EN_DIR), join(entry.parentPath, entry.name)).replaceAll("\\", "/"));
+const pages = files.filter((path) => /(?:^|\/)page\.(?:tsx|ts|jsx|js)$/.test(path));
 
-describe("every page under app/(intl)/en", () => {
+/** A page module as Next uses it. */
+interface PageModule {
+  default: (props: object) => unknown;
+  generateMetadata?: (props: object, parent: Promise<object>) => unknown;
+}
+/** What Next hands a page and its generateMetadata. */
+const PROPS = { params: Promise.resolve({}), searchParams: Promise.resolve({}) };
+const load = async (page: string) => (await import(/* @vite-ignore */ new URL(page, EN_DIR).href)) as PageModule;
+
+describe("every page under app/(intl)/en, in a build that does not route English", () => {
   it("is found on disk (the English home at least)", () => {
     expect(pages).toContain("page.tsx");
   });
 
-  it("calls assertEnglishRouted(), so a page added later cannot render English in a build that does not route it", () => {
-    for (const page of pages) expect(readFileSync(new URL(page, EN_DIR), "utf8"), page).toMatch(/\bassertEnglishRouted\(\)/);
+  it("is a 404 when Next renders it, so a page added later cannot render English there", async () => {
+    build(undefined, undefined);
+    for (const page of pages) {
+      const { default: Page } = await load(page);
+      // async, so a throw and a rejection both give the error's digest (what notFound() throws carries it)
+      const outcome = await (async () => Page(PROPS))().then(() => "rendered", (error: unknown) => (error as { digest?: unknown } | null)?.digest);
+      expect(outcome, page).toBe("NEXT_HTTP_ERROR_FALLBACK;404");
+    }
   });
 
-  it("has no static metadata, and its generateMetadata starts from unroutedEnglishMetadata(): a 404 keeps the 404's title", () => {
+  it("has no static metadata, and its generateMetadata, if it has one, gives the 404's title and noindex", async () => {
+    build(undefined, undefined);
     for (const page of pages) {
-      const source = readFileSync(new URL(page, EN_DIR), "utf8");
-      expect(source, page).not.toMatch(/export\s+const\s+metadata\b/);
-      if (/\bgenerateMetadata\b/.test(source)) expect(source, page).toMatch(/\bunroutedEnglishMetadata\(\)/);
+      const mod = await load(page);
+      expect(Object.keys(mod), page).not.toContain("metadata");
+      if (mod.generateMetadata) expect(await mod.generateMetadata(PROPS, Promise.resolve({})), page).toEqual(NOT_FOUND_METADATA);
     }
+  });
+});
+
+/** Next's special files by name (lib/i18n/enRouted.ts guards pages only): routing files, and metadata files, numbered icons and images too. */
+const SPECIAL = /^(?:page|layout|loading|not-found|error|global-error|route|template|default|forbidden|unauthorized|favicon|manifest|sitemap|robots|(?:apple-)?icon\d*|(?:opengraph|twitter)-image\d*)\./;
+
+describe("the files under app/(intl)/en", () => {
+  it("are no special file but page.*, layout.tsx and tests", () => {
+    const unguarded = files.filter((path) => {
+      const name = path.split("/").at(-1) ?? "";
+      return SPECIAL.test(name) && !/\.test\.[jt]sx?$/.test(name) && !/^(?:page\.(?:tsx|ts|jsx|js)|layout\.tsx)$/.test(name);
+    });
+    expect(unguarded, "such a file needs its own closed-build guard and a test before it is allowed here").toEqual([]);
   });
 });
