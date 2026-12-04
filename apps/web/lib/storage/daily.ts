@@ -1,7 +1,11 @@
+import { useMemo } from "react";
 import { kstDate } from "@/lib/kst";
 import type { DailyData } from "@/lib/reading/types";
 import { isDailyData } from "@/lib/reading/validate";
-import { createLocalStore } from "@/lib/sessionStore";
+import { dailyStore as store } from "./dailyStore";
+
+// The store itself and clearDaily live in dailyStore.ts (no lib/reading/validate there: the English account page uses them).
+export { DAILY_KEY, clearDaily } from "./dailyStore";
 
 /**
  * 오늘의 한 장 kept on this device for the KST day it was opened, so a revisit that day shows it
@@ -10,8 +14,6 @@ import { createLocalStore } from "@/lib/sessionStore";
  * server's marker of that account (lib/api/member.ts dailyViewer, never the user id), and TodayView
  * shows it only once the server says the same marker is logged in (code review 2026-11-04).
  */
-
-export const DAILY_KEY = "starlog.daily";
 
 export interface SavedDaily {
   day: string;
@@ -28,19 +30,15 @@ function parseSaved(value: unknown): SavedDaily | null {
   return { day: value.day, reading: value.reading, ...(typeof value.account === "string" ? { account: value.account } : {}) };
 }
 
-const store = createLocalStore<SavedDaily>(DAILY_KEY, parseSaved);
-
 export function saveDaily(reading: DailyData, now: number = Date.now(), account?: string) {
   store.save({ day: kstDate(now), reading, ...(account ? { account } : {}) });
 }
 
-export function clearDaily() {
-  store.clear();
-}
-
 /** Today's kept card with its account marker: undefined before hydration, null when none was opened today. */
 export function useDailySaved(now: number = Date.now()): SavedDaily | null | undefined {
-  const saved = store.useValue();
+  const raw = store.useValue();
+  // The store gives the same object until the stored text changes, so the checked card keeps its identity across renders.
+  const saved = useMemo(() => (raw ? parseSaved(raw) : raw), [raw]);
   if (saved === undefined) return undefined;
   return saved && saved.day === kstDate(now) ? saved : null;
 }

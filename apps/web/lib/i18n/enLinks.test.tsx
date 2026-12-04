@@ -145,6 +145,16 @@ describe("the files under app/(intl)", () => {
     expect(shell.map(rel)).toEqual(expect.arrayContaining(["components/layout/TabBar.en.tsx", "components/layout/Footer.en.tsx"]));
     expect(bannedReach(shell), "each line: the import chain, then what the last file imports or reads").toEqual([]);
   }, 60_000);
+
+  it("and the English account page's client view brings in no reading data: no lib/reading/validate, lib/sajuTopics, lib/sajuPrologue or @starlog/core (Korean strings and the card data; review round 2)", () => {
+    const readingData = {
+      modules: /(?:^|\/)lib\/(?:reading\/validate|sajuTopics|sajuPrologue)\.ts$/,
+      texts: [["@starlog/core", /^\s*(?:import|export)\s+(?!type\b)[^;]*?\bfrom\s*["']@starlog\/core["']/m]] as const,
+    };
+    expect(bannedReach([join(WEB, "app/(intl)/en/me/EnAccountView.tsx")], readingData), "each line: the import chain, then what the last file imports or reads").toEqual([]);
+    // The check itself: the Korean daily store's module reaches them.
+    expect(bannedReach([join(WEB, "lib/storage/daily.ts")], readingData)).not.toEqual([]);
+  }, 60_000);
 });
 
 /** bannedReach from `start` in a throwaway tree of `files` (path → text), its lines with paths relative to that tree. */
@@ -266,9 +276,12 @@ const rel = (file: string) => relative(WEB, file).split(sep).join("/");
 /**
  * Every file reached from `starts` through value imports that imports a banned module (by the file its import resolves
  * to, so "./guide" inside lib/ counts) or reads a banned name (won(), SITE.price), as "start -> … -> file: what". A banned
- * module is reported at its importer and not walked into.
+ * module is reported at its importer and not walked into. `modules` and `texts` replace the two lists for another ban.
  */
-function bannedReach(starts: readonly string[]): string[] {
+function bannedReach(
+  starts: readonly string[],
+  { modules = BANNED_MODULE, texts = BANNED_TEXT }: { modules?: RegExp; texts?: ReadonlyArray<readonly [string, RegExp]> } = {},
+): string[] {
   const parent = new Map<string, string | null>(starts.map((file) => [file, null]));
   const queue = [...starts];
   const found: string[] = [];
@@ -276,14 +289,14 @@ function bannedReach(starts: readonly string[]): string[] {
     const file = queue.shift() as string;
     const text = readFileSync(file, "utf8");
     const imports = valueImports(file, text);
-    const what = [...imports.filter((next) => BANNED_MODULE.test(rel(next))).map(rel), ...BANNED_TEXT.filter(([, ban]) => ban.test(text)).map(([name]) => name)];
+    const what = [...imports.filter((next) => modules.test(rel(next))).map(rel), ...texts.filter(([, ban]) => ban.test(text)).map(([name]) => name)];
     if (what.length > 0) {
       const chain: string[] = [];
       for (let at: string | null = file; at; at = parent.get(at) ?? null) chain.unshift(rel(at));
       found.push(`${chain.join(" -> ")}: ${[...new Set(what)].join(", ")}`);
     }
     for (const next of imports) {
-      if (parent.has(next) || BANNED_MODULE.test(rel(next))) continue;
+      if (parent.has(next) || modules.test(rel(next))) continue;
       parent.set(next, file);
       queue.push(next);
     }

@@ -10,7 +10,7 @@ import { hrefIn } from "@/lib/i18n/scope";
 import { postJson } from "@/lib/reading/api";
 import { reloadPage } from "@/lib/reloadPage";
 import { removeServerChapters } from "@/lib/storage/chaptersStore";
-import { clearDaily } from "@/lib/storage/daily";
+import { clearDaily } from "@/lib/storage/dailyStore";
 import { loginStatusKey } from "../login/loginStatus";
 import s from "./EnAccountView.module.css";
 
