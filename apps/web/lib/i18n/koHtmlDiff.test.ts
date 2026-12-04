@@ -48,6 +48,18 @@ describe("Korean HTML diff", () => {
     expect(normalizeHtml(html("오늘의 카드", "3h_0y9v26ewk_", "S24BhODWC5qwIFLZVumN-"), "S24BhODWC5qwIFLZVumN-")).not.toMatch(/<script|3h_0y9v26ewk_|S24BhODWC5qwIFLZVumN-|<!-- -->/);
   });
 
+  it("ignores where in <head> Next puts its next-size-adjust meta, and nothing else: another meta moving, or the tag in one build only, is a change", () => {
+    const head = (...tags: string[]) => `<html><head>${tags.join("")}</head><body><p>홈</p></body></html>`;
+    const sizeAdjust = '<meta name="next-size-adjust" content=""/>';
+    const robots = '<meta name="robots" content="noindex"/>';
+    const theme = '<meta name="theme-color" content="#0D0A26"/>';
+    const title = "<title>스타로그</title>";
+    // /_not-found of the gate run on 2026-12-04: right after the robots meta in one build, after the metadata in the other.
+    expect(normalizeHtml(head(robots, sizeAdjust, theme, title))).toBe(normalizeHtml(head(robots, theme, title, sizeAdjust)));
+    expect(normalizeHtml(head(robots, sizeAdjust, theme, title))).not.toBe(normalizeHtml(head(theme, robots, sizeAdjust, title)));
+    expect(normalizeHtml(head(robots, sizeAdjust, theme, title))).not.toBe(normalizeHtml(head(robots, theme, title)));
+  });
+
   it("reports a changed text node, a new page and a gone page; English pages never count", () => {
     const base = build("base-id", { "/": html("홈", "a1", "base-id"), "/now": html("지금의 한 장", "a2", "base-id"), "/faq": html("자주 묻는 질문", "a3", "base-id"), "/en": html("Home", "a4", "base-id") });
     const head = build("head-id", { "/": html("홈", "b1", "head-id"), "/now": html("지금 한 장", "b2", "head-id"), "/terms": html("약관", "b3", "head-id"), "/en": html("Start", "b4", "head-id") });

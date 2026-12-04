@@ -1,6 +1,7 @@
 // Korean HTML diff (plan 2026-12-02, Stage 0.2): every prerendered Korean page of two builds, compared after
 // removing what changes from build to build while the page stays the same: <script> elements, hashed
-// /_next/static/ URLs, the build id and React's <!-- --> text separators. Prints the routes that differ; exit 1 on any.
+// /_next/static/ URLs, the build id, React's <!-- --> text separators and the place of the next-size-adjust meta.
+// Prints the routes that differ; exit 1 on any.
 // usage: node scripts/i18n/ko-html-diff.mjs <baseDir> <headDir>
 //   each dir is a Next build folder (apps/web/.next) or a copy of its prerender-manifest.json, BUILD_ID and server/app/**/*.html
 import { existsSync, readFileSync } from "node:fs";
@@ -22,11 +23,20 @@ export function koRoutes(manifest) {
 /** Where a build keeps a prerendered page: server/app/index.html for /, server/app/<route>.html for the rest. */
 export const htmlFile = (dir, route) => join(dir, "server/app", `${route === "/" ? "/index" : route}.html`);
 
+/**
+ * Next's font meta. Where it lands in <head> changed between two builds of one commit (/_not-found, gate run 2026-12-04:
+ * right after the robots meta in one, after the metadata in the other), so it is moved to the end, once per occurrence:
+ * its place no longer counts, whether it is there and how often still does.
+ */
+const SIZE_ADJUST = '<meta name="next-size-adjust" content=""/>';
+
 export function normalizeHtml(html, buildId = "") {
-  const out = html
+  let out = html
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
     .replace(/\/_next\/static\/[^"'\s)]+/g, "/_next/static/~")
     .replaceAll("<!-- -->", "");
+  const sizeAdjusts = out.split(SIZE_ADJUST).length - 1;
+  out = out.replaceAll(SIZE_ADJUST, "") + SIZE_ADJUST.repeat(sizeAdjusts);
   return buildId ? out.replaceAll(buildId, "~build~") : out;
 }
 
