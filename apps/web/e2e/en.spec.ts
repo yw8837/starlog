@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { splitLocale, switchPath } from "../lib/i18n/paths";
+import { enLinkAllowed } from "../lib/i18n/enLinkRule";
+import { switchPath } from "../lib/i18n/paths";
 import { EN_PATHS, KO_POLICY_EXITS, inScope } from "../lib/i18n/scope";
 
 /**
@@ -58,16 +59,7 @@ async function koreanOutsideAllowed(page: Page): Promise<string[]> {
   });
 }
 
-/** Whether a link on an English page may be there: the rule of lib/testing/enLinks.ts unscopedLinks, on the attributes. */
-function allowedLink({ href, hreflang, lang, exit }: { href: string; hreflang: string | null; lang: string | null; exit: boolean }): boolean {
-  if (href.startsWith("mailto:")) return true;
-  if (!href.startsWith("/") || href.startsWith("//")) return false;
-  const { locale, path } = splitLocale(href.split(/[?#]/)[0] ?? "");
-  const wayOut = (hreflang === "ko" && lang === "ko") || exit;
-  if (inScope("en", path) && (locale === "en" || (locale === "ko" && wayOut))) return true;
-  return locale === "ko" && href === path && KO_POLICY_EXITS.includes(path) && hreflang === "ko" && exit;
-}
-
+/** Each link's attributes for lib/i18n/enLinkRule.ts enLinkAllowed, the rule lib/testing/enLinks.ts applies in the unit tests. */
 async function linksOf(page: Page) {
   return page.locator("a[href]").evaluateAll((links) =>
     links.map((link) => ({ href: link.getAttribute("href") ?? "", hreflang: link.getAttribute("hreflang"), lang: link.getAttribute("lang"), exit: link.hasAttribute("data-locale-exit") })),
@@ -94,7 +86,7 @@ for (const path of PAGES) {
     await page.goto(path);
     await page.waitForLoadState("networkidle");
     const links = await linksOf(page);
-    expect(links.filter((link) => !allowedLink(link)).map((link) => link.href)).toEqual([]);
+    expect(links.filter((link) => !enLinkAllowed(link)).map((link) => link.href)).toEqual([]);
     for (const href of new Set(links.map((link) => link.href).filter((href) => href.startsWith("/") && !href.startsWith("//")))) {
       expect((await request.get(href)).status(), href).toBe(200);
     }
