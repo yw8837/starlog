@@ -30,4 +30,13 @@ export const ABROAD_PLACES: readonly AbroadPlace[] = Object.freeze([
   p("tw-tainan", "TW", "Asia/Taipei", 120.227, "타이난", "Tainan", "台南", "臺南"),
   p("tw-kaohsiung", "TW", "Asia/Taipei", 120.302, "가오슝", "Kaohsiung", "高雄", "高雄"),
   p("hk-hong-kong", "HK", "Asia/Hong_Kong", 114.169, "홍콩", "Hong Kong", "香港", "香港"),
+  // Singapore and Malaysia (plan 2026-12-02 4.2). Longitudes from OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0),
+  // read with Nominatim on 2026-12-05; the object is named on each line. Names in ja and zh-hant are drafts.
+  p("sg-singapore", "SG", "Asia/Singapore", 103.852, "싱가포르", "Singapore", "シンガポール", "新加坡"), // relation/17140517
+  p("my-kuala-lumpur", "MY", "Asia/Kuala_Lumpur", 101.694, "쿠알라룸푸르", "Kuala Lumpur", "クアラルンプール", "吉隆坡"), // relation/2939672
+  p("my-george-town", "MY", "Asia/Kuala_Lumpur", 100.329, "조지타운", "George Town", "ジョージタウン", "喬治市"), // relation/11203697
+  p("my-johor-bahru", "MY", "Asia/Kuala_Lumpur", 103.765, "조호르바루", "Johor Bahru", "ジョホールバル", "新山"), // node/254237831
+  p("my-ipoh", "MY", "Asia/Kuala_Lumpur", 101.09, "이포", "Ipoh", "イポー", "怡保"), // relation/18225051
+  p("my-kota-kinabalu", "MY", "Asia/Kuching", 116.073, "코타키나발루", "Kota Kinabalu", "コタキナバル", "亞庇"), // node/303545829
+  p("my-kuching", "MY", "Asia/Kuching", 110.345, "쿠칭", "Kuching", "クチン", "古晉"), // node/4834272899
 ]);

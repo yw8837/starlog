@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ABROAD_PLACES, SajuError, computeChart, zoneOffsetMsAt, zoneWallClockInstants, type SajuInput } from "../src/index";
+import { ABROAD_PLACES, SajuError, ZONE_LONGITUDE_RANGE, computeChart, zoneOffsetMsAt, zoneWallClockInstants, type SajuInput } from "../src/index";
 
 const H = 3_600_000;
 const wall = (y: number, m: number, d: number, h: number, min = 0) => Date.UTC(y, m - 1, d, h, min);
@@ -65,9 +65,15 @@ describe("charts for births abroad", () => {
     expect(code(() => computeChart(input({ name: "x", longitude: 100, timeZone: "Asia/Tokyo" }, 12, 0)))).toBe("UNSUPPORTED_PLACE");
   });
 
-  it("lists 13 places with names in all four languages", () => {
-    expect(ABROAD_PLACES).toHaveLength(13);
+  // 13 until plan 2026-12-02 4.2 added Singapore and six Malaysian cities (the plan's own change to this count).
+  it("lists 20 places with names in all four languages, each inside its zone's longitude range", () => {
+    expect(ABROAD_PLACES).toHaveLength(20);
     for (const place of ABROAD_PLACES) for (const name of Object.values(place.names)) expect(name.length, place.id).toBeGreaterThan(0);
+    for (const place of ABROAD_PLACES) {
+      const range = ZONE_LONGITUDE_RANGE[place.timeZone];
+      expect(place.longitude, place.id).toBeGreaterThanOrEqual(range.min);
+      expect(place.longitude, place.id).toBeLessThanOrEqual(range.max);
+    }
   });
 });
 
