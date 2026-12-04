@@ -42,19 +42,21 @@ WANT="\"build\":\"$NEXT_PUBLIC_BUILD_ID\""
 for i in $(seq 1 90); do v=$(curl -s --max-time 5 http://localhost:${PREVIEW_PORT:-8787}/api/version); echo "$v" | grep -qF "$WANT" && break; sleep 2; done
 echo "$v" | grep -qF "$WANT" || { step "STOP: :${PREVIEW_PORT:-8787} is not this build (want $NEXT_PUBLIC_BUILD_ID, /api/version answered: $(echo "$v" | head -c 200 | tr -d '\r\n')). If another app holds the port, free it and run the gate again."; kill $PREV 2>/dev/null; taskkill //F //T //PID $PREV > /dev/null 2>&1; exit 7; }
 step "preview build=$NEXT_PUBLIC_BUILD_ID"
-# English on this build (plan 2026-12-02). Closed (no LOCALES_PREVIEW): /en, /en/x and /EN are the Korean 404 (lang="ko", noindex, no
-# English home copy), and /en as an RSC request is a 404. LOCALES_PREVIEW=en: /en is English and noindex, /fr still the Korean 404.
+# English on this build (plan 2026-12-02). Closed (no LOCALES_PREVIEW): /en, /en/x, /EN and the percent-encoded /%65n and /e%6E/x are
+# the Korean 404 (lang="ko", noindex, no English home copy), and /en as an RSC request is a 404. LOCALES_PREVIEW naming en (the app reads
+# it as a comma list in any letter case, so en,ja and EN too): /en is English and noindex, /fr still the Korean 404 and noindex.
 # probe <path> <status> [+regex|-regex]...: the body must (+) or must not (-) match each; any miss is exit=1, so the run fails.
-B="http://localhost:${PREVIEW_PORT:-8787}"; KO='+<html[^>]*[[:space:]]lang="ko"'; NOINDEX='+<meta name="robots" content="noindex'
-probe() { local path="$1" want="$2" f="$LOG/probe$(printf %s "$1" | tr -c 'A-Za-z0-9' _).html" code miss="" p; shift 2; rm -f "$f"
+# Each body file has a running number: /en and /EN would be one file on NTFS, which ignores letter case.
+B="http://localhost:${PREVIEW_PORT:-8787}"; KO='+<html[^>]*[[:space:]]lang="ko"'; NOINDEX='+<meta name="robots" content="noindex'; PROBES=0
+probe() { local path="$1" want="$2" f="$LOG/probe$((PROBES += 1))$(printf %s "$1" | tr -c 'A-Za-z0-9' _).html" code miss="" p; shift 2; rm -f "$f"
   code=$(curl -s -o "$f" -w '%{http_code}' --max-time 20 "$B$path"); [ "$code" = "$want" ] || miss="$miss status $code"
   for p in "$@"; do case "$p" in +*) grep -qE -- "${p#+}" "$f" 2>/dev/null || miss="$miss lacks ${p#+}";; -*) grep -qE -- "${p#-}" "$f" 2>/dev/null && miss="$miss has ${p#-}";; esac; done
   step "english $path exit=$([ -z "$miss" ] && echo 0 || echo 1) (want $want $*)${miss:+ ->$miss}"; }
 if [ -z "${LOCALES_PREVIEW:-}" ]; then
-  for path in /en /en/x /EN; do probe "$path" 404 "$KO" "$NOINDEX" '-told in tarot cards'; done   # the tagline of lib/i18n/messages/en/common.json
+  for path in /en /en/x /EN /%65n /e%6E/x; do probe "$path" 404 "$KO" "$NOINDEX" '-told in tarot cards'; done   # the tagline of lib/i18n/messages/en/common.json
   code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -H 'RSC: 1' "$B/en?_rsc=1"); step "english /en?_rsc=1 (RSC: 1) exit=$([ "$code" = 404 ] && echo 0 || echo 1) (want 404, got $code)"
-elif [ "$LOCALES_PREVIEW" = en ]; then
-  probe /en 200 '+<html[^>]*[[:space:]]lang="en"' "$NOINDEX"; probe /fr 404 "$KO"
+elif case ",$(printf %s "$LOCALES_PREVIEW" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')," in *,en,*) true;; *) false;; esac; then
+  probe /en 200 '+<html[^>]*[[:space:]]lang="en"' "$NOINDEX"; probe /fr 404 "$KO" "$NOINDEX"
 else step "english: LOCALES_PREVIEW=$LOCALES_PREVIEW has no checks here"; fi
 # On record only, never a failed step: what a URL no route matches answers with (a reviewer suspects its cache header changed).
 step "info /nonexistent: $(curl -s -o /dev/null -D - --max-time 20 "$B/nonexistent" | tr -d '\r' | grep -iE '^(HTTP/|cache-control:|x-nextjs-cache:)' | tr '\n' ' ')"
