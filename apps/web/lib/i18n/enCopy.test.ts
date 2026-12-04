@@ -80,4 +80,11 @@ describe("English copy", () => {
     expect(copy.length).toBeGreaterThan(0);
     expect(copy.flatMap(([where, text]) => problems(where, text))).toEqual([]);
   });
+
+  it("names saju as the owner decided (2026-12-02), \"Four Pillars (Saju)\", in the translators' glossary as in the English tab", () => {
+    const glossary = JSON.parse(readFileSync(join(WEB, "../../content/i18n/glossary.json"), "utf8")) as { terms: Record<string, Record<string, string>> };
+    const shell = JSON.parse(readFileSync(join(WEB, "lib/i18n/messages/en/shell.json"), "utf8")) as { tabs: { saju: string } };
+    expect(glossary.terms.saju?.en).toBe("Four Pillars (Saju)");
+    expect(shell.tabs.saju).toBe(glossary.terms.saju?.en);
+  });
 });

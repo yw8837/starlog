@@ -8,7 +8,7 @@
     "catName": { "ko": "타로로", "en": "Taroro", "ja": "Taroro", "zh-hant": "Taroro" },
     "rabbitName": { "ko": "사주주", "en": "Sajuju", "ja": "Sajuju", "zh-hant": "Sajuju" },
     "tarot": { "ko": "타로", "en": "tarot", "ja": "タロット", "zh-hant": "塔羅" },
-    "saju": { "ko": "사주", "en": "Saju (Four Pillars)", "ja": "四柱推命", "zh-hant": "八字" },
+    "saju": { "ko": "사주", "en": "Four Pillars (Saju)", "ja": "四柱推命", "zh-hant": "八字" },
     "nowCard": { "ko": "지금의 한 장", "en": "One Card for Now", "ja": "いまの一枚", "zh-hant": "此刻一牌" },
     "todayCard": { "ko": "오늘의 한 장", "en": "Today's Card", "ja": "今日の一枚", "zh-hant": "今日一牌" },
     "bonds": { "ko": "별자리 인연", "en": "Constellation Bonds", "ja": "星座の縁", "zh-hant": "星座緣分" },
