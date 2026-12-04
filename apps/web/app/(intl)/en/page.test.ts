@@ -3,6 +3,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import EnRootLayout from "./layout";
 import EnHome, { generateMetadata } from "./page";
 
+// The layout loads its fonts through the Next compiler, which is not running here.
+vi.mock("next/font/google", () => ({ Gowun_Batang: () => ({ variable: "" }), Noto_Sans_KR: () => ({ variable: "" }) }));
+
 afterEach(() => vi.unstubAllEnvs());
 
 /** What notFound() throws (next/navigation): Next answers it with a 404. */

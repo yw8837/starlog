@@ -1,6 +1,17 @@
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { generateMetadata } from "./layout";
+import { useLocale, useT } from "@/components/i18n/LocaleProvider";
+import koCommon from "@/lib/i18n/messages/ko/common.json";
+import EnRootLayout, { generateMetadata, viewport } from "./layout";
+
+// The fonts load through the Next compiler, which is not running here. The calls are kept as the modules make them (on import).
+const fontCalls = vi.hoisted(() => [] as Array<[string, unknown]>);
+vi.mock("next/font/google", () => ({
+  Gowun_Batang: (options: unknown) => (fontCalls.push(["Gowun_Batang", options]), { variable: "display-font" }),
+  Noto_Sans_KR: (options: unknown) => (fontCalls.push(["Noto_Sans_KR", options]), { variable: "body-font" }),
+}));
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -13,6 +24,56 @@ function build(publicFlag: string | undefined, previewFlag: string | undefined) 
 describe("the English root layout", () => {
   it("is a static segment and the only one under app/(intl): any other /<word> matches no route and stays the Korean 404 of app/global-not-found.tsx", () => {
     expect(readdirSync(new URL("..", import.meta.url))).toEqual(["en"]);
+  });
+});
+
+/** A client component of an English page: the layout's locale and a common message (Korean JSON as the fallback, as Korean pages give). */
+function Probe() {
+  const name = useT("common", koCommon)("site.name");
+  return createElement("p", { "data-locale": useLocale() }, name);
+}
+const rendered = () => renderToStaticMarkup(EnRootLayout({ params: Promise.resolve({}), children: createElement(Probe) }));
+
+describe("the English document", () => {
+  it("is <html lang=\"en\"> with the Latin subsets of the Korean pages' two fonts on the same CSS variables", () => {
+    vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", "en");
+    expect(rendered()).toMatch(/^<html lang="en" class="display-font body-font">/);
+    // the English layout's own calls, made when this file imported it (the Korean layout's come later, in the viewport case)
+    expect(fontCalls.slice(0, 2)).toEqual([
+      ["Gowun_Batang", { weight: ["400", "700"], subsets: ["latin"], variable: "--font-display", display: "swap" }],
+      ["Noto_Sans_KR", { weight: ["400", "500", "700"], subsets: ["latin"], variable: "--font-body", display: "swap" }],
+    ]);
+  });
+
+  it("holds the characters' SVG defs (the cat and the rabbit need them) and no script", () => {
+    vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", "en");
+    const html = rendered();
+    expect(html).toContain('id="sl-cat-fur"');
+    expect(html).not.toContain("<script");
+  });
+
+  it("hands its client components the English common messages in a build that routes English", () => {
+    for (const [publicFlag, previewFlag] of [[undefined, "en"], ["en", undefined]] as const) {
+      vi.stubEnv("NEXT_PUBLIC_LOCALES", publicFlag);
+      vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", previewFlag);
+      expect(rendered(), `${publicFlag} ${previewFlag}`).toContain('<p data-locale="en">Starlog</p>');
+    }
+  });
+
+  it("hands them no English in a build that does not route it, should the /en rewrite ever be bypassed: they stay Korean", () => {
+    vi.stubEnv("NEXT_PUBLIC_LOCALES", undefined);
+    vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", undefined);
+    expect(rendered()).toContain('<p data-locale="ko">스타로그</p>');
+  });
+
+  it("has the Korean pages' viewport", async () => {
+    const { viewport: koViewport } = await import("../../(ko)/layout");
+    expect(viewport).toEqual(koViewport);
+  });
+
+  it("loads no app-mode script, analytics, consent banner or Meta pixel in the preview (plan Stage 7.4)", () => {
+    const source = readFileSync(new URL("./layout.tsx", import.meta.url), "utf8");
+    expect(source).not.toMatch(/APP_MODE_SCRIPT|lib\/app\/mode|AppMode|GoogleAnalytics|MetaPixel|ConsentBanner|components\/seo\//);
   });
 });
 

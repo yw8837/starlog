@@ -1,6 +1,11 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Gowun_Batang, Noto_Sans_KR } from "next/font/google";
+import { CharacterDefs } from "@/components/characters/defs";
+import { LocaleProvider } from "@/components/i18n/LocaleProvider";
+import { VersionCheck } from "@/components/layout/VersionCheck";
 import { SITE } from "@/lib/config";
-import { publicLocales } from "@/lib/i18n/locales";
+import { publicLocales, routedLocales } from "@/lib/i18n/locales";
+import { pickMessages } from "@/lib/i18n/translate";
 import { NOINDEX, OG_IMAGE } from "@/lib/seo";
 import "../../globals.css";
 
@@ -25,10 +30,36 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+/** The Korean pages' two fonts on the same CSS variables, their Latin subset preloaded (English text is all Latin). */
+const display = Gowun_Batang({ weight: ["400", "700"], subsets: ["latin"], variable: "--font-display", display: "swap" });
+const body = Noto_Sans_KR({ weight: ["400", "500", "700"], subsets: ["latin"], variable: "--font-body", display: "swap" });
+
+/** The Korean pages' viewport (app/(ko)/layout.tsx), not imported: that module brings the Korean fonts and analytics. */
+export const viewport: Viewport = {
+  themeColor: "#0D0A26",
+  colorScheme: "dark",
+  viewportFit: "cover",
+};
+
+/**
+ * No app-mode script, analytics, consent banner or Meta pixel in the preview (plan 2026-12-02 Stage 7.4). The client
+ * components get the English common messages only in a build that routes English: should the rewrite ever be bypassed
+ * where it does not, they read nothing English and stay Korean, and no English catalog goes out with the page.
+ */
 export default function EnRootLayout({ children }: LayoutProps<"/en">) {
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang="en" className={`${display.variable} ${body.variable}`}>
+      <body>
+        <CharacterDefs />
+        {routedLocales().includes("en") ? (
+          <LocaleProvider locale="en" messages={pickMessages("en", ["common"])}>
+            {children}
+          </LocaleProvider>
+        ) : (
+          children
+        )}
+        <VersionCheck />
+      </body>
     </html>
   );
 }
