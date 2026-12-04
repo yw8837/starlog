@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { NOT_FOUND_METADATA } from "@/lib/seo";
+import { NOT_FOUND_METADATA } from "@/lib/seoMeta";
 import { routedLocales } from "./locales";
 
 /**

@@ -6,7 +6,7 @@ import { VersionCheck } from "@/components/layout/VersionCheck";
 import { SITE } from "@/lib/config";
 import { publicLocales, routedLocales } from "@/lib/i18n/locales";
 import { pickMessages } from "@/lib/i18n/translate";
-import { NOINDEX, OG_IMAGE } from "@/lib/seo";
+import { NOINDEX, OG_IMAGE } from "@/lib/seoMeta";
 import "../../globals.css";
 
 /**

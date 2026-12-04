@@ -6,21 +6,12 @@ import { GUIDE_EDITOR } from "./guideReview";
 import { FEED_URL, GUIDE_HOST_PAGES, absoluteUrl, isGuidePath, type SiteHost } from "./hosts";
 import { INFO_PAGES } from "./infoPages";
 import { KEYWORD_PATH } from "./keyword2027";
-import { OG_ALT } from "./og";
 import { PREMIUM_IDS, premiumPath } from "./premium/products";
+import { OG_IMAGE } from "./seoMeta";
 import { WORRIES_PATH, visibleWorries, worryPath } from "./worries";
 
-/**
- * Every not-found state has this title and stays out of search: app/(ko)/not-found.tsx, app/global-not-found.tsx, and each page
- * that calls notFound() returns it from its metadata too (otherwise the page's own title shows).
- */
-export const NOT_FOUND_METADATA: Metadata = { title: "페이지를 찾을 수 없어요", robots: { index: false, follow: false } };
-
-/**
- * Personal readings, stories, invites, the account page, in-progress flow screens (카드 뽑기, 풀이
- * 결과, 상황 고르기, 명식) and dev screens: never in search results (spec §10).
- */
-export const NOINDEX: NonNullable<Metadata["robots"]> = { index: false, follow: false };
+/** NOT_FOUND_METADATA, NOINDEX and OG_IMAGE live in lib/seoMeta.ts, which the English pages import without the rest of this file. */
+export { NOINDEX, NOT_FOUND_METADATA, OG_IMAGE } from "./seoMeta";
 
 /**
  * Templated result pages that exist to be shared (a 일주's keyword, a birth card): one page per answer, the same
@@ -31,9 +22,6 @@ export const NOINDEX_FOLLOW: NonNullable<Metadata["robots"]> = { index: false, f
 
 /** og:site_name, as Kakao and the other link previews show it. */
 export const OG_SITE_NAME = `${SITE.name} · ${SITE.nameKo}`;
-
-/** The shared Open Graph image (app/opengraph-image.tsx). A page's openGraph replaces the layout's, so each page repeats it. */
-export const OG_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, alt: OG_ALT } as const;
 
 /** <link rel="alternate" type="application/rss+xml">: the guide articles' feed (app/rss.xml/route.ts), on the root domain with the articles. */
 export const FEED_ALTERNATES = { "application/rss+xml": [{ url: FEED_URL, title: `${SITE.nameKo} 가이드` }] };

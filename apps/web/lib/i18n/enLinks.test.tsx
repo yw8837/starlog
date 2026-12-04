@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { describe, expect, it } from "vitest";
 import { expectScopedLinks, unscopedLinks } from "@/lib/testing/enLinks";
 
@@ -46,9 +46,13 @@ describe("expectScopedLinks, the link check every English page test calls", () =
   });
 });
 
-/** What no file under app/(intl) may import or read: prices, payments, Kakao and the guide (plan 2026-12-02 Global constraints). */
+/**
+ * What no file under app/(intl) may import or read, itself or through its imports: prices, payments, premium, Kakao and the
+ * guide (plan 2026-12-02 Global constraints; premium since the Korean footer's 프리미엄 풀이 island reached the English error
+ * screen's chunk that way).
+ */
 const SPECIFIER = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)["']([^"']+)["']/g;
-const BANNED_MODULE = /(?:^|\/)lib\/(?:pay(?:\/|$)|kakaoShare(?:\.[jt]sx?)?$|guide)/;
+const BANNED_MODULE = /(?:^|\/)lib\/(?:pay(?:\/|$)|premium(?:\/|$)|kakaoShare(?:\.[jt]sx?)?$|guide)/;
 const BANNED_TEXT: ReadonlyArray<readonly [string, RegExp]> = [
   ["won", /\bimport\s*(?:type\s+)?\{[^}]*\bwon\b[^}]*\}|\bwon\s*\(/],
   ["SITE.price", /\bSITE\.price\b/],
@@ -81,6 +85,7 @@ describe("the files under app/(intl)", () => {
       'import { shareKakao } from "../../lib/kakaoShare";',
       'const guide = await import("@/lib/guide");',
       'export { guideIndexPath } from "@/lib/guideMeta";',
+      'import { usePremiumStatus } from "@/lib/premium/status";',
     ];
     for (const line of banned) expect(violations(line), line).not.toEqual([]);
     const fine = [
@@ -99,4 +104,65 @@ describe("the files under app/(intl)", () => {
     const found = files.flatMap((file) => violations(readFileSync(file, "utf8")).map((what) => `${relative(WEB, file)}: ${what}`));
     expect(found).toEqual([]);
   });
+
+  it("reach none of them through their imports either (a module they import, and what it imports, all the way down)", () => {
+    const found = bannedReach(sources(join(WEB, "app/(intl)")));
+    expect(found, "each line: the import chain from app/(intl), then what the last file imports or reads").toEqual([]);
+    // Walking the source tree on this disk can take several seconds when other test files read it too.
+  }, 60_000);
 });
+
+/** Value imports and re-exports (`import type` and all-`type` lists are erased at build time), as lib/guide.client.test.ts reads them. */
+const IMPORT = /(?:^|\n)\s*(?:import|export)\s+(type\s+)?([^;]*?)\s*from\s*["']([^"']+)["']|import\(\s*["']([^"']+)["']\s*\)/g;
+
+/** Our own .ts/.tsx file behind a specifier ("@/…" or relative), or null (a package, CSS, JSON). */
+function resolveImport(from: string, spec: string): string | null {
+  const base = spec.startsWith("@/") ? join(WEB, spec.slice(2)) : spec.startsWith(".") ? resolve(dirname(from), spec) : null;
+  if (!base) return null;
+  for (const ext of ["", ".ts", ".tsx", "/index.ts", "/index.tsx"]) {
+    const path = base + ext;
+    if (existsSync(path) && statSync(path).isFile() && /\.tsx?$/.test(path)) return path;
+  }
+  return null;
+}
+
+function valueImports(file: string, text: string): string[] {
+  return [...text.matchAll(IMPORT)].flatMap((m) => {
+    if (m[1]) return [];
+    const names = /^\{([^}]*)\}$/.exec((m[2] ?? "").trim())?.[1]?.split(",").map((n) => n.trim()).filter(Boolean);
+    if (names?.length && names.every((n) => n.startsWith("type "))) return [];
+    const path = resolveImport(file, (m[3] ?? m[4]) as string);
+    return path ? [path] : [];
+  });
+}
+
+/** A file as "lib/guide.ts", relative to apps/web with "/" separators. */
+const rel = (file: string) => relative(WEB, file).split(sep).join("/");
+
+/**
+ * Every file reached from `starts` through value imports that imports a banned module (by the file its import resolves
+ * to, so "./guide" inside lib/ counts) or reads a banned name (won(), SITE.price), as "start -> … -> file: what". A banned
+ * module is reported at its importer and not walked into.
+ */
+function bannedReach(starts: readonly string[]): string[] {
+  const parent = new Map<string, string | null>(starts.map((file) => [file, null]));
+  const queue = [...starts];
+  const found: string[] = [];
+  while (queue.length > 0) {
+    const file = queue.shift() as string;
+    const text = readFileSync(file, "utf8");
+    const imports = valueImports(file, text);
+    const what = [...imports.filter((next) => BANNED_MODULE.test(rel(next))).map(rel), ...BANNED_TEXT.filter(([, ban]) => ban.test(text)).map(([name]) => name)];
+    if (what.length > 0) {
+      const chain: string[] = [];
+      for (let at: string | null = file; at; at = parent.get(at) ?? null) chain.unshift(rel(at));
+      found.push(`${chain.join(" -> ")}: ${[...new Set(what)].join(", ")}`);
+    }
+    for (const next of imports) {
+      if (parent.has(next) || BANNED_MODULE.test(rel(next))) continue;
+      parent.set(next, file);
+      queue.push(next);
+    }
+  }
+  return found;
+}
