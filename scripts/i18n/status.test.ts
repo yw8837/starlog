@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { LOCALES, type Locale } from "@/lib/i18n/locales";
 import { emptyLedger, summarize, unitStatus } from "./ledger.mjs";
-import { allUnits, presentIn, type Unit } from "./units";
+import { allUnits, gateLocale, presentIn, type Unit } from "./units";
 
 const ledgerFile = (locale: Locale) => new URL(`../../content/i18n/review/${locale}.json`, import.meta.url);
 const readLedger = (locale: Locale) => (existsSync(ledgerFile(locale)) ? JSON.parse(readFileSync(ledgerFile(locale), "utf8")) : emptyLedger(locale));
@@ -20,9 +20,8 @@ test("translation status", () => {
       console.log(locale.padEnd(8), kind.padEnd(9), JSON.stringify(summarize(ledger, units.filter((u) => u.kind === kind), present)));
     }
   }
-  const gate = process.env.I18N_GATE?.trim();
-  if (!gate) return;
-  const locale = gate as Locale;
+  const locale = gateLocale(process.env.I18N_GATE);
+  if (!locale) return;
   const phaseB = new Set((process.env.I18N_GATE_B ?? "").split(",").map((s) => s.trim()).filter(Boolean));
   const ledger = readLedger(locale);
   const blocking = allUnits(locale)

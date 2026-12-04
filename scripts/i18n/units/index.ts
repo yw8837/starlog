@@ -1,4 +1,4 @@
-import type { Locale } from "@/lib/i18n/locales";
+import { isLocale, type Locale } from "@/lib/i18n/locales";
 import { corePresent, coreUnits } from "./core";
 import { kbPresent, kbUnits } from "./kb";
 import { messagePresent, messageUnits } from "./messages";
@@ -30,4 +30,15 @@ export const allUnits = (locale: Locale): Unit[] => Object.values(SOURCES).flatM
 
 export function presentIn(locale: Locale, unit: Unit): boolean {
   return SOURCES[unit.kind]?.present(locale, unit) ?? false;
+}
+
+/**
+ * The locale `I18N_GATE` names (pnpm i18n:status), or null when unset (no gate). Anything but a translated locale throws,
+ * as I18N_LOCALE does in ledger-write: an unknown one has no message units (messages.ts), so it gated no message at all.
+ */
+export function gateLocale(value: string | undefined): Locale | null {
+  const gate = value?.trim();
+  if (!gate) return null;
+  if (!isLocale(gate) || gate === "ko") throw new Error(`I18N_GATE="${gate}" is not a translated locale: set en, ja or zh-hant, or leave it unset`);
+  return gate;
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allUnits, presentIn } from "../../../../scripts/i18n/units";
+import { allUnits, gateLocale, presentIn } from "../../../../scripts/i18n/units";
 import { LOCALES } from "./locales";
 import { NAMESPACE_LOCALES, NAMESPACES } from "./messages";
 
@@ -15,6 +15,13 @@ describe("a locale's translation units (pnpm i18n:status, the I18N_GATE, the led
     // the regression: ja and zh-hant were counted 6 error messages short, forever
     for (const locale of ["ja", "zh-hant"] as const) expect(allUnits(locale).some((unit) => unit.id.startsWith("messages:error:")), locale).toBe(false);
     expect(allUnits("en").some((unit) => unit.id.startsWith("messages:error:"))).toBe(true);
+  });
+
+  it("gate a translated locale only: I18N_GATE unset is no gate, en, ja and zh-hant are taken, anything else is a clear error", () => {
+    for (const unset of [undefined, "", "  "]) expect(gateLocale(unset), String(unset)).toBeNull();
+    for (const locale of ["en", " ja ", "zh-hant"]) expect(gateLocale(locale)).toBe(locale.trim());
+    // an unknown locale used to gate no message at all (messageUnits declares none for it) and fail, if at all, on "not reviewed"
+    for (const bad of ["fr", "EN", "ko", "zh"]) expect(() => gateLocale(bad), bad).toThrow(`I18N_GATE="${bad}" is not a translated locale: set en, ja or zh-hant, or leave it unset`);
   });
 
   it("so no locale misses a message of a namespace it does not have", () => {
