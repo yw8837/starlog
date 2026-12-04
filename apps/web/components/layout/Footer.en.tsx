@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/brand/Wordmark";
+import { LangSwitch } from "@/components/i18n/LangSwitch";
 import { SITE } from "@/lib/config";
 import { hrefIn, inScope } from "@/lib/i18n/scope";
 import { getT } from "@/lib/i18n/server";
@@ -19,9 +20,10 @@ const BUSINESS = ["name", "ceo", "regNo", "mailOrderNo", "address", "email", "ph
  * scope, the contact email, and the business block with its Korean values (the registration's own words, marked
  * lang="ko" and data-i18n-allow="ko") under English labels. The Korean Footer's markup and styles; a server component of
  * its own rather than a `locale` prop on Footer: Footer.tsx imports lib/guideMeta and the 프리미엄 풀이 island
- * (lib/premium), which no English page may reach (lib/i18n/enLinks.test.tsx).
+ * (lib/premium), which no English page may reach (lib/i18n/enLinks.test.tsx). Under the tagline, a language row with
+ * the 한국어 link to the same page in Korean (LangSwitch, plan 1.4). `path`: the page's path without /en (an EN_PATHS entry).
  */
-export function EnFooter() {
+export function EnFooter({ path }: { path: string }) {
   const t = getT("en", "common");
   const shell = getT("en", "shell");
   const links = LINKS.filter((link) => inScope("en", link.path));
@@ -36,6 +38,13 @@ export function EnFooter() {
         <div className={styles.brand}>
           <Wordmark className={styles.logo} />
           <p className={styles.tagline}>{t("site.tagline")}</p>
+          <nav className={styles.nav} aria-label={t("language.label")}>
+            <ul className={styles.links}>
+              <li>
+                <LangSwitch barePath={path} className={styles.link} />
+              </li>
+            </ul>
+          </nav>
         </div>
         <nav className={styles.nav} aria-label={t("footer.siteInfo")}>
           <ul className={styles.links}>

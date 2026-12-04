@@ -45,7 +45,7 @@ function outsideKorean(container: HTMLElement): string {
 
 describe("the English tab bar (plan 2026-12-02 Stage 1.3)", () => {
   it("shows the home tab only today: the scope has no other English page yet", () => {
-    render(<EnTabBar />);
+    render(<EnTabBar path="/" />);
     expect(navs()).toHaveLength(2);
     for (const nav of navs()) expect(links(nav)).toEqual([["Home", "/en"]]);
     expect(screen.getByRole("link", { name: "Starlog home" }).getAttribute("href")).toBe("/en");
@@ -53,7 +53,7 @@ describe("the English tab bar (plan 2026-12-02 Stage 1.3)", () => {
 
   it("shows each tab once its path joins the scope: Home, One card, Birth card, Four Pillars, in the header and the bottom bar", () => {
     scope.more = ALL;
-    render(<EnTabBar />);
+    render(<EnTabBar path="/" />);
     for (const nav of navs()) {
       expect(links(nav)).toEqual([
         ["Home", "/en"],
@@ -66,28 +66,38 @@ describe("the English tab bar (plan 2026-12-02 Stage 1.3)", () => {
 
   it("leaves out a tab whose path is not in the scope, whichever it is", () => {
     scope.more = ["/birth-card"];
-    render(<EnTabBar />);
+    render(<EnTabBar path="/" />);
     for (const nav of navs()) expect(links(nav).map(([label]) => label)).toEqual(["Home", "Birth card"]);
   });
 
   it("marks only the active tab as the current page, in both variants", () => {
     scope.more = ALL;
-    render(<EnTabBar active="now" />);
+    render(<EnTabBar path="/" active="now" />);
     for (const nav of navs()) {
       const current = [...nav.querySelectorAll("a")].filter((a) => a.getAttribute("aria-current") === "page");
       expect(current.map((a) => a.textContent)).toEqual(["One card"]);
     }
   });
 
+  it("has the 한국어 link to the same page in Korean in the desktop header, beside the tabs, not in the phone bar (plan 1.4)", () => {
+    scope.more = ALL;
+    const { container } = render(<EnTabBar path="/saju/new" active="saju" />);
+    const korean = [...container.querySelectorAll('a[hreflang="ko"]')];
+    expect(korean.map((a) => [a.textContent, a.getAttribute("href"), a.getAttribute("lang")])).toEqual([["한국어", "/saju/new", "ko"]]);
+    expect(korean[0]?.closest("nav")).toBeNull();
+    expect(korean[0]?.parentElement).toBe(screen.getByRole("link", { name: "Starlog home" }).parentElement);
+    expectScopedLinks(container);
+  });
+
   it("desktop only: the header without the bottom bar", () => {
-    render(<EnTabBar active="home" only="desktop" />);
+    render(<EnTabBar path="/" active="home" only="desktop" />);
     expect(navs()).toHaveLength(1);
   });
 
   it("has no Hangul and only links in the English scope, today and with every tab", () => {
     for (const more of [[], ALL]) {
       scope.more = more;
-      const { container } = render(<EnTabBar active="home" />);
+      const { container } = render(<EnTabBar path="/" active="home" />);
       expect(outsideKorean(container), more.join()).not.toMatch(HANGUL);
       expectScopedLinks(container);
       cleanup();

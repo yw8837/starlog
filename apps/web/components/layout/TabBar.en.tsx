@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Wordmark } from "@/components/brand/Wordmark";
+import { LangSwitch } from "@/components/i18n/LangSwitch";
 import { hrefIn, inScope } from "@/lib/i18n/scope";
 import { getT } from "@/lib/i18n/server";
 import styles from "./TabBar.module.css";
@@ -68,6 +69,8 @@ const TABS: readonly EnTab[] = [
 ];
 
 type EnTabBarProps = {
+  /** The page's path without /en (an EN_PATHS entry): the desktop header's 한국어 link goes to it in Korean. */
+  path: string;
   /** The page's tab. */
   active?: EnTabId;
   /** "desktop": only the header (a page that keeps a back bar on phones). */
@@ -79,8 +82,9 @@ type EnTabBarProps = {
  * below 1024px, the wordmark and pill tabs above), English labels from messages/en, every link through the English scope
  * (lib/i18n/scope.ts), so a tab appears only once its page exists. A server component of its own rather than a `locale`
  * prop on TabBar: TabBar.tsx imports lib/guideMeta, which no English page may reach (lib/i18n/enLinks.test.tsx).
+ * The desktop header ends with the 한국어 link (LangSwitch, plan 1.4); phones find it in the footer.
  */
-export function EnTabBar({ active, only }: EnTabBarProps) {
+export function EnTabBar({ path, active, only }: EnTabBarProps) {
   const t = getT("en", "common");
   const shell = getT("en", "shell");
   const label: Record<EnTabId, string> = { home: t("nav.home"), now: shell("tabs.now"), "birth-card": shell("tabs.birthCard"), saju: shell("tabs.saju") };
@@ -106,6 +110,7 @@ export function EnTabBar({ active, only }: EnTabBarProps) {
             })}
           </ul>
         </nav>
+        <LangSwitch barePath={path} className={styles.pill} />
       </div>
 
       {only === "desktop" ? null : (

@@ -43,20 +43,20 @@ function outsideKorean(container: HTMLElement): string {
 
 describe("the English footer (plan 2026-12-02 Stage 1.3)", () => {
   it("is the page's contentinfo with the wordmark and the English tagline", () => {
-    render(<EnFooter />);
+    render(<EnFooter path="/" />);
     const footer = screen.getByRole("contentinfo");
     expect(within(footer).getByRole("img", { name: "Starlog" })).toBeTruthy();
     expect(footer.textContent).toContain("Your story, told in tarot cards and the Four Pillars");
   });
 
   it("links the contact email only today: the two policies are not English pages yet", () => {
-    render(<EnFooter />);
+    render(<EnFooter path="/" />);
     expect(siteLinks()).toEqual([["Contact us", MAIL]]);
   });
 
   it("links Privacy and Terms once they join the scope, the privacy policy set apart as on the Korean footer", () => {
     scope.more = ["/privacy", "/terms"];
-    render(<EnFooter />);
+    render(<EnFooter path="/" />);
     expect(siteLinks()).toEqual([
       ["Privacy", "/en/privacy"],
       ["Terms", "/en/terms"],
@@ -66,8 +66,15 @@ describe("the English footer (plan 2026-12-02 Stage 1.3)", () => {
     expect(screen.getByRole("link", { name: "Terms" }).querySelector("strong")).toBeNull();
   });
 
+  it("has the 한국어 link to the same page in Korean, in a language row of its own under the tagline (plan 1.4)", () => {
+    render(<EnFooter path="/" />);
+    const row = screen.getByRole("navigation", { name: "Language" });
+    expect([...row.querySelectorAll("a")].map((a) => [a.textContent, a.getAttribute("href"), a.getAttribute("hreflang"), a.getAttribute("lang")])).toEqual([["한국어", "/", "ko", "ko"]]);
+    expectScopedLinks(screen.getByRole("contentinfo"));
+  });
+
   it("keeps the business block's Korean values under English labels, marked Korean, as the Korean footer lists them", () => {
-    render(<EnFooter />);
+    render(<EnFooter path="/" />);
     const block = screen.getByRole("list", { name: "Business information" });
     const rows = [...block.querySelectorAll("li")];
     expect(rows.map((row) => row.querySelector('[lang="ko"][data-i18n-allow="ko"]')?.textContent)).toEqual(businessFields().map(([, value]) => value));
@@ -86,7 +93,7 @@ describe("the English footer (plan 2026-12-02 Stage 1.3)", () => {
   it("has no Hangul outside the parts marked Korean, and only links in the English scope", () => {
     for (const more of [[], ["/privacy", "/terms"]]) {
       scope.more = more;
-      const { container } = render(<EnFooter />);
+      const { container } = render(<EnFooter path="/" />);
       expect(outsideKorean(container), more.join()).not.toMatch(HANGUL);
       expectScopedLinks(container);
       cleanup();
