@@ -69,10 +69,18 @@ export async function GET(request: Request): Promise<Response> {
     onPlay.has(item.orderId) && Boolean(item.set) && item.refundable > 0 && !held.unused.some((other) => other.orderId === item.orderId && other.productId !== item.productId && other.refundable > 0);
   // The English account page deletes a Google account only, and only one without any order (paid, or a checkout opened and
   // left: a deletion keeps every order 5 years, lib/account/deletion.ts, which only the Korean sheet says): asked for Google
-  // accounts alone, so a Kakao account's /api/me reads nothing more. The covering index orders_user answers it.
+  // accounts alone, so a Kakao account's /api/me reads nothing more. The covering index orders_user answers it. Should it fail,
+  // the account counts as holding an order: the English delete button hides and the rest of the answer stands.
   const google = isGoogleAccount(ctx.session.user);
-  const paymentRecords =
-    google && Boolean(await ctx.db.prepare("SELECT 1 AS x FROM orders WHERE user_id = ? LIMIT 1").bind(ctx.session.user.id).first());
+  let paymentRecords = false;
+  if (google) {
+    try {
+      paymentRecords = Boolean(await ctx.db.prepare("SELECT 1 AS x FROM orders WHERE user_id = ? LIMIT 1").bind(ctx.session.user.id).first());
+    } catch (error) {
+      console.error(JSON.stringify({ evt: "me.orders_failed", error: error instanceof Error ? error.constructor.name : typeof error }));
+      paymentRecords = true;
+    }
+  }
   return json({
     payments: salesOpen(mode, owner || review),
     login: loginOpen(mode, owner || review),

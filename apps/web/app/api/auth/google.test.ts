@@ -9,6 +9,7 @@ import { mockToss } from "@/lib/pay/tossMock";
 import { resetMemoryLimiter } from "@/lib/security/rateLimit";
 import { browser, buy, loginAs, me, startUrl, useTestDb, type Browser } from "@/lib/testing/p4";
 import { POST as deleteIntent } from "../account/delete-intent/route";
+import { GET as meGet } from "../me/route";
 import { POST as ownerPost } from "../owner/route";
 import { POST as ordersPost } from "../pay/orders/route";
 import { POST as agePost } from "./age/route";
@@ -188,6 +189,23 @@ describe("Google login", () => {
     expect(await one(db, "SELECT COUNT(*) AS n FROM orders")).toEqual({ n: 1 });
     expect(await one(db, "SELECT COUNT(*) AS n FROM payments")).toEqual({ n: 0 });
     expect((await me(b)).user).toMatchObject({ unused: [], opening: [], paymentRecords: true });
+  });
+
+  it("answers /api/me when the order check fails, as if the account held an order: the English page leaves the deletion to the Korean one, nothing else changes", async () => {
+    const db = useTestDb();
+    const b = browser("198.51.100.45");
+    await googleLoginAs(b, "alice");
+    const before = await me(b);
+    expect(before.user).not.toHaveProperty("paymentRecords");
+    const prepare = db.prepare;
+    vi.spyOn(db, "prepare").mockImplementation((sql: string) =>
+      sql === "SELECT 1 AS x FROM orders WHERE user_id = ? LIMIT 1" ? ({ bind: () => ({ first: () => Promise.reject(new Error("D1_ERROR")) }) } as unknown as ReturnType<typeof prepare>) : prepare(sql),
+    );
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const res = await b.send(meGet, "/api/me");
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ...before, user: { ...before.user, paymentRecords: true } });
+    expect(console.error).toHaveBeenCalledWith(JSON.stringify({ evt: "me.orders_failed", error: "Error" }));
   });
 
   it("while paused, logs existing Google accounts in and creates none", async () => {
