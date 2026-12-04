@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve, sep } from "node:path";
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 import { expectScopedLinks, unscopedLinks } from "@/lib/testing/enLinks";
 
@@ -70,7 +72,7 @@ function sources(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) return sources(path);
-    return /\.(ts|tsx)$/.test(name) && !/\.test\.tsx?$/.test(name) ? [path] : [];
+    return CODE.test(name) && !/\.test\.[jt]sx?$/.test(name) ? [path] : [];
   });
 }
 
@@ -118,26 +120,115 @@ describe("the files under app/(intl)", () => {
   }, 60_000);
 });
 
-/** Value imports and re-exports (`import type` and all-`type` lists are erased at build time), as lib/guide.client.test.ts reads them. */
-const IMPORT = /(?:^|\n)\s*(?:import|export)\s+(type\s+)?([^;]*?)\s*from\s*["']([^"']+)["']|import\(\s*["']([^"']+)["']\s*\)/g;
+/** bannedReach from `start` in a throwaway tree of `files` (path → text), its lines with paths relative to that tree. */
+function reachIn(files: Readonly<Record<string, string>>, start: string): string[] {
+  const root = mkdtempSync(join(tmpdir(), "enlinks-"));
+  try {
+    for (const [path, text] of Object.entries(files)) {
+      mkdirSync(dirname(join(root, path)), { recursive: true });
+      writeFileSync(join(root, path), text);
+    }
+    return bannedReach([join(root, start)]).map((line) => line.replaceAll(`${rel(root)}/`, ""));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
 
-/** Our own .ts/.tsx file behind a specifier ("@/…" or relative), or null (a package, CSS, JSON). */
+describe("bannedReach, the import walk itself (fixtures)", () => {
+  /** The banned modules the fixtures reach, each a file of its own so a line names the form that reached it. */
+  const PAY = Object.fromEntries(["barrel", "side", "dyn", "tpl", "req", "js", "mjs", "jsx", "line", "t1", "t2", "t3", "t4"].map((name) => [`lib/pay/${name}.ts`, `export const ${name} = 1;\n`]));
+  const reach = (files: Record<string, string>, start: string) => reachIn({ ...PAY, ...files }, start);
+
+  it("follows a barrel's re-export", () => {
+    expect(reach({ "start.ts": 'import { barrel } from "./reexports";\n', "reexports/index.ts": 'export { barrel } from "../lib/pay/barrel";\n' }, "start.ts")).toEqual(["start.ts -> reexports/index.ts: lib/pay/barrel.ts"]);
+  });
+
+  it("follows a side-effect import", () => {
+    expect(reach({ "start.ts": 'import "./lib/pay/side";\n' }, "start.ts")).toEqual(["start.ts: lib/pay/side.ts"]);
+  });
+
+  it("follows import() with a string and with a template literal", () => {
+    expect(reach({ "start.ts": 'export const a = () => import("./lib/pay/dyn");\nexport const b = () => import(`./lib/pay/tpl`);\n' }, "start.ts")).toEqual(["start.ts: lib/pay/dyn.ts, lib/pay/tpl.ts"]);
+  });
+
+  it("follows require()", () => {
+    expect(reach({ "start.ts": 'const r = require("./lib/pay/req");\nexport default r;\n' }, "start.ts")).toEqual(["start.ts: lib/pay/req.ts"]);
+  });
+
+  it("resolves a .js specifier to the .ts file beside it", () => {
+    expect(reach({ "start.ts": 'import { h } from "./helper.js";\nexport { h };\n', "helper.ts": 'export { js as h } from "./lib/pay/js";\n' }, "start.ts")).toEqual(["start.ts -> helper.ts: lib/pay/js.ts"]);
+  });
+
+  it("walks .mjs and .jsx files too", () => {
+    const files = { "start.ts": 'import "./plain/m.mjs";\nimport "./plain/x";\n', "plain/m.mjs": 'import "../lib/pay/mjs.js";\n', "plain/x.jsx": 'import "../lib/pay/jsx";\n' };
+    expect(reach(files, "start.ts")).toEqual(["start.ts -> plain/m.mjs: lib/pay/mjs.ts", "start.ts -> plain/x.jsx: lib/pay/jsx.ts"]);
+  });
+
+  it("finds an import that is not the first statement on its line", () => {
+    expect(reach({ "start.tsx": '"use client"; import { line } from "./lib/pay/line";\nexport { line };\n' }, "start.tsx")).toEqual(["start.tsx: lib/pay/line.ts"]);
+  });
+
+  it("leaves out what the build erases: import type, export type, and lists whose every name is a type", () => {
+    const start = 'import type { T } from "./lib/pay/t1";\nimport { type U } from "./lib/pay/t2";\nexport type { V } from "./lib/pay/t3";\nexport type * from "./lib/pay/t4";\n';
+    expect(reach({ "start.ts": start }, "start.ts")).toEqual([]);
+  });
+
+  it("is no empty pass on the real tree: the Korean 404 (its tab bar and footer read the guide) is reported", () => {
+    expect(bannedReach([join(WEB, "app/(ko)/not-found.tsx")])).not.toEqual([]);
+  }, 60_000);
+});
+
+/** Our own code files: the walk reads these and nothing else (CSS, JSON, packages). */
+const CODE = /\.(?:tsx?|jsx?|mjs)$/;
+const CODE_EXTENSIONS = ["ts", "tsx", "js", "jsx", "mjs"];
+
+/**
+ * Our own code file behind a specifier ("@/…" or relative), or null (a package, CSS, JSON): as written, extensionless, a
+ * directory's index, or a .js/.jsx/.mjs specifier written for the .ts/.tsx file beside it.
+ */
 function resolveImport(from: string, spec: string): string | null {
   const base = spec.startsWith("@/") ? join(WEB, spec.slice(2)) : spec.startsWith(".") ? resolve(dirname(from), spec) : null;
   if (!base) return null;
-  for (const ext of ["", ".ts", ".tsx", "/index.ts", "/index.tsx"]) {
-    const path = base + ext;
-    if (existsSync(path) && statSync(path).isFile() && /\.tsx?$/.test(path)) return path;
-  }
-  return null;
+  const stem = base.replace(/\.(?:jsx?|mjs)$/, "");
+  const candidates = [
+    base,
+    ...CODE_EXTENSIONS.map((ext) => `${base}.${ext}`),
+    ...(stem === base ? [] : [`${stem}.ts`, `${stem}.tsx`]),
+    ...CODE_EXTENSIONS.map((ext) => join(base, `index.${ext}`)),
+  ];
+  return candidates.find((path) => CODE.test(path) && existsSync(path) && statSync(path).isFile()) ?? null;
 }
 
+/**
+ * Where (the offset of the specifier's opening quote, as ts.preProcessFile gives it) each import or re-export the build
+ * erases names its module: `import type`, `export type`, and `{ … }` lists whose every name is `type`.
+ */
+function erasedAt(file: string, text: string): Set<number> {
+  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest);
+  const erased = new Set<number>();
+  for (const statement of source.statements) {
+    if (ts.isImportDeclaration(statement) && statement.importClause) {
+      const clause = statement.importClause;
+      const named = clause.namedBindings && ts.isNamedImports(clause.namedBindings) ? clause.namedBindings.elements : [];
+      if (clause.isTypeOnly || (!clause.name && named.length > 0 && named.every((name) => name.isTypeOnly))) erased.add(statement.moduleSpecifier.getStart(source));
+    } else if (ts.isExportDeclaration(statement) && statement.moduleSpecifier) {
+      const named = statement.exportClause && ts.isNamedExports(statement.exportClause) ? statement.exportClause.elements : [];
+      if (statement.isTypeOnly || (named.length > 0 && named.every((name) => name.isTypeOnly))) erased.add(statement.moduleSpecifier.getStart(source));
+    }
+  }
+  return erased;
+}
+
+/**
+ * The files `file` loads at run time: every specifier ts.preProcessFile finds (import and export … from, side-effect
+ * imports, import() with a string or template literal, require(), anywhere on a line) but the erased ones. Reading a
+ * banned name through an index (SITE["price"]) is not caught.
+ */
 function valueImports(file: string, text: string): string[] {
-  return [...text.matchAll(IMPORT)].flatMap((m) => {
-    if (m[1]) return [];
-    const names = /^\{([^}]*)\}$/.exec((m[2] ?? "").trim())?.[1]?.split(",").map((n) => n.trim()).filter(Boolean);
-    if (names?.length && names.every((n) => n.startsWith("type "))) return [];
-    const path = resolveImport(file, (m[3] ?? m[4]) as string);
+  const erased = erasedAt(file, text);
+  return ts.preProcessFile(text, true, true).importedFiles.flatMap((ref) => {
+    if (erased.has(ref.pos)) return [];
+    const path = resolveImport(file, ref.fileName);
     return path ? [path] : [];
   });
 }
