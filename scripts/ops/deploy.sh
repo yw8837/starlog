@@ -53,6 +53,9 @@ done
 # Saju step 1 is the topic list (200 with its rows); a build with the topics off answers 307 to /saju/new instead.
 rm -f "$LOG/saju-start.html"   # a failed curl must not read the last run's page
 step "saju topics live: $(curl -s -o "$LOG/saju-start.html" -w '%{http_code}' https://starlog.yeolmaeapps.kr/saju/start) $(grep -q '재회운' "$LOG/saju-start.html" && echo 'topic list shown' || echo 'NO topic list') (want 200 topic list shown)"
+# English is not routed in production (the locale flags are unset above): /en is the Korean 404.
+rm -f "$LOG/en.html"   # a failed curl must not read the last run's page
+step "english closed live: $(curl -s -o "$LOG/en.html" -w '%{http_code}' https://starlog.yeolmaeapps.kr/en) $(grep -q 'lang="ko"' "$LOG/en.html" && echo 'lang=ko' || echo 'NO lang=ko') (want 404 lang=ko)"
 # The guide's home is the root domain's /: the tarot tab's old address redirects there.
 for u in https://yeolmaeapps.kr/guide/tarot https://starlog.yeolmaeapps.kr/guide/tarot; do
   step "$(curl -s -o /dev/null -w '%{http_code} -> %{redirect_url}' "$u") $u"
