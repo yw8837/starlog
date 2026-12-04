@@ -4,7 +4,7 @@ import { switchPath } from "@/lib/i18n/paths";
 /**
  * The 한국어 link of the English pages (plan 2026-12-02 Stage 1.4, R7): the same page in Korean, in the English header
  * (desktop) and footer. A plain <a>, not next/link: the Korean page has another root layout, so it is a full page load
- * anyway. Marked Korean (hreflang, lang), which is how lib/testing/enLinks.ts lets it through; every English path exists
+ * anyway. Marked Korean (hreflang, lang), which is how lib/i18n/enLinkRule.ts enLinkAllowed lets it through; every English path exists
  * in Korean (LangSwitch.test.tsx). No language UI on Korean screens.
  */
 export function LangSwitch({ barePath, className }: { barePath: string; className?: string }) {
