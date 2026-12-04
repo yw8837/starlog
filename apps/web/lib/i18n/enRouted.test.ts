@@ -124,9 +124,10 @@ const SPECIAL = /^(?:page|layout|loading|not-found|error|global-error|route|temp
 
 /**
  * Special files at the root of app/(intl)/en with their own closed-build guard, each allowed only beside the named test
- * that renders it in a build without the locale flags (nothing English) and with them: not-found.tsx is the Korean 404 there.
+ * that renders it in a build without the locale flags (nothing English) and with them: not-found.tsx is the Korean 404 there,
+ * error.tsx (a client component, which reads no flag) the Korean error screen, as the layout hands it no English messages.
  */
-const GUARDED: Readonly<Record<string, string>> = { "not-found.tsx": "not-found.test.tsx" };
+const GUARDED: Readonly<Record<string, string>> = { "not-found.tsx": "not-found.test.tsx", "error.tsx": "error.test.tsx" };
 
 describe("the files under app/(intl)/en", () => {
   it("are no special file but page.*, the root layout.tsx and tests", () => {
