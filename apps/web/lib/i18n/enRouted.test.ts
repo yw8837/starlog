@@ -1,4 +1,4 @@
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -129,6 +129,22 @@ const SPECIAL = /^(?:page|layout|loading|not-found|error|global-error|route|temp
  */
 const GUARDED: Readonly<Record<string, string>> = { "not-found.tsx": "not-found.test.tsx", "error.tsx": "error.test.tsx" };
 
+const CLOSED_CASE_RULE = 'imports the guarded file and has an it(…) or test(…) titled "… in a build that does not route English …" whose body unsets both locale flags (undefined, undefined)';
+
+/**
+ * Whether a guarded file's test (its source) holds its closed-build case, by the rule above: the test's own words, read
+ * as text. A case runs from its `it(`/`test(` to the next one, so a flag set in a neighbour does not count.
+ */
+function closedBuildCase(source: string, file: string): boolean {
+  const module = file.replace(/\.[jt]sx?$/, "");
+  if (!new RegExp(`\\bfrom\\s*["']\\./${module.replace(/[.*+?^${}()|[\]\\-]/g, "\\$&")}["']`).test(source)) return false;
+  const cases = [...source.matchAll(/\b(?:it|test)\(\s*(["'`])((?:\\.|(?!\1)[^\\])*)\1/g)];
+  return cases.some((match, i) => {
+    const body = source.slice(match.index, cases[i + 1]?.index ?? source.length);
+    return (match[2] ?? "").includes("in a build that does not route English") && /\bundefined,\s*undefined\b/.test(body);
+  });
+}
+
 describe("the files under app/(intl)/en", () => {
   it("are no special file but page.*, the root layout.tsx and tests", () => {
     const unguarded = files.filter((path) => {
@@ -140,5 +156,25 @@ describe("the files under app/(intl)/en", () => {
 
   it("have each guarded root file only beside the test of its closed-build guard", () => {
     for (const [file, test] of Object.entries(GUARDED)) if (files.includes(file)) expect(files, `${file} needs ${test}`).toContain(test);
+  });
+
+  it("have that test import the file and hold a case that renders it in a build that does not route English", () => {
+    for (const [file, test] of Object.entries(GUARDED)) {
+      if (!files.includes(file) || !files.includes(test)) continue;
+      expect(closedBuildCase(readFileSync(new URL(test, EN_DIR), "utf8"), file), `${test}: ${CLOSED_CASE_RULE}`).toBe(true);
+    }
+  });
+
+  it("tell such a case from a look-alike (fixtures)", () => {
+    const korean404 = 'it("is the Korean 404 in a build that does not route English", () => {\n  build(undefined, undefined);\n});\n';
+    const inLoop = 'it("is Korean in a build that does not route English", () => {\n  for (const [a, b] of [[undefined, undefined], [undefined, "ja"]] as const) build(a, b);\n});\n';
+    expect(closedBuildCase(`import EnNotFound from "./not-found";\n${korean404}`, "not-found.tsx")).toBe(true);
+    expect(closedBuildCase(`import EnPageError from "./error";\n${inLoop}`, "error.tsx")).toBe(true);
+    // no import of the guarded file, the import of another one, no such title, or a title whose body sets a flag
+    expect(closedBuildCase(korean404, "not-found.tsx")).toBe(false);
+    expect(closedBuildCase(`import EnPageError from "./error";\n${korean404}`, "not-found.tsx")).toBe(false);
+    expect(closedBuildCase('import EnNotFound from "./not-found";\nit("is English", () => {\n  build(undefined, undefined);\n});\n', "not-found.tsx")).toBe(false);
+    const routed = 'it("is English, not Korean in a build that does not route English", () => {\n  build(undefined, "en");\n});\n';
+    expect(closedBuildCase(`import EnNotFound from "./not-found";\n${routed}${korean404.replace("build(undefined, undefined);", "")}`, "not-found.tsx")).toBe(false);
   });
 });
