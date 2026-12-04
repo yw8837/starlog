@@ -2252,6 +2252,78 @@
       "reviewer": null,
       "date": null
     },
+    "messages:home:hero.cat": {
+      "koHash": "fd04522e58479b91",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:home:hero.line": {
+      "koHash": "b026e143e6be578a",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:home:note": {
+      "koHash": "cbbe1dc9cd2a0d7e",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:home:rows.birthCard.body": {
+      "koHash": "d318cab5ba8100a0",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:home:rows.birthCard.title": {
+      "koHash": "84862e425da44988",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:home:rows.grade.body": {
+      "koHash": "e0bea119958863a5",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:home:rows.grade.title": {
+      "koHash": "542b11a0615d7849",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:home:rows.label": {
+      "koHash": "4373543c1675d34f",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:home:rows.now.body": {
+      "koHash": "6ffec44cce6d669f",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:home:rows.now.title": {
+      "koHash": "bec58cb20c58e91f",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:home:rows.saju.body": {
+      "koHash": "eda35958159b5578",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:home:rows.saju.title": {
+      "koHash": "722f7e2400bbed8d",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
     "messages:shell:business.address": {
       "koHash": "bfbb66a17e4d5d85",
       "status": "draft",

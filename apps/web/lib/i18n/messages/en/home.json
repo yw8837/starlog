@@ -1,0 +1,11 @@
+{
+  "hero": { "line": "Tarot and the Four Pillars, explained in plain words", "cat": "Taroro, the cat astrologer who reads the stars" },
+  "rows": {
+    "label": "Start here",
+    "now": { "title": "One card for right now", "body": "Think of one question and draw one of 78 cards" },
+    "birthCard": { "title": "Your birth card", "body": "The Major Arcana card that matches your birth date" },
+    "saju": { "title": "Your Four Pillars", "body": "Your chart from the date and time you were born" },
+    "grade": { "title": "This year's grade card", "body": "How evenly this year fills the five elements in your chart" }
+  },
+  "note": "Free, no sign-up, worked out by fixed rules."
+}

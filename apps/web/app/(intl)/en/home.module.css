@@ -1,0 +1,55 @@
+/* The English home (page.tsx): the hero, the rows that join with their pages, the one-line note. */
+
+.home {
+  padding-bottom: 24px;
+}
+
+/* The cat over the site's name and its one line, centred. */
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: 20px;
+  text-align: center;
+}
+
+.hero h1 {
+  font-size: clamp(32px, 9vw, 44px);
+  line-height: 1.2;
+}
+
+.line {
+  max-width: 32ch;
+  color: var(--ink-sub);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.rows {
+  display: grid;
+  gap: 10px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note {
+  margin-top: 20px;
+}
+
+/* Desktop: the 1040px column the header and the footer share. */
+@media (min-width: 1024px) {
+  .home > * {
+    max-width: var(--content-max);
+    margin-inline: auto;
+  }
+
+  .hero {
+    margin-top: 48px;
+  }
+
+  .rows {
+    margin-top: 40px;
+  }
+}

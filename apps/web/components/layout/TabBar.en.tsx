@@ -68,6 +68,9 @@ const TABS: readonly EnTab[] = [
   },
 ];
 
+/** Whether EnTabBar draws the phone bottom bar: two tabs or more in the English scope. A page's shell adds `with-tabbar` then. */
+export const enPhoneBar = (): boolean => TABS.filter((tab) => inScope("en", tab.path)).length >= 2;
+
 type EnTabBarProps = {
   /** The page's path without /en (an EN_PATHS entry): the desktop header's 한국어 link goes to it in Korean. */
   path: string;
@@ -114,7 +117,7 @@ export function EnTabBar({ path, active, only }: EnTabBarProps) {
         <LangSwitch barePath={path} className={styles.pill} />
       </div>
 
-      {only === "desktop" || tabs.length < 2 ? null : (
+      {only === "desktop" || !enPhoneBar() ? null : (
         <nav className={styles.bar} aria-label={menu}>
           <ul className={styles.inner}>
             {tabs.map((tab) => {
