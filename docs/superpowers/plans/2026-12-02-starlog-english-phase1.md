@@ -121,7 +121,7 @@ Recommended order: 0 → 1 → (T and 4 in parallel) → 2 → 3 → 5 → 6 →
 - [ ] **1.7 Policy shells.** `/en/privacy`, `/en/terms`: "This translation is for reference; the Korean original governs" + the Korean page link (`hrefLang="ko"`, `data-locale-exit`) + the effective date via `formatIsoDate("en", …)`; bodies from `content/i18n/en/legal/{privacy,terms}.json` once Stage T fills them, else the notice alone.
   - (2026-12-04) These pages replace the two Korean exits on `/en/login`'s consent line (36387198): once `/privacy` and `/terms` join `EN_PATHS`, `GoogleFirstPanel` links `/en/terms` and `/en/privacy` with next/link by itself, and `lib/i18n/scope.ts` `KO_POLICY_EXITS` with its `lib/testing/enLinks.ts` allowance can go. The English footer shows its Privacy and Terms links from then too.
   - Test first: `legal.en.test.tsx`. Verify: `pnpm vitest run "apps/web/app/(intl)"`.
-- [ ] **1.8 English e2e (controller runs it).** `apps/web/e2e/en.spec.ts`, skipped unless `/en` answers 200:
+- [x] **1.8 English e2e (controller runs it).** `apps/web/e2e/en.spec.ts`, skipped unless `/en` answers 200:
   - `<html lang="en">`, the robots meta and the `X-Robots-Tag` header;
   - a crawl from `/en` over same-origin links: every link is `/en/…` in scope (or the 한국어/policy exits) and answers 200;
   - no Hangul in `main` outside `[lang=ko]`;
