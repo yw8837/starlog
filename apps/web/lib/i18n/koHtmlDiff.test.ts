@@ -48,7 +48,7 @@ describe("Korean HTML diff", () => {
     expect(normalizeHtml(html("오늘의 카드", "3h_0y9v26ewk_", "S24BhODWC5qwIFLZVumN-"), "S24BhODWC5qwIFLZVumN-")).not.toMatch(/<script|3h_0y9v26ewk_|S24BhODWC5qwIFLZVumN-|<!-- -->/);
   });
 
-  it("ignores where in <head> Next puts its next-size-adjust meta, and nothing else: another meta moving, or the tag in one build only, is a change", () => {
+  it("ignores where in the document (in <head> or not) Next puts its next-size-adjust meta, and nothing else: another meta moving, or the tag in one build only, is a change", () => {
     const head = (...tags: string[]) => `<html><head>${tags.join("")}</head><body><p>홈</p></body></html>`;
     const sizeAdjust = '<meta name="next-size-adjust" content=""/>';
     const robots = '<meta name="robots" content="noindex"/>';

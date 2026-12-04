@@ -25,8 +25,9 @@ export const htmlFile = (dir, route) => join(dir, "server/app", `${route === "/"
 
 /**
  * Next's font meta. Where it lands in <head> changed between two builds of one commit (/_not-found, gate run 2026-12-04:
- * right after the robots meta in one, after the metadata in the other), so it is moved to the end, once per occurrence:
- * its place no longer counts, whether it is there and how often still does.
+ * right after the robots meta in one, after the metadata in the other), so every occurrence, wherever it is in the document
+ * (in <head> or not), is moved to the end of it, once per occurrence: its place no longer counts, whether it is there and how
+ * often still does.
  */
 const SIZE_ADJUST = '<meta name="next-size-adjust" content=""/>';
 
