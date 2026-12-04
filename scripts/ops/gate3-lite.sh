@@ -66,10 +66,13 @@ SPECS=$(ls e2e/*.spec.ts | grep -v pay-flow | grep -v saju-topics | grep -vx 'e2
 # The English e2e runs on the English preview only (LOCALES_PREVIEW naming en, as above); until it is in the commit the run says so and goes on.
 if [ -n "$EN_PREVIEW" ]; then
   if [ -f e2e/en.spec.ts ]; then SPECS="$SPECS e2e/en.spec.ts"; else step "e2e en: e2e/en.spec.ts is not in this commit, not run"; fi
+  # /en must answer 200 here: en.spec.ts fails instead of skipping itself. For the preview run below only (unset after it).
+  export E2E_EXPECT_EN=1
 fi
 # Saju has no free full reading (owner 10/14): the specs open it with the preview's owner pass (.dev.vars, never printed).
 # Tests tagged @login log in with the mock Kakao, which the preview refuses (production settings): the dev run below has them.
 E2E_OWNER_CODE="$(grep -E '^STARLOG_OWNER_CODE=' .dev.vars | cut -d= -f2- | tr -d '\r\"')" E2E_BASE_URL=http://localhost:${PREVIEW_PORT:-8787} E2E_ALLOW_LIVE=1 npx playwright test $SPECS --workers=2 --grep-invert "saju-chart-topic|@login" --output=test-results/preview --reporter=line > "$LOG/e2e-preview.log" 2>&1; step "e2e preview exit=$? $(grep -E '[0-9]+ (passed|failed|skipped|flaky)' "$LOG/e2e-preview.log" | tr '\n' ' ')"
+unset E2E_EXPECT_EN
 kill $PREV 2>/dev/null; taskkill //F //T //PID $PREV > /dev/null 2>&1
 # -like, not -match: the old regex 'scratchpad\deploy\' (trailing backslash) failed to parse, so the preview's workerd/node
 # processes outlived the gate and a later preview on ${PREVIEW_PORT:-8787} answered from a dead one (2026-10-16).

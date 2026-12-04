@@ -18,11 +18,13 @@ const PAGES = EN_PATHS.map((path) => (path === "/" ? "/en" : `/en${path}`));
 /** Paths outside the English scope, each the English 404 (plan 1.8: hidden features are not reachable by URL either). */
 const NOT_FOUND = ["/en/x", "/en/today", "/en/guide/tarot", "/en/pricing"];
 
-let routed: Promise<boolean> | undefined;
+let enStatus: Promise<number> | undefined;
 test.beforeEach(async ({ request }) => {
   // Once per worker: a build that does not route English answers /en with the Korean 404.
-  routed ??= request.get("/en").then((response) => response.status() === 200);
-  test.skip(!(await routed), "/en does not answer 200: this build does not route English (NEXT_PUBLIC_LOCALES_PREVIEW=en)");
+  enStatus ??= request.get("/en").then((response) => response.status());
+  // The English gate (gate3-lite.sh, LOCALES_PREVIEW naming en) sets E2E_EXPECT_EN=1: there a miss fails, never hides as a skip.
+  if (process.env.E2E_EXPECT_EN === "1") expect(await enStatus, "/en must answer 200 on the English preview (E2E_EXPECT_EN=1)").toBe(200);
+  else test.skip((await enStatus) !== 200, "/en does not answer 200: this build does not route English (NEXT_PUBLIC_LOCALES_PREVIEW=en)");
 });
 
 /**
