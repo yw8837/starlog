@@ -242,6 +242,25 @@ describe("/en/me, the English account page (plan 2026-12-02 Stage 1.6)", () => {
       expect(stored()).toEqual(expected);
     });
 
+    it("leaves them on ?account=deleted while the account is signed in (a crafted link) or not known, and takes them off once /api/me says signed out (review round 2)", async () => {
+      seedDevice();
+      const before = stored();
+      for (const state of [signedIn(), signedIn({ nickname: "별", gift: null, unused: [], opening: [] }), null]) {
+        setAccountForTests(state);
+        view({ account: "deleted" });
+        expect(stored(), JSON.stringify(state)).toEqual(before);
+        cleanup();
+      }
+      resetAccountForTests();
+      const expected = koreanKeeps(true);
+      let answer: (response: Response) => void = () => {};
+      vi.stubGlobal("fetch", (url: string) => (url === "/api/me" ? new Promise<Response>((resolve) => (answer = resolve)) : Promise.reject(new TypeError(`unexpected fetch ${url}`))));
+      view({ account: "deleted" });
+      expect(stored()).toEqual(before);
+      answer(Response.json(visitor(true)));
+      await waitFor(() => expect(stored()).toEqual(expected));
+    });
+
     it("leaves them while signing out fails", async () => {
       seedDevice();
       const before = stored();

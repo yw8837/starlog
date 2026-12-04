@@ -73,9 +73,12 @@ export function EnAccountView({ status, navigate = (url) => window.location.assi
     return login ? tl(login) : "";
   });
 
+  // Only once /api/me says nobody is signed in: a crafted ?account=deleted link must not take a signed-in visitor's readings
+  // and seals off this device (nor one whose account could not be read).
+  const signedOut = Boolean(account && !account.user);
   useEffect(() => {
-    if (status.account === "deleted") forgetAccountReadings(true);
-  }, [status.account]);
+    if (status.account === "deleted" && signedOut) forgetAccountReadings(true);
+  }, [status.account, signedOut]);
 
   // The account's readings leave this device, then the whole page loads again, as on the Korean screen: no page the
   // router cached while signed in stays.
