@@ -81,10 +81,12 @@ describe("English copy", () => {
     expect(copy.flatMap(([where, text]) => problems(where, text))).toEqual([]);
   });
 
-  it("names saju as the owner decided (2026-12-02), \"Four Pillars (Saju)\", in the translators' glossary as in the English tab", () => {
+  it("names saju as the owner decided (2026-12-02), \"Four Pillars (Saju)\", in the translators' glossary as in the English tab and @starlog/core's English saju terms", () => {
     const glossary = JSON.parse(readFileSync(join(WEB, "../../content/i18n/glossary.json"), "utf8")) as { terms: Record<string, Record<string, string>> };
     const shell = JSON.parse(readFileSync(join(WEB, "lib/i18n/messages/en/shell.json"), "utf8")) as { tabs: { saju: string } };
+    const core = JSON.parse(readFileSync(join(WEB, "../../packages/core/src/i18n/data/en.json"), "utf8")) as { saju: { terms: { saju: string } } };
     expect(glossary.terms.saju?.en).toBe("Four Pillars (Saju)");
     expect(shell.tabs.saju).toBe(glossary.terms.saju?.en);
+    expect(core.saju.terms.saju).toBe(glossary.terms.saju?.en);
   });
 });

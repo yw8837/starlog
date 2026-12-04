@@ -109,7 +109,7 @@
   "unsure": ["Not sure", "Not sure yet"],
   "constellations": { "aries": "Aries", "taurus": "Taurus", "gemini": "Gemini", "cancer": "Cancer", "leo": "Leo", "virgo": "Virgo", "libra": "Libra", "scorpio": "Scorpio", "sagittarius": "Sagittarius", "capricorn": "Capricorn", "aquarius": "Aquarius", "pisces": "Pisces" },
   "saju": {
-    "terms": { "saju": "Saju (Four Pillars)", "dayMaster": "Day Master", "tenGods": "Ten Gods", "stages": "Twelve Life Stages", "luck": "10-year Luck Pillar", "manseryeok": "perpetual calendar", "stems": "Heavenly Stems", "branches": "Earthly Branches", "elements": "Five Elements" },
+    "terms": { "saju": "Four Pillars (Saju)", "dayMaster": "Day Master", "tenGods": "Ten Gods", "stages": "Twelve Life Stages", "luck": "10-year Luck Pillar", "manseryeok": "perpetual calendar", "stems": "Heavenly Stems", "branches": "Earthly Branches", "elements": "Five Elements" },
     "tenGods": { "비견": "Companion", "겁재": "Rob Wealth", "식신": "Eating God", "상관": "Hurting Officer", "편재": "Indirect Wealth", "정재": "Direct Wealth", "편관": "Seven Killings", "정관": "Direct Officer", "편인": "Indirect Resource", "정인": "Direct Resource" },
     "stages": { "장생": "Birth", "목욕": "Bath", "관대": "Crown", "건록": "Coming of Age", "제왕": "Peak", "쇠": "Decline", "병": "Sickness", "사": "Death", "묘": "Tomb", "절": "Extinction", "태": "Conception", "양": "Nurture" },
     "elements": { "목": "Wood", "화": "Fire", "토": "Earth", "금": "Metal", "수": "Water" },
