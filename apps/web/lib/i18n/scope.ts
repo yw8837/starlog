@@ -2,11 +2,12 @@ import type { Locale } from "./locales";
 import { localizeHref, splitLocale } from "./paths";
 
 /**
- * The English pages, by their path without /en (plan 2026-12-02 Stage 1.1). A path joins when its content is in the
- * repo, and each later stage adds its own; any other /en/… is the English 404 of app/(intl)/en/[...rest]. Exact paths
- * for now: no Stage 1 page has a parameter.
+ * The English pages, by their path without /en (plan 2026-12-02 Stage 1.1). Only pages that exist: each later task adds
+ * its path together with its page (1.6 /login and /account, 1.7 /privacy and /terms, each later stage its own), and
+ * scope.test.ts fails a path without a page.* under app/(intl)/en; any other /en/… is the English 404 of
+ * app/(intl)/en/[...rest]. Exact paths for now: no Stage 1 page has a parameter.
  */
-export const EN_PATHS: readonly string[] = ["/", "/login", "/account", "/privacy", "/terms"];
+export const EN_PATHS: readonly string[] = ["/"];
 
 /** Whether `path` (no locale prefix, no query) is a page of `locale`. Korean has every page; ja and zh-hant have no list yet. */
 export function inScope(locale: Locale, path: string): boolean {

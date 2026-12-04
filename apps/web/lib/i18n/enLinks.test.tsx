@@ -14,11 +14,11 @@ function container(html: string): HTMLElement {
 describe("expectScopedLinks, the link check every English page test calls", () => {
   const allowed = [
     '<a href="/en">home</a>',
-    '<a href="/en/login?next=%2Fen">sign in</a>',
-    '<a href="/en/privacy#analytics">privacy</a>',
+    '<a href="/en?next=%2Fen">with a query</a>',
+    '<a href="/en#top">with a hash</a>',
     '<a href="mailto:hello@example.com">mail</a>',
     '<a href="/" hreflang="ko" lang="ko">한국어</a>',
-    '<a href="/terms" data-locale-exit="">Korean original</a>',
+    '<a href="/" data-locale-exit="">Korean original</a>',
     "<a>no href</a>",
   ];
 

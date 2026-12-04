@@ -20,12 +20,12 @@ const routerIn = (locale: Locale) =>
 describe("useLocaleRouter", () => {
   it("sends push, replace and prefetch through the English scope on an English page", () => {
     const nav = routerIn("en");
-    nav.push("/login?next=%2Fen", { scroll: false });
-    nav.replace("/account");
-    nav.prefetch("/privacy");
-    expect(router.push).toHaveBeenCalledWith("/en/login?next=%2Fen", { scroll: false });
-    expect(router.replace).toHaveBeenCalledWith("/en/account", undefined);
-    expect(router.prefetch).toHaveBeenCalledWith("/en/privacy", undefined);
+    nav.push("/?next=%2Fen", { scroll: false });
+    nav.replace("/");
+    nav.prefetch("/");
+    expect(router.push).toHaveBeenCalledWith("/en?next=%2Fen", { scroll: false });
+    expect(router.replace).toHaveBeenCalledWith("/en", undefined);
+    expect(router.prefetch).toHaveBeenCalledWith("/en", undefined);
   });
 
   it("throws for a page outside it, before the router moves", () => {

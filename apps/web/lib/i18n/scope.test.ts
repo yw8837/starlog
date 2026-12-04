@@ -1,11 +1,20 @@
+import { existsSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { EN_PATHS, hrefIn, inScope } from "./scope";
 
 afterEach(() => vi.unstubAllEnvs());
 
 describe("the English scope", () => {
-  it("is the Stage 1 pages: the home, sign-in, the account and the two policies", () => {
-    expect(EN_PATHS).toEqual(["/", "/login", "/account", "/privacy", "/terms"]);
+  it("holds only paths whose English page exists (a page.* under app/(intl)/en), so a scoped link never leads to the English 404", () => {
+    const enDir = new URL("../../app/(intl)/en/", import.meta.url);
+    for (const path of EN_PATHS) {
+      const dir = path === "/" ? "" : `${path.slice(1)}/`;
+      expect(["tsx", "ts", "jsx", "js"].some((ext) => existsSync(new URL(`${dir}page.${ext}`, enDir))), path).toBe(true);
+    }
+  });
+
+  it("is the English pages that exist so far: the home (sign-in, the account and the two policies join with their pages)", () => {
+    expect(EN_PATHS).toEqual(["/"]);
   });
 
   it("holds only those paths in English, and every path in Korean", () => {
@@ -24,9 +33,9 @@ describe("hrefIn", () => {
 
   it("puts an English page under /en, query and hash kept", () => {
     expect(hrefIn("en", "/")).toBe("/en");
-    expect(hrefIn("en", "/login?next=%2Fen")).toBe("/en/login?next=%2Fen");
-    expect(hrefIn("en", "/privacy#analytics")).toBe("/en/privacy#analytics");
-    expect(hrefIn("en", "/en/terms")).toBe("/en/terms");
+    expect(hrefIn("en", "/?next=%2Fen")).toBe("/en?next=%2Fen");
+    expect(hrefIn("en", "/#top")).toBe("/en#top");
+    expect(hrefIn("en", "/en")).toBe("/en");
   });
 
   it("passes the API, files, hashes, mail and other sites through unprefixed", () => {
