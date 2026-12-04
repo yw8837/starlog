@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { kstDate } from "@/lib/kst";
 import type { DailyData } from "@/lib/reading/types";
 import { isDailyData } from "@/lib/reading/validate";
-import { dailyStore as store } from "./dailyStore";
+import { rawDailyStore as store } from "./dailyStore";
 
 // The store itself and clearDaily live in dailyStore.ts (no lib/reading/validate there: the English account page uses them).
 export { DAILY_KEY, clearDaily } from "./dailyStore";

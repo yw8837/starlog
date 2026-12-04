@@ -11,8 +11,8 @@ export const DAILY_KEY = "starlog.daily";
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 
 /** What localStorage holds, as JSON gave it (an object, else nothing): daily.ts checks it before anything shows it. */
-export const dailyStore = createLocalStore<Record<string, unknown>>(DAILY_KEY, (value) => (isRecord(value) ? value : null));
+export const rawDailyStore = createLocalStore<Record<string, unknown>>(DAILY_KEY, (value) => (isRecord(value) ? value : null));
 
 export function clearDaily() {
-  dailyStore.clear();
+  rawDailyStore.clear();
 }
