@@ -317,6 +317,25 @@ describe("/en/me, the English account page (plan 2026-12-02 Stage 1.6)", () => {
     }
   });
 
+  it("asks /api/me again after LOGIN_REQUIRED, so the signed-out box takes the place of Sign out and Delete account (review round 2)", async () => {
+    setAccountForTests(signedIn());
+    const calls = api({
+      "/api/account/delete-intent": () => Response.json({ code: "LOGIN_REQUIRED", message: "로그인이 필요해요" }, { status: 401 }),
+      "/api/me": () => Response.json(visitor(true)),
+    });
+    view();
+    fireEvent.click(screen.getByRole("button", { name: "Delete account" }));
+    fireEvent.click(within(screen.getByRole("region", { name: "Delete your account?" })).getByRole("button", { name: "Confirm with Google and delete" }));
+    await waitFor(() => expect(screen.getByText("You're not signed in")).toBeTruthy());
+    expect(said()).toBe("You're no longer signed in. Please sign in again.");
+    expect(screen.queryByRole("button", { name: "Sign out" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Delete account" })).toBeNull();
+    expect(calls).toEqual([
+      ["/api/account/delete-intent", "POST"],
+      ["/api/me", "GET"],
+    ]);
+  });
+
   it("says what a sign-in or a deletion brought back (?login=, ?delete=, ?account=), in English", () => {
     for (const [status, line] of [
       [{ account: "deleted" }, "Your account has been deleted. Thank you for being with us."],

@@ -94,6 +94,8 @@ export function EnAccountView({ status, navigate = (url) => window.location.assi
     if (res.ok) return navigate(withQuery(res.data.url, { returnTo: hrefIn("en", "/me") }));
     setSheet(false);
     setNotice(res.error.code === "RATE_LIMIT" ? tl("status.busy") : res.error.code === "LOGIN_REQUIRED" ? t("deleteStatus.loginRequired") : t("deleteStatus.unavailable"));
+    // The session is gone: asked again, so the signed-out box replaces Sign out and Delete account.
+    if (res.error.code === "LOGIN_REQUIRED") void refreshAccount();
   };
 
   const user = account?.user;
