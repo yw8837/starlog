@@ -23,6 +23,7 @@
     "inUse": "A reading is being opened right now. Please try again once it's done.",
     "cancel": "You cancelled deleting your account.",
     "unavailable": "Deleting your account isn't available right now. Please try again in a moment.",
-    "inApp": "Please delete your account in a browser such as Safari or Chrome, not in an app's built-in browser."
+    "inApp": "Please delete your account in a browser such as Safari or Chrome, not in an app's built-in browser.",
+    "loginRequired": "You're no longer signed in. Please sign in again."
   }
 }

@@ -61,6 +61,18 @@ describe("expectScopedLinks, the link check every English page test calls", () =
     );
     expect(unscopedLinks(root)).toEqual(["/terms", "/privacy", "/privacy", "/refund", "/en/terms"]);
   });
+
+  it("lets a policy exit through at its exact path only: with a query or a hash it is named (no English page links one)", () => {
+    const root = container(
+      [
+        '<a href="/terms" hreflang="ko" data-locale-exit="">Terms</a>',
+        '<a href="/terms?x=1" hreflang="ko" data-locale-exit="">a query</a>',
+        '<a href="/terms#y" hreflang="ko" data-locale-exit="">a hash</a>',
+        '<a href="/privacy?" hreflang="ko" data-locale-exit="">an empty query</a>',
+      ].join(""),
+    );
+    expect(unscopedLinks(root)).toEqual(["/terms?x=1", "/terms#y", "/privacy?"]);
+  });
 });
 
 /**

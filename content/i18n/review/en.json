@@ -2150,6 +2150,12 @@
       "reviewer": null,
       "date": null
     },
+    "messages:account:deleteStatus.loginRequired": {
+      "koHash": "57813d3741ce6a30",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
     "messages:account:deleteStatus.mismatch": {
       "koHash": "c13197e66eebf3f0",
       "status": "draft",

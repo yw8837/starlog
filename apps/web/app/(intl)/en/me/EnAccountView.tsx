@@ -90,7 +90,7 @@ export function EnAccountView({ status, navigate = (url) => window.location.assi
     const res = await postJson<{ url: string }>("/api/account/delete-intent", {});
     if (res.ok) return navigate(withQuery(res.data.url, { returnTo: hrefIn("en", "/me") }));
     setSheet(false);
-    setNotice(res.error.code === "RATE_LIMIT" ? tl("status.busy") : t("deleteStatus.unavailable"));
+    setNotice(res.error.code === "RATE_LIMIT" ? tl("status.busy") : res.error.code === "LOGIN_REQUIRED" ? t("deleteStatus.loginRequired") : t("deleteStatus.unavailable"));
   };
 
   const user = account?.user;

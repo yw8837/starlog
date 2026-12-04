@@ -72,7 +72,7 @@ describe("every page under app/(intl)/en, in a build that does not route English
       expect(outcome, page).toBe("NEXT_HTTP_ERROR_FALLBACK;404");
     }
     // The first import of every page module: several seconds on this disk when other test files read it too.
-  }, 60_000);
+  }, 20_000);
 
   it("has no static metadata, and its generateMetadata, if it has one, gives the 404's title and noindex", async () => {
     build(undefined, undefined);
@@ -111,7 +111,7 @@ describe("every page under app/(intl)/en, with lib/i18n/enRouted.ts swapped for 
       expect(outcome, page).toBe(GUARD_THREW);
     }
     // Every page module again after vi.resetModules(): several seconds on this disk when other test files read it too.
-  }, 60_000);
+  }, 20_000);
 
   it("gives the guard's metadata from its generateMetadata, if it has one", async () => {
     for (const page of pages) {

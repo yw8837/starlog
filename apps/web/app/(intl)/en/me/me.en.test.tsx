@@ -282,7 +282,7 @@ describe("/en/me, the English account page (plan 2026-12-02 Stage 1.6)", () => {
   it("says a refused deletion start in English from its code, never the server's text", async () => {
     for (const [status, code, line] of [
       [429, "RATE_LIMIT", "Too many requests just now. Please try again in a minute."],
-      [401, "BAD_REQUEST", "Deleting your account isn't available right now. Please try again in a moment."],
+      [401, "LOGIN_REQUIRED", "You're no longer signed in. Please sign in again."],
       [500, "UPSTREAM", "Deleting your account isn't available right now. Please try again in a moment."],
     ] as const) {
       setAccountForTests(signedIn());
