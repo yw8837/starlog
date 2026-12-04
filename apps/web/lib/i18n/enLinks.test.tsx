@@ -78,6 +78,11 @@ describe("expectScopedLinks, the link check every English page test calls", () =
     expect(unscopedLinks(container('<a href="/terms" hreflang="KO" data-locale-exit="">upper case</a>'))).toEqual(["/terms"]);
     expect(unscopedLinks(container('<a href="/terms" hreflang="ko" data-locale-exit="">Terms</a>'))).toEqual([]);
   });
+
+  it("reads the 한국어 link's hreflang as written too: hreflang=\"KO\" lang=\"ko\" is named, hreflang=\"ko\" lang=\"ko\" goes through (enLinkRule.ts)", () => {
+    expect(unscopedLinks(container('<a href="/" hreflang="KO" lang="ko">한국어</a>'))).toEqual(["/"]);
+    expect(unscopedLinks(container('<a href="/" hreflang="ko" lang="ko">한국어</a>'))).toEqual([]);
+  });
 });
 
 /**
