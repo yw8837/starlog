@@ -44,11 +44,28 @@ function outsideKorean(container: HTMLElement): string {
 }
 
 describe("the English tab bar (plan 2026-12-02 Stage 1.3)", () => {
-  it("shows the home tab only today: the scope has no other English page yet", () => {
+  it("shows the home tab only today, in the desktop header alone: the scope has no other English page yet", () => {
     render(<EnTabBar path="/" />);
-    expect(navs()).toHaveLength(2);
+    expect(navs()).toHaveLength(1);
     for (const nav of navs()) expect(links(nav)).toEqual([["Home", "/en"]]);
     expect(screen.getByRole("link", { name: "Starlog home" }).getAttribute("href")).toBe("/en");
+  });
+
+  it("leaves out the phone bottom bar while fewer than two tabs are in the scope (a bar of Home alone leads nowhere); the desktop header stays", () => {
+    // The bottom bar's tabs carry icons; the header's pills do not.
+    const phoneBars = () => navs().filter((nav) => nav.querySelector("svg"));
+    for (const [more, bars] of [
+      [[], 0],
+      [["/now"], 1],
+      [ALL, 1],
+    ] as const) {
+      scope.more = [...more];
+      render(<EnTabBar path="/" />);
+      expect(phoneBars(), more.join()).toHaveLength(bars);
+      expect(navs().filter((nav) => !nav.querySelector("svg")), more.join()).toHaveLength(1);
+      expect(screen.getByRole("link", { name: "Starlog home" })).toBeTruthy();
+      cleanup();
+    }
   });
 
   it("shows each tab once its path joins the scope: Home, One card, Birth card, Four Pillars, in the header and the bottom bar", () => {
@@ -90,6 +107,7 @@ describe("the English tab bar (plan 2026-12-02 Stage 1.3)", () => {
   });
 
   it("desktop only: the header without the bottom bar", () => {
+    scope.more = ALL;
     render(<EnTabBar path="/" active="home" only="desktop" />);
     expect(navs()).toHaveLength(1);
   });

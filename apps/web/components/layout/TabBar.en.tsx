@@ -82,7 +82,8 @@ type EnTabBarProps = {
  * below 1024px, the wordmark and pill tabs above), English labels from messages/en, every link through the English scope
  * (lib/i18n/scope.ts), so a tab appears only once its page exists. A server component of its own rather than a `locale`
  * prop on TabBar: TabBar.tsx imports lib/guideMeta, which no English page may reach (lib/i18n/enLinks.test.tsx).
- * The desktop header ends with the 한국어 link (LangSwitch, plan 1.4); phones find it in the footer.
+ * The desktop header ends with the 한국어 link (LangSwitch, plan 1.4); phones find it in the footer. No phone bottom bar
+ * while fewer than two tabs are in the scope: a bar of Home alone leads nowhere.
  */
 export function EnTabBar({ path, active, only }: EnTabBarProps) {
   const t = getT("en", "common");
@@ -113,7 +114,7 @@ export function EnTabBar({ path, active, only }: EnTabBarProps) {
         <LangSwitch barePath={path} className={styles.pill} />
       </div>
 
-      {only === "desktop" ? null : (
+      {only === "desktop" || tabs.length < 2 ? null : (
         <nav className={styles.bar} aria-label={menu}>
           <ul className={styles.inner}>
             {tabs.map((tab) => {
