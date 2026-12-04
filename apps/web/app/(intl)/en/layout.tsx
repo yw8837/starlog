@@ -45,14 +45,15 @@ export const viewport: Viewport = {
  * No app-mode script, analytics, consent banner or Meta pixel in the preview (plan 2026-12-02 Stage 7.4). The client
  * components (./error.tsx among them) get the English common and error messages only in a build that routes English:
  * should the rewrite ever be bypassed where it does not, they read nothing English and stay Korean, and no English
- * catalog goes out with the page.
+ * catalog goes out with the page. There the document says lang="ko" too: what it holds is Korean.
  */
 export default function EnRootLayout({ children }: LayoutProps<"/en">) {
+  const english = routedLocales().includes("en");
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`}>
+    <html lang={english ? "en" : "ko"} className={`${display.variable} ${body.variable}`}>
       <body>
         <CharacterDefs />
-        {routedLocales().includes("en") ? (
+        {english ? (
           <LocaleProvider locale="en" messages={pickMessages("en", ["common", "error"])}>
             {children}
           </LocaleProvider>

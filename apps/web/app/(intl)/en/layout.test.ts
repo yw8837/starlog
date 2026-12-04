@@ -45,6 +45,13 @@ describe("the English document", () => {
     ]);
   });
 
+  it("is <html lang=\"ko\"> in a build that does not route English, should the /en rewrite ever be bypassed: what it shows there is Korean", () => {
+    for (const [publicFlag, previewFlag] of [[undefined, undefined], [undefined, "ja"]] as const) {
+      build(publicFlag, previewFlag);
+      expect(rendered(), `${publicFlag} ${previewFlag}`).toMatch(/^<html lang="ko" class="display-font body-font">/);
+    }
+  });
+
   it("holds the characters' SVG defs (the cat and the rabbit need them) and no script", () => {
     vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", "en");
     const html = rendered();
