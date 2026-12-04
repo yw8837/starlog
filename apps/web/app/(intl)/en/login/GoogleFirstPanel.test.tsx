@@ -66,10 +66,17 @@ describe("GoogleFirstPanel, the English sign-in (plan 2026-12-02 Stage 1.6)", ()
   it("offers Google only (the standard G mark), no Kakao, under one English heading", () => {
     english(<GoogleFirstPanel next="/en" status={null} navigate={() => {}} />);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Sign in with Google");
-    // the rabbit reacts to a tap, as on the Korean panel; the one way to sign in is Google
-    expect(screen.getAllByRole("button").map((b) => b.getAttribute("aria-label") ?? b.textContent)).toEqual(["Sajuju, the white rabbit librarian", "Continue with Google"]);
+    // the one way to sign in is Google; the rabbit is a picture here, not a button (its tap line is Korean: review M1)
+    expect(screen.getAllByRole("button").map((b) => b.getAttribute("aria-label") ?? b.textContent)).toEqual(["Continue with Google"]);
     expect(screen.getByRole("button", { name: "Continue with Google" }).querySelector("svg[aria-hidden='true']")?.querySelectorAll("path[fill]")).toHaveLength(4);
     expect(document.body.textContent).not.toMatch(/kakao/i);
+  });
+
+  it("shows no Hangul after a tap on the rabbit or on any button (review M1: the rabbit's tap bubble was Korean)", () => {
+    const { container } = english(<GoogleFirstPanel next="/en" status={null} navigate={() => {}} />);
+    fireEvent.click(screen.getByLabelText("Sajuju, the white rabbit librarian"));
+    for (const button of screen.getAllByRole("button")) fireEvent.click(button);
+    expect(outsideKorean(container)).not.toMatch(HANGUL);
   });
 
   it("goes to Google only after the 14+ box, through the server's age check, coming back to `next`", async () => {

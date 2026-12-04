@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Locale } from "@/lib/i18n/locales";
 import { expectScopedLinks } from "@/lib/testing/enLinks";
@@ -110,6 +110,13 @@ describe("the English home (plan 2026-12-02 Stage 1.5)", () => {
       expectScopedLinks(container);
       cleanup();
     }
+  });
+
+  it("shows no Hangul after a tap on the cat or on any button (a character's tap bubble is Korean: review M1)", () => {
+    const { container } = render(<EnHome />);
+    fireEvent.click(screen.getByLabelText("Taroro, the cat astrologer who reads the stars"));
+    for (const button of screen.queryAllByRole("button")) fireEvent.click(button);
+    expect(outsideKorean(container)).not.toMatch(HANGUL);
   });
 
   it("is still a 404 in a build that does not route English", () => {

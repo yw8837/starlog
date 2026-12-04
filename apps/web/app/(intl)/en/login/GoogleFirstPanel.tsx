@@ -48,7 +48,8 @@ export function GoogleFirstPanel({ next, status, navigate = (url) => window.loca
 
       <div className={s.intro}>
         <div className={s.hero}>
-          <Rabbit outfit="tarot" action="write" size={168} label={t("rabbit")} />
+          {/* No tap reaction, as the English home's cat: its speech bubble is Korean (components/characters/Rabbit.tsx). */}
+          <Rabbit outfit="tarot" action="write" size={168} reactOnTap={false} label={t("rabbit")} />
         </div>
         <h1 className={s.title}>{t("title")}</h1>
       </div>
