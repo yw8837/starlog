@@ -69,7 +69,7 @@ describe("the English tab bar (plan 2026-12-02 Stage 1.3)", () => {
     }
   });
 
-  it("shows each tab once its path joins the scope: Home, One card, Birth card, Four Pillars, in the header and the bottom bar", () => {
+  it("shows each tab once its path joins the scope: Home, One card, Birth card, Four Pillars (Saju), in the header and the bottom bar", () => {
     scope.more = ALL;
     render(<EnTabBar path="/" />);
     for (const nav of navs()) {
@@ -77,7 +77,8 @@ describe("the English tab bar (plan 2026-12-02 Stage 1.3)", () => {
         ["Home", "/en"],
         ["One card", "/en/now"],
         ["Birth card", "/en/birth-card"],
-        ["Four Pillars", "/en/saju/new"],
+        // the feature's fixed English name (owner): "Four Pillars (Saju)" where a label names it
+        ["Four Pillars (Saju)", "/en/saju/new"],
       ]);
     }
   });

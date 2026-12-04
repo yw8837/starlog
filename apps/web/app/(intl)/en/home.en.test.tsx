@@ -92,7 +92,8 @@ describe("the English home (plan 2026-12-02 Stage 1.5)", () => {
     expect(rows).toEqual([
       ["One card for right now", "/en/now"],
       ["Your birth card", "/en/birth-card"],
-      ["Your Four Pillars", "/en/saju/new"],
+      // the feature's fixed English name (owner) in the row's title; the hero line above is prose and keeps "the Four Pillars"
+      ["Your Four Pillars (Saju)", "/en/saju/new"],
       ["This year's grade card", "/en/saju/grade"],
     ]);
     cleanup();
