@@ -1,4 +1,5 @@
 import { SITE } from "./config";
+import { previewLocales } from "./i18n/locales";
 
 /**
  * robots.txt (served by app/robots.txt/route.ts). Search engines and AI search/answer crawlers may
@@ -56,8 +57,14 @@ export const NAMED_CRAWLERS = [
  */
 export const NOINDEX_HEADER_SOURCES = ["/api/og/:path*"] as const;
 
+/**
+ * Then everything under a preview locale's prefix (NEXT_PUBLIC_LOCALES_PREVIEW, read when next.config builds its
+ * headers): the pages carry a robots meta too (app/(intl)/en/layout.tsx), the header also covers their OG images and
+ * anything else that is not HTML (plan 2026-12-02 Stage 1.2). A public locale gets none.
+ */
 export function noindexHeaders() {
-  return NOINDEX_HEADER_SOURCES.map((source) => ({ source, headers: [{ key: "X-Robots-Tag", value: "noindex" }] }));
+  const sources = [...NOINDEX_HEADER_SOURCES, ...previewLocales().map((locale) => `/${locale}/:path*`)];
+  return sources.map((source) => ({ source, headers: [{ key: "X-Robots-Tag", value: "noindex" }] }));
 }
 
 /** Daum 웹마스터도구 ownership line, read at build time like the other verification codes. */
