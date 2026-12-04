@@ -27,7 +27,7 @@ pnpm cf:build > "$LOG/build.log" 2>&1; step "cf:build exit=$?"
 # and the premium pages and the tarot bridge as 404/redirect with STARLOG_PREMIUM off (10/17); the premium flows and the
 # policies too (10/20: the policies put the clauses and the change notice in by the clock). On a preview build, each preview
 # locale's /login and /account as well (plan 2026-12-02 Stage 0.5).
-node -e 'const r=require("./.next/prerender-manifest.json").routes;const p=["deep-tarot","match","newyear-2027"].flatMap(s=>["/premium/"+s,"/premium/"+s+"/sample"]);const f=["/premium/deep-tarot/result","/premium/match/new","/premium/match/preview","/premium/newyear-2027/new","/premium/newyear-2027/preview","/privacy","/terms","/refund"];const l=(process.env.NEXT_PUBLIC_LOCALES_PREVIEW||"").split(",").filter(Boolean).flatMap(x=>["/"+x+"/login","/"+x+"/account"]);const bad=["/login","/tarot/start",...p,...f,...l].filter(x=>x in r);console.log(bad.length?"prerendered: "+bad.join(" "):"ok");process.exit(bad.length?1:0)' > "$LOG/prerender.log" 2>&1; step "runtime pages not prerendered exit=$? $(tail -1 "$LOG/prerender.log")"
+node -e 'const r=require("./.next/prerender-manifest.json").routes;const p=["deep-tarot","match","newyear-2027"].flatMap(s=>["/premium/"+s,"/premium/"+s+"/sample"]);const f=["/premium/deep-tarot/result","/premium/match/new","/premium/match/preview","/premium/newyear-2027/new","/premium/newyear-2027/preview","/privacy","/terms","/refund"];const l=(process.env.NEXT_PUBLIC_LOCALES_PREVIEW||"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean).flatMap(x=>["/"+x+"/login","/"+x+"/account"]);const bad=["/login","/tarot/start",...p,...f,...l].filter(x=>x in r);console.log(bad.length?"prerendered: "+bad.join(" "):"ok");process.exit(bad.length?1:0)' > "$LOG/prerender.log" 2>&1; step "runtime pages not prerendered exit=$? $(tail -1 "$LOG/prerender.log")"
 # Korean HTML (plan 2026-12-02 Stage 0.2): this build's prerendered pages against the last passing run's; no diff unless the
 # commit says why. A run that passes becomes the next base (end of this script); after a wanted change, move run/ to last/ by hand.
 KO_HTML="$SP/ko-html"; rm -rf "$KO_HTML/run"; mkdir -p "$KO_HTML/run" && cp .next/prerender-manifest.json .next/BUILD_ID "$KO_HTML/run/" && (cd .next && find server/app -name '*.html' -print0 | xargs -0 cp --parents -t "$KO_HTML/run/"); step "Korean HTML kept exit=$?"
@@ -42,27 +42,29 @@ WANT="\"build\":\"$NEXT_PUBLIC_BUILD_ID\""
 for i in $(seq 1 90); do v=$(curl -s --max-time 5 http://localhost:${PREVIEW_PORT:-8787}/api/version); echo "$v" | grep -qF "$WANT" && break; sleep 2; done
 echo "$v" | grep -qF "$WANT" || { step "STOP: :${PREVIEW_PORT:-8787} is not this build (want $NEXT_PUBLIC_BUILD_ID, /api/version answered: $(echo "$v" | head -c 200 | tr -d '\r\n')). If another app holds the port, free it and run the gate again."; kill $PREV 2>/dev/null; taskkill //F //T //PID $PREV > /dev/null 2>&1; exit 7; }
 step "preview build=$NEXT_PUBLIC_BUILD_ID"
-# English on this build (plan 2026-12-02). Closed (no LOCALES_PREVIEW): /en, /en/x, /EN and the percent-encoded /%65n and /e%6E/x are
-# the Korean 404 (lang="ko", noindex, no English home copy), and /en as an RSC request is a 404. LOCALES_PREVIEW naming en (the app reads
-# it as a comma list in any letter case, so en,ja and EN too): /en is English and noindex, /fr still the Korean 404 and noindex.
-# probe <path> <status> [+regex|-regex]...: the body must (+) or must not (-) match each; any miss is exit=1, so the run fails.
+# English on this build (plan 2026-12-02). LOCALES_PREVIEW naming en (the app reads it as a comma list in any letter case, so en,ja and
+# EN too): /en is English and noindex, /fr still the Korean 404 and noindex. Any other build is closed (no LOCALES_PREVIEW, or one
+# without en such as ja): /en, /en/x, /EN and the percent-encoded /%65n and /e%6E/x are the Korean 404 (lang="ko" and never lang="en",
+# noindex, no English home copy), and /en as an RSC request is a 404.
+# probe <path> <status> [+regex|-regex]...: the body must (+) or must not (-) match each; any miss, or curl failing, is exit=1, so the run fails.
 # Each body file has a running number: /en and /EN would be one file on NTFS, which ignores letter case.
 B="http://localhost:${PREVIEW_PORT:-8787}"; KO='+<html[^>]*[[:space:]]lang="ko"'; NOINDEX='+<meta name="robots" content="noindex'; PROBES=0
-probe() { local path="$1" want="$2" f="$LOG/probe$((PROBES += 1))$(printf %s "$1" | tr -c 'A-Za-z0-9' _).html" code miss="" p; shift 2; rm -f "$f"
-  code=$(curl -s -o "$f" -w '%{http_code}' --max-time 20 "$B$path"); [ "$code" = "$want" ] || miss="$miss status $code"
+EN_PREVIEW=$(case ",$(printf %s "${LOCALES_PREVIEW:-}" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')," in *,en,*) echo 1;; esac)
+probe() { local path="$1" want="$2" f="$LOG/probe$((PROBES += 1))$(printf %s "$1" | tr -c 'A-Za-z0-9' _).html" code rc miss="" p; shift 2; rm -f "$f"
+  code=$(curl -s -o "$f" -w '%{http_code}' --max-time 20 "$B$path"); rc=$?; [ "$rc" = 0 ] || miss="$miss curl exit $rc"; [ "$code" = "$want" ] || miss="$miss status $code"
   for p in "$@"; do case "$p" in +*) grep -qE -- "${p#+}" "$f" 2>/dev/null || miss="$miss lacks ${p#+}";; -*) grep -qE -- "${p#-}" "$f" 2>/dev/null && miss="$miss has ${p#-}";; esac; done
   step "english $path exit=$([ -z "$miss" ] && echo 0 || echo 1) (want $want $*)${miss:+ ->$miss}"; }
-if [ -z "${LOCALES_PREVIEW:-}" ]; then
-  for path in /en /en/x /EN /%65n /e%6E/x; do probe "$path" 404 "$KO" "$NOINDEX" '-told in tarot cards'; done   # the tagline of lib/i18n/messages/en/common.json
-  code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -H 'RSC: 1' "$B/en?_rsc=1"); step "english /en?_rsc=1 (RSC: 1) exit=$([ "$code" = 404 ] && echo 0 || echo 1) (want 404, got $code)"
-elif case ",$(printf %s "$LOCALES_PREVIEW" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')," in *,en,*) true;; *) false;; esac; then
+if [ -n "$EN_PREVIEW" ]; then
   probe /en 200 '+<html[^>]*[[:space:]]lang="en"' "$NOINDEX"; probe /fr 404 "$KO" "$NOINDEX"
-else step "english: LOCALES_PREVIEW=$LOCALES_PREVIEW has no checks here"; fi
+else
+  for path in /en /en/x /EN /%65n /e%6E/x; do probe "$path" 404 "$KO" "$NOINDEX" '-<html[^>]*[[:space:]]lang="en"' '-told in tarot cards'; done   # the tagline of lib/i18n/messages/en/common.json
+  code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -H 'RSC: 1' "$B/en?_rsc=1"); step "english /en?_rsc=1 (RSC: 1) exit=$([ "$code" = 404 ] && echo 0 || echo 1) (want 404, got $code)"
+fi
 # On record only, never a failed step: what a URL no route matches answers with (a reviewer suspects its cache header changed).
 step "info /nonexistent: $(curl -s -o /dev/null -D - --max-time 20 "$B/nonexistent" | tr -d '\r' | grep -iE '^(HTTP/|cache-control:|x-nextjs-cache:)' | tr '\n' ' ')"
 SPECS=$(ls e2e/*.spec.ts | grep -v pay-flow | grep -v saju-topics | grep -vx 'e2e/en.spec.ts' | tr '\n' ' ')
-# The English e2e runs on the English preview only (LOCALES_PREVIEW=en); until it is in the commit the run says so and goes on.
-if [ -n "${LOCALES_PREVIEW:-}" ]; then
+# The English e2e runs on the English preview only (LOCALES_PREVIEW naming en, as above); until it is in the commit the run says so and goes on.
+if [ -n "$EN_PREVIEW" ]; then
   if [ -f e2e/en.spec.ts ]; then SPECS="$SPECS e2e/en.spec.ts"; else step "e2e en: e2e/en.spec.ts is not in this commit, not run"; fi
 fi
 # Saju has no free full reading (owner 10/14): the specs open it with the preview's owner pass (.dev.vars, never printed).
