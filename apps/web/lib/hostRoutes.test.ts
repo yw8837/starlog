@@ -1,5 +1,8 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import nextConfig from "@/next.config";
 import { SITE } from "./config";
@@ -84,9 +87,11 @@ const { match, compile } = nodeRequire("next/dist/compiled/path-to-regexp") as {
 
 /**
  * routes-manifest.json as `next build` writes it with NEXT_PUBLIC_SPLIT_HOSTS set to `flag` and the two locale flags as
- * given: unset unless named, whatever the shell exports (the gate and deploy.sh unset them too).
+ * given: unset unless named, whatever the shell exports (the gate and deploy.sh unset them too). Afterwards the three are
+ * what they were before the call (a test's own stubs included), and nothing else is touched.
  */
 async function buildManifest(flag: string, locales: { public?: string; preview?: string } = {}) {
+  const before = [FLAG, "NEXT_PUBLIC_LOCALES", "NEXT_PUBLIC_LOCALES_PREVIEW"].map((name) => [name, process.env[name]] as const);
   vi.stubEnv(FLAG, flag);
   vi.stubEnv("NEXT_PUBLIC_LOCALES", locales.public);
   vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", locales.preview);
@@ -98,7 +103,7 @@ async function buildManifest(flag: string, locales: { public?: string; preview?:
       headers: custom.headers.map((route) => buildCustomRoute("header", route) as unknown as HeaderEntry),
     };
   } finally {
-    vi.unstubAllEnvs();
+    for (const [name, value] of before) vi.stubEnv(name, value);
   }
 }
 
@@ -566,6 +571,8 @@ describe("next.config.ts", () => {
     for (const path of ["/english", "/enx", "/now", "/"]) expectRewrite(STARLOG, path, null, LOCAL.beforeFiles);
     const english = await buildManifest("", { preview: "en" });
     for (const path of ["/en", "/en/now"]) expectRewrite(STARLOG, path, null, english.beforeFiles);
+    // buildManifest puts back what it changed: this test's flags are the beforeEach ones again, not the shell's.
+    expect([process.env[FLAG], process.env.NEXT_PUBLIC_LOCALES, process.env.NEXT_PUBLIC_LOCALES_PREVIEW]).toEqual(["1", undefined, undefined]);
   });
 
   it("sends /EN and /En/now there too, in both runtimes: Next's matcher ignores letter case and the Worker's regex does not, so the source spells both cases", () => {
@@ -602,15 +609,29 @@ describe("next.config.ts", () => {
   });
 });
 
+/** The folders of the first URL segment: those at the top of `dir`, and at the top of each route group in it, nested groups included. */
+function topFolders(dir: URL): string[] {
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .flatMap((entry) => (entry.name.startsWith("(") ? [entry.name, ...topFolders(new URL(`${entry.name}/`, dir))] : [entry.name]));
+}
+
 describe("/_unrouted, where a build that does not route English sends /en", () => {
-  it("is matched by nothing: no file in public/, no dynamic or catch-all segment at the top of app/, app/(ko) or app/(intl)", () => {
+  it("is matched by nothing: no file in public/, no dynamic or catch-all segment at the top of app/ or of any route group in it, at any depth", () => {
     expect(readdirSync(new URL("../public", import.meta.url)).filter((name) => name.startsWith("_unrouted"))).toEqual([]);
-    for (const dir of ["../app", "../app/(ko)", "../app/(intl)"]) {
-      const names = readdirSync(new URL(dir, import.meta.url), { withFileTypes: true })
-        .filter((entry) => entry.isDirectory())
-        .map((entry) => entry.name);
-      expect(names.length, dir).toBeGreaterThan(0);
-      expect(names.filter((name) => name.startsWith("[")), dir).toEqual([]);
+    const folders = topFolders(new URL("../app/", import.meta.url));
+    expect(folders).toEqual(expect.arrayContaining(["(ko)", "(intl)", "en"]));
+    expect(folders.filter((name) => name.startsWith("["))).toEqual([]);
+  });
+
+  it("would see a dynamic segment in a route group inside a route group, and only at the top of the URL", () => {
+    const app = mkdtempSync(join(tmpdir(), "starlog-app-"));
+    try {
+      mkdirSync(join(app, "(ko)", "(group)", "[slug]"), { recursive: true });
+      mkdirSync(join(app, "(ko)", "now", "[id]"), { recursive: true });
+      expect(topFolders(pathToFileURL(`${app}/`)).filter((name) => name.startsWith("["))).toEqual(["[slug]"]);
+    } finally {
+      rmSync(app, { recursive: true, force: true });
     }
   });
 });
