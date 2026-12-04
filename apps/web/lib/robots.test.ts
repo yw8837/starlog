@@ -41,21 +41,28 @@ describe("X-Robots-Tag: noindex", () => {
 
   it("covers everything under a preview locale's prefix: pages, OG images and anything else that is not HTML", () => {
     build(undefined, "en");
-    expect(noindexHeaders()).toEqual([SHARE_IMAGES, { source: "/en/:path*", headers: NOINDEX }]);
+    expect(noindexHeaders()).toEqual([SHARE_IMAGES, { source: "/:locale([eE][nN])/:path*", headers: NOINDEX }]);
     const english = noindexHeaders()[1] as { source: string };
     const paths = ["/en", "/en/login", "/en/opengraph-image", "/en/a/b.png", "/", "/english", "/enx", "/ko/en", "/login"];
     expect(sentOn(english, paths)).toEqual(["/en", "/en/login", "/en/opengraph-image", "/en/a/b.png"]);
   });
 
+  it("covers /EN, /En/… and every other letter case the same in Next's server and the Worker (Next ignores case, the Worker tests the regex as written)", () => {
+    build(undefined, "en");
+    const english = noindexHeaders()[1] as { source: string };
+    const paths = ["/EN", "/En/login", "/eN/opengraph-image", "/EN/a/b.png", "/ENGLISH", "/ENX", "/KO/EN", "/LOGIN"];
+    expect(sentOn(english, paths)).toEqual(["/EN", "/En/login", "/eN/opengraph-image", "/EN/a/b.png"]);
+  });
+
   it("is not added once English is public, nor in a build that does not route it (the rewrite sends /en to the Korean 404 there)", () => {
     for (const [publicFlag, previewFlag] of [["en", undefined], ["en", "en"], [undefined, undefined], [undefined, "ja"]] as const) {
       build(publicFlag, previewFlag);
-      expect(noindexHeaders().map((entry) => entry.source), `${publicFlag} ${previewFlag}`).not.toContain("/en/:path*");
+      expect(noindexHeaders().map((entry) => entry.source), `${publicFlag} ${previewFlag}`).not.toContain("/:locale([eE][nN])/:path*");
     }
   });
 
   it("follows the preview list as written, whatever the letter case and spacing", () => {
     build(undefined, " EN ,ja");
-    expect(noindexHeaders().map((entry) => entry.source)).toEqual(["/api/og/:path*", "/en/:path*", "/ja/:path*"]);
+    expect(noindexHeaders().map((entry) => entry.source)).toEqual(["/api/og/:path*", "/:locale([eE][nN])/:path*", "/:locale([jJ][aA])/:path*"]);
   });
 });

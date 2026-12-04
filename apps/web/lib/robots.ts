@@ -60,10 +60,13 @@ export const NOINDEX_HEADER_SOURCES = ["/api/og/:path*"] as const;
 /**
  * Then everything under a preview locale's prefix (NEXT_PUBLIC_LOCALES_PREVIEW, read when next.config builds its
  * headers): the pages carry a robots meta too (app/(intl)/en/layout.tsx), the header also covers their OG images and
- * anything else that is not HTML (plan 2026-12-02 Stage 1.2). A public locale gets none.
+ * anything else that is not HTML (plan 2026-12-02 Stage 1.2). A public locale gets none. The prefix in either letter
+ * case, one class per letter, as lib/i18n/locales.ts unroutedLocaleRewrites writes "[eE][nN]": Next's matcher ignores
+ * case, the Worker tests the regex as written, and /EN must get the header from both.
  */
 export function noindexHeaders() {
-  const sources = [...NOINDEX_HEADER_SOURCES, ...previewLocales().map((locale) => `/${locale}/:path*`)];
+  const anyCase = (word: string) => word.replace(/[a-z]/g, (char) => `[${char}${char.toUpperCase()}]`);
+  const sources = [...NOINDEX_HEADER_SOURCES, ...previewLocales().map((locale) => `/:locale(${anyCase(locale)})/:path*`)];
   return sources.map((source) => ({ source, headers: [{ key: "X-Robots-Tag", value: "noindex" }] }));
 }
 
