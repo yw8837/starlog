@@ -1,0 +1,243 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { LocaleProvider } from "@/components/i18n/LocaleProvider";
+import { resetAccountForTests, setAccountForTests, type AccountState, type AccountUser } from "@/lib/account/client";
+import { EN_PATHS } from "@/lib/i18n/scope";
+import { pickMessages } from "@/lib/i18n/translate";
+import { NOT_FOUND_METADATA } from "@/lib/seoMeta";
+import { expectScopedLinks } from "@/lib/testing/enLinks";
+import { EnAccountView, type EnAccountStatus } from "./EnAccountView";
+import EnMePage, { generateMetadata } from "./page";
+
+/** The page reloads after a sign-out, counted. */
+const device = vi.hoisted(() => ({ reloads: 0 }));
+vi.mock("@/lib/reloadPage", () => ({
+  reloadPage: () => {
+    device.reloads += 1;
+  },
+}));
+
+/** The two build flags (lib/i18n/locales.ts), as a build would have them. */
+function build(publicFlag: string | undefined, previewFlag: string | undefined) {
+  vi.stubEnv("NEXT_PUBLIC_LOCALES", publicFlag);
+  vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", previewFlag);
+}
+
+beforeEach(() => {
+  device.reloads = 0;
+  vi.stubEnv("NEXT_PUBLIC_SPLIT_HOSTS", "");
+  build(undefined, "en");
+});
+afterEach(() => {
+  cleanup();
+  resetAccountForTests();
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
+
+const HANGUL = /[가-힣ᄀ-ᇿ㄰-㆏]/;
+/** What an English screen shows outside the parts marked Korean (lang="ko"). */
+function outsideKorean(container: HTMLElement): string {
+  const copy = container.cloneNode(true) as HTMLElement;
+  for (const korean of copy.querySelectorAll('[lang="ko"]')) korean.remove();
+  return copy.innerHTML;
+}
+
+/** A Google account as /api/me gives it: the nickname is the Korean 별손님, which an English screen never shows. */
+const GOOGLE: AccountUser = { nickname: "별손님", gift: null, unused: [], opening: [], google: true };
+const signedIn = (user: AccountUser = GOOGLE): AccountState => ({ payments: true, login: true, owner: false, user });
+const visitor = (login: boolean): AccountState => ({ payments: login, login, owner: false, user: null });
+
+const view = (status: EnAccountStatus = {}, navigate: (url: string) => void = () => {}) =>
+  render(
+    <LocaleProvider locale="en" messages={pickMessages("en", ["account", "login"])}>
+      <EnAccountView status={status} navigate={navigate} />
+    </LocaleProvider>,
+  );
+const page = (query: Record<string, string> = {}) => EnMePage({ params: Promise.resolve({}), searchParams: Promise.resolve(query) } as PageProps<"/en/me">);
+const said = () => screen.getByRole("status").textContent;
+
+/** fetch answering each path from `answers` (path → Response), and the calls made. */
+function api(answers: Record<string, () => Response>) {
+  const calls: Array<[string, string]> = [];
+  vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
+    calls.push([url, init?.method ?? "GET"]);
+    const answer = answers[url];
+    if (!answer) throw new TypeError(`unexpected fetch ${url}`);
+    return answer();
+  });
+  return calls;
+}
+
+describe("/en/me, the English account page (plan 2026-12-02 Stage 1.6)", () => {
+  it("is an English page in the scope, on the Korean account screen's path (/me, R7)", () => {
+    expect(EN_PATHS).toContain("/me");
+  });
+
+  it("has an English title and stays out of search", async () => {
+    expect(await generateMetadata()).toEqual({ title: "Your account · Starlog", robots: { index: false, follow: false } });
+  });
+
+  it("is a 404 with the not-found title in a build that does not route English", async () => {
+    build(undefined, undefined);
+    const outcome = await page().then(
+      () => "rendered",
+      (error: unknown) => (error as { digest?: unknown }).digest,
+    );
+    expect(outcome).toBe("NEXT_HTTP_ERROR_FALLBACK;404");
+    expect(await generateMetadata()).toEqual(NOT_FOUND_METADATA);
+  });
+
+  it("shows a Google account its provider, Sign out and Delete account, and never the account's (Korean) nickname", () => {
+    setAccountForTests(signedIn());
+    const { container } = view();
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Your account");
+    expect(screen.getByText("Signed in with Google")).toBeTruthy();
+    expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual(["Sign out", "Delete account"]);
+    expect(container.textContent).not.toContain("별손님");
+    expect(outsideKorean(container)).not.toMatch(HANGUL);
+  });
+
+  it("names no provider for another account (never Kakao) and leaves its deletion to the Korean page", () => {
+    for (const user of [
+      { nickname: "별", gift: null, unused: [], opening: [] },
+      { nickname: "심사", gift: null, unused: [], opening: [], review: true as const },
+    ]) {
+      setAccountForTests(signedIn(user));
+      const { container } = view();
+      expect(screen.getByText("You're signed in")).toBeTruthy();
+      expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual(["Sign out"]);
+      expect(screen.getByText("This account can be deleted on the Korean page.")).toBeTruthy();
+      expect(container.textContent).not.toMatch(/kakao|카카오/i);
+      cleanup();
+    }
+  });
+
+  it("leaves the deletion to the Korean page for a Google account holding a purchase, a reading being opened or an unused gift (what only the Korean sheet explains)", () => {
+    for (const user of [
+      { ...GOOGLE, unused: [{ orderId: "order-1", productId: "saju" }] },
+      { ...GOOGLE, opening: [{ productId: "saju", currency: "paid" as const, orderId: "order-1" }] },
+      { ...GOOGLE, gift: { status: "unused" as const, until: null } },
+    ]) {
+      setAccountForTests(signedIn(user));
+      view();
+      expect(screen.queryByRole("button", { name: "Delete account" })).toBeNull();
+      expect(screen.getByText("This account can be deleted on the Korean page.")).toBeTruthy();
+      cleanup();
+    }
+  });
+
+  it("offers a visitor Sign in, back to this page, while signing in is open; else only says they're not signed in", () => {
+    setAccountForTests(visitor(true));
+    const { container } = view();
+    expect(screen.getByText("You're not signed in")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Sign in" }).getAttribute("href")).toBe("/en/login?next=%2Fen%2Fme");
+    expectScopedLinks(container);
+    cleanup();
+    setAccountForTests(visitor(false));
+    view();
+    expect(screen.getByText("You're not signed in")).toBeTruthy();
+    expect(screen.queryByRole("link")).toBeNull();
+  });
+
+  it("says it could not load the account when /api/me failed, and asks again on Try again", async () => {
+    setAccountForTests(null);
+    const calls = api({ "/api/me": () => Response.json(visitor(true)) });
+    view();
+    expect(screen.getByText("We couldn't load your account")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    await waitFor(() => expect(screen.getByText("You're not signed in")).toBeTruthy());
+    expect(calls).toEqual([["/api/me", "GET"]]);
+  });
+
+  it("signs out through the existing API and loads the page again", async () => {
+    setAccountForTests(signedIn());
+    const calls = api({ "/api/auth/logout": () => Response.json({ ok: true }), "/api/me": () => Response.json(visitor(true)) });
+    view();
+    fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
+    await waitFor(() => expect(device.reloads).toBe(1));
+    expect(calls.map(([url, method]) => `${method} ${url}`)).toEqual(["POST /api/auth/logout", "GET /api/me"]);
+  });
+
+  it("says so in English when signing out fails, and stays", async () => {
+    setAccountForTests(signedIn());
+    api({ "/api/auth/logout": () => Response.json({ code: "UPSTREAM", message: "로그아웃 실패" }, { status: 500 }), "/api/me": () => Response.json(signedIn()) });
+    view();
+    fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
+    await waitFor(() => expect(said()).toBe("We couldn't sign you out. Please try again."));
+    expect(device.reloads).toBe(0);
+  });
+
+  it("deletes through the existing API after a confirmation, the Google re-check coming back to /en/me (returnTo)", async () => {
+    setAccountForTests(signedIn());
+    const calls = api({ "/api/account/delete-intent": () => Response.json({ url: "/api/auth/google/start?purpose=delete&intent=abc.def_1" }) });
+    const navigate = vi.fn();
+    view({}, navigate);
+    expect(screen.queryByRole("region", { name: "Delete your account?" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Delete account" }));
+    const sheet = screen.getByRole("region", { name: "Delete your account?" });
+    expect(within(sheet).getByRole("heading", { name: "Delete your account?" })).toBeTruthy();
+    expect(within(sheet).getByText("The readings kept in your account are erased.")).toBeTruthy();
+    expect(calls).toEqual([]);
+    fireEvent.click(within(sheet).getByRole("button", { name: "Confirm with Google and delete" }));
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith("/api/auth/google/start?purpose=delete&intent=abc.def_1&returnTo=%2Fen%2Fme"));
+    expect(calls).toEqual([["/api/account/delete-intent", "POST"]]);
+  });
+
+  it("says a refused deletion start in English from its code, never the server's text", async () => {
+    for (const [status, code, line] of [
+      [429, "RATE_LIMIT", "Too many requests just now. Please try again in a minute."],
+      [401, "BAD_REQUEST", "Deleting your account isn't available right now. Please try again in a moment."],
+      [500, "UPSTREAM", "Deleting your account isn't available right now. Please try again in a moment."],
+    ] as const) {
+      setAccountForTests(signedIn());
+      api({ "/api/account/delete-intent": () => Response.json({ code, message: "요청이 많아요" }, { status }) });
+      const navigate = vi.fn();
+      const { container } = view({}, navigate);
+      fireEvent.click(screen.getByRole("button", { name: "Delete account" }));
+      fireEvent.click(within(screen.getByRole("region", { name: "Delete your account?" })).getByRole("button", { name: "Confirm with Google and delete" }));
+      await waitFor(() => expect(said(), code).toBe(line));
+      expect(navigate).not.toHaveBeenCalled();
+      expect(outsideKorean(container)).not.toMatch(HANGUL);
+      cleanup();
+    }
+  });
+
+  it("says what a sign-in or a deletion brought back (?login=, ?delete=, ?account=), in English", () => {
+    for (const [status, line] of [
+      [{ account: "deleted" }, "Your account has been deleted. Thank you for being with us."],
+      [{ delete: "failed" }, "We couldn't finish deleting your account. Please try again."],
+      [{ delete: "mismatch" }, "That's not the account you're signed in with. Please try again with the same account."],
+      [{ delete: "refund-failed" }, "We stopped deleting your account because a refund couldn't be finished. Please contact us."],
+      [{ delete: "pending" }, "A payment or refund is still being processed. Please try again in about 10 minutes."],
+      [{ delete: "in-use" }, "A reading is being opened right now. Please try again once it's done."],
+      [{ delete: "cancel" }, "You cancelled deleting your account."],
+      [{ delete: "unavailable" }, "Deleting your account isn't available right now. Please try again in a moment."],
+      [{ delete: "in-app" }, "Please delete your account in a browser such as Safari or Chrome, not in an app's built-in browser."],
+      [{ delete: "something-else" }, "We couldn't finish deleting your account. Please try again."],
+      [{ login: "cancel" }, "You cancelled signing in."],
+      [{ login: "ok" }, ""],
+      [{ login: "something-else" }, ""],
+      [{}, ""],
+    ] as ReadonlyArray<readonly [EnAccountStatus, string]>) {
+      setAccountForTests(visitor(true));
+      const { container } = view(status);
+      expect(said(), JSON.stringify(status)).toBe(line);
+      expect(outsideKorean(container)).not.toMatch(HANGUL);
+      cleanup();
+    }
+  });
+
+  it("has the English tab bar and footer, no Hangul outside the parts marked Korean and only links in the English scope, in every state", async () => {
+    for (const state of [visitor(true), visitor(false), signedIn(), signedIn({ nickname: "별", gift: null, unused: [], opening: [] }), null]) {
+      setAccountForTests(state);
+      const { container } = render(await page({ login: "cancel" }));
+      expect(screen.getByRole("banner")).toBeTruthy();
+      expect(within(screen.getByRole("contentinfo")).getByRole("link", { name: "한국어" }).getAttribute("href")).toBe("/me");
+      expect(outsideKorean(container), JSON.stringify(state)).not.toMatch(HANGUL);
+      expectScopedLinks(container);
+      cleanup();
+    }
+  });
+});

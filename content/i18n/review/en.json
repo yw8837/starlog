@@ -2084,6 +2084,156 @@
       "reviewer": null,
       "date": null
     },
+    "messages:account:delete.body": {
+      "koHash": "e856de084821dfd8",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:account:delete.cancel": {
+      "koHash": "be876433993ab7ba",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:account:delete.confirm": {
+      "koHash": "501accbc514454d4",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:account:delete.korean": {
+      "koHash": "09ac2f59ef8db3f9",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:account:delete.open": {
+      "koHash": "4406c379c287135f",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:account:delete.title": {
+      "koHash": "ceaf57c79f16d399",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:account:deleted": {
+      "koHash": "44da0b678aba1ddc",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:account:deleteStatus.cancel": {
+      "koHash": "14d23edeb64adeb5",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:account:deleteStatus.failed": {
+      "koHash": "64924ae020842164",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:account:deleteStatus.inApp": {
+      "koHash": "293bf72cc890685e",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:account:deleteStatus.inUse": {
+      "koHash": "c7cfcbb227b77f00",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:account:deleteStatus.mismatch": {
+      "koHash": "c13197e66eebf3f0",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:account:deleteStatus.pending": {
+      "koHash": "49f54a9ba2759079",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:account:deleteStatus.refundFailed": {
+      "koHash": "fb57d83dc6c4a0e3",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:account:deleteStatus.unavailable": {
+      "koHash": "f0b381f5f74203d4",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:account:loadError.body": {
+      "koHash": "34a07eb6c9a398e9",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:account:loadError.retry": {
+      "koHash": "196856a662bd9084",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:account:loadError.title": {
+      "koHash": "b0df12e770a637cd",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:account:provider.google": {
+      "koHash": "93ccd3bc2c1530ec",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:account:provider.other": {
+      "koHash": "492933a7aebee296",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:account:signedOut": {
+      "koHash": "bd918dd3ba055666",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:account:signIn": {
+      "koHash": "0278a92458db9ff1",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:account:signOut": {
+      "koHash": "919c1b3232258372",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:account:signOutFailed": {
+      "koHash": "3826adfac83dd890",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:account:title": {
+      "koHash": "8faa8b81c683b2a2",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
     "messages:common:currency.balance": {
       "koHash": "d603bcf5964b75a9",
       "status": "draft",
@@ -2434,6 +2584,18 @@
     },
     "messages:login:title": {
       "koHash": "9404977fe76e6108",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:shell:account.link": {
+      "koHash": "8faa8b81c683b2a2",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:shell:account.signIn": {
+      "koHash": "6d253673db906e71",
       "status": "draft",
       "reviewer": null,
       "date": null

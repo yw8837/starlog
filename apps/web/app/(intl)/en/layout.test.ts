@@ -48,7 +48,8 @@ describe("the English document", () => {
   it("calls them exactly as the Korean layout does: with subsets: [\"latin\"] the loader preloaded 94 Korean slices of Gowun Batang (layout.tsx)", async () => {
     await import("../../(ko)/layout");
     expect(fontCalls.slice(2, 4)).toEqual(fontCalls.slice(0, 2));
-  });
+    // Loading the Korean layout's modules from this disk can take several seconds when other test files read it too.
+  }, 60_000);
 
   it("is <html lang=\"ko\"> in a build that does not route English, should the /en rewrite ever be bypassed: what it shows there is Korean", () => {
     for (const [publicFlag, previewFlag] of [[undefined, undefined], [undefined, "ja"]] as const) {

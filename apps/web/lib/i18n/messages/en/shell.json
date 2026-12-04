@@ -1,6 +1,7 @@
 {
   "tabs": { "now": "One card", "birthCard": "Birth card", "saju": "Four Pillars" },
   "footer": { "privacy": "Privacy", "terms": "Terms", "contact": "Contact us" },
+  "account": { "signIn": "Sign in", "link": "Account" },
   "business": {
     "name": "Business name",
     "ceo": "Representative",

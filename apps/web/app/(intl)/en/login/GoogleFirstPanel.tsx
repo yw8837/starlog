@@ -8,6 +8,7 @@ import { Checkbox } from "@/components/ui/Checkbox";
 import { useLoginStart } from "@/lib/account/useLoginStart";
 import { hrefIn, inScope } from "@/lib/i18n/scope";
 import s from "../../../(ko)/login/LoginPanel.module.css";
+import { loginStatusKey } from "./loginStatus";
 
 type GoogleFirstPanelProps = {
   /** where to come back after Google: an English page in the scope (page.tsx makes sure) */
@@ -18,17 +19,6 @@ type GoogleFirstPanelProps = {
   navigate?: (url: string) => void;
 };
 
-/** The ?login= flags a sign-in brings back, in English; anything else (ok, unknown) says nothing. Never the server's own text. */
-const STATUS = {
-  cancel: "status.cancel",
-  failed: "status.failed",
-  closed: "status.closed",
-  unavailable: "status.unavailable",
-  busy: "status.busy",
-  "in-app": "status.inApp",
-} as const;
-const isStatus = (flag: string | null): flag is keyof typeof STATUS => flag !== null && Object.hasOwn(STATUS, flag);
-
 /**
  * The English sign-in (plan 2026-12-02 Stage 1.6): Google only, the 14+ box first, then the same start as the Korean
  * LoginPanel (lib/account/useLoginStart.ts) and its styles, in English from messages/en/login.json. In an app's browser,
@@ -38,8 +28,9 @@ const isStatus = (flag: string | null): flag is keyof typeof STATUS => flag !== 
 export function GoogleFirstPanel({ next, status, navigate = (url) => window.location.assign(url) }: GoogleFirstPanelProps) {
   const t = useT("login");
   const { adult, confirmAge, showError, failure, checkbox, inApp, start } = useLoginStart(next, navigate);
-  const flag = failure ?? status;
-  const note = isStatus(flag) ? t(STATUS[flag]) : null;
+  // the ?login= flags in English; anything else (ok, unknown) says nothing, and never the server's own text
+  const key = loginStatusKey(failure ?? status);
+  const note = key ? t(key) : null;
   // Its English page once in the scope (Stage 1.7); until then the Korean original, a plain <a> (a full page load: another
   // root layout) marked as a way out, which lib/i18n/scope.ts KO_POLICY_EXITS allows (review M3).
   const policy = (path: string, label: string) =>

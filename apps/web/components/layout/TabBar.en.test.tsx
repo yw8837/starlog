@@ -2,7 +2,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { resetAccountForTests, setAccountForTests } from "@/lib/account/client";
 import type { Locale } from "@/lib/i18n/locales";
 import { expectScopedLinks } from "@/lib/testing/enLinks";
 import { EnTabBar } from "./TabBar.en";
@@ -104,6 +105,23 @@ describe("the English tab bar (plan 2026-12-02 Stage 1.3)", () => {
     expect(korean[0]?.closest("nav")).toBeNull();
     expect(korean[0]?.parentElement).toBe(screen.getByRole("link", { name: "Starlog home" }).parentElement);
     expectScopedLinks(container);
+  });
+
+  it("has the account island in the desktop header, before the 한국어 link: Account for a signed-in visitor, to /en/me (plan 1.6)", () => {
+    onTestFinished(resetAccountForTests);
+    setAccountForTests({ payments: true, login: true, owner: false, user: { nickname: "별손님", gift: null, unused: [], opening: [], google: true } });
+    const { container } = render(<EnTabBar path="/" active="home" />);
+    const account = screen.getByRole("link", { name: "Account" });
+    expect(account.getAttribute("href")).toBe("/en/me");
+    expect(account.closest("nav")).toBeNull();
+    expect(account.parentElement).toBe(screen.getByRole("link", { name: "Starlog home" }).parentElement);
+    expect(account.nextElementSibling?.getAttribute("hreflang")).toBe("ko");
+    expect(outsideKorean(container)).not.toMatch(HANGUL);
+    expectScopedLinks(container);
+    cleanup();
+    setAccountForTests({ payments: true, login: true, owner: false, user: null });
+    render(<EnTabBar path="/" active="home" />);
+    expect(screen.getByRole("link", { name: "Sign in" }).getAttribute("href")).toBe("/en/login?next=%2Fen");
   });
 
   it("desktop only: the header without the bottom bar", () => {

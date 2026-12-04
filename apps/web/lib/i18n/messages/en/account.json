@@ -1,0 +1,28 @@
+{
+  "title": "Your account",
+  "loadError": { "title": "We couldn't load your account", "body": "Please try again in a moment.", "retry": "Try again" },
+  "provider": { "google": "Signed in with Google", "other": "You're signed in" },
+  "signedOut": "You're not signed in",
+  "signIn": "Sign in",
+  "signOut": "Sign out",
+  "signOutFailed": "We couldn't sign you out. Please try again.",
+  "delete": {
+    "open": "Delete account",
+    "title": "Delete your account?",
+    "body": "The readings kept in your account are erased.",
+    "confirm": "Confirm with Google and delete",
+    "cancel": "Cancel",
+    "korean": "This account can be deleted on the Korean page."
+  },
+  "deleted": "Your account has been deleted. Thank you for being with us.",
+  "deleteStatus": {
+    "failed": "We couldn't finish deleting your account. Please try again.",
+    "mismatch": "That's not the account you're signed in with. Please try again with the same account.",
+    "refundFailed": "We stopped deleting your account because a refund couldn't be finished. Please contact us.",
+    "pending": "A payment or refund is still being processed. Please try again in about 10 minutes.",
+    "inUse": "A reading is being opened right now. Please try again once it's done.",
+    "cancel": "You cancelled deleting your account.",
+    "unavailable": "Deleting your account isn't available right now. Please try again in a moment.",
+    "inApp": "Please delete your account in a browser such as Safari or Chrome, not in an app's built-in browser."
+  }
+}

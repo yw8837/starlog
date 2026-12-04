@@ -209,6 +209,15 @@ describe("/en/login (plan 2026-12-02 Stage 1.6)", () => {
     }
   });
 
+  it("comes back to the English account page, /en/me, now that it is in the scope (its query kept)", async () => {
+    vi.stubEnv("STARLOG_PAYMENTS", "on");
+    for (const next of ["/en/me", "/en/me?delete=cancel"]) {
+      render(await page({ next }));
+      expect(screen.getByRole("link", { name: "Back" }).getAttribute("href"), next).toBe(next);
+      cleanup();
+    }
+  });
+
   it("shows the in-app line the Google start now sends an English visitor back with (?login=in-app, review M2), once", async () => {
     vi.stubEnv("STARLOG_PAYMENTS", "on");
     vi.stubGlobal("navigator", { ...navigator, userAgent: "Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 Mobile/15E148 Instagram 350.0" });

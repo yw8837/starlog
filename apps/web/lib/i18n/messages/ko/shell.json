@@ -1,6 +1,7 @@
 {
   "tabs": { "now": "지금의 한 장", "birthCard": "탄생 카드", "saju": "사주" },
   "footer": { "privacy": "개인정보처리방침", "terms": "이용약관", "contact": "문의 메일" },
+  "account": { "signIn": "로그인", "link": "내 정보" },
   "business": {
     "name": "상호",
     "ceo": "대표",

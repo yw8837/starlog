@@ -32,9 +32,11 @@ export async function GET(request: Request): Promise<Response> {
   if (!intent?.nonce || !intent.verifier) return redirectTo(request, inReturnLocale(intent?.returnTo, "/"), { login: "failed" }, [clearOAuth()]);
   const { nonce, verifier } = intent;
   const deleting = intent.purpose === "delete";
+  // A deletion's account screen in the language it started from: /en/me while English is routed, else /me (Stage 1.6).
+  const me = inReturnLocale(intent.returnTo, "/me");
   const back: Back = (flag, cookies = []) =>
     deleting
-      ? redirectTo(request, "/me", { delete: flag }, [clearOAuth(), ...cookies])
+      ? redirectTo(request, me, { delete: flag }, [clearOAuth(), ...cookies])
       : redirectTo(request, intent.returnTo, { login: flag }, [clearOAuth(), ...cookies]);
   if (url.searchParams.get("error")) return back("cancel");
   const code = url.searchParams.get("code");
@@ -53,7 +55,7 @@ export async function GET(request: Request): Promise<Response> {
     return back("failed");
   }
   const key = await googleUserKey(login.sub, ctx.accountSecret);
-  return deleting ? finishDelete(request, ctx, intent.sid, key, login.accessToken, back) : finishLogin(ctx, key, intent.age, back);
+  return deleting ? finishDelete(request, ctx, intent.sid, key, login.accessToken, back, me) : finishLogin(ctx, key, intent.age, back);
 }
 
 async function finishLogin(ctx: AccountContext, key: string, age: boolean, back: Back): Promise<Response> {
@@ -61,7 +63,7 @@ async function finishLogin(ctx: AccountContext, key: string, age: boolean, back:
   return outcome.ok ? back("ok", [outcome.cookie]) : back(outcome.flag);
 }
 
-async function finishDelete(request: Request, ctx: AccountContext, sid: string | undefined, key: string, accessToken: string, back: Back): Promise<Response> {
+async function finishDelete(request: Request, ctx: AccountContext, sid: string | undefined, key: string, accessToken: string, back: Back, me: string): Promise<Response> {
   if (!ctx.session || ctx.session.id !== sid) return back("failed");
   if (ctx.session.user.kakao_key !== key) return back("mismatch");
   const outcome = await deleteAccount(ctx.db, tossClient(), { userId: ctx.session.user.id, now: ctx.now });
@@ -69,5 +71,5 @@ async function finishDelete(request: Request, ctx: AccountContext, sid: string |
   // The account is gone either way: a revoke Google refused or never answered is logged, not an error.
   const revoked = await googleRevoke(accessToken).catch(() => false);
   if (!revoked) console.warn(JSON.stringify({ evt: "auth.google_revoke_failed" }));
-  return redirectTo(request, "/me", { account: "deleted" }, [clearOAuth(), clearSession()]);
+  return redirectTo(request, me, { account: "deleted" }, [clearOAuth(), clearSession()]);
 }

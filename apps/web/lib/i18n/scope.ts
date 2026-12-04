@@ -3,11 +3,11 @@ import { localizeHref, splitLocale } from "./paths";
 
 /**
  * The English pages, by their path without /en (plan 2026-12-02 Stage 1.1). Only pages that exist: each later task adds
- * its path together with its page (1.6 /login and /account, 1.7 /privacy and /terms, each later stage its own), and
+ * its path together with its page (1.6 /login and /me, 1.7 /privacy and /terms, each later stage its own), and
  * scope.test.ts fails a path without a page.* under app/(intl)/en; any other /en/… is the English 404 of
  * app/(intl)/en/[...rest]. Exact paths for now: no Stage 1 page has a parameter.
  */
-export const EN_PATHS: readonly string[] = ["/", "/login"];
+export const EN_PATHS: readonly string[] = ["/", "/login", "/me"];
 
 /**
  * Korean pages an English page may link as its way out while they have no English page (review M3): the two policies

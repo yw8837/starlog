@@ -362,6 +362,47 @@ describe("deleting a Google account", () => {
     expect(await one(db, "SELECT erased_at FROM users")).toEqual({ erased_at: T0 });
   });
 
+  /** The deletion as the English account page drives it: the delete-intent URL with returnTo=/en/me. Returns the final redirect. */
+  async function englishDeleteAs(b: Browser, googleUser: string, { userAgent, cancel = false }: { userAgent?: string; cancel?: boolean } = {}): Promise<string> {
+    const { url } = (await (await b.send(deleteIntent, "/api/account/delete-intent", { method: "POST", origin: true })).json()) as { url: string };
+    const english = `${url}&returnTo=%2Fen%2Fme&mockUser=${googleUser}`;
+    const location = (userAgent ? await start(fromKakaoTalk(b, english, userAgent)) : await b.send(start, english)).headers.get("location")!;
+    if (!location.includes("/api/auth/google/callback")) return location;
+    return (await b.send(callback, cancel ? `${location}&error=access_denied` : location)).headers.get("location")!;
+  }
+
+  it("comes back to the English account page, /en/me, from a deletion it started, while English is routed (plan 2026-12-02 Stage 1.6)", async () => {
+    const db = useTestDb();
+    vi.stubEnv("NEXT_PUBLIC_LOCALES", undefined);
+    vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", "en");
+    const b = browser("198.51.100.65");
+    expect((await googleLoginAs(b, "alice", "/en/me")).headers.get("location")).toBe("http://localhost/en/me?login=ok");
+    expect(await englishDeleteAs(b, "alice", { userAgent: KAKAOTALK })).toBe("http://localhost/en/me?delete=in-app");
+    expect((await b.send(start, "/api/auth/google/start?purpose=delete&intent=forged&returnTo=%2Fen%2Fme")).headers.get("location")).toBe("http://localhost/en/me?delete=failed");
+    expect(await englishDeleteAs(b, "alice", { cancel: true })).toBe("http://localhost/en/me?delete=cancel");
+    expect(await englishDeleteAs(b, "mallory")).toBe("http://localhost/en/me?delete=mismatch");
+    expect(await one(db, "SELECT deleted_at FROM users")).toEqual({ deleted_at: null });
+    expect(await englishDeleteAs(b, "alice")).toBe("http://localhost/en/me?account=deleted");
+    expect(b.jar.has("sl_sid")).toBe(false);
+    expect(await one(db, "SELECT erased_at FROM users")).toEqual({ erased_at: T0 });
+  });
+
+  it("keeps a deletion on the Korean /me when it names no English returnTo, or in a build that does not route English", async () => {
+    useTestDb();
+    vi.stubEnv("NEXT_PUBLIC_LOCALES", undefined);
+    vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", "en");
+    const korean = browser("198.51.100.66");
+    await googleLoginAs(korean, "alice");
+    expect(await googleDeleteAs(korean, "mallory")).toBe("http://localhost/me?delete=mismatch");
+    expect(await googleDeleteAs(korean, "alice")).toBe("http://localhost/me?account=deleted");
+    vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", undefined);
+    const closed = browser("198.51.100.67");
+    await googleLoginAs(closed, "bob");
+    expect(await englishDeleteAs(closed, "bob", { userAgent: KAKAOTALK })).toBe("http://localhost/me?delete=in-app");
+    expect(await englishDeleteAs(closed, "mallory")).toBe("http://localhost/me?delete=mismatch");
+    expect(await englishDeleteAs(closed, "bob")).toBe("http://localhost/me?account=deleted");
+  });
+
   it("sends KakaoTalk's in-app browser elsewhere for the re-check too", async () => {
     const db = useTestDb();
     const b = browser("198.51.100.64");
