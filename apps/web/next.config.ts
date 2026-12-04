@@ -1,6 +1,7 @@
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 import type { NextConfig } from "next";
 import { hostHeaders, hostRedirects, hostRewrites, movedGuideRedirects } from "./lib/hostRoutes";
+import { unroutedLocaleRewrites } from "./lib/i18n/locales";
 import { noindexHeaders } from "./lib/robots";
 
 /** HSTS: https only for two years (browsers ignore it on http://localhost). */
@@ -62,7 +63,7 @@ const nextConfig: NextConfig = {
     // STARLOG_DEV_FS_CACHE=0 turns Turbopack's on-disk dev cache off: on this exFAT disk its restore
     // panics now and then ("Restore of All … restoring failed") and takes the dev server down.
     turbopackFileSystemCacheForDev: process.env.STARLOG_DEV_FS_CACHE !== "0",
-    // Two root layouts (app/(ko), app/(intl)/[lang]) and no app/layout.tsx: an unmatched URL gets app/global-not-found.tsx.
+    // Two root layouts (app/(ko), app/(intl)/en) and no app/layout.tsx: an unmatched URL gets app/global-not-found.tsx.
     globalNotFound: true,
   },
   // @starlog/core is resolved through tsconfig "paths" (D: is exFAT, so pnpm cannot symlink it).
@@ -90,8 +91,9 @@ const nextConfig: NextConfig = {
     ];
   },
   // The root domain's / shows the guide index. Before the files: the app's own page for / exists.
+  // A build that does not route English sends /en and /en/… to the Korean 404 (lib/i18n/locales.ts unroutedLocaleRewrites).
   async rewrites() {
-    return { beforeFiles: hostRewrites(), afterFiles: [], fallback: [] };
+    return { beforeFiles: [...hostRewrites(), ...unroutedLocaleRewrites()], afterFiles: [], fallback: [] };
   },
 };
 
