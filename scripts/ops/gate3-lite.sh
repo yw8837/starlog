@@ -63,11 +63,15 @@ fi
 # On record only, never a failed step: what a URL no route matches answers with (a reviewer suspects its cache header changed).
 step "info /nonexistent: $(curl -s -o /dev/null -D - --max-time 20 "$B/nonexistent" | tr -d '\r' | grep -iE '^(HTTP/|cache-control:|x-nextjs-cache:)' | tr '\n' ' ')"
 SPECS=$(ls e2e/*.spec.ts | grep -v pay-flow | grep -v saju-topics | grep -vx 'e2e/en.spec.ts' | tr '\n' ' ')
-# The English e2e runs on the English preview only (LOCALES_PREVIEW naming en, as above); until it is in the commit the run says so and goes on.
+# The English e2e runs on the English preview only (LOCALES_PREVIEW naming en, as above). A commit with the English pages
+# (app/(intl)/en) but no e2e/en.spec.ts fails the run (it would pass with no English test); one with neither says so and goes on.
 if [ -n "$EN_PREVIEW" ]; then
-  if [ -f e2e/en.spec.ts ]; then SPECS="$SPECS e2e/en.spec.ts"; else step "e2e en: e2e/en.spec.ts is not in this commit, not run"; fi
-  # /en must answer 200 here: en.spec.ts fails instead of skipping itself. For the preview run below only (unset after it).
-  export E2E_EXPECT_EN=1
+  if [ -f e2e/en.spec.ts ]; then
+    SPECS="$SPECS e2e/en.spec.ts"
+    # /en must answer 200 here: en.spec.ts fails instead of skipping itself. For the preview run below only (unset after it).
+    export E2E_EXPECT_EN=1
+  elif [ -d "app/(intl)/en" ]; then step "e2e en exit=1 (app/(intl)/en is in this commit but e2e/en.spec.ts is not: no English e2e would run)"
+  else step "e2e en: e2e/en.spec.ts is not in this commit, not run"; fi
 fi
 # Saju has no free full reading (owner 10/14): the specs open it with the preview's owner pass (.dev.vars, never printed).
 # Tests tagged @login log in with the mock Kakao, which the preview refuses (production settings): the dev run below has them.
