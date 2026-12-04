@@ -1,0 +1,149 @@
+/*
+ * The English account page's own rules, copied from app/(ko)/me/MeView.module.css (col, profile, profileText, nickname,
+ * notice, beta, betaTitle, betaText) and app/(ko)/me/account.module.css (account, muted, link, actions, sectionTitle,
+ * confirm, danger). Not imported from there: importing the Korean modules regrouped the CSS chunks and changed the
+ * stylesheet links of 224 prerendered Korean pages (gate, 2026-12-04).
+ */
+
+/* MeView.module.css */
+.col {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 4px 0 8px;
+}
+
+.profileText {
+  min-width: 0;
+}
+
+.nickname {
+  font-size: var(--fs-title);
+}
+
+.notice {
+  min-height: 1.4em;
+  margin-top: -4px;
+  color: var(--gold);
+  font-size: var(--fs-sub);
+  font-weight: 700;
+  text-align: center;
+}
+
+.notice:empty {
+  display: none;
+}
+
+.beta {
+  display: grid;
+  gap: 4px;
+  padding: 18px 18px 16px;
+  border: 1px solid rgba(243, 220, 161, 0.28);
+  border-radius: 24px;
+  background:
+    radial-gradient(90% 80% at 100% 0%, rgba(243, 220, 161, 0.12), transparent 60%),
+    rgba(255, 255, 255, 0.05);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.betaTitle {
+  font-size: var(--fs-h2);
+  line-height: 1.5;
+}
+
+.betaText {
+  min-height: 1.5em;
+  color: var(--gold);
+  font-size: var(--fs-sub);
+  font-weight: 700;
+}
+
+/* account.module.css */
+.account {
+  display: grid;
+  gap: 12px;
+  padding: 18px 18px 16px;
+  border: 1px solid rgba(243, 220, 161, 0.28);
+  border-radius: 24px;
+  background:
+    radial-gradient(90% 80% at 100% 0%, rgba(243, 220, 161, 0.12), transparent 60%),
+    rgba(255, 255, 255, 0.05);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.muted {
+  color: var(--ink-sub);
+  font-size: var(--fs-sub);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--ink-sub);
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: var(--fs-sub);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.link:hover {
+  color: var(--ink);
+}
+
+.sectionTitle {
+  font-size: var(--fs-h2);
+  line-height: 1.4;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 16px;
+}
+
+.confirm {
+  display: grid;
+  gap: 12px;
+  padding-top: 8px;
+  color: var(--ink-sub);
+  line-height: 1.7;
+}
+
+.confirm h2 {
+  padding-right: 40px;
+  color: var(--ink);
+}
+
+.danger {
+  min-height: 52px;
+  margin: 0;
+  border: 1px solid var(--error);
+  border-radius: 26px;
+  background: rgba(255, 179, 189, 0.12);
+  color: var(--error);
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.danger:hover {
+  background: rgba(255, 179, 189, 0.2);
+}

@@ -8,9 +8,8 @@ import { withQuery } from "@/lib/account/returnTo";
 import { hrefIn } from "@/lib/i18n/scope";
 import { postJson } from "@/lib/reading/api";
 import { reloadPage } from "@/lib/reloadPage";
-import m from "../../../(ko)/me/MeView.module.css";
-import a from "../../../(ko)/me/account.module.css";
 import { loginStatusKey } from "../login/loginStatus";
+import s from "./EnAccountView.module.css";
 
 /** The flags the auth routes bring back to this page (?account=, ?delete=, ?login=). */
 export type EnAccountStatus = { account?: string; delete?: string; login?: string };
@@ -78,45 +77,45 @@ export function EnAccountView({ status, navigate = (url) => window.location.assi
 
   const user = account?.user;
   return (
-    <div className={m.col}>
+    <div className={s.col}>
       {/* A div, not a second <header> (banner) beside the tab bar's. */}
-      <div className={m.profile}>
-        <div className={m.profileText}>
-          <h1 className={m.nickname}>{t("title")}</h1>
+      <div className={s.profile}>
+        <div className={s.profileText}>
+          <h1 className={s.nickname}>{t("title")}</h1>
         </div>
       </div>
 
       {account === null ? (
         // /api/me failed: whether this is a member is not known, so neither view is shown.
-        <section className={m.beta} aria-labelledby="account-error-title">
-          <h2 id="account-error-title" className={m.betaTitle}>
+        <section className={s.beta} aria-labelledby="account-error-title">
+          <h2 id="account-error-title" className={s.betaTitle}>
             {t("loadError.title")}
           </h2>
-          <p className={m.betaText}>{t("loadError.body")}</p>
+          <p className={s.betaText}>{t("loadError.body")}</p>
           <Button block onClick={() => void refreshAccount()}>
             {t("loadError.retry")}
           </Button>
         </section>
       ) : user ? (
-        <section className={a.account} aria-labelledby="account-provider">
-          <p id="account-provider" className={a.muted}>
+        <section className={s.account} aria-labelledby="account-provider">
+          <p id="account-provider" className={s.muted}>
             {user.google ? t("provider.google") : t("provider.other")}
           </p>
-          <div className={a.actions}>
-            <button type="button" className={a.link} onClick={signOut}>
+          <div className={s.actions}>
+            <button type="button" className={s.link} onClick={signOut}>
               {t("signOut")}
             </button>
             {deletableHere(user) ? (
-              <button type="button" className={a.link} onClick={() => setSheet(true)}>
+              <button type="button" className={s.link} onClick={() => setSheet(true)}>
                 {t("delete.open")}
               </button>
             ) : null}
           </div>
-          {deletableHere(user) ? null : <p className={a.muted}>{t("delete.korean")}</p>}
+          {deletableHere(user) ? null : <p className={s.muted}>{t("delete.korean")}</p>}
         </section>
       ) : account ? (
-        <section className={m.beta} aria-labelledby="signed-out-title">
-          <h2 id="signed-out-title" className={m.betaTitle}>
+        <section className={s.beta} aria-labelledby="signed-out-title">
+          <h2 id="signed-out-title" className={s.betaTitle}>
             {t("signedOut")}
           </h2>
           {account.login ? (
@@ -129,12 +128,12 @@ export function EnAccountView({ status, navigate = (url) => window.location.assi
 
       {/* In the page, not components/ui/Modal: its close button is labelled in Korean. */}
       {sheet && user ? (
-        <section className={a.confirm} aria-labelledby="delete-title">
-          <h2 id="delete-title" className={a.sectionTitle}>
+        <section className={s.confirm} aria-labelledby="delete-title">
+          <h2 id="delete-title" className={s.sectionTitle}>
             {t("delete.title")}
           </h2>
           <p>{t("delete.body")}</p>
-          <button type="button" className={a.danger} onClick={() => void startDelete()}>
+          <button type="button" className={s.danger} onClick={() => void startDelete()}>
             {t("delete.confirm")}
           </button>
           <Button variant="secondary" block onClick={() => setSheet(false)}>
@@ -143,7 +142,7 @@ export function EnAccountView({ status, navigate = (url) => window.location.assi
         </section>
       ) : null}
 
-      <p className={m.notice} role="status">
+      <p className={s.notice} role="status">
         {notice}
       </p>
     </div>
