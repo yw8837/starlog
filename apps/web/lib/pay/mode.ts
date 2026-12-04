@@ -13,12 +13,9 @@ import "server-only";
  * - `STARLOG_PAY=mock` swaps Toss for the in-memory mock (tests, e2e, local dev); refused in production.
  */
 
-export type PaymentsMode = "off" | "owner" | "on" | "paused";
-
-export function paymentsMode(env: NodeJS.ProcessEnv = process.env): PaymentsMode {
-  const value = env.STARLOG_PAYMENTS?.trim().toLowerCase();
-  return value === "on" || value === "owner" || value === "paused" ? value : "off";
-}
+/** paymentsMode lives in lib/paymentsMode.ts, which the English sign-in page imports without the rest of lib/pay. */
+import type { PaymentsMode } from "../paymentsMode";
+export { paymentsMode, type PaymentsMode } from "../paymentsMode";
 
 /**
  * New orders, new accounts and signup gifts are open for this device. A production deploy on test
