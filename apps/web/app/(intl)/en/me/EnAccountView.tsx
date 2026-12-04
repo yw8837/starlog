@@ -5,6 +5,7 @@ import { useT } from "@/components/i18n/LocaleProvider";
 import { Button } from "@/components/ui/Button";
 import { logout, refreshAccount, useAccount, type AccountUser } from "@/lib/account/client";
 import { withQuery } from "@/lib/account/returnTo";
+import { switchPath } from "@/lib/i18n/paths";
 import { hrefIn } from "@/lib/i18n/scope";
 import { postJson } from "@/lib/reading/api";
 import { reloadPage } from "@/lib/reloadPage";
@@ -30,10 +31,11 @@ const DELETE_STATUS = {
 
 /**
  * Deleting on this page: a Google account (the one sign-in English screens offer) holding nothing the Korean sheet has
- * to explain first (an unopened purchase and its refund, a reading being opened, an unused gift). Any other account is
- * deleted on the Korean page, which says all of that, and never a word about Kakao here.
+ * to explain first (an unopened purchase and its refund, a reading being opened, an unused gift, any payment record and
+ * its keeping). Any other account is deleted on the Korean page, which says all of that, and never a word about Kakao here.
  */
-const deletableHere = (user: AccountUser) => Boolean(user.google) && !user.review && user.unused.length === 0 && user.opening.length === 0 && user.gift?.status !== "unused";
+const deletableHere = (user: AccountUser) =>
+  Boolean(user.google) && !user.review && !user.paymentRecords && user.unused.length === 0 && user.opening.length === 0 && user.gift?.status !== "unused";
 
 /**
  * After a sign-out or the account's deletion, what the Korean screen's forgetAccountOnDevice (lib/storage/sync.ts, which
@@ -127,7 +129,14 @@ export function EnAccountView({ status, navigate = (url) => window.location.assi
               </button>
             ) : null}
           </div>
-          {deletableHere(user) ? null : <p className={s.muted}>{t("delete.korean")}</p>}
+          {deletableHere(user) ? null : (
+            // The way out to the Korean account page, made as the Korean-language link (LangSwitch) makes its own: the same
+            // page's Korean path (switchPath), a plain <a> (another root layout: a full page load), hrefLang="ko" and
+            // data-locale-exit; English text, so no lang="ko". /me is an English page, so not a policy exit (KO_POLICY_EXITS).
+            <a href={switchPath("/me", "ko")} hrefLang="ko" data-locale-exit="" className={s.link}>
+              {t("delete.korean")}
+            </a>
+          )}
         </section>
       ) : account ? (
         <section className={s.beta} aria-labelledby="signed-out-title">

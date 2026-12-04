@@ -26,7 +26,8 @@ import { signingSecret } from "@/lib/security/sign";
  *   opened; `provider: "play"` on one paid with Google Play in the Starlog app, and `noRefund: "play-part"` on such a set's
  *   reading once the other is opened: refunded on request, never by 환불받기) and `opening`, the readings being opened right now
  *   (a paid one is never also in `unused`); `review: true` only on the review account, `google: true`
- *   only on a Google account; `openingUsed: true` once the account took 오픈 기념 무료 (owner 2026-10-27), while it runs.
+ *   only on a Google account; `openingUsed: true` once the account took 오픈 기념 무료 (owner 2026-10-27), while it runs;
+ *   `paymentRecords: true` only on a Google account with any payment record (refunded or opened too).
  * Without a session cookie it never touches D1, so the site works with no database. Rate-limited per
  * network (ME_LIMITER, generous: every page with an account line asks it).
  */
@@ -65,6 +66,17 @@ export async function GET(request: Request): Promise<Response> {
   // refunds that part on request (`play-part`).
   const playPart = (item: (typeof held.unused)[number]) =>
     onPlay.has(item.orderId) && Boolean(item.set) && item.refundable > 0 && !held.unused.some((other) => other.orderId === item.orderId && other.productId !== item.productId && other.refundable > 0);
+  // The English account page deletes a Google account only, and only one without a payment record (whose keeping only the
+  // Korean sheet says): asked for Google accounts alone, so a Kakao account's /api/me reads nothing more.
+  const google = isGoogleAccount(ctx.session.user);
+  const paymentRecords =
+    google &&
+    Boolean(
+      await ctx.db
+        .prepare("SELECT 1 AS x FROM payments WHERE order_id IN (SELECT id FROM orders WHERE user_id = ?) LIMIT 1")
+        .bind(ctx.session.user.id)
+        .first(),
+    );
   return json({
     payments: salesOpen(mode, owner || review),
     login: loginOpen(mode, owner || review),
@@ -90,8 +102,9 @@ export async function GET(request: Request): Promise<Response> {
       }),
       opening: held.opening,
       ...(review ? { review: true } : {}),
-      ...(isGoogleAccount(ctx.session.user) ? { google: true } : {}),
+      ...(google ? { google: true } : {}),
       ...(openingUsed ? { openingUsed: true } : {}),
+      ...(paymentRecords ? { paymentRecords: true } : {}),
     },
   });
 }

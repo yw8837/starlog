@@ -62,6 +62,14 @@ describe("account client", () => {
     expect(read({})).toEqual(user);
   });
 
+  it("marks a Google account holding a payment record (for the English account page), and nobody else", () => {
+    const user = { nickname: "별손님", gift: null, unused: [], opening: [], google: true };
+    const read = (extra: Record<string, unknown>) => parseAccount({ payments: true, login: true, owner: false, user: { ...user, ...extra } })?.user;
+    expect(read({ paymentRecords: true })).toEqual({ ...user, paymentRecords: true });
+    expect(read({ paymentRecords: "yes" })).toEqual(user);
+    expect(read({})).toEqual(user);
+  });
+
   it("marks an account that took 오픈 기념 무료 (owner 2026-10-27), and nobody else", () => {
     const user = { nickname: "별손님", gift: null, unused: [], opening: [] };
     const read = (extra: Record<string, unknown>) => parseAccount({ payments: true, login: true, owner: false, user: { ...user, ...extra } })?.user;

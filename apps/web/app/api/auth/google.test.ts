@@ -4,7 +4,7 @@ import { meStatusMessage } from "@/app/(ko)/me/meStatus";
 import { loginMessage } from "@/lib/account/loginMessage";
 import { setTestDb } from "@/lib/db";
 import type { D1Binding } from "@/lib/db/d1";
-import { grantSignupGift } from "@/lib/pay/ledger";
+import { grantSignupGift, reserveUnlock } from "@/lib/pay/ledger";
 import { mockToss } from "@/lib/pay/tossMock";
 import { resetMemoryLimiter } from "@/lib/security/rateLimit";
 import { browser, buy, loginAs, me, startUrl, useTestDb, type Browser } from "@/lib/testing/p4";
@@ -157,6 +157,25 @@ describe("Google login", () => {
     await googleLoginAs(browser("198.51.100.41"), "alice");
     expect(await one(db, "SELECT COUNT(*) AS n FROM users")).toEqual({ n: 2 });
     expect(await one(db, "SELECT COUNT(*) AS n FROM gift_claims")).toEqual({ n: 0 });
+  });
+
+  it("marks a Google account holding any payment record in /api/me (paymentRecords, an opened purchase's too: the English page leaves its deletion to the Korean one), and never a Kakao account", async () => {
+    const db = useTestDb();
+    const b = browser("198.51.100.42");
+    await googleLoginAs(b, "alice");
+    expect((await me(b)).user).not.toHaveProperty("paymentRecords");
+    await buy(b);
+    expect((await me(b)).user).toMatchObject({ paymentRecords: true });
+    // Opened: nothing unopened or being opened is left, the payment record still is.
+    const { id: userId } = (await db.prepare("SELECT id FROM users").first<{ id: string }>())!;
+    const opening = await reserveUnlock(db, { userId, productId: "tarot", currency: "paid", now: T0, payMode: "mock" });
+    if (!opening.ok) throw new Error("not reserved");
+    await db.prepare("UPDATE unlocks SET status = 'delivered' WHERE id = ?").bind(opening.unlockId).run();
+    expect((await me(b)).user).toMatchObject({ unused: [], opening: [], paymentRecords: true });
+    const k = browser("198.51.100.43");
+    await loginAs(k, "bob");
+    await buy(k);
+    expect((await me(k)).user).not.toHaveProperty("paymentRecords");
   });
 
   it("while paused, logs existing Google accounts in and creates none", async () => {

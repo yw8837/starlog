@@ -119,11 +119,12 @@ describe("/en/me, the English account page (plan 2026-12-02 Stage 1.6)", () => {
     }
   });
 
-  it("leaves the deletion to the Korean page for a Google account holding a purchase, a reading being opened or an unused gift (what only the Korean sheet explains)", () => {
+  it("leaves the deletion to the Korean page for a Google account holding a purchase, a reading being opened, an unused gift or any payment record (what only the Korean sheet explains)", () => {
     for (const user of [
       { ...GOOGLE, unused: [{ orderId: "order-1", productId: "saju" }] },
       { ...GOOGLE, opening: [{ productId: "saju", currency: "paid" as const, orderId: "order-1" }] },
       { ...GOOGLE, gift: { status: "unused" as const, until: null } },
+      { ...GOOGLE, paymentRecords: true as const },
     ]) {
       setAccountForTests(signedIn(user));
       view();
@@ -131,6 +132,22 @@ describe("/en/me, the English account page (plan 2026-12-02 Stage 1.6)", () => {
       expect(screen.getByText("This account can be deleted on the Korean page.")).toBeTruthy();
       cleanup();
     }
+  });
+
+  it("links the Korean account page as the way out where the deletion is left to it (hrefLang ko, data-locale-exit, a full page load)", () => {
+    for (const user of [{ nickname: "별", gift: null, unused: [], opening: [] }, { ...GOOGLE, paymentRecords: true as const }]) {
+      setAccountForTests(signedIn(user));
+      const { container } = view();
+      const exit = screen.getByRole("link", { name: "This account can be deleted on the Korean page." });
+      expect(exit.getAttribute("href")).toBe("/me");
+      expect(exit.getAttribute("hreflang")).toBe("ko");
+      expect(exit.hasAttribute("data-locale-exit")).toBe(true);
+      expectScopedLinks(container);
+      cleanup();
+    }
+    setAccountForTests(signedIn());
+    view();
+    expect(screen.queryByRole("link", { name: "This account can be deleted on the Korean page." })).toBeNull();
   });
 
   it("offers a visitor Sign in, back to this page, while signing in is open; else only says they're not signed in", () => {

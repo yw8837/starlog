@@ -39,6 +39,8 @@ export interface AccountUser {
   google?: true;
   /** this account took 오픈 기념 무료 (on any device, owner 2026-10-27): it is not offered again; absent otherwise */
   openingUsed?: true;
+  /** a Google account with any payment record (refunded or opened too): the English account page leaves its deletion to the Korean one; absent otherwise */
+  paymentRecords?: true;
 }
 
 /** How an account logs in, for "… 계정으로 로그인돼 있어요": the review account has neither Kakao nor Google (review 2026-10-30). */
@@ -96,6 +98,7 @@ function parseUser(v: unknown): AccountUser | null | undefined {
     ...(v.review === true ? { review: true as const } : {}),
     ...(v.google === true ? { google: true as const } : {}),
     ...(v.openingUsed === true ? { openingUsed: true as const } : {}),
+    ...(v.paymentRecords === true ? { paymentRecords: true as const } : {}),
   };
 }
 
