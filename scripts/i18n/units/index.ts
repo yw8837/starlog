@@ -13,7 +13,8 @@ export interface Unit {
 }
 
 interface Source {
-  units: () => Unit[];
+  /** The units `locale` has to translate (a kind may ignore the locale: every locale has every card). */
+  units: (locale: Locale) => Unit[];
   present: (locale: Locale, unit: Unit) => boolean;
 }
 
@@ -24,7 +25,8 @@ const SOURCES: Partial<Record<UnitKind, Source>> = {
   kb: { units: kbUnits, present: kbPresent },
 };
 
-export const allUnits = (): Unit[] => Object.values(SOURCES).flatMap((source) => source!.units());
+/** Every unit `locale` has to translate: status, the gate, the ledger and review count these and nothing else. */
+export const allUnits = (locale: Locale): Unit[] => Object.values(SOURCES).flatMap((source) => source!.units(locale));
 
 export function presentIn(locale: Locale, unit: Unit): boolean {
   return SOURCES[unit.kind]?.present(locale, unit) ?? false;

@@ -13,6 +13,6 @@ test("mark reviewed", () => {
   if (!isLocale(locale) || locale === "ko" || !match || !reviewer) throw new Error("Set I18N_REVIEW, I18N_MATCH and I18N_REVIEWER");
   const file = new URL(`../../content/i18n/review/${locale}.json`, import.meta.url);
   const ledger = JSON.parse(readFileSync(file, "utf8"));
-  const next = markReviewed(ledger, allUnits(), match, reviewer, new Date().toISOString().slice(0, 10));
+  const next = markReviewed(ledger, allUnits(locale), match, reviewer, new Date().toISOString().slice(0, 10));
   writeFileSync(file, `${JSON.stringify(next, null, 2)}\n`);
 });

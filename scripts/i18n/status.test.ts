@@ -10,9 +10,10 @@ const ledgerFile = (locale: Locale) => new URL(`../../content/i18n/review/${loca
 const readLedger = (locale: Locale) => (existsSync(ledgerFile(locale)) ? JSON.parse(readFileSync(ledgerFile(locale), "utf8")) : emptyLedger(locale));
 
 test("translation status", () => {
-  const units = allUnits();
-  const kinds = [...new Set(units.map((u) => u.kind))];
   for (const locale of LOCALES.filter((l) => l !== "ko")) {
+    // each locale's own units: a namespace it does not declare (messages/index.ts NAMESPACE_LOCALES) is not "missing"
+    const units = allUnits(locale);
+    const kinds = [...new Set(units.map((u) => u.kind))];
     const ledger = readLedger(locale);
     const present = (unit: Unit) => presentIn(locale, unit);
     for (const kind of kinds) {
@@ -24,7 +25,7 @@ test("translation status", () => {
   const locale = gate as Locale;
   const phaseB = new Set((process.env.I18N_GATE_B ?? "").split(",").map((s) => s.trim()).filter(Boolean));
   const ledger = readLedger(locale);
-  const blocking = units
+  const blocking = allUnits(locale)
     .filter((unit) => unit.phase === "A" || phaseB.has(unit.kind))
     .filter((unit) => unitStatus(ledger.entries[unit.id], unit, (u: Unit) => presentIn(locale, u)) !== "reviewed")
     .map((unit) => unit.id);

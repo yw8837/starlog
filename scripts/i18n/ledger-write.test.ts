@@ -11,7 +11,7 @@ test("record drafts", () => {
   const file = new URL(`../../content/i18n/review/${locale}.json`, import.meta.url);
   mkdirSync(new URL("../../content/i18n/review/", import.meta.url), { recursive: true });
   const ledger = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : emptyLedger(locale);
-  const units = allUnits().filter((unit) => presentIn(locale, unit));
+  const units = allUnits(locale).filter((unit) => presentIn(locale, unit));
   const next = recordDrafts(ledger, units);
   const sorted = { ...next, entries: Object.fromEntries(Object.entries(next.entries).sort(([a], [b]) => a.localeCompare(b))) };
   writeFileSync(file, `${JSON.stringify(sorted, null, 2)}\n`);
