@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LocaleProvider } from "@/components/i18n/LocaleProvider";
 import type { Locale } from "@/lib/i18n/locales";
@@ -21,6 +21,14 @@ vi.mock("@/lib/i18n/scope", async (importOriginal) => {
     ...actual,
     inScope: (locale: Locale, path: string) => actual.inScope(locale, path) || added(locale, path),
     hrefIn: (locale: Locale, href: string) => (added(locale, href.split(/[?#]/)[0] ?? "") ? localizeHref(locale, href) : actual.hrefIn(locale, href)),
+  };
+});
+
+/** next/link, tagged: jsdom renders it as the same <a> a plain link is (and lets the click through), so a test tells them apart by the tag. */
+vi.mock("next/link", async () => {
+  const { createElement } = await import("react");
+  return {
+    default: ({ href, children, ...rest }: { href: string; children?: ReactNode }) => createElement("a", { ...rest, href, "data-next-link": "" }, children),
   };
 });
 
@@ -133,16 +141,22 @@ describe("GoogleFirstPanel, the English sign-in (plan 2026-12-02 Stage 1.6)", ()
     expect(screen.queryByText(/built-in browser/)).toBeNull();
   });
 
-  it("names the Terms and the Privacy Policy, linked once their English pages are in the scope (Stage 1.7), plain text before", () => {
+  it("links the Terms and the Privacy Policy to the Korean originals, a full page load marked as a way out, until their English pages are in the scope (Stage 1.7; review M3)", () => {
     const consent = () => screen.getByText((_, el) => el?.tagName === "P" && /^By continuing, you agree to the Terms and the Privacy Policy\.$/.test(el.textContent ?? ""));
     english(<GoogleFirstPanel next="/en" status={null} navigate={() => {}} />);
-    expect([...consent().querySelectorAll("a")]).toEqual([]);
+    const exits = [...consent().querySelectorAll("a")];
+    expect(exits.map((a) => [a.textContent, a.getAttribute("href"), a.getAttribute("hreflang"), a.hasAttribute("data-locale-exit"), a.getAttribute("lang")])).toEqual([
+      ["Terms", "/terms", "ko", true, null],
+      ["Privacy Policy", "/privacy", "ko", true, null],
+    ]);
+    // plain <a>s, not next/link: a full document load, as another root layout needs
+    expect(exits.map((a) => a.hasAttribute("data-next-link"))).toEqual([false, false]);
     cleanup();
     scope.more = ["/terms", "/privacy"];
     english(<GoogleFirstPanel next="/en" status={null} navigate={() => {}} />);
-    expect([...consent().querySelectorAll("a")].map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
-      ["Terms", "/en/terms"],
-      ["Privacy Policy", "/en/privacy"],
+    expect([...consent().querySelectorAll("a")].map((a) => [a.textContent, a.getAttribute("href"), a.hasAttribute("data-next-link")])).toEqual([
+      ["Terms", "/en/terms", true],
+      ["Privacy Policy", "/en/privacy", true],
     ]);
   });
 

@@ -33,14 +33,23 @@ const isStatus = (flag: string | null): flag is keyof typeof STATUS => flag !== 
  * The English sign-in (plan 2026-12-02 Stage 1.6): Google only, the 14+ box first, then the same start as the Korean
  * LoginPanel (lib/account/useLoginStart.ts) and its styles, in English from messages/en/login.json. In an app's browser,
  * where Google refuses to sign in, it asks for Safari or Chrome (no Kakao way round). The Terms and the Privacy Policy
- * are links once their English pages are in the scope (Stage 1.7), plain words until then.
+ * link to their English pages once in the scope (Stage 1.7), to the Korean originals until then (review M3).
  */
 export function GoogleFirstPanel({ next, status, navigate = (url) => window.location.assign(url) }: GoogleFirstPanelProps) {
   const t = useT("login");
   const { adult, confirmAge, showError, failure, checkbox, inApp, start } = useLoginStart(next, navigate);
   const flag = failure ?? status;
   const note = isStatus(flag) ? t(STATUS[flag]) : null;
-  const policy = (path: string, label: string) => (inScope("en", path) ? <Link href={hrefIn("en", path)}>{label}</Link> : label);
+  // Its English page once in the scope (Stage 1.7); until then the Korean original, a plain <a> (a full page load: another
+  // root layout) marked as a way out, which lib/i18n/scope.ts KO_POLICY_EXITS allows (review M3).
+  const policy = (path: string, label: string) =>
+    inScope("en", path) ? (
+      <Link href={hrefIn("en", path)}>{label}</Link>
+    ) : (
+      <a href={path} hrefLang="ko" data-locale-exit="">
+        {label}
+      </a>
+    );
 
   return (
     <div className={s.screen}>

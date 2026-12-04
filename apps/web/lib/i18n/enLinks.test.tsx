@@ -46,6 +46,21 @@ describe("expectScopedLinks, the link check every English page test calls", () =
     expect(unscopedLinks(root)).toEqual(["/en/today", "/today", "/", "/", "/pricing", "/api/og/lucky", "https://example.com/", "//example.com/en", "#top"]);
     expect(() => expectScopedLinks(root)).toThrow(/\/en\/today/);
   });
+
+  it("lets through the Korean policies, /terms and /privacy, as a marked way out (hreflang=\"ko\" and data-locale-exit) while they have no English page (review M3)", () => {
+    const root = container(
+      [
+        '<a href="/terms" hreflang="ko" data-locale-exit="">Terms</a>',
+        '<a href="/privacy" hreflang="ko" data-locale-exit="">Privacy Policy</a>',
+        '<a href="/terms">unmarked</a>',
+        '<a href="/privacy" data-locale-exit="">no hreflang</a>',
+        '<a href="/privacy" hreflang="ko">not marked as a way out</a>',
+        '<a href="/refund" hreflang="ko" data-locale-exit="">another Korean page</a>',
+        '<a href="/en/terms" hreflang="ko" data-locale-exit="">no English page yet</a>',
+      ].join(""),
+    );
+    expect(unscopedLinks(root)).toEqual(["/terms", "/privacy", "/privacy", "/refund", "/en/terms"]);
+  });
 });
 
 /**

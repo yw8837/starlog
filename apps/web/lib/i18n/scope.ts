@@ -9,6 +9,13 @@ import { localizeHref, splitLocale } from "./paths";
  */
 export const EN_PATHS: readonly string[] = ["/", "/login"];
 
+/**
+ * Korean pages an English page may link as its way out while they have no English page (review M3): the two policies
+ * the sign-in's consent line names. Such a link is a plain <a> marked hrefLang="ko" and data-locale-exit (a full page
+ * load; lib/testing/enLinks.ts lets it through). Not English pages, so not in EN_PATHS; Stage 1.7 gives them English ones.
+ */
+export const KO_POLICY_EXITS: readonly string[] = ["/terms", "/privacy"];
+
 /** Whether `path` (no locale prefix, no query) is a page of `locale`. Korean has every page; ja and zh-hant have no list yet. */
 export function inScope(locale: Locale, path: string): boolean {
   return locale !== "en" || EN_PATHS.includes(path);
