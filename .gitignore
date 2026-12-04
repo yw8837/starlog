@@ -30,3 +30,5 @@ scripts/capture/state/
 scripts/capture/text2/
 # agent worktrees
 .claude/worktrees/
+# English review sheets written by pnpm i18n:count (generated)
+docs/i18n/review/

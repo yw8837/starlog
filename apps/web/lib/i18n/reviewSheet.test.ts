@@ -95,6 +95,10 @@ describe("review sheet page", () => {
     expect(html).toMatch(/판정 방향 다름/);
   });
 
+  it("says that what is typed in the reviewer note cells is not saved", () => {
+    expect(html).toContain("<p>검토 메모 칸에 적은 내용은 저장되지 않아요. 남길 메모는 따로 옮겨 적어 주세요.</p>");
+  });
+
   it("is written to docs/i18n/review/en-<kind>-<date>.html", () => {
     expect(sheetPath("decision", "2026-12-05")).toBe("docs/i18n/review/en-decision-2026-12-05.html");
     const root = mkdtempSync(join(tmpdir(), "review-sheet-"));

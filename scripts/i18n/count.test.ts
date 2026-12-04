@@ -74,7 +74,7 @@ test("Stage T inventory and token estimate, English", () => {
     units: 0, lines: 0, chars: 0, calls: 0, input: 0, output: 0,
   });
 
-  const head = ["kind", "units", "lines", "Korean chars", "calls (est.)", "input tokens (est.)", "output tokens (est.)", "total tokens (est.)"];
+  const head = ["kind", "units", "lines", "all chars of Korean source", "calls (est.)", "input tokens (est.)", "output tokens (est.)", "total tokens (est.)"];
   const line = (cells: string[]) => cells.map((cell, i) => (i === 0 ? cell.padEnd(10) : cell.padStart(head[i]!.length))).join("  ");
   console.log(
     [
@@ -97,7 +97,8 @@ test("Stage T inventory and token estimate, English", () => {
 });
 
 test("review sheets, English (docs/i18n/review/en-<kind>-<date>.html)", () => {
-  const date = new Date().toISOString().slice(0, 10);
+  // the owner's date (Seoul), not UTC's: "en-CA" formats it YYYY-MM-DD
+  const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
   const pairs = glossaryPairs(JSON.parse(read("content/i18n/glossary.json")));
   const units = allUnits("en");
   for (const [kind, title] of KINDS) {
