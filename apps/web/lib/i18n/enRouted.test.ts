@@ -1,7 +1,7 @@
 import { readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { NOT_FOUND_METADATA } from "../seo";
 import { assertEnglishRouted, unroutedEnglishMetadata } from "./enRouted";
 
@@ -79,6 +79,42 @@ describe("every page under app/(intl)/en, in a build that does not route English
       const mod = await load(page);
       expect(Object.keys(mod), page).not.toContain("metadata");
       if (mod.generateMetadata) expect(await mod.generateMetadata(PROPS, Promise.resolve({})), page).toEqual(NOT_FOUND_METADATA);
+    }
+  });
+});
+
+/** What the swapped guard throws and gives: a page's own notFound() or NOT_FOUND_METADATA (a missing slug, say) is neither. */
+const GUARD_THREW = new Error("assertEnglishRouted ran");
+const GUARD_METADATA = { title: "unroutedEnglishMetadata ran" };
+
+describe("every page under app/(intl)/en, with lib/i18n/enRouted.ts swapped for sentinels", () => {
+  // The pages import it as "@/lib/i18n/enRouted"; the pages loaded above are dropped so they load again with the swap.
+  beforeAll(() => {
+    vi.resetModules();
+    vi.doMock("@/lib/i18n/enRouted", () => ({
+      assertEnglishRouted: () => {
+        throw GUARD_THREW;
+      },
+      unroutedEnglishMetadata: () => GUARD_METADATA,
+    }));
+  });
+  afterAll(() => {
+    vi.doUnmock("@/lib/i18n/enRouted");
+    vi.resetModules();
+  });
+
+  it("ends in the guard's throw: the guard runs before anything of the page's own can end it", async () => {
+    for (const page of pages) {
+      const { default: Page } = await load(page);
+      const outcome = await (async () => Page(PROPS))().then(() => "rendered", (error: unknown) => error);
+      expect(outcome, page).toBe(GUARD_THREW);
+    }
+  });
+
+  it("gives the guard's metadata from its generateMetadata, if it has one", async () => {
+    for (const page of pages) {
+      const mod = await load(page);
+      if (mod.generateMetadata) expect(await mod.generateMetadata(PROPS, Promise.resolve({})), page).toBe(GUARD_METADATA);
     }
   });
 });
