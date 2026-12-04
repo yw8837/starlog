@@ -46,6 +46,15 @@ const KUCHING: ZoneTable = {
   ],
 };
 
+// Tokyo, Taipei and Hong Kong, copied from zoneTables.ts as committed in 8230b052 (tz 2026a, reviewed against tz
+// history; plan 4.1, decided 2026-12-05) and never regenerated: a table rebuilt from other tz data fails here.
+/** 9:18:59 LMT, JST from 1887-12-31 15:00 UTC, summer time 1948–51. */
+const TOKYO: ZoneTable = { initial: 33539, transitions: [[-2587712400,32400],[-683802000,36000],[-672310800,32400],[-654771600,36000],[-640861200,32400],[-620298000,36000],[-609411600,32400],[-588848400,36000],[-577962000,32400]] };
+/** 8:06 LMT, +08:00 from 1896, JST 1937-10-01 to 1945-09-21, then the summer times of 1946–61, 1974–75 and 1979. */
+const TAIPEI: ZoneTable = { initial: 29160, transitions: [[-2335248360,28800],[-1017820800,32400],[-766224000,28800],[-745833600,32400],[-733827600,28800],[-716889600,32400],[-699613200,28800],[-683884800,32400],[-670669200,28800],[-652348800,32400],[-639133200,28800],[-620812800,32400],[-607597200,28800],[-589276800,32400],[-576061200,28800],[-562924800,32400],[-541760400,28800],[-528710400,32400],[-510224400,28800],[-497174400,32400],[-478688400,28800],[-465638400,32400],[-449830800,28800],[-434016000,32400],[-418208400,28800],[-402480000,32400],[-386672400,28800],[-370944000,32400],[-355136400,28800],[-339408000,32400],[-323600400,28800],[-302515200,32400],[-291978000,28800],[-270979200,32400],[-260442000,28800],[133977600,32400],[149785200,28800],[165513600,32400],[181321200,28800],[299606400,32400],[307551600,28800]] };
+/** 7:36:42 LMT, +08:00 from 1904, the 1941 summer and winter times, JST 1941-12-25 to 1945, then summer times to 1979. */
+const HONG_KONG: ZoneTable = { initial: 27402, transitions: [[-2056690800,28800],[-900910800,32400],[-891579600,30600],[-884248200,32400],[-761209200,28800],[-747907200,32400],[-728541000,28800],[-717049800,32400],[-697091400,28800],[-683785800,32400],[-668061000,28800],[-654755400,32400],[-636611400,28800],[-623305800,32400],[-605161800,28800],[-591856200,32400],[-573712200,28800],[-559801800,32400],[-541657800,28800],[-528352200,32400],[-510211800,28800],[-498112200,32400],[-478762200,28800],[-466662600,32400],[-446707800,28800],[-435213000,32400],[-415258200,28800],[-403158600,32400],[-383808600,28800],[-371709000,32400],[-352359000,28800],[-340259400,32400],[-320909400,28800],[-308809800,32400],[-288855000,28800],[-277360200,32400],[-257405400,28800],[-245910600,32400],[-225955800,28800],[-213856200,32400],[-194506200,28800],[-182406600,32400],[-163056600,28800],[-148537800,32400],[-132816600,28800],[-117088200,32400],[-101367000,28800],[-85638600,32400],[-69312600,28800],[-53584200,32400],[-37863000,28800],[-22134600,32400],[-6413400,28800],[9315000,32400],[25036200,28800],[40764600,32400],[56485800,28800],[72214200,32400],[88540200,28800],[104268600,32400],[119989800,28800],[126041400,32400],[151439400,28800],[167167800,32400],[182889000,28800],[198617400,32400],[214338600,28800],[295385400,32400],[309292200,28800]] };
+
 /** Spot offsets from tz history, in seconds (LMT keeps its seconds), at 04:00 UTC on the day. */
 const SPOTS: [string, string, number][] = [
   ["Asia/Singapore", "1975-07-01", 450 * 60],
@@ -92,11 +101,13 @@ function* transitionProbes(table: ZoneTable): Generator<number> {
 
 /**
  * Hourly samples within the table's range, kept to a few seconds: every hour of the 3 days either side of each
- * transition, plus one sample every 7 hours from `from` to 2100 (7 and 24 are coprime, so every hour of the day is hit).
+ * transition, plus one sample every 7 hours from 1900 to 2100 (7 and 24 are coprime, so every hour of the day is hit).
+ * Before 1900 (Tokyo and Taipei, one transition each there, covered by its 3 days) one sample every 7 days and 1 hour.
  */
 function* hourlyProbes(table: ZoneTable, from: number): Generator<number> {
   for (const [at] of table.transitions) for (let t = at * SECOND - 72 * HOUR; t <= at * SECOND + 72 * HOUR; t += HOUR) yield t;
-  for (let t = from; t < TO; t += 7 * HOUR) yield t;
+  for (let t = from; t < FROM; t += 169 * HOUR) yield t;
+  for (let t = FROM; t < TO; t += 7 * HOUR) yield t;
 }
 
 function mismatches(zone: string, probes: Iterable<number>, offsetAt: (instantMs: number) => number): string[] {
@@ -143,6 +154,15 @@ describe("pinned zone tables (Singapore, Malaysia, Japan, Taiwan, Hong Kong)", (
   it("Kuching's table: LMT, 1926 and 1933, the 1935–41 +08:20 summers, 1942 and 1945", () => {
     expect(KUCHING_SUMMERS).toHaveLength(14);
     expect(ZONE_TABLES.get("Asia/Kuching")).toEqual(KUCHING);
+  });
+
+  it.each([
+    ["Asia/Tokyo", 9, TOKYO],
+    ["Asia/Taipei", 41, TAIPEI],
+    ["Asia/Hong_Kong", 69, HONG_KONG],
+  ] as const)("%s's table is the reviewed copy pinned here (%i transitions)", (zone, count, table) => {
+    expect(table.transitions).toHaveLength(count);
+    expect(ZONE_TABLES.get(zone)).toEqual(table);
   });
 
   it.each(SPOTS)("%s on %s is UTC+%is in the table", (zone, day, seconds) => {
