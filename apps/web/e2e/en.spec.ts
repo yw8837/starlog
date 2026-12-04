@@ -1,0 +1,228 @@
+import { expect, test, type Page } from "@playwright/test";
+import { splitLocale, switchPath } from "../lib/i18n/paths";
+import { EN_PATHS, KO_POLICY_EXITS, inScope } from "../lib/i18n/scope";
+
+/**
+ * The English preview end to end (plan 2026-12-02 Stage 1.8), on a build that routes English (NEXT_PUBLIC_LOCALES_PREVIEW=en):
+ * scripts/ops/gate3-lite.sh adds this file to the Workers preview run only when LOCALES_PREVIEW names en. Anywhere else (a
+ * Korean-only build, `pnpm e2e` on a dev server without the flag) /en is the Korean 404, and every test here skips itself.
+ *
+ * The English pages are lib/i18n/scope.ts EN_PATHS (/en, /en/login, /en/me today), so a page joins these checks when it
+ * joins the scope. Hangul is allowed only inside what the English unit tests leave out of their check, an element marked
+ * lang="ko" (outsideKorean in me.en.test.tsx, Footer.en.test.tsx and the others): the 한국어 link (hreflang="ko" lang="ko",
+ * components/i18n/LangSwitch.tsx) and the footer's Korean business values (data-i18n-allow="ko").
+ */
+
+/** Each English page by its /en path. */
+const PAGES = EN_PATHS.map((path) => (path === "/" ? "/en" : `/en${path}`));
+/** Paths outside the English scope, each the English 404 (plan 1.8: hidden features are not reachable by URL either). */
+const NOT_FOUND = ["/en/x", "/en/today", "/en/guide/tarot", "/en/pricing"];
+
+let routed: Promise<boolean> | undefined;
+test.beforeEach(async ({ request }) => {
+  // Once per worker: a build that does not route English answers /en with the Korean 404.
+  routed ??= request.get("/en").then((response) => response.status() === 200);
+  test.skip(!(await routed), "/en does not answer 200: this build does not route English (NEXT_PUBLIC_LOCALES_PREVIEW=en)");
+});
+
+/**
+ * Text a visitor meets outside the parts marked Korean: visible text nodes and the labels read out (aria-label, alt, title,
+ * placeholder), plus the document title. Each piece holding Hangul is returned, and every lang="ko" element holding Hangul
+ * that is neither the 한국어 link nor a footer business value (so a stray lang="ko" cannot hide Korean copy).
+ */
+async function koreanOutsideAllowed(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const HANGUL = /[가-힣ᄀ-ᇿ㄰-㆏]/;
+    const found: string[] = [];
+    if (HANGUL.test(document.title)) found.push(`title: ${document.title}`);
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const parent = node.parentElement;
+      const text = node.textContent ?? "";
+      if (!parent || !HANGUL.test(text) || parent.closest('script, style, noscript, template, [lang="ko"]') || !parent.checkVisibility()) continue;
+      found.push(`text: ${text.trim().slice(0, 60)}`);
+    }
+    for (const el of document.body.querySelectorAll("[aria-label], [alt], [title], [placeholder]")) {
+      if (el.closest('[lang="ko"]') || !el.checkVisibility()) continue;
+      for (const name of ["aria-label", "alt", "title", "placeholder"]) {
+        const value = el.getAttribute(name) ?? "";
+        if (HANGUL.test(value)) found.push(`${name}: ${value.slice(0, 60)}`);
+      }
+    }
+    for (const el of document.body.querySelectorAll('[lang="ko"]')) {
+      if (HANGUL.test(el.textContent ?? "") && !el.matches('a[hreflang="ko"], [data-i18n-allow="ko"]')) found.push(`lang="ko": ${el.outerHTML.slice(0, 80)}`);
+    }
+    return found;
+  });
+}
+
+/** Whether a link on an English page may be there: the rule of lib/testing/enLinks.ts unscopedLinks, on the attributes. */
+function allowedLink({ href, hreflang, lang, exit }: { href: string; hreflang: string | null; lang: string | null; exit: boolean }): boolean {
+  if (href.startsWith("mailto:")) return true;
+  if (!href.startsWith("/") || href.startsWith("//")) return false;
+  const { locale, path } = splitLocale(href.split(/[?#]/)[0] ?? "");
+  const wayOut = (hreflang === "ko" && lang === "ko") || exit;
+  if (inScope("en", path) && (locale === "en" || (locale === "ko" && wayOut))) return true;
+  return locale === "ko" && href === path && KO_POLICY_EXITS.includes(path) && hreflang === "ko" && exit;
+}
+
+async function linksOf(page: Page) {
+  return page.locator("a[href]").evaluateAll((links) =>
+    links.map((link) => ({ href: link.getAttribute("href") ?? "", hreflang: link.getAttribute("hreflang"), lang: link.getAttribute("lang"), exit: link.hasAttribute("data-locale-exit") })),
+  );
+}
+
+for (const path of PAGES) {
+  test(`${path} is an English page: 200, lang="en", noindex (meta and X-Robots-Tag), no font preload, no Hangul outside the parts marked Korean`, async ({ page }) => {
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(200);
+    const headers = (await response?.allHeaders()) ?? {};
+    expect(headers["x-robots-tag"], "X-Robots-Tag").toMatch(/noindex/);
+    expect(headers.link ?? "", "Link header").not.toMatch(/as="?font/);
+    await page.waitForLoadState("networkidle");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    const robots = await page.locator('meta[name="robots"]').evaluateAll((metas) => metas.map((meta) => meta.getAttribute("content") ?? ""));
+    expect(robots.length, "robots meta").toBeGreaterThan(0);
+    for (const content of robots) expect(content).toMatch(/noindex/);
+    await expect(page.locator('link[rel="preload"][as="font"]')).toHaveCount(0);
+    expect(await koreanOutsideAllowed(page)).toEqual([]);
+  });
+
+  test(`${path} links only English pages in the scope, the 한국어 link and the Korean policy exits, each answering 200`, async ({ page, request }) => {
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+    const links = await linksOf(page);
+    expect(links.filter((link) => !allowedLink(link)).map((link) => link.href)).toEqual([]);
+    for (const href of new Set(links.map((link) => link.href).filter((href) => href.startsWith("/") && !href.startsWith("//")))) {
+      expect((await request.get(href)).status(), href).toBe(200);
+    }
+  });
+}
+
+for (const path of NOT_FOUND) {
+  test(`${path} is the English 404: status 404, lang="en", noindex (meta and X-Robots-Tag), in English`, async ({ page }) => {
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(404);
+    expect((await response?.allHeaders())?.["x-robots-tag"], "X-Robots-Tag").toMatch(/noindex/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.getByRole("heading", { level: 1, name: "We couldn't find that page" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Go home" })).toHaveAttribute("href", "/en");
+    const robots = await page.locator('meta[name="robots"]').evaluateAll((metas) => metas.map((meta) => meta.getAttribute("content") ?? ""));
+    expect(robots.length, "robots meta").toBeGreaterThan(0);
+    for (const content of robots) expect(content).toMatch(/noindex/);
+    expect(await koreanOutsideAllowed(page)).toEqual([]);
+  });
+}
+
+test("the footer's Account link reaches /en/me, the account page", async ({ page }) => {
+  await page.goto("/en");
+  const account = page.getByRole("contentinfo").getByRole("link", { name: "Account", exact: true });
+  await expect(account).toHaveAttribute("href", "/en/me");
+  await account.click();
+  await expect(page).toHaveURL(/\/en\/me$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Your account" })).toBeVisible();
+});
+
+for (const path of ["/en", "/en/me"]) {
+  test(`${path}: the footer's 한국어 link is the same page in Korean, by a full page load`, async ({ page }) => {
+    const korean = switchPath(path, "ko");
+    await page.goto(path);
+    const link = page.getByRole("contentinfo").getByRole("link", { name: "한국어", exact: true });
+    await expect(link).toHaveAttribute("href", korean);
+    await expect(link).toHaveAttribute("hreflang", "ko");
+    await expect(link).toHaveAttribute("lang", "ko");
+    await link.click();
+    await page.waitForURL((url) => url.pathname === korean);
+    await expect(page.locator("html")).toHaveAttribute("lang", "ko");
+    // A client-side navigation would keep the English page's navigation entry; crossing root layouts loads the document.
+    expect(await page.evaluate(() => new URL((performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming).name).pathname)).toBe(korean);
+  });
+}
+
+test("/en/login: Terms and Privacy Policy go to their English pages once in the scope, until then to the Korean originals marked hrefLang=\"ko\" and data-locale-exit", async ({ page }) => {
+  await page.goto("/en/login");
+  for (const [path, name] of [
+    ["/terms", "Terms"],
+    ["/privacy", "Privacy Policy"],
+  ] as const) {
+    const link = page.getByRole("main").getByRole("link", { name, exact: true });
+    if (inScope("en", path)) {
+      await expect(link).toHaveAttribute("href", `/en${path}`);
+      continue;
+    }
+    expect(KO_POLICY_EXITS).toContain(path);
+    await expect(link).toHaveAttribute("href", path);
+    await expect(link).toHaveAttribute("hreflang", "ko");
+    await expect(link).toHaveAttribute("data-locale-exit", "");
+  }
+});
+
+test("/en/login?login=cancel says the sign-in was cancelled; tapping the rabbit shows no Korean bubble", async ({ page }) => {
+  await page.goto("/en/login?login=cancel");
+  await expect(page.locator("p:not([role=status])").filter({ hasText: "You cancelled signing in." })).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  const rabbit = page.getByRole("img", { name: "Sajuju, the white rabbit librarian" });
+  await expect(rabbit).toBeVisible();
+  await rabbit.click();
+  // The Korean bubble of a tappable character stays up for 1400 ms (components/characters/CharacterFrame.tsx): look inside that.
+  await page.waitForTimeout(300);
+  expect(await rabbit.textContent()).not.toMatch(/[가-힣ᄀ-ᇿ㄰-㆏]/);
+  expect(await koreanOutsideAllowed(page)).toEqual([]);
+});
+
+test("/en/me signed out shows the signed-out box: Sign in while signing in is open, else the line that it isn't", async ({ page, request }) => {
+  const me = (await (await request.get("/api/me")).json()) as { login: boolean; user: unknown };
+  expect(me.user).toBeNull();
+  await page.goto("/en/me");
+  await expect(page.getByRole("heading", { level: 2, name: "You're not signed in" })).toBeVisible();
+  const signIn = page.getByRole("main").getByRole("link", { name: "Sign in", exact: true });
+  if (me.login) {
+    await expect(signIn).toHaveAttribute("href", "/en/login?next=%2Fen%2Fme");
+  } else {
+    await expect(page.getByText("Signing in isn't available right now. Please try again in a moment.", { exact: true })).toBeVisible();
+    await expect(signIn).toHaveCount(0);
+  }
+  await expect(page.getByRole("button", { name: "Sign out" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Delete account" })).toHaveCount(0);
+});
+
+/**
+ * Phone widths, as e2e/fit.spec.ts measures them: the page never scrolls sideways, and no text sits past the screen edge
+ * (.page-shell clips horizontal overflow, so a too-wide row would not raise document.scrollWidth).
+ */
+async function measure(page: Page) {
+  return page.evaluate(() => {
+    const width = window.innerWidth;
+    const outside: string[] = [];
+    for (const el of document.querySelectorAll("body *")) {
+      if (el.closest('[aria-hidden="true"], svg, script, style, nextjs-portal')) continue;
+      const ownText = [...el.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim());
+      if (!ownText) continue;
+      const style = getComputedStyle(el);
+      if (style.clipPath === "inset(50%)" || style.display === "none" || style.visibility === "hidden") continue;
+      for (const rect of el.getClientRects()) {
+        if (rect.width < 1 || rect.height < 1) continue;
+        if (rect.right > width + 0.5 || rect.left < -0.5) {
+          outside.push(`${el.tagName.toLowerCase()} "${(el.textContent ?? "").trim().slice(0, 30)}" ${Math.round(rect.left)}–${Math.round(rect.right)}`);
+          break;
+        }
+      }
+    }
+    return { scrollWidth: document.documentElement.scrollWidth, width, outside };
+  });
+}
+
+for (const width of [360, 375]) {
+  for (const path of [...PAGES, "/en/x"]) {
+    test(`${path} fits a ${width}px screen`, async ({ page }, info) => {
+      test.skip(info.project.name !== "mobile", "sets its own phone viewport; one run is enough");
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(path);
+      await page.waitForLoadState("networkidle");
+      await page.evaluate(() => document.fonts.ready);
+      const { scrollWidth, outside } = await measure(page);
+      expect(scrollWidth, "document scroll width").toBeLessThanOrEqual(width);
+      expect(outside, "text past the screen edge").toEqual([]);
+    });
+  }
+}
