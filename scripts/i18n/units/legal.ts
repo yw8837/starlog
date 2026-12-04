@@ -16,8 +16,13 @@ import { pageBlocks } from "./pageText";
  * that task and T2 settle; until then these units read as missing.
  */
 
-/** The instant the pages are rendered at for the inventory (the day it was fixed). Move it when the policies change. */
-const RENDERED_AT = Date.parse("2026-12-05T00:00:00+09:00");
+/**
+ * The instant the pages are rendered at for the inventory: 2027-01-01 00:00 KST, a day after the last notice the policies
+ * show only for a limited period ends (lib/legal.ts: the 2027 set's, until 2026-12-31 00:00 KST; the Android app's, Meta's,
+ * 별자리 인연's, the kept readings' and the login rule's end before it, as 오픈 기념 무료 did on 2026-12-01), and on no
+ * notice's boundary. So the inventory holds the standing policy text and no dated notice. Move it when the policies change.
+ */
+const RENDERED_AT = Date.parse("2027-01-01T00:00:00+09:00");
 
 const DOCS = [
   ["privacy", PrivacyPage, "/privacy"],
@@ -31,13 +36,17 @@ let units: Unit[] | undefined;
 
 export function legalUnits(): Unit[] {
   if (units) return units;
+  // A caller on fake timers gets them back at the time they had; anyone else gets the real clock.
+  const faked = vi.isFakeTimers();
+  const before = Date.now();
   vi.setSystemTime(RENDERED_AT);
   try {
     units = DOCS.flatMap(([doc, Page, screen]) =>
       pageBlocks(Page, "article").map((block): Unit => ({ id: `legal:${doc}:${slug(block.text)}`, kind: "legal", ko: block.text, phase: "B", screen })),
     );
   } finally {
-    vi.useRealTimers();
+    if (faked) vi.setSystemTime(before);
+    else vi.useRealTimers();
   }
   return units;
 }
