@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Cat } from "@/components/characters/Cat";
 import home from "@/components/home/home.module.css";
+import { LocaleProvider } from "@/components/i18n/LocaleProvider";
 import { ChevronIcon } from "@/components/home/icons";
 import { EnFooter } from "@/components/layout/Footer.en";
 import { EnTabBar, enPhoneBar } from "@/components/layout/TabBar.en";
@@ -10,7 +11,9 @@ import { assertEnglishRouted, unroutedEnglishMetadata } from "@/lib/i18n/enRoute
 import { MESSAGES } from "@/lib/i18n/messages";
 import { hrefIn, inScope } from "@/lib/i18n/scope";
 import { getT } from "@/lib/i18n/server";
+import { pickMessages } from "@/lib/i18n/translate";
 import s from "./home.module.css";
+import { LoginNotice } from "./LoginNotice";
 
 /**
  * The English home (plan 2026-12-02 Stage 1.5). A build that does not route English builds a 404 here, not an English
@@ -34,7 +37,8 @@ const ROWS = [
  * of the free things whose pages are English (the one-card hook, birth card, Four Pillars, grade card), and the one-line
  * note: free, no sign-up, fixed rules. The English tab bar and footer are mounted here, after the guard, not in the
  * layout: they read English unconditionally, and the layout also wraps the Korean 404 of a closed build. No client
- * component here reads the `home` namespace, so it is not handed to LocaleProvider.
+ * component here reads the `home` namespace, so it is not handed to LocaleProvider; `login` is, for LoginNotice, the line
+ * a sign-in that came back here (/en?login=<flag>) says (review L1).
  */
 export default function EnHome() {
   assertEnglishRouted();
@@ -51,6 +55,9 @@ export default function EnHome() {
           <h1>{site.name}</h1>
           <p className={s.line}>{t("hero.line")}</p>
         </section>
+        <LocaleProvider locale="en" messages={pickMessages("en", ["login"])}>
+          <LoginNotice className={`${home.intro} ${s.note}`} />
+        </LocaleProvider>
         {rows.length > 0 ? (
           <ul className={s.rows} aria-label={t("rows.label")}>
             {rows.map((row) => (

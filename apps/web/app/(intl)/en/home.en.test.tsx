@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import type { Locale } from "@/lib/i18n/locales";
 import { expectScopedLinks } from "@/lib/testing/enLinks";
 import EnHome from "./page";
@@ -108,6 +108,30 @@ describe("the English home (plan 2026-12-02 Stage 1.5)", () => {
       expect(outsideKorean(container), more.join()).not.toMatch(HANGUL);
       expect(container.textContent, more.join()).not.toMatch(PRICE);
       expectScopedLinks(container);
+      cleanup();
+    }
+  });
+
+  it("says what a sign-in that came back here brought (/en?login=<flag>, review L1), in the sign-in's English lines", async () => {
+    onTestFinished(() => window.history.replaceState(null, "", "/"));
+    for (const [flag, line] of [
+      ["cancel", "You cancelled signing in."],
+      ["failed", "We couldn't sign you in. Please try again."],
+      ["closed", "New accounts can't be made right now."],
+      ["unavailable", "Signing in isn't available right now. Please try again in a moment."],
+      ["busy", "Too many requests just now. Please try again in a minute."],
+      ["in-app", "Google sign-in doesn't work in an app's built-in browser. Open this page in Safari or Chrome."],
+    ] as const) {
+      window.history.replaceState(null, "", `/en?login=${flag}`);
+      const { container } = render(<EnHome />);
+      await waitFor(() => expect(screen.getByRole("status").textContent, flag).toBe(line));
+      expect(outsideKorean(container), flag).not.toMatch(HANGUL);
+      cleanup();
+    }
+    for (const search of ["?login=ok", "?login=nonsense", "?next=%2Fen", ""]) {
+      window.history.replaceState(null, "", `/en${search}`);
+      render(<EnHome />);
+      expect(screen.getByRole("status").textContent, search).toBe("");
       cleanup();
     }
   });
