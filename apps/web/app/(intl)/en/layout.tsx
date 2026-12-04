@@ -30,9 +30,16 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** The Korean pages' two fonts on the same CSS variables, their Latin subset preloaded (English text is all Latin). */
-const display = Gowun_Batang({ weight: ["400", "700"], subsets: ["latin"], variable: "--font-display", display: "swap" });
-const body = Noto_Sans_KR({ weight: ["400", "500", "700"], subsets: ["latin"], variable: "--font-body", display: "swap" });
+/**
+ * The Korean pages' two fonts on the same CSS variables, called as app/(ko)/layout.tsx calls them: no preload. Every
+ * @font-face stays in the CSS with its unicode-range, so the browser fetches the slices a page draws (the footer's Korean
+ * values too). `subsets: ["latin"]` preloaded 95 files on /en: next/font marks a file for preload by the subset comment
+ * above it in Google's CSS (find-font-files-in-css.js), and a Korean family's numbered slices have none, so every slice
+ * of Gowun Batang's 700 weight, which follows the 400 weight's latin block, counted as latin (92, plus a latin file per weight
+ * and Noto Sans KR's one).
+ */
+const display = Gowun_Batang({ weight: ["400", "700"], variable: "--font-display", display: "swap", preload: false });
+const body = Noto_Sans_KR({ weight: ["400", "500", "700"], variable: "--font-body", display: "swap", preload: false });
 
 /** The Korean pages' viewport (app/(ko)/layout.tsx), not imported: that module brings the Korean fonts and analytics. */
 export const viewport: Viewport = {

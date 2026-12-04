@@ -35,14 +35,19 @@ function Probe() {
 const rendered = () => renderToStaticMarkup(EnRootLayout({ params: Promise.resolve({}), children: createElement(Probe) }));
 
 describe("the English document", () => {
-  it("is <html lang=\"en\"> with the Latin subsets of the Korean pages' two fonts on the same CSS variables", () => {
+  it("is <html lang=\"en\"> with the Korean pages' two fonts on the same CSS variables, none preloaded", () => {
     vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", "en");
     expect(rendered()).toMatch(/^<html lang="en" class="display-font body-font">/);
     // the English layout's own calls, made when this file imported it (the Korean layout's come later, in the viewport case)
     expect(fontCalls.slice(0, 2)).toEqual([
-      ["Gowun_Batang", { weight: ["400", "700"], subsets: ["latin"], variable: "--font-display", display: "swap" }],
-      ["Noto_Sans_KR", { weight: ["400", "500", "700"], subsets: ["latin"], variable: "--font-body", display: "swap" }],
+      ["Gowun_Batang", { weight: ["400", "700"], variable: "--font-display", display: "swap", preload: false }],
+      ["Noto_Sans_KR", { weight: ["400", "500", "700"], variable: "--font-body", display: "swap", preload: false }],
     ]);
+  });
+
+  it("calls them exactly as the Korean layout does: with subsets: [\"latin\"] the loader preloaded 94 Korean slices of Gowun Batang (layout.tsx)", async () => {
+    await import("../../(ko)/layout");
+    expect(fontCalls.slice(2, 4)).toEqual(fontCalls.slice(0, 2));
   });
 
   it("is <html lang=\"ko\"> in a build that does not route English, should the /en rewrite ever be bypassed: what it shows there is Korean", () => {
