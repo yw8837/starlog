@@ -199,6 +199,28 @@ describe("Google login", () => {
     expect(first.jar.has("sl_sid")).toBe(false);
   });
 
+  it("sends a failure that has no page to return to home in its returnTo's language: the English home while English is routed, else the Korean home (plan 2026-12-02 Stage 1.6, R6)", async () => {
+    useTestDb();
+    const b = browser("198.51.100.52");
+    // A state Kakao's start issued carries its returnTo but no nonce or PKCE verifier: the Google callback fails it.
+    const failed = async (returnTo: string) => {
+      const kakao = new URL((await b.send(kakaoStart, await startUrl(b, returnTo, "bob"))).headers.get("location")!, "http://localhost");
+      return (await b.send(callback, `/api/auth/google/callback?code=mock%3Abob&state=${kakao.searchParams.get("state")}`)).headers.get("location");
+    };
+    vi.stubEnv("NEXT_PUBLIC_LOCALES", undefined);
+    vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", "en");
+    expect(await failed("/en")).toBe("http://localhost/en?login=failed");
+    expect(await failed("/en/login?next=%2Fen")).toBe("http://localhost/en?login=failed");
+    expect(await failed("/me")).toBe("http://localhost/?login=failed");
+    // a state that is not this browser's has no returnTo to read: the Korean home, as before
+    const location = (await b.send(start, await googleStartUrl(b, "/en", "bob"))).headers.get("location")!;
+    expect((await browser("198.51.100.53").send(callback, location)).headers.get("location")).toBe("http://localhost/?login=failed");
+    // a build that does not route English sends /en to the Korean 404: the Korean home
+    vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", undefined);
+    expect(await failed("/en")).toBe("http://localhost/?login=failed");
+    expect(b.jar.has("sl_sid")).toBe(false);
+  });
+
   it("comes back with login=cancel when consent was declined at Google", async () => {
     useTestDb();
     const b = browser();

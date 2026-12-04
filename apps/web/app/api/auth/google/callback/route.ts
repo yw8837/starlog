@@ -6,9 +6,20 @@ import { clearOAuth, oauthCookieName, openOAuthState } from "@/lib/account/oauth
 import { redirectTo } from "@/lib/account/redirect";
 import { openAccountRoute, type AccountContext } from "@/lib/account/request";
 import { clearSession } from "@/lib/account/session";
+import { routedLocales } from "@/lib/i18n/locales";
+import { localePath, splitLocale } from "@/lib/i18n/paths";
 import { tossClient } from "@/lib/pay/toss";
 
 type Back = (flag: string, cookies?: Array<CookieSpec | string>) => Response;
+
+/**
+ * Home for a failure with no page to come back to (plan 2026-12-02 Stage 1.6, R6): the home of `returnTo`'s locale when
+ * that locale is routed and not Korean, else the Korean home. A state that is not this browser's has no returnTo: "/".
+ */
+function homeFor(returnTo: string | undefined): string {
+  const { locale } = splitLocale((returnTo ?? "/").split("?")[0] ?? "/");
+  return locale !== "ko" && routedLocales().includes(locale) ? localePath(locale, "/") : "/";
+}
 
 /**
  * GET ?code&state (or ?error&state) from Google: the steps of /api/auth/kakao/callback for a Google account.
@@ -27,7 +38,7 @@ export async function GET(request: Request): Promise<Response> {
   const ctx = await openAccountRoute(request, { limiter: "AUTH_LIMITER" });
   if (ctx instanceof Response) return redirectTo(request, "/", { login: "unavailable" }, [clearOAuth()]);
   const intent = await openOAuthState(ctx.cookies[oauthCookieName()], url.searchParams.get("state"), ctx.secret, ctx.now);
-  if (!intent?.nonce || !intent.verifier) return redirectTo(request, "/", { login: "failed" }, [clearOAuth()]);
+  if (!intent?.nonce || !intent.verifier) return redirectTo(request, homeFor(intent?.returnTo), { login: "failed" }, [clearOAuth()]);
   const { nonce, verifier } = intent;
   const deleting = intent.purpose === "delete";
   const back: Back = (flag, cookies = []) =>
