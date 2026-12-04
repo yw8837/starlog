@@ -13,8 +13,8 @@ describe("the English scope", () => {
     }
   });
 
-  it("is the English pages that exist so far: the home (sign-in, the account and the two policies join with their pages)", () => {
-    expect(EN_PATHS).toEqual(["/"]);
+  it("is the English pages that exist so far: the home and sign-in (the account and the two policies join with their pages)", () => {
+    expect(EN_PATHS).toEqual(["/", "/login"]);
   });
 
   it("holds only those paths in English, and every path in Korean", () => {

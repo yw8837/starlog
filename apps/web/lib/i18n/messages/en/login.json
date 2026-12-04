@@ -1,0 +1,19 @@
+{
+  "label": "Sign in",
+  "back": "Back",
+  "title": "Sign in with Google",
+  "rabbit": "Sajuju, the white rabbit librarian",
+  "age": "I'm 14 or older",
+  "ageError": "Please confirm that you're 14 or older first",
+  "google": "Continue with Google",
+  "inApp": "Google sign-in doesn't work in an app's built-in browser. Open this page in Safari or Chrome.",
+  "consent": { "before": "By continuing, you agree to the", "terms": "Terms", "between": "and the", "privacy": "Privacy Policy", "after": "." },
+  "status": {
+    "cancel": "You cancelled signing in.",
+    "failed": "We couldn't sign you in. Please try again.",
+    "closed": "New accounts can't be made right now.",
+    "unavailable": "Signing in isn't available right now. Please try again in a moment.",
+    "busy": "Too many requests just now. Please try again in a minute.",
+    "inApp": "Google sign-in doesn't work in an app's built-in browser. Open this page in Safari or Chrome."
+  }
+}

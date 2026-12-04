@@ -7,7 +7,7 @@ import { localizeHref, splitLocale } from "./paths";
  * scope.test.ts fails a path without a page.* under app/(intl)/en; any other /en/… is the English 404 of
  * app/(intl)/en/[...rest]. Exact paths for now: no Stage 1 page has a parameter.
  */
-export const EN_PATHS: readonly string[] = ["/"];
+export const EN_PATHS: readonly string[] = ["/", "/login"];
 
 /** Whether `path` (no locale prefix, no query) is a page of `locale`. Korean has every page; ja and zh-hant have no list yet. */
 export function inScope(locale: Locale, path: string): boolean {

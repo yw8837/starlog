@@ -2324,6 +2324,120 @@
       "reviewer": null,
       "date": null
     },
+    "messages:login:age": {
+      "koHash": "0222e1e48af5c260",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:login:ageError": {
+      "koHash": "61f2ce0d7de3ae03",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:login:back": {
+      "koHash": "f090ebd527130a04",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:login:consent.after": {
+      "koHash": "f210c77ab3f99638",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:login:consent.before": {
+      "koHash": "b91212081e8585fd",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:login:consent.between": {
+      "koHash": "ca7de345a0a56a5e",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:login:consent.privacy": {
+      "koHash": "9fb41de3065c32ce",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:login:consent.terms": {
+      "koHash": "c7e724d5c4951b72",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:login:google": {
+      "koHash": "d758944dda1f46a4",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:login:inApp": {
+      "koHash": "e23c6a7f41b8930b",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:login:label": {
+      "koHash": "6d253673db906e71",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:login:rabbit": {
+      "koHash": "820dcb39854b8330",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:login:status.busy": {
+      "koHash": "866358de06356bca",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:login:status.cancel": {
+      "koHash": "67dee4c8bb1c7950",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:login:status.closed": {
+      "koHash": "e0c86b58d78b2063",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:login:status.failed": {
+      "koHash": "d08e4699c95211dd",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:login:status.inApp": {
+      "koHash": "e23c6a7f41b8930b",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:login:status.unavailable": {
+      "koHash": "45a30e5d78c9d860",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:login:title": {
+      "koHash": "9404977fe76e6108",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
     "messages:shell:business.address": {
       "koHash": "bfbb66a17e4d5d85",
       "status": "draft",
