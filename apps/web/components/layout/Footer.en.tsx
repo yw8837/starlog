@@ -6,10 +6,15 @@ import { hrefIn, inScope } from "@/lib/i18n/scope";
 import { getT } from "@/lib/i18n/server";
 import styles from "./Footer.module.css";
 
-/** The two policies, each shown once its English page exists (lib/i18n/scope.ts); the privacy policy set apart as on the Korean footer. */
+/**
+ * The two policies, each shown once its English page exists (lib/i18n/scope.ts); the privacy policy set apart as on the
+ * Korean footer. Then the account page: under 1024px the header and its AccountLink are hidden, so this plain link is how
+ * a phone reaches /en/me (and its Sign in); it asks /api/me nothing.
+ */
 const LINKS = [
   { path: "/privacy", key: "footer.privacy", emphasis: true },
   { path: "/terms", key: "footer.terms", emphasis: false },
+  { path: "/me", key: "account.link", emphasis: false },
 ] as const;
 
 /** The Korean footer's business fields in its order (lib/config.ts FOOTER_FIELDS; Footer.en.test.tsx holds the two equal). */

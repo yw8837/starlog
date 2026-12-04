@@ -49,9 +49,21 @@ describe("the English footer (plan 2026-12-02 Stage 1.3)", () => {
     expect(footer.textContent).toContain("Your story, told in tarot cards and the Four Pillars");
   });
 
-  it("links the contact email only today: the two policies are not English pages yet", () => {
+  it("links the account page and the contact email today: the two policies are not English pages yet", () => {
     render(<EnFooter path="/" />);
-    expect(siteLinks()).toEqual([["Contact us", MAIL]]);
+    expect(siteLinks()).toEqual([
+      ["Account", "/en/me"],
+      ["Contact us", MAIL],
+    ]);
+  });
+
+  it("links the account page, /en/me, on every page: phones have no header (AccountLink), and the footer asks /api/me nothing", () => {
+    render(<EnFooter path="/login" />);
+    const account = screen.getByRole("link", { name: "Account" });
+    expect(account.getAttribute("href")).toBe("/en/me");
+    const web = existsSync(join(process.cwd(), "apps/web/app")) ? join(process.cwd(), "apps/web") : process.cwd();
+    // No account island (components/i18n/AccountLink.tsx, lib/account/client.ts useAccount) and no fetch of its own.
+    expect(readFileSync(join(web, "components/layout/Footer.en.tsx"), "utf8")).not.toMatch(/from\s+["'][^"']*(?:\/AccountLink|\/account\/client)["']|\bfetch\(/);
   });
 
   it("links Privacy and Terms once they join the scope, the privacy policy set apart as on the Korean footer", () => {
@@ -60,6 +72,7 @@ describe("the English footer (plan 2026-12-02 Stage 1.3)", () => {
     expect(siteLinks()).toEqual([
       ["Privacy", "/en/privacy"],
       ["Terms", "/en/terms"],
+      ["Account", "/en/me"],
       ["Contact us", MAIL],
     ]);
     expect(screen.getByRole("link", { name: "Privacy" }).querySelector("strong")).not.toBeNull();
