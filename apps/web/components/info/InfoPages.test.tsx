@@ -348,15 +348,29 @@ describe("/help", () => {
     expect(JSON.stringify(off)).not.toContain("인연 점수");
   });
 
-  it("gives every card an icon, a title and a one-line subtitle", () => {
-    const { container } = render(<HelpPage />);
-    const cards = [...container.querySelectorAll("details")];
-    expect(cards).toHaveLength(helpGroups().reduce((n, group) => n + group.items.length, 0));
-    for (const card of cards) {
-      const summary = card.querySelector("summary");
-      expect(summary?.querySelector("svg")).not.toBeNull();
-      expect(summary?.textContent?.trim()).not.toBe("");
-    }
+  it("gives every card an icon, a title and a one-line subtitle: all of them while 오픈 기념 무료 runs, all but its own after it (OpeningOnly, by the browser's clock)", () => {
+    const ends = Date.parse(SITE.beta.openingEndsAt);
+    const idsOf = (keep: (item: { opening?: boolean }) => boolean) => helpGroups().flatMap((group) => group.items.filter(keep).map((item) => `${group.id}-${item.id}`));
+    const cardsAt = (now: number) => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(now);
+      try {
+        const { container } = render(<HelpPage />);
+        const cards = [...container.querySelectorAll("details")];
+        for (const card of cards) {
+          const summary = card.querySelector("summary");
+          expect(summary?.querySelector("svg"), card.id).not.toBeNull();
+          expect(summary?.textContent?.trim(), card.id).not.toBe("");
+        }
+        return cards.map((card) => card.id);
+      } finally {
+        cleanup();
+        vi.useRealTimers();
+      }
+    };
+    // A day before the end, and its first moment (SITE.beta.openingEndsAt is exclusive).
+    expect(cardsAt(ends - 24 * 60 * 60 * 1000)).toEqual(idsOf(() => true));
+    expect(cardsAt(ends)).toEqual(idsOf((item) => !item.opening));
   });
 
   it("covers the features that work today", () => {
