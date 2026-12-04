@@ -1,0 +1,14 @@
+{
+  "tabs": { "now": "One card", "birthCard": "Birth card", "saju": "Four Pillars" },
+  "footer": { "privacy": "Privacy", "terms": "Terms", "contact": "Contact us" },
+  "business": {
+    "name": "Business name",
+    "ceo": "Representative",
+    "regNo": "Business registration no.",
+    "mailOrderNo": "Mail-order business registration no.",
+    "address": "Business address",
+    "email": "Email",
+    "phone": "Phone",
+    "hosting": "Hosting provider"
+  }
+}

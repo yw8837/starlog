@@ -1,0 +1,73 @@
+import Link from "next/link";
+import { Wordmark } from "@/components/brand/Wordmark";
+import { SITE } from "@/lib/config";
+import { hrefIn, inScope } from "@/lib/i18n/scope";
+import { getT } from "@/lib/i18n/server";
+import styles from "./Footer.module.css";
+
+/** The two policies, each shown once its English page exists (lib/i18n/scope.ts); the privacy policy set apart as on the Korean footer. */
+const LINKS = [
+  { path: "/privacy", key: "footer.privacy", emphasis: true },
+  { path: "/terms", key: "footer.terms", emphasis: false },
+] as const;
+
+/** The Korean footer's business fields in its order (lib/config.ts FOOTER_FIELDS; Footer.en.test.tsx holds the two equal). */
+const BUSINESS = ["name", "ceo", "regNo", "mailOrderNo", "address", "email", "phone", "hosting"] as const satisfies ReadonlyArray<keyof (typeof SITE)["business"]>;
+
+/**
+ * The English pages' footer (plan 2026-12-02 Stage 1.3): the wordmark and the English tagline, the policies in the English
+ * scope, the contact email, and the business block with its Korean values (the registration's own words, marked
+ * lang="ko" and data-i18n-allow="ko") under English labels. The Korean Footer's markup and styles; a server component of
+ * its own rather than a `locale` prop on Footer: Footer.tsx imports lib/guideMeta and the 프리미엄 풀이 island
+ * (lib/premium), which no English page may reach (lib/i18n/enLinks.test.tsx).
+ */
+export function EnFooter() {
+  const t = getT("en", "common");
+  const shell = getT("en", "shell");
+  const links = LINKS.filter((link) => inScope("en", link.path));
+  const fields = BUSINESS.flatMap((key) => {
+    const value = SITE.business[key].trim();
+    return value ? [[key, value] as const] : [];
+  });
+  const email = SITE.business.email.trim();
+  return (
+    <footer className={styles.footer}>
+      <div className={styles.inner}>
+        <div className={styles.brand}>
+          <Wordmark className={styles.logo} />
+          <p className={styles.tagline}>{t("site.tagline")}</p>
+        </div>
+        <nav className={styles.nav} aria-label={t("footer.siteInfo")}>
+          <ul className={styles.links}>
+            {links.map((link) => (
+              <li key={link.path}>
+                <Link href={hrefIn("en", link.path)} className={styles.link}>
+                  {link.emphasis ? <strong className={styles.strong}>{shell(link.key)}</strong> : shell(link.key)}
+                </Link>
+              </li>
+            ))}
+            {email ? (
+              <li>
+                <a href={`mailto:${email}`} className={styles.link}>
+                  {shell("footer.contact")}
+                </a>
+              </li>
+            ) : null}
+          </ul>
+        </nav>
+        {fields.length > 0 ? (
+          <ul className={styles.business} aria-label={t("footer.business")}>
+            {fields.map(([key, value]) => (
+              <li key={key} className={styles.field}>
+                <span className={styles.fieldLabel}>{shell(`business.${key}`)}</span>{" "}
+                <span lang="ko" data-i18n-allow="ko">
+                  {value}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+    </footer>
+  );
+}

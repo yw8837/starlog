@@ -110,6 +110,12 @@ describe("the files under app/(intl)", () => {
     expect(found, "each line: the import chain from app/(intl), then what the last file imports or reads").toEqual([]);
     // Walking the source tree on this disk can take several seconds when other test files read it too.
   }, 60_000);
+
+  it("and neither do the English shell's own modules (components/i18n, components/layout/*.en.tsx), before a page imports them", () => {
+    const shell = [...sources(join(WEB, "components/i18n")), ...sources(join(WEB, "components/layout")).filter((file) => /\.en\.tsx?$/.test(file))];
+    expect(shell.map(rel)).toEqual(expect.arrayContaining(["components/layout/TabBar.en.tsx", "components/layout/Footer.en.tsx"]));
+    expect(bannedReach(shell), "each line: the import chain, then what the last file imports or reads").toEqual([]);
+  }, 60_000);
 });
 
 /** Value imports and re-exports (`import type` and all-`type` lists are erased at build time), as lib/guide.client.test.ts reads them. */

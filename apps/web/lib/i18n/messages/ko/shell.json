@@ -1,0 +1,14 @@
+{
+  "tabs": { "now": "지금의 한 장", "birthCard": "탄생 카드", "saju": "사주" },
+  "footer": { "privacy": "개인정보처리방침", "terms": "이용약관", "contact": "문의 메일" },
+  "business": {
+    "name": "상호",
+    "ceo": "대표",
+    "regNo": "사업자등록번호",
+    "mailOrderNo": "통신판매업 신고번호",
+    "address": "사업장 주소",
+    "email": "이메일",
+    "phone": "전화",
+    "hosting": "호스팅서비스 제공자"
+  }
+}

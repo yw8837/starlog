@@ -2251,6 +2251,90 @@
       "status": "draft",
       "reviewer": null,
       "date": null
+    },
+    "messages:shell:business.address": {
+      "koHash": "bfbb66a17e4d5d85",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:shell:business.ceo": {
+      "koHash": "ddae8811c0aada12",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:shell:business.email": {
+      "koHash": "3b7dbc4c0c4cebca",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:shell:business.hosting": {
+      "koHash": "2231172213027f97",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:shell:business.mailOrderNo": {
+      "koHash": "82b7034136c024ec",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:shell:business.name": {
+      "koHash": "fd2094a81e01cc1f",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:shell:business.phone": {
+      "koHash": "6db518d738ede991",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:shell:business.regNo": {
+      "koHash": "70a34a56b11d6039",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:shell:footer.contact": {
+      "koHash": "4d8c743379ac3e88",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:shell:footer.privacy": {
+      "koHash": "9fb41de3065c32ce",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:shell:footer.terms": {
+      "koHash": "c7e724d5c4951b72",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:shell:tabs.birthCard": {
+      "koHash": "02de0e42ee56b8ee",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:shell:tabs.now": {
+      "koHash": "bec58cb20c58e91f",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:shell:tabs.saju": {
+      "koHash": "35c3571ccfb9ea85",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
     }
   }
 }

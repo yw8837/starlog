@@ -1,0 +1,102 @@
+// @vitest-environment jsdom
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Locale } from "@/lib/i18n/locales";
+import { expectScopedLinks } from "@/lib/testing/enLinks";
+import { EnTabBar } from "./TabBar.en";
+
+/** Paths a test adds to the English scope, as later stages will (lib/i18n/scope.ts EN_PATHS holds the home only today). */
+const scope = vi.hoisted(() => ({ more: [] as string[] }));
+vi.mock("@/lib/i18n/scope", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/i18n/scope")>();
+  const { localizeHref } = await import("@/lib/i18n/paths");
+  const added = (locale: Locale, path: string) => locale === "en" && scope.more.includes(path);
+  return {
+    ...actual,
+    inScope: (locale: Locale, path: string) => actual.inScope(locale, path) || added(locale, path),
+    hrefIn: (locale: Locale, href: string) => (added(locale, href.split(/[?#]/)[0] ?? "") ? localizeHref(locale, href) : actual.hrefIn(locale, href)),
+  };
+});
+
+beforeEach(() => {
+  scope.more = [];
+  vi.stubEnv("NEXT_PUBLIC_SPLIT_HOSTS", "");
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllEnvs();
+});
+
+const HANGUL = /[가-힣ᄀ-ᇿ㄰-㆏]/;
+const ALL = ["/now", "/birth-card", "/saju/new"];
+
+// Two variants share the name; CSS shows the bottom bar below 1024px and the header pills above (TabBar.module.css).
+const navs = () => screen.getAllByRole("navigation", { name: "Main menu" });
+const links = (nav: HTMLElement) => [...nav.querySelectorAll("a")].map((a) => [a.textContent, a.getAttribute("href")]);
+
+/** What an English screen shows outside the parts marked Korean (lang="ko"). */
+function outsideKorean(container: HTMLElement): string {
+  const copy = container.cloneNode(true) as HTMLElement;
+  for (const korean of copy.querySelectorAll('[lang="ko"]')) korean.remove();
+  return copy.innerHTML;
+}
+
+describe("the English tab bar (plan 2026-12-02 Stage 1.3)", () => {
+  it("shows the home tab only today: the scope has no other English page yet", () => {
+    render(<EnTabBar />);
+    expect(navs()).toHaveLength(2);
+    for (const nav of navs()) expect(links(nav)).toEqual([["Home", "/en"]]);
+    expect(screen.getByRole("link", { name: "Starlog home" }).getAttribute("href")).toBe("/en");
+  });
+
+  it("shows each tab once its path joins the scope: Home, One card, Birth card, Four Pillars, in the header and the bottom bar", () => {
+    scope.more = ALL;
+    render(<EnTabBar />);
+    for (const nav of navs()) {
+      expect(links(nav)).toEqual([
+        ["Home", "/en"],
+        ["One card", "/en/now"],
+        ["Birth card", "/en/birth-card"],
+        ["Four Pillars", "/en/saju/new"],
+      ]);
+    }
+  });
+
+  it("leaves out a tab whose path is not in the scope, whichever it is", () => {
+    scope.more = ["/birth-card"];
+    render(<EnTabBar />);
+    for (const nav of navs()) expect(links(nav).map(([label]) => label)).toEqual(["Home", "Birth card"]);
+  });
+
+  it("marks only the active tab as the current page, in both variants", () => {
+    scope.more = ALL;
+    render(<EnTabBar active="now" />);
+    for (const nav of navs()) {
+      const current = [...nav.querySelectorAll("a")].filter((a) => a.getAttribute("aria-current") === "page");
+      expect(current.map((a) => a.textContent)).toEqual(["One card"]);
+    }
+  });
+
+  it("desktop only: the header without the bottom bar", () => {
+    render(<EnTabBar active="home" only="desktop" />);
+    expect(navs()).toHaveLength(1);
+  });
+
+  it("has no Hangul and only links in the English scope, today and with every tab", () => {
+    for (const more of [[], ALL]) {
+      scope.more = more;
+      const { container } = render(<EnTabBar active="home" />);
+      expect(outsideKorean(container), more.join()).not.toMatch(HANGUL);
+      expectScopedLinks(container);
+      cleanup();
+    }
+  });
+
+  it("stays a server component, like the Korean TabBar: no client JS of its own", () => {
+    // jsdom tests have no file: import.meta.url; vitest runs from the repo root or from apps/web.
+    const web = existsSync(join(process.cwd(), "apps/web/app")) ? join(process.cwd(), "apps/web") : process.cwd();
+    expect(readFileSync(join(web, "components/layout/TabBar.en.tsx"), "utf8")).not.toMatch(/^\s*["']use client["']/);
+  });
+});
