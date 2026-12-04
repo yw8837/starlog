@@ -39,6 +39,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   localStorage.clear();
+  sessionStorage.clear();
 });
 
 const HANGUL = /[가-힣ᄀ-ᇿ㄰-㆏]/;
@@ -189,9 +190,20 @@ describe("/en/me, the English account page (plan 2026-12-02 Stage 1.6)", () => {
     const SEALED_ID = "klmnopqrst0123456789";
     /** A 궁합's chapter token as the server signs it: its payload carries the partner's seal (lib/storage/matchSeals.ts), live 10 more days. */
     const SEALED_TOKEN = `${Buffer.from(JSON.stringify({ ctx: { kind: "match", partner: { sealed: "SEALED-PARTNER" } }, exp: Date.now() + 10 * 24 * 60 * 60 * 1000 })).toString("base64url")}.sig`;
-    /** This device: a reading opened here without the account, two of the account's (one a 궁합 with its seal), today's card, the saju profile. */
+    /** The Korean account sync's two marks (lib/storage/move.ts, lib/storage/sync.ts SYNCED_KEY), seeded as a used device has them. */
+    const MOVE_KEY = "starlog.move";
+    const SEEDED_MOVE = JSON.stringify({ kept: [], later: ["device-only"] });
+    const SYNCED_KEY = "starlog.account-synced";
+    const SEEDED_SYNC = "1764800000000";
+    /**
+     * This device: a reading opened here without the account, two of the account's (one a 궁합 with its seal), today's card,
+     * the saju profile, a move offer put off (starlog.move) and this tab's last account sync (sessionStorage).
+     */
     function seedDevice() {
       localStorage.clear();
+      sessionStorage.clear();
+      sessionStorage.setItem(SYNCED_KEY, SEEDED_SYNC);
+      localStorage.setItem(MOVE_KEY, SEEDED_MOVE);
       const base = { kind: "tarot", question: "q", conditions: [], note: "", cards: [], reading: {}, chapterToken: "t", createdAt: 1, turns: [], followUpsLeft: 3 };
       localStorage.setItem(
         CHAPTERS_KEY,
@@ -208,38 +220,49 @@ describe("/en/me, the English account page (plan 2026-12-02 Stage 1.6)", () => {
       localStorage.setItem("starlog.saju-profile", JSON.stringify({ kept: true }));
     }
     const stored = () => Object.fromEntries(Object.keys(localStorage).sort().map((key) => [key, localStorage.getItem(key)]));
-    /** What the Korean screen leaves on the seeded device after a sign-out, or after the account's deletion. */
+    const sessionStored = () => Object.fromEntries(Object.keys(sessionStorage).sort().map((key) => [key, sessionStorage.getItem(key)]));
+    /** What the Korean screen leaves on the seeded device (localStorage, sessionStorage) after a sign-out, or after the account's deletion. */
     function koreanKeeps(accountDeleted: boolean) {
       seedDevice();
       forgetAccountOnDevice({ accountDeleted });
-      const kept = stored();
+      const kept = { local: stored(), session: sessionStored() };
       seedDevice();
       return kept;
     }
+    /**
+     * The two known differences, and only those: the Korean screen forgets its account sync's marks (the put-off move offers
+     * and the tab's last sync); this page, which has no account sync, leaves both as they were.
+     */
+    function expectKoreanBarSyncMarks(korean: ReturnType<typeof koreanKeeps>) {
+      expect(JSON.parse(korean.local[MOVE_KEY] ?? "null")).toEqual({ kept: [], later: [] });
+      expect(korean.session).toEqual({});
+      expect(stored()).toEqual({ ...korean.local, [MOVE_KEY]: SEEDED_MOVE });
+      expect(sessionStored()).toEqual({ [SYNCED_KEY]: SEEDED_SYNC });
+    }
 
-    it("takes them and today's card off on sign-out, and keeps exactly what the Korean screen keeps", async () => {
-      const expected = koreanKeeps(false);
-      expect(expected[CHAPTERS_KEY]).toContain("device-only");
-      expect(expected[CHAPTERS_KEY]).not.toContain(SERVER_ID);
-      expect(expected).not.toHaveProperty(DAILY_KEY);
-      expect(expected[MATCH_SEALS_KEY]).toContain("SEALED-PARTNER");
+    it("takes them and today's card off on sign-out, leaving what the Korean screen leaves but for its account sync's two marks, which stay (starlog.move, the tab's starlog.account-synced)", async () => {
+      const korean = koreanKeeps(false);
+      expect(korean.local[CHAPTERS_KEY]).toContain("device-only");
+      expect(korean.local[CHAPTERS_KEY]).not.toContain(SERVER_ID);
+      expect(korean.local).not.toHaveProperty(DAILY_KEY);
+      expect(korean.local[MATCH_SEALS_KEY]).toContain("SEALED-PARTNER");
       setAccountForTests(signedIn());
       api({ "/api/auth/logout": () => Response.json({ ok: true }), "/api/me": () => Response.json(visitor(true)) });
       view();
       fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
       await waitFor(() => expect(device.reloads).toBe(1));
-      expect(stored()).toEqual(expected);
+      expectKoreanBarSyncMarks(korean);
     });
 
-    it("takes them, today's card and the seals off when the deletion comes back (?account=deleted), as the Korean screen does", () => {
-      const expected = koreanKeeps(true);
-      expect(expected[CHAPTERS_KEY]).toContain("device-only");
-      expect(expected[CHAPTERS_KEY]).not.toContain(SERVER_ID);
-      expect(expected).not.toHaveProperty(DAILY_KEY);
-      expect(expected).not.toHaveProperty(MATCH_SEALS_KEY);
+    it("takes them, today's card and the seals off when the deletion comes back (?account=deleted), as the Korean screen does but for its account sync's two marks, which stay", () => {
+      const korean = koreanKeeps(true);
+      expect(korean.local[CHAPTERS_KEY]).toContain("device-only");
+      expect(korean.local[CHAPTERS_KEY]).not.toContain(SERVER_ID);
+      expect(korean.local).not.toHaveProperty(DAILY_KEY);
+      expect(korean.local).not.toHaveProperty(MATCH_SEALS_KEY);
       setAccountForTests(visitor(true));
       view({ account: "deleted" });
-      expect(stored()).toEqual(expected);
+      expectKoreanBarSyncMarks(korean);
     });
 
     it("leaves them on ?account=deleted while the account is signed in (a crafted link) or not known, and takes them off once /api/me says signed out (review round 2)", async () => {
@@ -252,13 +275,13 @@ describe("/en/me, the English account page (plan 2026-12-02 Stage 1.6)", () => {
         cleanup();
       }
       resetAccountForTests();
-      const expected = koreanKeeps(true);
+      const korean = koreanKeeps(true);
       let answer: (response: Response) => void = () => {};
       vi.stubGlobal("fetch", (url: string) => (url === "/api/me" ? new Promise<Response>((resolve) => (answer = resolve)) : Promise.reject(new TypeError(`unexpected fetch ${url}`))));
       view({ account: "deleted" });
       expect(stored()).toEqual(before);
       answer(Response.json(visitor(true)));
-      await waitFor(() => expect(stored()).toEqual(expected));
+      await waitFor(() => expectKoreanBarSyncMarks(korean));
     });
 
     it("leaves them while signing out fails", async () => {
