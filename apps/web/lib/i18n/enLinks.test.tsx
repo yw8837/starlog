@@ -73,6 +73,11 @@ describe("expectScopedLinks, the link check every English page test calls", () =
     );
     expect(unscopedLinks(root)).toEqual(["/terms?x=1", "/terms#y", "/privacy?"]);
   });
+
+  it("reads a policy exit's hreflang as written: hreflang=\"KO\" is named, hreflang=\"ko\" goes through", () => {
+    expect(unscopedLinks(container('<a href="/terms" hreflang="KO" data-locale-exit="">upper case</a>'))).toEqual(["/terms"]);
+    expect(unscopedLinks(container('<a href="/terms" hreflang="ko" data-locale-exit="">Terms</a>'))).toEqual([]);
+  });
 });
 
 /**
