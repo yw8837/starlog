@@ -164,7 +164,7 @@ UI strings (labels, buttons, short notes; a few hundred) are written by the impl
 
 ## Stage 3 — 지금의 한 장 and the English safety path (L)
 
-- Before Stage 3 (review 2026-12-04): `components/layout/RouteTracker.tsx` is not in the English layout, so the English layout first needs a thin route tracker of its own: `noteRoute` (`lib/lastRoute`) and the saju teaser prune (`pruneSajuTeasers`, `lib/reading/teaserCache`) that the privacy policy promises; not the premium/match prunes (`lib/premium` stays out of `app/(intl)`, `lib/i18n/enLinks.test.tsx`).
+- Before Stage 3 (review 2026-12-04): `components/layout/RouteTracker.tsx` is not in the English layout, so the English layout first needs a thin route tracker of its own: `noteRoute` (`lib/lastRoute`), and the saju teaser prune (`pruneSajuTeasers`, `lib/reading/teaserCache`) and the login-kept tarot draw prune (`pruneFlowBackup`, `lib/flowBackupPrune`, re-exported by `lib/flowState`) that the privacy policy promises; not the premium/match prunes (`lib/premium` stays out of `app/(intl)`, `lib/i18n/enLinks.test.tsx`).
 - [ ] **3.1 English safety words.**
   - `lib/i18n/crisis.ts`: English active/passive tiers and means words (the Korean tiering in `lib/crisis.ts` as the model), Malay and Chinese (both scripts) lists;
   - `lib/voice/toneIntl.ts`: `nowToneIntl(question)` = the worst of `nowTone(question)` (unchanged) and the English/Malay/Chinese checks, with English near-crisis, heavy-topic and tender lists like `lib/voice/tone.ts`.

@@ -1,6 +1,7 @@
 import { useCallback, useSyncExternalStore } from "react";
 import { TOPICS_BY_WHO, getCard, type Orientation, type TopicDef, type When, type Who } from "@starlog/core";
 import { SITE } from "./config";
+import { FLOW_LOGIN_BACKUP_KEY, dropFlowBackup, freshBackup, isRecord, pruneFlowBackup, readFlowBackup } from "./flowBackupPrune";
 import { isStale } from "./freshStart";
 import { useFlowVisit } from "./useFlowVisit";
 import { CUSTOM_MAX, WHO_MAX, cleanPart, composeFlowQuestion, flowQuote } from "./question";
@@ -99,9 +100,6 @@ export function findTopic(who: Who | undefined, topicId: string | undefined): To
 export function allowedWhens(topic: TopicDef | undefined): When[] {
   return topic?.whens ?? WHEN_OPTIONS.map((option) => option.value);
 }
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
 
 /** A typed part as the user typed it (capped), or undefined when there is nothing but spaces. */
 function typedPart(value: unknown, max = CUSTOM_MAX): string | undefined {
@@ -341,9 +339,9 @@ export function clearFlow() {
  * same mark) takes it back, once; any other look at it forgets it, so the next person on a shared device never sees it. It
  * never replaces a draw the tab holds; past its hour it is dropped when the app opens (pruneFlowBackup). A different browser
  * (an app's own browser → Safari or Chrome) does not share storage, so it cannot help there.
+ * The key, the hour and the prune live in lib/flowBackupPrune.ts, which the English route tracker imports too.
  */
-export const FLOW_LOGIN_BACKUP_KEY = "starlog.tarot-flow-login";
-const FLOW_LOGIN_BACKUP_MS = 60 * 60_000;
+export { FLOW_LOGIN_BACKUP_KEY, dropFlowBackup, pruneFlowBackup };
 
 /** A fresh one-time mark for one login trip (24 hex digits). */
 export function newResumeNonce(): string {
@@ -359,32 +357,6 @@ export function backupFlowForLogin(flow: FlowState, nonce: string, now = Date.no
   }
 }
 
-export function dropFlowBackup() {
-  try {
-    window.localStorage.removeItem(FLOW_LOGIN_BACKUP_KEY);
-  } catch {
-    // nothing kept
-  }
-}
-
-function readFlowBackup(): { raw: string; kept: unknown } | null {
-  let raw: string | null = null;
-  try {
-    raw = window.localStorage.getItem(FLOW_LOGIN_BACKUP_KEY);
-  } catch {
-    return null;
-  }
-  if (raw === null) return null;
-  try {
-    return { raw, kept: JSON.parse(raw) };
-  } catch {
-    return { raw, kept: null };
-  }
-}
-
-const freshBackup = (kept: unknown, now: number): kept is { flow: unknown; savedAt: number; nonce: string } =>
-  isRecord(kept) && typeof kept.savedAt === "number" && typeof kept.nonce === "string" && now - kept.savedAt <= FLOW_LOGIN_BACKUP_MS && kept.savedAt <= now + 60_000;
-
 /**
  * Takes the backup back into this tab when the login came back for it (`login` "ok", `resume` its mark), the tab has no draw
  * and the backup is under an hour old; true when it did. The backup is gone afterwards either way.
@@ -399,12 +371,6 @@ export function restoreFlowAfterLogin({ login, resume }: { login: string | null;
   if (resultGate(flow) !== "ready") return false;
   saveFlow(flow);
   return true;
-}
-
-/** When the app opens: drops a backup past its hour (or one that cannot be read). */
-export function pruneFlowBackup(now = Date.now()) {
-  const found = readFlowBackup();
-  if (found && !freshBackup(found.kept, now)) dropFlowBackup();
 }
 
 /**

@@ -77,7 +77,8 @@ export function saveTeaser(slot: Slot, key: string, value: unknown, now = Date.n
 /**
  * Drops the saju teasers past their time. Their keys hold the birth data, and the privacy policy says
  * those past 30 days are gone the next time the app is opened, so components/layout/RouteTracker.tsx
- * calls this on every page load rather than waiting for the next save. Writes only when something goes.
+ * (and RouteTracker.en.tsx on English pages) calls this on every page load rather than waiting for the next save.
+ * Writes only when something goes.
  */
 export function pruneSajuTeasers(now = Date.now()) {
   dropLegacySajuList();

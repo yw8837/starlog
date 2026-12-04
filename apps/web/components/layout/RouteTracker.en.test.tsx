@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { FLOW_LOGIN_BACKUP_KEY } from "@/lib/flowBackupPrune";
 import { forgetRoutes, lastRoute } from "@/lib/lastRoute";
 import { SAJU_TEASERS_KEY, saveTeaser } from "@/lib/reading/teaserCache";
 import { EnRouteTracker } from "./RouteTracker.en";
@@ -47,11 +48,22 @@ describe("EnRouteTracker, the English layout's route tracker (plan 2026-12-02, b
     expect(localStorage.getItem(SAJU_TEASERS_KEY)).toContain("a-key-past-its-time");
   });
 
-  it("is a client component importing only those two, so nothing from lib/premium (lib/i18n/enLinks.test.tsx walks its imports)", () => {
+  it("drops the tarot draw kept for a login once it is over an hour old when the app opens, and keeps a fresh one (privacy policy; lib/flowBackupPrune.ts)", () => {
+    localStorage.setItem(FLOW_LOGIN_BACKUP_KEY, JSON.stringify({ flow: {}, savedAt: Date.now() - 61 * 60_000, nonce: "a1" }));
+    render(<EnRouteTracker />);
+    expect(localStorage.getItem(FLOW_LOGIN_BACKUP_KEY)).toBeNull();
+    cleanup();
+    const fresh = JSON.stringify({ flow: {}, savedAt: Date.now() - 10 * 60_000, nonce: "a1" });
+    localStorage.setItem(FLOW_LOGIN_BACKUP_KEY, fresh);
+    render(<EnRouteTracker />);
+    expect(localStorage.getItem(FLOW_LOGIN_BACKUP_KEY)).toBe(fresh);
+  });
+
+  it("is a client component importing only those three, so nothing from lib/premium (lib/i18n/enLinks.test.tsx walks its imports)", () => {
     // jsdom tests have no file: import.meta.url; vitest runs from the repo root or from apps/web.
     const web = existsSync(join(process.cwd(), "apps/web/app")) ? join(process.cwd(), "apps/web") : process.cwd();
     const source = readFileSync(join(web, "components/layout/RouteTracker.en.tsx"), "utf8");
     expect(source).toMatch(/^\s*["']use client["']/);
-    expect([...source.matchAll(/\bfrom\s*["']([^"']+)["']/g)].map((m) => m[1])).toEqual(["next/navigation", "react", "@/lib/lastRoute", "@/lib/reading/teaserCache"]);
+    expect([...source.matchAll(/\bfrom\s*["']([^"']+)["']/g)].map((m) => m[1])).toEqual(["next/navigation", "react", "@/lib/lastRoute", "@/lib/reading/teaserCache", "@/lib/flowBackupPrune"]);
   });
 });
