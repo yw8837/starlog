@@ -123,11 +123,11 @@ describe("every page under app/(intl)/en, with lib/i18n/enRouted.ts swapped for 
 const SPECIAL = /^(?:page|layout|loading|not-found|error|global-error|route|template|default|forbidden|unauthorized|favicon|manifest|sitemap|robots|(?:apple-)?icon\d*|(?:opengraph|twitter)-image\d*)\./;
 
 describe("the files under app/(intl)/en", () => {
-  it("are no special file but page.*, layout.tsx and tests", () => {
+  it("are no special file but page.*, the root layout.tsx and tests", () => {
     const unguarded = files.filter((path) => {
       const name = path.split("/").at(-1) ?? "";
-      return SPECIAL.test(name) && !/\.test\.[jt]sx?$/.test(name) && !/^(?:page\.(?:tsx|ts|jsx|js)|layout\.tsx)$/.test(name);
+      return SPECIAL.test(name) && !/\.test\.[jt]sx?$/.test(name) && !/^page\.(?:tsx|ts|jsx|js)$/.test(name) && path !== "layout.tsx";
     });
-    expect(unguarded, "such a file needs its own closed-build guard and a test before it is allowed here").toEqual([]);
+    expect(unguarded, "such a file (a nested layout.tsx too) needs its own closed-build check and a test first, before it is allowed here").toEqual([]);
   });
 });
