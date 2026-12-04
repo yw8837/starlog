@@ -1,8 +1,10 @@
 import type { ResolvedCivilTime } from "./policy";
+import { ZONE_TABLES } from "./zoneTables";
 
 /**
  * Civil time for births outside Korea (P6 spec §8), from the runtime's IANA tzdata through Intl
- * (Node and Workers ship full ICU). Korea keeps its own checked table in policy.ts.
+ * (Node and Workers ship full ICU). Korea keeps its own checked table in policy.ts; the zones in
+ * zoneTables.ts read their pinned transitions instead of Intl (plan 2026-12-02 R5).
  */
 
 const DAY_MS = 86_400_000;
@@ -19,6 +21,16 @@ function formatter(timeZone: string): Intl.DateTimeFormat {
 
 /** UTC offset (ms, LMT seconds included) in `timeZone` at `instantMs`. */
 export function zoneOffsetMsAt(instantMs: number, timeZone: string): number {
+  const pinned = ZONE_TABLES.get(timeZone);
+  if (pinned) {
+    const seconds = Math.floor(instantMs / 1000);
+    let offset = pinned.initial;
+    for (const [at, next] of pinned.transitions) {
+      if (at > seconds) break;
+      offset = next;
+    }
+    return offset * 1000;
+  }
   const parts = formatter(timeZone).formatToParts(new Date(instantMs));
   const get = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((p) => p.type === type)!.value);
   const wallMs = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"), get("second"));
