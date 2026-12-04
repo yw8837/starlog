@@ -18,5 +18,38 @@
     "fullReading": { "ko": "전체 풀이", "en": "full reading", "ja": "全文の鑑定", "zh-hant": "完整解讀" },
     "followUp": { "ko": "이어서 물어보기", "en": "Ask a follow-up", "ja": "続けて聞く", "zh-hant": "繼續追問" },
     "rws1909": { "ko": "1909년 원판 라이더-웨이트-스미스", "en": "the original 1909 Rider–Waite–Smith deck", "ja": "1909年版ライダー・ウェイト・スミス", "zh-hant": "1909年原版萊德偉特史密斯" }
+  },
+  "tenGods": {
+    "비견": { "ko": "나와 어깨를 나란히 하는 힘(비견)", "en": "Peer strength (Companion, 比肩)", "status": "draft" },
+    "겁재": { "ko": "겨루면서 함께 나누는 힘(겁재)", "en": "Sharing through rivalry (Rob Wealth, 劫財)", "status": "draft" },
+    "식신": { "ko": "내 재주를 꺼내 쓰는 힘(식신)", "en": "Putting your talents to use (Eating God, 食神)", "status": "draft" },
+    "상관": { "ko": "틀 밖으로 드러내는 표현력(상관)", "en": "Expression beyond the rules (Hurting Officer, 傷官)", "status": "draft" },
+    "편재": { "ko": "넓게 벌이고 굴리는 재물 감각(편재)", "en": "A wide-ranging money sense (Indirect Wealth, 偏財)", "status": "draft" },
+    "정재": { "ko": "차곡차곡 모으고 챙기는 살림 감각(정재)", "en": "Steady saving and housekeeping (Direct Wealth, 正財)", "status": "draft" },
+    "편관": { "ko": "바깥에서 오는 압박과 책임(편관)", "en": "Pressure and duty from outside (Seven Killings, 偏官)", "status": "draft" },
+    "정관": { "ko": "지켜야 할 규칙과 맡은 자리(정관)", "en": "Rules to keep and a role to fill (Direct Officer, 正官)", "status": "draft" },
+    "편인": { "ko": "혼자 깊이 파고드는 배움(편인)", "en": "Learning you dig into alone (Indirect Resource, 偏印)", "status": "draft" },
+    "정인": { "ko": "나를 받쳐 주는 도움과 배움(정인)", "en": "Support and learning that hold you up (Direct Resource, 正印)", "status": "draft" }
+  },
+  "stages": {
+    "장생": { "ko": "기운이 막 자라기 시작하는 단계(장생)", "en": "Sprouting phase (Birth, 長生)", "status": "draft" },
+    "목욕": { "ko": "갓 자라 흔들리며 꾸미는 단계(목욕)", "en": "Finding-its-feet phase (Bath, 沐浴)", "status": "draft" },
+    "관대": { "ko": "어른 옷을 입고 나서는 단계(관대)", "en": "Stepping-out phase (Crown, 冠帶)", "status": "draft" },
+    "건록": { "ko": "제 몫을 해내는 단단한 단계(건록)", "en": "Standing-on-its-own phase (Coming of Age, 建祿)", "status": "draft" },
+    "제왕": { "ko": "기운이 가장 꽉 찬 단계(제왕)", "en": "Full-strength phase (Peak, 帝旺)", "status": "draft" },
+    "쇠": { "ko": "꽉 찬 기운이 차분해지는 단계(쇠)", "en": "Settling phase (Decline, 衰)", "status": "draft" },
+    "병": { "ko": "기운이 느슨해지며 쉬어 가는 단계(병)", "en": "Easing-off phase (Sickness, 病)", "status": "draft" },
+    "사": { "ko": "움직임을 멈추고 안으로 모으는 단계(사)", "en": "Rest phase (Death, 死)", "status": "draft" },
+    "묘": { "ko": "기운을 거두어 갈무리하는 단계(묘)", "en": "Storing-away phase (Tomb, 墓)", "status": "draft" },
+    "절": { "ko": "끊고 새로 이을 준비를 하는 단계(절)", "en": "Reset phase (Extinction, 絶)", "status": "draft" },
+    "태": { "ko": "새 기운이 막 생겨나는 단계(태)", "en": "Seed phase (Conception, 胎)", "status": "draft" },
+    "양": { "ko": "새 기운을 품어 기르는 단계(양)", "en": "Nurturing phase (Nurture, 養)", "status": "draft" }
+  },
+  "elements": {
+    "목": { "ko": "나무(목)", "en": "Wood (木)", "status": "draft" },
+    "화": { "ko": "불(화)", "en": "Fire (火)", "status": "draft" },
+    "토": { "ko": "흙(토)", "en": "Earth (土)", "status": "draft" },
+    "금": { "ko": "쇠(금)", "en": "Metal (金)", "status": "draft" },
+    "수": { "ko": "물(수)", "en": "Water (水)", "status": "draft" }
   }
 }
