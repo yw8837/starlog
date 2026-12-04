@@ -1,8 +1,10 @@
 import { LOCALES, type Locale } from "../locales";
 import type { Shape } from "../shape";
 import enCommon from "./en/common.json";
+import enError from "./en/error.json";
 import jaCommon from "./ja/common.json";
 import koCommon from "./ko/common.json";
+import koError from "./ko/error.json";
 import zhHantCommon from "./zh-hant/common.json";
 
 /**
@@ -10,7 +12,7 @@ import zhHantCommon from "./zh-hant/common.json";
  * four languages; clientImports.test.ts forbids it). Korean defines the keys; `satisfies` fails the
  * typecheck when a locale misses one, and parity.test.ts catches extra keys and broken placeholders.
  */
-const ko = { common: koCommon };
+const ko = { common: koCommon, error: koError };
 export type KoCatalog = typeof ko;
 export type Namespace = keyof KoCatalog;
 export const NAMESPACES = Object.keys(ko) as Namespace[];
@@ -20,7 +22,7 @@ export const NAMESPACES = Object.keys(ko) as Namespace[];
  * a namespace added for the English screens is ["ko", "en"]. parity.test.ts checks only these pairs, and
  * pickMessages throws for any other.
  */
-export const NAMESPACE_LOCALES = { common: LOCALES } as const satisfies Readonly<Record<Namespace, readonly Locale[]>>;
+export const NAMESPACE_LOCALES = { common: LOCALES, error: ["ko", "en"] } as const satisfies Readonly<Record<Namespace, readonly Locale[]>>;
 
 /** The namespaces NAMESPACE_LOCALES gives a locale. */
 type NamespaceOf<L extends Locale> = { [N in Namespace]: L extends (typeof NAMESPACE_LOCALES)[N][number] ? N : never }[Namespace];
@@ -28,7 +30,7 @@ type Catalog<L extends Locale> = { readonly [N in NamespaceOf<L>]: Shape<KoCatal
 
 export const MESSAGES: { readonly [L in Locale]: Catalog<L> } = {
   ko,
-  en: { common: enCommon satisfies Shape<typeof koCommon> },
+  en: { common: enCommon satisfies Shape<typeof koCommon>, error: enError satisfies Shape<typeof koError> },
   ja: { common: jaCommon satisfies Shape<typeof koCommon> },
   "zh-hant": { common: zhHantCommon satisfies Shape<typeof koCommon> },
 };
