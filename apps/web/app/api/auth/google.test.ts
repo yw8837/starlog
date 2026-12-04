@@ -270,6 +270,27 @@ describe("Google login", () => {
       expect(res.headers.get("location")).toBe("http://localhost/login?next=%2Fme&login=in-app");
     }
   });
+
+  it("sends a failed age check and an app's browser to the English sign-in when the returnTo is English and English is routed, else to /login as before (review M2)", async () => {
+    useTestDb();
+    const b = browser();
+    const unchecked = (returnTo: string) => b.send(start, `/api/auth/google/start?returnTo=${encodeURIComponent(returnTo)}`).then((res) => res.headers.get("location"));
+    const forged = async (returnTo: string) => (await b.send(start, (await googleStartUrl(b, returnTo)).replace(/age=[^&]+/, "age=forged"))).headers.get("location");
+    const inApp = async (returnTo: string) => (await start(fromKakaoTalk(b, await googleStartUrl(b, returnTo)))).headers.get("location");
+    vi.stubEnv("NEXT_PUBLIC_LOCALES", undefined);
+    vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", "en");
+    expect(await unchecked("/en")).toBe("http://localhost/en/login?next=%2Fen");
+    expect(await forged("/en")).toBe("http://localhost/en/login?next=%2Fen");
+    expect(await inApp("/en")).toBe("http://localhost/en/login?next=%2Fen&login=in-app");
+    // a Korean returnTo: /login, as before
+    expect(await unchecked("/me")).toBe("http://localhost/login?next=%2Fme");
+    expect(await inApp("/tarot/result")).toBe("http://localhost/login?next=%2Ftarot%2Fresult&login=in-app");
+    // a build that does not route English sends /en to the Korean 404: /login
+    vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", undefined);
+    expect(await unchecked("/en")).toBe("http://localhost/login?next=%2Fen");
+    expect(await inApp("/en")).toBe("http://localhost/login?next=%2Fen&login=in-app");
+    expect(b.jar.has("sl_sid")).toBe(false);
+  });
 });
 
 /** The whole deletion as 내 정보 drives it for a Google account; `googleUser` is who re-checks at Google. Returns the final redirect. */

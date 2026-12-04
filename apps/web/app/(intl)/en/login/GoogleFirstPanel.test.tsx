@@ -195,6 +195,16 @@ describe("/en/login (plan 2026-12-02 Stage 1.6)", () => {
     }
   });
 
+  it("shows the in-app line the Google start now sends an English visitor back with (?login=in-app, review M2), once", async () => {
+    vi.stubEnv("STARLOG_PAYMENTS", "on");
+    vi.stubGlobal("navigator", { ...navigator, userAgent: "Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 Mobile/15E148 Instagram 350.0" });
+    render(await page({ next: "/en", login: "in-app" }));
+    const line = "Google sign-in doesn't work in an app's built-in browser. Open this page in Safari or Chrome.";
+    expect(screen.getByRole("status").textContent).toBe(line);
+    // the live region and the visible note; the in-app hint below the button is not said a second time
+    expect(screen.getAllByText(line)).toHaveLength(2);
+  });
+
   it("has an English title and stays out of search", async () => {
     expect(await generateMetadata()).toEqual({ title: "Sign in · Starlog", robots: { index: false, follow: false } });
   });

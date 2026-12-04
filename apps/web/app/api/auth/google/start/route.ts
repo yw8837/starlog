@@ -5,6 +5,7 @@ import { isInAppBrowser, isStarlogApp } from "@/lib/inApp";
 import { ageChecked, issueOAuthState, type OAuthIntent } from "@/lib/account/oauthState";
 import { redirectTo } from "@/lib/account/redirect";
 import { openAccountRoute } from "@/lib/account/request";
+import { inReturnLocale } from "@/lib/account/returnLocale";
 import { safeReturnTo } from "@/lib/account/returnTo";
 import { loginOpen, paymentsMode } from "@/lib/pay/mode";
 import { randomId, sha256 } from "@/lib/security/sign";
@@ -38,9 +39,12 @@ export async function GET(request: Request): Promise<Response> {
     return toGoogle(request, { returnTo: "/me", purpose: "delete", age: false, sid: ctx.session.id }, mockUser, ctx);
   }
   if (!loginOpen(paymentsMode(), ctx.owner)) return redirectTo(request, returnTo, { login: "closed" });
-  if (!(await ageChecked(url.searchParams.get("age"), ctx.secret, ctx.now))) return redirectTo(request, "/login", { next: returnTo });
-  // Google refuses to sign in inside apps' browsers (KakaoTalk, Instagram, Threads…): back to /login, where Kakao works.
-  if (inApp(request)) return redirectTo(request, "/login", { next: returnTo, login: "in-app" });
+  // The sign-in in returnTo's language: /en/login for an English page while English is routed, else /login (review M2).
+  const signIn = inReturnLocale(returnTo, "/login");
+  if (!(await ageChecked(url.searchParams.get("age"), ctx.secret, ctx.now))) return redirectTo(request, signIn, { next: returnTo });
+  // Google refuses to sign in inside apps' browsers (KakaoTalk, Instagram, Threads…): back to /login, where Kakao works
+  // (the English sign-in asks for Safari or Chrome instead).
+  if (inApp(request)) return redirectTo(request, signIn, { next: returnTo, login: "in-app" });
   return toGoogle(request, { returnTo, purpose: "login", age: true }, mockUser, ctx);
 }
 
