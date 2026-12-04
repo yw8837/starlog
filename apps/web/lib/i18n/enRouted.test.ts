@@ -122,12 +122,22 @@ describe("every page under app/(intl)/en, with lib/i18n/enRouted.ts swapped for 
 /** Next's special files by name (lib/i18n/enRouted.ts guards pages only): routing files, and metadata files, numbered icons and images too. */
 const SPECIAL = /^(?:page|layout|loading|not-found|error|global-error|route|template|default|forbidden|unauthorized|favicon|manifest|sitemap|robots|(?:apple-)?icon\d*|(?:opengraph|twitter)-image\d*)\./;
 
+/**
+ * Special files at the root of app/(intl)/en with their own closed-build guard, each allowed only beside the named test
+ * that renders it in a build without the locale flags (nothing English) and with them: not-found.tsx is the Korean 404 there.
+ */
+const GUARDED: Readonly<Record<string, string>> = { "not-found.tsx": "not-found.test.tsx" };
+
 describe("the files under app/(intl)/en", () => {
   it("are no special file but page.*, the root layout.tsx and tests", () => {
     const unguarded = files.filter((path) => {
       const name = path.split("/").at(-1) ?? "";
-      return SPECIAL.test(name) && !/\.test\.[jt]sx?$/.test(name) && !/^page\.(?:tsx|ts|jsx|js)$/.test(name) && path !== "layout.tsx";
+      return SPECIAL.test(name) && !/\.test\.[jt]sx?$/.test(name) && !/^page\.(?:tsx|ts|jsx|js)$/.test(name) && path !== "layout.tsx" && !Object.hasOwn(GUARDED, path);
     });
     expect(unguarded, "such a file (a nested layout.tsx too) needs its own closed-build check and a test first, before it is allowed here").toEqual([]);
+  });
+
+  it("have each guarded root file only beside the test of its closed-build guard", () => {
+    for (const [file, test] of Object.entries(GUARDED)) if (files.includes(file)) expect(files, `${file} needs ${test}`).toContain(test);
   });
 });
