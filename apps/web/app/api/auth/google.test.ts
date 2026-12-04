@@ -10,6 +10,7 @@ import { resetMemoryLimiter } from "@/lib/security/rateLimit";
 import { browser, buy, loginAs, me, startUrl, useTestDb, type Browser } from "@/lib/testing/p4";
 import { POST as deleteIntent } from "../account/delete-intent/route";
 import { POST as ownerPost } from "../owner/route";
+import { POST as ordersPost } from "../pay/orders/route";
 import { POST as agePost } from "./age/route";
 import { GET as callback } from "./google/callback/route";
 import { GET as start } from "./google/start/route";
@@ -176,6 +177,17 @@ describe("Google login", () => {
     await loginAs(k, "bob");
     await buy(k);
     expect((await me(k)).user).not.toHaveProperty("paymentRecords");
+  });
+
+  it("marks a Google account whose checkout was opened and left (an order, no payment) too: that order is kept 5 years after a deletion, which only the Korean sheet says (review round 2)", async () => {
+    const db = useTestDb();
+    const b = browser("198.51.100.44");
+    await googleLoginAs(b, "alice");
+    const order = await b.send(ordersPost, "/api/pay/orders", { body: { productId: "tarot", returnTo: "/tarot/result", ack: true }, origin: true });
+    expect(order.status).toBe(200);
+    expect(await one(db, "SELECT COUNT(*) AS n FROM orders")).toEqual({ n: 1 });
+    expect(await one(db, "SELECT COUNT(*) AS n FROM payments")).toEqual({ n: 0 });
+    expect((await me(b)).user).toMatchObject({ unused: [], opening: [], paymentRecords: true });
   });
 
   it("while paused, logs existing Google accounts in and creates none", async () => {

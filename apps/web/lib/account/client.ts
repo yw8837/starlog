@@ -39,7 +39,7 @@ export interface AccountUser {
   google?: true;
   /** this account took 오픈 기념 무료 (on any device, owner 2026-10-27): it is not offered again; absent otherwise */
   openingUsed?: true;
-  /** a Google account with any payment record (refunded or opened too): the English account page leaves its deletion to the Korean one; absent otherwise */
+  /** a Google account with any order (paid, refunded or opened too, or a checkout opened and left): the English account page leaves its deletion to the Korean one; absent otherwise */
   paymentRecords?: true;
 }
 

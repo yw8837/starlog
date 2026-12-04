@@ -31,8 +31,8 @@ const DELETE_STATUS = {
 
 /**
  * Deleting on this page: a Google account (the one sign-in English screens offer) holding nothing the Korean sheet has
- * to explain first (an unopened purchase and its refund, a reading being opened, an unused gift, any payment record and
- * its keeping). Any other account is deleted on the Korean page, which says all of that, and never a word about Kakao here.
+ * to explain first (an unopened purchase and its refund, a reading being opened, an unused gift, any order, a checkout
+ * left too, and its keeping). Any other account is deleted on the Korean page, which says all of that, and never a word about Kakao here.
  */
 const deletableHere = (user: AccountUser) =>
   Boolean(user.google) && !user.review && !user.paymentRecords && user.unused.length === 0 && user.opening.length === 0 && user.gift?.status !== "unused";
