@@ -13,6 +13,8 @@ are in Beijing time) and day/hour from the profile's clock:
   ES = era standard time (tzdata offset minus DST), sect 2
   FX = fixed 127.5°E (instant + 8h30m), sect 2
   R  = input wall clock read as UTC+9 (no DST table, no correction), sect 2
+Births abroad (place.timeZone set): the civil clock is read in that zone, and only D and DU (true solar
+time by the case's own longitude) are computed; ES, FX and R are written as skipped (ABROAD_SKIPPED).
 """
 from __future__ import annotations
 
@@ -21,12 +23,13 @@ import math
 import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import sxtwl
 from korean_lunar_calendar import KoreanLunarCalendar
 from lunar_python import Lunar, Solar
 
-from common import (BRANCHES, SEOUL_TZ, STEMS, TERM_KO, UTC, UTC8, civil_to_instants, ganzhi, ganzhi_index,
+from common import (BRANCHES, STEMS, TERM_KO, UTC, UTC8, civil_to_instants, ganzhi, ganzhi_index,
                     jeol_instants_around, lunar_python_terms, standard_offset)
 
 HERE = Path(__file__).resolve().parent
@@ -36,6 +39,13 @@ PROFILES = {
     "ES": ("ERA_STANDARD", 2, True),
     "FX": ("FIXED_127_5", 2, True),
     "R": ("WALL", 2, False),
+}
+# Births abroad: only the true-solar-time profiles (D, DU) apply. FX and R are Korea-only (the 127.5°E meridian;
+# a wall clock read as UTC+9), and ES has no longitude correction; writing them as skipped beats a wrong reference.
+ABROAD_SKIPPED = {
+    "ES": "abroad: era standard time has no longitude correction; only D and DU are checked abroad",
+    "FX": "abroad: Korea-only (fixed 127.5°E meridian)",
+    "R": "abroad: Korea-only (wall clock read as UTC+9)",
 }
 MINUTE = timedelta(minutes=1)
 klc = KoreanLunarCalendar()
@@ -164,13 +174,22 @@ def kr_lunar_label(d: date) -> str:
     return f"{klc.lunarYear:04d}-{'윤' if klc.isIntercalation else ''}{klc.lunarMonth:02d}-{klc.lunarDay:02d}"
 
 
+def zone_of(case: dict) -> str:
+    """The birthplace's IANA zone: place.timeZone for a birth abroad, Asia/Seoul when absent (every Korean case)."""
+    return case["place"].get("timeZone", "Asia/Seoul")
+
+
 def known_time(case: dict, d: date, light: bool = False) -> dict:
     hh, mm = case["time"]["hour"], case["time"]["minute"]
     lon = case["place"]["longitude"]
     wall = datetime(d.year, d.month, d.day, hh, mm)
-    civil = civil_to_instants(d.year, d.month, d.day, hh, mm)
+    zone = zone_of(case)
+    civil = civil_to_instants(d.year, d.month, d.day, hh, mm, ZoneInfo(zone))
     out: dict = {"civilReadings": len(civil)}
     for name, (kind, sect, dst) in PROFILES.items():
+        if zone != "Asia/Seoul" and name in ABROAD_SKIPPED:
+            out[name] = {"skipped": ABROAD_SKIPPED[name]}
+            continue
         if dst:
             if not civil:
                 out[name] = {"error": "NONEXISTENT_CIVIL_TIME"}
@@ -195,14 +214,15 @@ def known_time(case: dict, d: date, light: bool = False) -> dict:
 
 def unknown_time(case: dict, d: date) -> dict:
     lon = case["place"]["longitude"]
-    first = next((hh, mm, ins[0]) for i in range(180) for hh, mm in [divmod(i, 60)] if (ins := civil_to_instants(d.year, d.month, d.day, hh, mm)))
-    last = next((hh, mm, ins[-1]) for i in range(180) for hh, mm in [divmod(1439 - i, 60)] if (ins := civil_to_instants(d.year, d.month, d.day, hh, mm)))
+    tz = ZoneInfo(zone_of(case))
+    first = next((hh, mm, ins[0]) for i in range(180) for hh, mm in [divmod(i, 60)] if (ins := civil_to_instants(d.year, d.month, d.day, hh, mm, tz)))
+    last = next((hh, mm, ins[-1]) for i in range(180) for hh, mm in [divmod(1439 - i, 60)] if (ins := civil_to_instants(d.year, d.month, d.day, hh, mm, tz)))
     ya, ma = year_month(first[2])
     yb, mb = year_month(last[2])
     switch = next((t for t, _ in jeol_instants_around(first[2]) if first[2] < t <= last[2]), None)
     ambiguous, chosen = [], (ya, ma)
     if switch is not None and (ya != yb or ma != mb):
-        civil_switch = switch.astimezone(SEOUL_TZ)
+        civil_switch = switch.astimezone(tz)
         for key, a, b in (("year", ya, yb), ("month", ma, mb)):
             if a != b:
                 ambiguous.append({"pillar": key, "candidates": [a, b], "switchesAtCivil": civil_switch.strftime("%H:%M:%S")})
@@ -212,7 +232,7 @@ def unknown_time(case: dict, d: date) -> dict:
 
     def windows(sect: int) -> list[dict]:
         def shift(hh: int, mm: int) -> int | None:
-            readings = civil_to_instants(d.year, d.month, d.day, hh, mm)
+            readings = civil_to_instants(d.year, d.month, d.day, hh, mm, tz)
             if not readings:
                 return None
             s = 0

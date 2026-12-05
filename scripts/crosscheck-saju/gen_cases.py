@@ -1,7 +1,8 @@
-"""Build cases.json: 100 deterministic birth inputs for the saju cross-check.
+"""Build cases.json: 100 deterministic Korean birth inputs for the saju cross-check, then 5 births abroad.
 
 Groups (counts): random 40 · jeol 20 (±30 min of a 절입) · jasi 10 (23:00–01:30) · dst 10 ·
-lunar 10 (6 leap months) · unknown 10 (hour unknown). Re-running gives the same file (fixed seed).
+lunar 10 (6 leap months) · unknown 10 (hour unknown) · abroad 5 (fixed inputs with place.timeZone,
+plan 2026-12-02 step 4.2). Re-running gives the same file (fixed seed).
 """
 from __future__ import annotations
 
@@ -9,6 +10,7 @@ import json
 import random
 from datetime import date, datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from korean_lunar_calendar import KoreanLunarCalendar
 
@@ -159,6 +161,24 @@ for d, note in unknown_dates:
     add("unknown", d, None, place=SEOUL, note=note)
 
 assert len(cases) == 100, len(cases)
+
+# 7) births abroad (plan 2026-12-02 step 4.2): fixed inputs, nothing drawn from rng, so the 100 above stay as they were.
+# Read on the birthplace's own zone (place.timeZone); our engine needs NEXT_PUBLIC_SAJU_ABROAD=1 for them.
+ABROAD = [
+    (date(1975, 6, 15), (12, 0), "female", ("싱가포르", 103.852, "Asia/Singapore"), "Singapore UTC+7:30 (1945-09-12..1981-12-31)"),
+    (date(1943, 3, 10), (8, 30), "male", ("싱가포르", 103.852, "Asia/Singapore"), "Singapore UTC+9 (1942-02-16..1945-09-12)"),
+    (date(1995, 11, 21), (0, 30), "male", ("싱가포르", 103.852, "Asia/Singapore"), "Singapore UTC+8; corrected clock 23:25 the day before"),
+    (date(1990, 6, 15), (12, 0), "female", ("쿠알라룸푸르", 101.694, "Asia/Kuala_Lumpur"), "Kuala Lumpur UTC+8"),
+    (date(1938, 10, 1), (15, 0), "male", ("쿠칭", 110.345, "Asia/Kuching"), "Kuching UTC+8:20 summer time (14 Sep..14 Dec, 1935-41)"),
+]
+for i, (d, hm, gender, (name, lon, zone), note) in enumerate(ABROAD, 1):
+    assert civil_to_instants(d.year, d.month, d.day, *hm, tz=ZoneInfo(zone)), (d, hm, zone)  # never a skipped minute
+    cases.append({
+        "id": f"AB{i:02d}", "group": "abroad", "calendar": "solar", "year": d.year, "month": d.month, "day": d.day,
+        "time": {"hour": hm[0], "minute": hm[1]}, "gender": gender, "place": {"name": name, "longitude": lon, "timeZone": zone},
+        "note": note,
+    })
+assert len(cases) == 105 and sum(c["group"] == "abroad" for c in cases) == 5, len(cases)
 (HERE / "cases.json").write_text(json.dumps(cases, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 print(f"wrote {len(cases)} cases → cases.json")
 

@@ -362,5 +362,498 @@
   "validLunarDates": 35082,
   "lunarToSolarMismatches": []
  },
+ "abroad": {
+  "profiles": [
+   "D",
+   "DU"
+  ],
+  "skipped": [
+   "ES",
+   "FX",
+   "R"
+  ],
+  "rows": [
+   {
+    "id": "AB01",
+    "profile": "D",
+    "timeZone": "Asia/Singapore",
+    "checks": {
+     "instant": true,
+     "clock": true,
+     "pillars": null,
+     "diff": [],
+     "luck": null,
+     "start": null
+    },
+    "unclassified": [],
+    "ours": {
+     "instantUTC": "1975-06-15T04:30:00.000Z",
+     "correctedLocalTime": "11:25",
+     "pillars": [
+      "乙卯",
+      "壬午",
+      "壬辰",
+      "丙午"
+     ],
+     "luck": {
+      "forward": true,
+      "startAge": 8,
+      "start": {
+       "years": 7,
+       "months": 6,
+       "days": 7
+      },
+      "first": "癸未"
+     },
+     "lunarDate": "1975-05-06",
+     "error": null
+    },
+    "ref": {
+     "instantUTC": "1975-06-15T04:30:00+00:00",
+     "clock": "1975-06-15T11:25:24",
+     "pillars": [
+      "乙卯",
+      "壬午",
+      "壬辰",
+      "丙午"
+     ],
+     "error": null,
+     "lunarDateKR": "1975-05-06"
+    }
+   },
+   {
+    "id": "AB01",
+    "profile": "DU",
+    "timeZone": "Asia/Singapore",
+    "checks": {
+     "instant": true,
+     "clock": true,
+     "pillars": null,
+     "diff": [],
+     "luck": null,
+     "start": null
+    },
+    "unclassified": [],
+    "ours": {
+     "instantUTC": "1975-06-15T04:30:00.000Z",
+     "correctedLocalTime": "11:25",
+     "pillars": [
+      "乙卯",
+      "壬午",
+      "壬辰",
+      "丙午"
+     ],
+     "luck": {
+      "forward": true,
+      "startAge": 8,
+      "start": {
+       "years": 7,
+       "months": 6,
+       "days": 7
+      },
+      "first": "癸未"
+     },
+     "lunarDate": "1975-05-06",
+     "error": null
+    },
+    "ref": {
+     "instantUTC": "1975-06-15T04:30:00+00:00",
+     "clock": "1975-06-15T11:25:24",
+     "pillars": [
+      "乙卯",
+      "壬午",
+      "壬辰",
+      "丙午"
+     ],
+     "error": null,
+     "lunarDateKR": "1975-05-06"
+    }
+   },
+   {
+    "id": "AB02",
+    "profile": "D",
+    "timeZone": "Asia/Singapore",
+    "checks": {
+     "instant": true,
+     "clock": true,
+     "pillars": null,
+     "diff": [],
+     "luck": null,
+     "start": null
+    },
+    "unclassified": [],
+    "ours": {
+     "instantUTC": "1943-03-09T23:30:00.000Z",
+     "correctedLocalTime": "06:25",
+     "pillars": [
+      "癸未",
+      "乙卯",
+      "丁卯",
+      "癸卯"
+     ],
+     "luck": {
+      "forward": false,
+      "startAge": 1,
+      "start": {
+       "years": 1,
+       "months": 2,
+       "days": 3
+      },
+      "first": "甲寅"
+     },
+     "lunarDate": "1943-02-05",
+     "error": null
+    },
+    "ref": {
+     "instantUTC": "1943-03-09T23:30:00+00:00",
+     "clock": "1943-03-10T06:25:24",
+     "pillars": [
+      "癸未",
+      "乙卯",
+      "丁卯",
+      "癸卯"
+     ],
+     "error": null,
+     "lunarDateKR": "1943-02-05"
+    }
+   },
+   {
+    "id": "AB02",
+    "profile": "DU",
+    "timeZone": "Asia/Singapore",
+    "checks": {
+     "instant": true,
+     "clock": true,
+     "pillars": null,
+     "diff": [],
+     "luck": null,
+     "start": null
+    },
+    "unclassified": [],
+    "ours": {
+     "instantUTC": "1943-03-09T23:30:00.000Z",
+     "correctedLocalTime": "06:25",
+     "pillars": [
+      "癸未",
+      "乙卯",
+      "丁卯",
+      "癸卯"
+     ],
+     "luck": {
+      "forward": false,
+      "startAge": 1,
+      "start": {
+       "years": 1,
+       "months": 2,
+       "days": 3
+      },
+      "first": "甲寅"
+     },
+     "lunarDate": "1943-02-05",
+     "error": null
+    },
+    "ref": {
+     "instantUTC": "1943-03-09T23:30:00+00:00",
+     "clock": "1943-03-10T06:25:24",
+     "pillars": [
+      "癸未",
+      "乙卯",
+      "丁卯",
+      "癸卯"
+     ],
+     "error": null,
+     "lunarDateKR": "1943-02-05"
+    }
+   },
+   {
+    "id": "AB03",
+    "profile": "D",
+    "timeZone": "Asia/Singapore",
+    "checks": {
+     "instant": true,
+     "clock": true,
+     "pillars": null,
+     "diff": [],
+     "luck": null,
+     "start": "b-day-rounding"
+    },
+    "unclassified": [],
+    "ours": {
+     "instantUTC": "1995-11-20T16:30:00.000Z",
+     "correctedLocalTime": "23:25",
+     "pillars": [
+      "乙亥",
+      "丁亥",
+      "乙卯",
+      "戊子"
+     ],
+     "luck": {
+      "forward": false,
+      "startAge": 4,
+      "start": {
+       "years": 4,
+       "months": 3,
+       "days": 4
+      },
+      "first": "丙戌"
+     },
+     "lunarDate": "1995-09-29",
+     "error": null
+    },
+    "ref": {
+     "instantUTC": "1995-11-20T16:30:00+00:00",
+     "clock": "1995-11-20T23:25:24",
+     "pillars": [
+      "乙亥",
+      "丁亥",
+      "乙卯",
+      "戊子"
+     ],
+     "error": null,
+     "lunarDateKR": "1995-09-29"
+    }
+   },
+   {
+    "id": "AB03",
+    "profile": "DU",
+    "timeZone": "Asia/Singapore",
+    "checks": {
+     "instant": true,
+     "clock": true,
+     "pillars": null,
+     "diff": [],
+     "luck": null,
+     "start": "b-day-rounding"
+    },
+    "unclassified": [],
+    "ours": {
+     "instantUTC": "1995-11-20T16:30:00.000Z",
+     "correctedLocalTime": "23:25",
+     "pillars": [
+      "乙亥",
+      "丁亥",
+      "丙辰",
+      "戊子"
+     ],
+     "luck": {
+      "forward": false,
+      "startAge": 4,
+      "start": {
+       "years": 4,
+       "months": 3,
+       "days": 4
+      },
+      "first": "丙戌"
+     },
+     "lunarDate": "1995-09-29",
+     "error": null
+    },
+    "ref": {
+     "instantUTC": "1995-11-20T16:30:00+00:00",
+     "clock": "1995-11-20T23:25:24",
+     "pillars": [
+      "乙亥",
+      "丁亥",
+      "丙辰",
+      "戊子"
+     ],
+     "error": null,
+     "lunarDateKR": "1995-09-29"
+    }
+   },
+   {
+    "id": "AB04",
+    "profile": "D",
+    "timeZone": "Asia/Kuala_Lumpur",
+    "checks": {
+     "instant": true,
+     "clock": true,
+     "pillars": null,
+     "diff": [],
+     "luck": null,
+     "start": null
+    },
+    "unclassified": [],
+    "ours": {
+     "instantUTC": "1990-06-15T04:00:00.000Z",
+     "correctedLocalTime": "10:46",
+     "pillars": [
+      "庚午",
+      "壬午",
+      "辛亥",
+      "癸巳"
+     ],
+     "luck": {
+      "forward": false,
+      "startAge": 3,
+      "start": {
+       "years": 3,
+       "months": 0,
+       "days": 26
+      },
+      "first": "辛巳"
+     },
+     "lunarDate": "1990-05-23",
+     "error": null
+    },
+    "ref": {
+     "instantUTC": "1990-06-15T04:00:00+00:00",
+     "clock": "1990-06-15T10:46:46",
+     "pillars": [
+      "庚午",
+      "壬午",
+      "辛亥",
+      "癸巳"
+     ],
+     "error": null,
+     "lunarDateKR": "1990-05-23"
+    }
+   },
+   {
+    "id": "AB04",
+    "profile": "DU",
+    "timeZone": "Asia/Kuala_Lumpur",
+    "checks": {
+     "instant": true,
+     "clock": true,
+     "pillars": null,
+     "diff": [],
+     "luck": null,
+     "start": null
+    },
+    "unclassified": [],
+    "ours": {
+     "instantUTC": "1990-06-15T04:00:00.000Z",
+     "correctedLocalTime": "10:46",
+     "pillars": [
+      "庚午",
+      "壬午",
+      "辛亥",
+      "癸巳"
+     ],
+     "luck": {
+      "forward": false,
+      "startAge": 3,
+      "start": {
+       "years": 3,
+       "months": 0,
+       "days": 26
+      },
+      "first": "辛巳"
+     },
+     "lunarDate": "1990-05-23",
+     "error": null
+    },
+    "ref": {
+     "instantUTC": "1990-06-15T04:00:00+00:00",
+     "clock": "1990-06-15T10:46:46",
+     "pillars": [
+      "庚午",
+      "壬午",
+      "辛亥",
+      "癸巳"
+     ],
+     "error": null,
+     "lunarDateKR": "1990-05-23"
+    }
+   },
+   {
+    "id": "AB05",
+    "profile": "D",
+    "timeZone": "Asia/Kuching",
+    "checks": {
+     "instant": true,
+     "clock": true,
+     "pillars": null,
+     "diff": [],
+     "luck": null,
+     "start": null
+    },
+    "unclassified": [],
+    "ours": {
+     "instantUTC": "1938-10-01T06:40:00.000Z",
+     "correctedLocalTime": "14:01",
+     "pillars": [
+      "戊寅",
+      "辛酉",
+      "丙寅",
+      "乙未"
+     ],
+     "luck": {
+      "forward": true,
+      "startAge": 3,
+      "start": {
+       "years": 2,
+       "months": 6,
+       "days": 22
+      },
+      "first": "壬戌"
+     },
+     "lunarDate": "1938-08-08",
+     "error": null
+    },
+    "ref": {
+     "instantUTC": "1938-10-01T06:40:00+00:00",
+     "clock": "1938-10-01T14:01:22",
+     "pillars": [
+      "戊寅",
+      "辛酉",
+      "丙寅",
+      "乙未"
+     ],
+     "error": null,
+     "lunarDateKR": "1938-08-08"
+    }
+   },
+   {
+    "id": "AB05",
+    "profile": "DU",
+    "timeZone": "Asia/Kuching",
+    "checks": {
+     "instant": true,
+     "clock": true,
+     "pillars": null,
+     "diff": [],
+     "luck": null,
+     "start": null
+    },
+    "unclassified": [],
+    "ours": {
+     "instantUTC": "1938-10-01T06:40:00.000Z",
+     "correctedLocalTime": "14:01",
+     "pillars": [
+      "戊寅",
+      "辛酉",
+      "丙寅",
+      "乙未"
+     ],
+     "luck": {
+      "forward": true,
+      "startAge": 3,
+      "start": {
+       "years": 2,
+       "months": 6,
+       "days": 22
+      },
+      "first": "壬戌"
+     },
+     "lunarDate": "1938-08-08",
+     "error": null
+    },
+    "ref": {
+     "instantUTC": "1938-10-01T06:40:00+00:00",
+     "clock": "1938-10-01T14:01:22",
+     "pillars": [
+      "戊寅",
+      "辛酉",
+      "丙寅",
+      "乙未"
+     ],
+     "error": null,
+     "lunarDateKR": "1938-08-08"
+    }
+   }
+  ]
+ },
  "unclassified": []
 }

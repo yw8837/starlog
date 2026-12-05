@@ -27,7 +27,7 @@ if (-not (Test-Path $py)) {
 
 Push-Location $here
 try {
-  & $py gen_cases.py;      if (-not $?) { throw "gen_cases.py failed" }      # cases.json (100) + fuzz-cases.json (sweep)
+  & $py gen_cases.py;      if (-not $?) { throw "gen_cases.py failed" }      # cases.json (100 + 5 abroad) + fuzz-cases.json (sweep)
   Push-Location $root
   try {
     npx vitest run -c scripts/crosscheck-saju/vitest.config.ts                # ours.json, ours-fuzz.json, ours-lunar.json

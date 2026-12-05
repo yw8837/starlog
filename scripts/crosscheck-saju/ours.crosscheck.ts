@@ -4,7 +4,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { getSolarTerm, lunarToSolar, solarToLunar } from "manseryeok";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { computeChart, DEFAULT_POLICY, SAJU_ENGINE, SajuError } from "../../packages/core/src";
 import type { Pillar, SajuChart, SajuInput, SajuPolicy } from "../../packages/core/src";
 
@@ -46,6 +46,9 @@ function runAll(cases: Case[]): Record<string, Record<string, unknown>> {
       ...(k.calendar === "lunar" ? { isLeapMonth: k.isLeapMonth ?? false } : {}),
     };
     out[k.id] = {};
+    // Births abroad (group "abroad", place.timeZone set) are behind the build flag; only they run with it on.
+    const abroad = k.group === "abroad";
+    if (abroad) vi.stubEnv("NEXT_PUBLIC_SAJU_ABROAD", "1");
     for (const [name, policy] of Object.entries(PROFILES)) {
       try {
         out[k.id]![name] = summarize(computeChart(input, policy));
@@ -54,6 +57,7 @@ function runAll(cases: Case[]): Record<string, Record<string, unknown>> {
         out[k.id]![name] = { error: e.code };
       }
     }
+    if (abroad) vi.unstubAllEnvs();
   }
   return out;
 }

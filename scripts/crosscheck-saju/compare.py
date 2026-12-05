@@ -29,7 +29,9 @@ def load(name: str) -> dict:
     return json.loads((HERE / name).read_text(encoding="utf-8"))
 
 
-cases = load("cases.json")
+all_cases = load("cases.json")
+cases = [c for c in all_cases if c["group"] != "abroad"]   # the 100 Korean cases: sections A–I
+abroad = [c for c in all_cases if c["group"] == "abroad"]  # births abroad: section J only
 ours_all, ref_all, astro = load("ours.json"), load("ref.json"), load("astro_terms.json")
 ours, ref = ours_all["cases"], ref_all["cases"]
 TABLE = {int(y): [P(t) for t in v] for y, v in ours_all["terms"].items()}          # manseryeok (our engine)
@@ -431,6 +433,53 @@ def lunar_sweep() -> None:
     unclassified.extend(s2l_bad + [k for k, _, _ in l2s_bad])
 
 
+# ---------------------------------------------------------------------------------------------
+# J. 해외 출생 (place.timeZone)
+# ---------------------------------------------------------------------------------------------
+ABROAD_PROFS = ["D", "DU"]  # reference.py writes ES, FX and R as skipped for births abroad (ABROAD_SKIPPED)
+
+
+def abroad_cases() -> None:
+    """Same checks as B–C for the profiles both sides compute; here an instant, clock, ambiguity or 음력 label
+    difference is unclassified too (as in the sweep), since the birthplace's zone is what this section tests."""
+    print(f"\n### J. 해외 출생 {len(abroad)}건 (출생지 시간대로 읽기; 프로필 {'·'.join(ABROAD_PROFS)}, ES·FX·R은 해외 제외)\n")
+    print("| ID | 입력 | 시간대 | 프로필 | 출생 순간 UTC: 우리 / 기준 | 보정 시각: 우리 / 기준 | 4주: 우리 / 기준 | 대운(방향·대운수·첫 대운): 우리 / 기준 | 판정 |")
+    print("|---|---|---|---|---|---|---|---|---|")
+    rows = []
+    for c in abroad:
+        cid, r = c["id"], ref[c["id"]]
+        label_ok = ours[cid]["D"].get("lunarDate") == r["lunarDateKR"]
+        for prof in ABROAD_PROFS:
+            o, rr = ours[cid][prof], r[prof]
+            res = compare_known(o, rr)
+            if "error" in res:
+                bad = [] if res["error"] == "match" else [f"error {res['error']}"]
+                cells = [o.get("error", "-") + " / " + str(rr.get("error", "-"))] * 4
+            else:
+                bad = [k for k in ("instant", "clock") if not res[k]]
+                bad += [f"{k}:{res[k]}" for k in ("pillars", "luck", "start") if res[k] == "unclassified"]
+                if prof == "D" and any(w["code"] == "AMBIGUOUS_CIVIL_TIME" for w in o["warnings"]) != (r["civilReadings"] == 2):
+                    bad.append("ambiguity")
+                if prof == "D" and not label_ok:
+                    bad.append("lunarDate")
+                fwd = {True: "순", False: "역"}
+                L = rr["luck"]
+                cells = [f"{P(o['instantUTC']):%Y-%m-%d %H:%M} / {P(rr['instantUTC']):%Y-%m-%d %H:%M}",
+                         f"{o['correctedLocalTime']} / {rr['clock'][11:16]}",
+                         f"{' '.join(o['pillars'])} / {' '.join(rr['pillars'])}",
+                         f"{fwd[o['luck']['forward']]}·{o['luck']['startAge']}·{o['luck']['first']} / {fwd[L['forward']]}·{L['startAge']['round']}·{L['first']}"]
+            classified = [f"{k}:{res[k]}" for k in ("pillars", "luck", "start") if res.get(k) not in (None, "unclassified")]
+            verdict = "불일치(미분류) " + ",".join(bad) if bad else "일치" + (f" ({','.join(classified)})" if classified else "")
+            unclassified.extend(f"{cid}/{prof}/{b}" for b in bad)
+            rows.append({"id": cid, "profile": prof, "timeZone": c["place"]["timeZone"], "checks": res, "unclassified": bad,
+                         "ours": {k: o.get(k) for k in ("instantUTC", "correctedLocalTime", "pillars", "luck", "lunarDate", "error")},
+                         "ref": {k: rr.get(k) for k in ("instantUTC", "clock", "pillars", "error")} | {"lunarDateKR": r["lunarDateKR"]}})
+            print(f"| {cid} | {fmt_input(c)} | {c['place']['timeZone']} | {prof} | {' | '.join(cells)} | {verdict} |")
+    print(f"\n- 해외 {len(abroad)}건 × 프로필 {len(ABROAD_PROFS)}개: 미분류 {sum(bool(x['unclassified']) for x in rows)}건. "
+          f"출생 순간·보정 시각·4주·대운·기산·음력 표시(D)·겹친 시각(D)을 대조")
+    results["abroad"] = {"profiles": ABROAD_PROFS, "skipped": ["ES", "FX", "R"], "rows": rows}
+
+
 term_stats()
 known_cases()
 unknown_cases()
@@ -439,6 +488,7 @@ luck_cases()
 convention_impact()
 fuzz()
 lunar_sweep()
+abroad_cases()
 results["unclassified"] = sorted(set(unclassified))
 print(f"\n미분류 차이: {results['unclassified'] or '없음'}")
 (HERE / "results.json").write_text(json.dumps(results, ensure_ascii=False, indent=1, default=str) + "\n", encoding="utf-8")

@@ -1,9 +1,10 @@
 """Shared helpers for the saju cross-check (reference side).
 
 Time handling, stated once:
-- Birth input = civil wall clock at a Korean birthplace. The reference turns it into an absolute
-  instant with IANA tzdata (Python zoneinfo + the pinned `tzdata` wheel), independently of the
-  table in packages/core/src/saju/policy.ts. fold=0 picks the earlier instant in a fall-back
+- Birth input = civil wall clock at a Korean birthplace (or, for a birth abroad, in its `place.timeZone`).
+  The reference turns it into an absolute instant with IANA tzdata (Python zoneinfo + the pinned
+  `tzdata` wheel), independently of the table in packages/core/src/saju/policy.ts and the zone
+  tables in packages/core/src/saju/zoneTables.ts. fold=0 picks the earlier instant in a fall-back
   overlap (the same rule as our engine).
 - lunar_python (6tail) works in Beijing time (UTC+8): its 节气 table and its 八字 year/month are
   computed on UTC+8 wall-clock fields. So year/month are read by giving it the instant's UTC+8
@@ -63,13 +64,13 @@ def jeol_instants_around(instant: datetime) -> list[tuple[datetime, int]]:
     return sorted(out)
 
 
-def civil_to_instants(y: int, m: int, d: int, hh: int, mm: int) -> list[datetime]:
-    """Every UTC instant a Korean civil wall-clock minute denotes (IANA tzdata): [] in a gap, 2 in an overlap."""
+def civil_to_instants(y: int, m: int, d: int, hh: int, mm: int, tz: ZoneInfo = SEOUL_TZ) -> list[datetime]:
+    """Every UTC instant a civil wall-clock minute in `tz` (default Korea) denotes (IANA tzdata): [] in a gap, 2 in an overlap."""
     out = []
     for fold in (0, 1):
-        local = datetime(y, m, d, hh, mm, tzinfo=SEOUL_TZ, fold=fold)
+        local = datetime(y, m, d, hh, mm, tzinfo=tz, fold=fold)
         inst = local.astimezone(UTC)
-        back = inst.astimezone(SEOUL_TZ)
+        back = inst.astimezone(tz)
         if (back.year, back.month, back.day, back.hour, back.minute) == (y, m, d, hh, mm) and inst not in out:
             out.append(inst)
     return sorted(out)
