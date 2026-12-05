@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, render } from "@testing-library/react";
-import { createElement } from "react";
+import { Fragment, createElement, useLayoutEffect } from "react";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GA_MEASUREMENT_ID, gaScriptSrc } from "@/lib/analytics";
@@ -162,6 +162,22 @@ describe("GoogleAnalytics: only for visitors who allowed it, only once the GA re
     });
     await flush();
     expect(flags[DISABLE]).toBe(true);
+  });
+
+  it("a 거부 from another tab stored after this render read 허용, before its effect (the title in, so the page view would go at once): nothing sent or loaded (review L4)", async () => {
+    at(IN_FORCE);
+    stored("granted");
+    go("/me", "내 정보 · 스타로그");
+    // A layout effect runs between the render and GoogleAnalytics' effect: the other tab's 거부 lands there, its storage event not heard yet.
+    const OtherTab = () => {
+      useLayoutEffect(() => stored("denied"), []);
+      return null;
+    };
+    render(createElement(Fragment, null, createElement(GoogleAnalytics), createElement(OtherTab)));
+    await flush();
+    expect(pageViews()).toEqual([]);
+    expect(window.dataLayer).toBeUndefined();
+    expect(window.gtag).toBeUndefined();
   });
 
   it("is never in the server HTML, which is cached for a year", () => {

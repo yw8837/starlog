@@ -61,6 +61,9 @@ export function GoogleAnalytics({ id = GA_MEASUREMENT_ID }: { id?: string }) {
     if (sent.current === pathname) return;
     const current = page.current;
     const send = () => {
+      // 거부 in another tab since this render read 허용 (at once or during the wait), before this tab's storage event has
+      // re-rendered it: nothing, flag untouched (review L4).
+      if (!allowed(id)) return;
       sent.current = pathname;
       current.ga = gaPage(current.href, document.title, document.referrer, current.before);
       flags[gaDisableKey(id)] = false;
@@ -90,8 +93,6 @@ export function GoogleAnalytics({ id = GA_MEASUREMENT_ID }: { id?: string }) {
       clearTimeout(timer);
       // Left already: Next changes the address in the commit that puts the next page's title in, before this cleanup.
       if (window.location.pathname !== here) return;
-      // 거부 in another tab during the wait, before this tab's storage event has re-rendered it: nothing, flag untouched.
-      if (!allowed(id)) return;
       send();
     };
     const observer = new MutationObserver(() => {
