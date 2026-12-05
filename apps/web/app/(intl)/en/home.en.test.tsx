@@ -5,7 +5,7 @@ import type { Locale } from "@/lib/i18n/locales";
 import { expectScopedLinks } from "@/lib/testing/enLinks";
 import EnHome from "./page";
 
-/** Paths a test adds to the English scope, as later stages will (lib/i18n/scope.ts EN_PATHS holds the home only today). */
+/** Paths a test adds to the English scope, as later stages will (lib/i18n/scope.ts EN_PATHS: /, /login, /me, /privacy and /terms today). */
 const scope = vi.hoisted(() => ({ more: [] as string[] }));
 vi.mock("@/lib/i18n/scope", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/i18n/scope")>();

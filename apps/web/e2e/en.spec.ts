@@ -8,7 +8,7 @@ import { EN_PATHS } from "../lib/i18n/scope";
  * scripts/ops/gate3-lite.sh adds this file to the Workers preview run only when LOCALES_PREVIEW names en. Anywhere else (a
  * Korean-only build, `pnpm e2e` on a dev server without the flag) /en is the Korean 404, and every test here skips itself.
  *
- * The English pages are lib/i18n/scope.ts EN_PATHS (/en, /en/login, /en/me today), so a page joins these checks when it
+ * The English pages are lib/i18n/scope.ts EN_PATHS (/en, /en/login, /en/me, /en/privacy, /en/terms today), so a page joins these checks when it
  * joins the scope. Hangul is allowed only inside what the English unit tests leave out of their check, an element marked
  * lang="ko" (outsideKorean in me.en.test.tsx, Footer.en.test.tsx and the others): the 한국어 link (hreflang="ko" lang="ko",
  * components/i18n/LangSwitch.tsx) and the footer's Korean business values (data-i18n-allow="ko").
@@ -117,10 +117,16 @@ test("the footer's Account link reaches /en/me, the account page", async ({ page
   await expect(page.getByRole("heading", { level: 1, name: "Your account" })).toBeVisible();
 });
 
-for (const path of ["/en", "/en/me"]) {
-  test(`${path}: the footer's 한국어 link is the same page in Korean, by a full page load`, async ({ page }) => {
+for (const path of ["/en", "/en/me", "/en/privacy", "/en/terms"]) {
+  test(`${path}: the footer's 한국어 link is the same page in Korean, by a full page load (on a policy, its Korean-original link goes there too)`, async ({ page }) => {
     const korean = switchPath(path, "ko");
     await page.goto(path);
+    if (path === "/en/privacy" || path === "/en/terms") {
+      // PolicyShell's link to the Korean original: a plain <a>, marked as the way out (lib/i18n/enLinkRule.ts, review L3).
+      const original = page.getByRole("main").locator('a[data-locale-exit][hreflang="ko"]');
+      await expect(original).toHaveText("Read the Korean original");
+      await expect(original).toHaveAttribute("href", korean);
+    }
     const link = page.getByRole("contentinfo").getByRole("link", { name: "한국어", exact: true });
     await expect(link).toHaveAttribute("href", korean);
     await expect(link).toHaveAttribute("hreflang", "ko");
