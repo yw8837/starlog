@@ -1,4 +1,4 @@
-import { calculateFourPillars, getSolarTerm, isValidSolarDate, lunarToSolar, solarToLunar, LUNAR_MAX_YEAR, LUNAR_MIN_YEAR } from "manseryeok";
+import { calculateFourPillars, getSolarTerm, isValidSolarDate, lunarToSolar, solarToLunar, LUNAR_MAX_YEAR, LUNAR_MIN_YEAR, SOLAR_TERM_NAMES } from "manseryeok";
 import type { FourPillarsDetail, Pillar as EnginePillar } from "manseryeok";
 import {
   BRANCHES, BRANCHES_KO, HIDDEN_STEMS, STEMS, STEMS_KO, branchElement, branchIndexOfKo, ganzhiKo, shiftGanzhi, stemElement,
@@ -123,6 +123,11 @@ export interface SajuChart {
    * missing hour and the leap-only lunar date have no fact.
    */
   noteFacts?: SajuNoteFact[];
+  /**
+   * What each warning's message states, as facts, for a locale to word (plan 2026-12-02 R1): one per warning, in the
+   * same order (`warningFacts[i]` is `warnings[i]`'s). Set on every computed chart (optional for charts built by hand).
+   */
+  warningFacts?: SajuWarningFact[];
 }
 
 export type SajuNoteFact =
@@ -136,6 +141,54 @@ export type SajuNoteFact =
    * `dayOffset` days from the birth date
    */
   | { code: "CLOCK_SHIFT"; clock: "LMT" | "LAT" | "FIXED_127_5"; minutes: number; approximate: boolean; correctedLocalTime: string; dayOffset: -1 | 0 | 1 };
+
+/**
+ * The values a warning's message is built from. `pillars` are the other reading's differing pillars as on the warning;
+ * `minutes` to a boundary are whole minutes of the clock as shown (0 = under a minute); times are "HH:mm".
+ */
+export type SajuWarningFact =
+  /** born before 1908-04-01: the input was read as the birthplace's local mean time */
+  | { code: "PRE_1908" }
+  /** the wall time happened twice (clock turned back); the earlier reading was used, `dst` when it is summer time */
+  | { code: "AMBIGUOUS_CIVIL_TIME"; dst: boolean }
+  /**
+   * `year`'s summer-time `edge`, where KASI's 역서 table and tzdata differ by an hour: tzdata was followed; KASI's table
+   * reads summer time here when `kasiDst`, its summer time starting at `kasiDstStartHour` that day (set when `kasiDst`
+   * at a start edge, else null); `pillars` are KASI's reading's
+   */
+  | { code: "DST_BOUNDARY"; year: number; edge: "start" | "end"; kasiDst: boolean; kasiDstStartHour: number | null; pillars: Partial<Record<PillarKey, string[]>> }
+  /**
+   * born within `windowSeconds` of the 절 `termIndex` (manseryeok's order: 0 = 소한 … 23 = 동지, 2 = 입춘, which moves
+   * the year pillar too), at `month`/`day` `localTime` on the birthplace's civil clock
+   */
+  | { code: "TERM_BOUNDARY"; termIndex: number; month: number; day: number; localTime: string; windowSeconds: number }
+  /** time unknown: a 절 at `switchesAt` (civil clock) changes `pillar` from `before` to `after` during the day */
+  | { code: "PILLAR_AMBIGUOUS"; pillar: "year" | "month"; before: string; after: string; switchesAt: string }
+  /** time unknown: births from `from` to `to` (civil clock, inclusive) get the day pillar of the day `dayOffset` away */
+  | { code: "DAY_PILLAR_WINDOW"; dayOffset: -1 | 1; from: string; to: string; dayPillar: string }
+  /**
+   * corrected clock in the 23:00 hour under SPLIT_NEXT_DAY_STEM: calendars that change the day at 23:00 show
+   * `nextDayPillar`; `hourBoundary` (23:00, born a few minutes earlier) and `midnight` (born a few minutes later) when
+   * within the window
+   */
+  | {
+    code: "JASI_DAY_PILLAR"; correctedLocalTime: string; nextDayPillar: string;
+    hourBoundary: { minutes: number; pillars: Partial<Record<PillarKey, string[]>> } | null;
+    midnight: { minutes: number; pillars: Partial<Record<PillarKey, string[]>> } | null;
+  }
+  /**
+   * corrected clock `minutes` from the 시진 boundary at `boundaryHour`:00, on its `side`; `pillars` are a few minutes the
+   * other way's; `nextDayPillar` when that is the 23:00 hour under SPLIT_NEXT_DAY_STEM (calendars that change the day at
+   * 23:00 move the 일주 too), else null
+   */
+  | {
+    code: "HOUR_BOUNDARY"; correctedLocalTime: string; boundaryHour: number; minutes: number; side: "before" | "after";
+    pillars: Partial<Record<PillarKey, string[]>>; nextDayPillar: string | null;
+  }
+  /** corrected clock `minutes` after 00:00 under SPLIT_NEXT_DAY_STEM; `pillars` are a few minutes earlier's (the day before) */
+  | { code: "DAY_BOUNDARY"; correctedLocalTime: string; minutes: number; pillars: Partial<Record<PillarKey, string[]>> }
+  /** 윤달 '모름': lunar `lunarYear`/`lunarMonth` has a leap month; as the 윤달, the birth is `leapSolarDate` ("YYYY-MM-DD") with `pillars` */
+  | { code: "LEAP_MONTH_UNKNOWN"; lunarYear: number; lunarMonth: number; leapSolarDate: string; pillars: Partial<Record<PillarKey, string[]>> };
 
 const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
@@ -155,12 +208,10 @@ export function computeChart(input: SajuInput, requestedPolicy: SajuPolicy = DEF
   const pre1908 = timeZone === "Asia/Seoul" && compareDates(date, STANDARD_TIME_START) < 0;
   const frame: CivilFrame = { longitude, timeZone, policy, pre1908 };
 
-  const warnings: SajuWarning[] = [];
-  if (pre1908) {
-    warnings.push({ code: "PRE_1908", message: "1908년 4월 이전 출생이라 입력 시각을 출생지 지방평균시로 보고 계산했어요. 당시 기록 방식에 따라 결과가 달라질 수 있어요." });
-  }
+  const warningFacts: SajuWarningFact[] = [];
+  if (pre1908) warningFacts.push({ code: "PRE_1908" });
   const reading = input.time ? readKnownTime(date, input.time, input.gender, frame) : readUnknownTime(date, input.gender, frame);
-  warnings.push(...reading.warnings);
+  warningFacts.push(...reading.warningFacts);
 
   const d = reading.detail;
   const year = toPillar(d.year, d.tenGods.year);
@@ -192,9 +243,10 @@ export function computeChart(input: SajuInput, requestedPolicy: SajuPolicy = DEF
     elements,
     luck: reading.luck,
     ambiguous: reading.ambiguous,
-    warnings,
+    warnings: warningFacts.map(toWarning),
     notes: reading.notes,
     noteFacts: reading.noteFacts,
+    warningFacts,
   };
 }
 
@@ -273,16 +325,8 @@ function leapUnknownChart(input: SajuInput, policy: SajuPolicy): SajuChart {
   if (!leap) return chart;
   const pillars = differingPillars(chartPillars(regular), chartPillars(leap));
   if (Object.keys(pillars).length === 0) return chart;
-  const [leapYear, leapMonth, leapDay] = leap.solarDate.split("-").map(Number);
-  // the year only when it is not the lunar year the sentence names (2033 윤11-20 is 2034-01-10)
-  const leapDate = `${leapYear === year ? "" : `${leapYear}년 `}${leapMonth}월 ${leapDay}일`;
-  const warning: SajuWarning = {
-    code: "LEAP_MONTH_UNKNOWN",
-    message: `음력 ${year}년 ${month}월은 평달과 윤달이 둘 다 있어서 평달로 계산했어요. 윤달이라면 양력 ${leapDate}생이고, ${pillarPhrase(pillars)} 돼요.`,
-    pillars,
-    ...(pillars.day ? { dayPillar: pillars.day[0] } : {}),
-  };
-  return { ...chart, warnings: [warning, ...regular.warnings] };
+  const fact: SajuWarningFact = { code: "LEAP_MONTH_UNKNOWN", lunarYear: year, lunarMonth: month, leapSolarDate: leap.solarDate, pillars };
+  return { ...chart, warnings: [toWarning(fact), ...regular.warnings], warningFacts: [fact, ...(regular.warningFacts ?? [])] };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -349,7 +393,7 @@ interface Reading {
   monthStartTerm: SajuChart["monthStartTerm"];
   luck: SajuLuck;
   ambiguous: AmbiguousPillar[];
-  warnings: SajuWarning[];
+  warningFacts: SajuWarningFact[];
   notes: string[];
   noteFacts: SajuNoteFact[];
 }
@@ -359,7 +403,7 @@ function readKnownTime(date: CivilDate, time: NonNullable<SajuInput["time"]>, ge
   if (!Number.isInteger(hour) || !Number.isInteger(minute) || hour < 0 || hour > 23 || minute < 0 || minute > 59) throw invalidInput();
   const { policy, longitude } = frame;
   const wallMs = Date.UTC(date.year, date.month - 1, date.day, hour, minute);
-  const warnings: SajuWarning[] = [];
+  const warningFacts: SajuWarningFact[] = [];
 
   const candidates = wallClockInstants(wallMs, frame);
   const civil = candidates[0];
@@ -377,8 +421,7 @@ function readKnownTime(date: CivilDate, time: NonNullable<SajuInput["time"]>, ge
       + `한국천문연구원 역서 표로는 ${startDay} ${Number(kasiStart.slice(11, 13))}시에 서머타임이 시작돼서${kasi} 출생 기록을 다시 확인해 주세요.`);
   }
   if (candidates.length > 1) {
-    const dst = civil.offsetMinutes !== civil.standardOffsetMinutes ? "(서머타임 기준)" : "";
-    warnings.push({ code: "AMBIGUOUS_CIVIL_TIME", message: `시계를 되돌려 같은 시각이 두 번 있었던 날이에요. 먼저 지나간 시각${dst}으로 계산했어요.` });
+    warningFacts.push({ code: "AMBIGUOUS_CIVIL_TIME", dst: civil.offsetMinutes !== civil.standardOffsetMinutes });
   }
 
   const clockMs = correctedClockMs(policy.clock, civil.instantMs, wallMs, civil, longitude);
@@ -394,18 +437,9 @@ function readKnownTime(date: CivilDate, time: NonNullable<SajuInput["time"]>, ge
     const kasi: ResolvedCivilTime = { instantMs: wallMs - offsetMinutes * MINUTE_MS, offsetMinutes, standardOffsetMinutes: civil.standardOffsetMinutes };
     const pillars = otherReading(kasi.instantMs, correctedClockMs(policy.clock, kasi.instantMs, wallMs, kasi, longitude));
     if (Object.keys(pillars).length > 0) {
-      const start = disputed.edge === "start";
-      // 1948–50 starts: KASI's clock jumped at 23:00, so this wall time never showed on its table; a calendar using
-      // the table just subtracts the hour
-      const reading = !disputed.kasiDst ? "아직 서머타임 전이라 1시간 늦은 순간이 되고, 그러면"
-        : start ? `그날 ${Number(disputed.from.slice(11, 13))}시에 서머타임이 시작돼서, 그 표대로 1시간을 빼는 만세력에서는`
-        : "아직 서머타임이라 1시간 이른 순간이 되고, 그러면";
-      warnings.push({
-        code: "DST_BOUNDARY",
-        message: `${disputed.year}년 서머타임 ${start ? "시작" : "종료"} 무렵은 자료마다 1시간 차이가 나요. 여기서는 국제 시간대 자료(tzdata)를 따랐어요. `
-          + `한국천문연구원 역서 표로는 ${reading} ${pillarPhrase(pillars)} 돼요.`,
-        pillars,
-        ...(pillars.day ? { dayPillar: pillars.day[0] } : {}),
+      warningFacts.push({
+        code: "DST_BOUNDARY", year: disputed.year, edge: disputed.edge, kasiDst: disputed.kasiDst,
+        kasiDstStartHour: disputed.kasiDst && disputed.edge === "start" ? Number(disputed.from.slice(11, 13)) : null, pillars,
       });
     }
   }
@@ -415,9 +449,9 @@ function readKnownTime(date: CivilDate, time: NonNullable<SajuInput["time"]>, ge
   const near = jeolAround(civil.instantMs).find(t => Math.abs(t.ms - civil.instantMs) <= windowMs);
   if (near) {
     const at = new Date(near.ms + civilOffsetMinutesAt(near.ms, frame) * MINUTE_MS);
-    warnings.push({
-      code: "TERM_BOUNDARY",
-      message: `절입 시각(${near.name} ${at.getUTCMonth() + 1}월 ${at.getUTCDate()}일 ${hhmm(at.getTime())}) 앞뒤 ${spanLabel(policy.termBoundaryWarnSeconds)} 안에 태어나 ${near.name === "입춘" ? "연주·월주" : "월주"}가 만세력·천문 자료마다 달라질 수 있어요.`,
+    warningFacts.push({
+      code: "TERM_BOUNDARY", termIndex: near.index, month: at.getUTCMonth() + 1, day: at.getUTCDate(), localTime: hhmm(at.getTime()),
+      windowSeconds: policy.termBoundaryWarnSeconds,
     });
   }
   // P13: a 시진 boundary (odd hour) within the window on the corrected clock: the pillars a few minutes the
@@ -425,14 +459,14 @@ function readKnownTime(date: CivilDate, time: NonNullable<SajuInput["time"]>, ge
   // the clock as shown (seconds truncated), the unit the notice says: 22:50:55 and 23:10:55 are both 10 minutes.
   const timeOfDay = ((clockMs % DAY_MS) + DAY_MS) % DAY_MS;
   const dayStartMs = clockMs - timeOfDay;
-  const boundary = (boundaryMs: number): { after: boolean; gap: string; pillars: PillarSet } | null => {
+  const boundary = (boundaryMs: number): { after: boolean; minutes: number; pillars: PillarSet } | null => {
     const minutes = Math.abs(Math.floor(clockMs / MINUTE_MS) - boundaryMs / MINUTE_MS);
     if (minutes > policy.hourBoundaryWarnMinutes) return null;
     const after = clockMs >= boundaryMs;
     const otherClockMs = after ? boundaryMs - MINUTE_MS : boundaryMs;
-    return { after, gap: minutes === 0 ? "1분 안쪽" : `${minutes}분`, pillars: otherReading(civil.instantMs + otherClockMs - clockMs, otherClockMs) };
+    return { after, minutes, pillars: otherReading(civil.instantMs + otherClockMs - clockMs, otherClockMs) };
   };
-  let nearHour: { hour: number; after: boolean; gap: string; pillars: PillarSet } | null = null;
+  let nearHour: { hour: number; after: boolean; minutes: number; pillars: PillarSet } | null = null;
   for (let h = 1; h < 24; h += 2) {
     const found = boundary(dayStartMs + h * HOUR_MS);
     if (found) nearHour = { hour: h, ...found };
@@ -443,42 +477,29 @@ function readKnownTime(date: CivilDate, time: NonNullable<SajuInput["time"]>, ge
   const afterMidnight = split ? withPillars(boundary(dayStartMs)) : null;
   const beforeMidnight = split ? withPillars(boundary(dayStartMs + DAY_MS)) : null;
   const next = shiftGanzhi(hanja(detail.day), 1);
-  const nextDay = `다음 날 일진인 ${withKo(next)}${josa(next, "이", "가")} 돼요.`;
   // P4: the 23:00 hour keeps this day's pillar here; calendars that change the day at 23:00 show the next day's.
   // The boundaries at either end of the hour (23:00, then 00:00) join this line, so each moment gets one notice.
   const jasiHour = split && timeOfDay >= 23 * HOUR_MS;
   const joined = jasiHour && nearHour?.hour === 23 ? nearHour : null;
   if (jasiHour) {
-    warnings.push({
-      code: "JASI_DAY_PILLAR",
-      message: `보정 시각(${hhmm(clockMs)})이 밤 11시대예요. 밤 11시대를 다음 날로 보는 만세력에서는 일주가 ${nextDay}`
-        + (joined ? ` 시주가 바뀌는 시각(23:00)과도 ${joined.gap} 차이라, 실제로 몇 분 일찍 태어났다면 ${pillarPhrase(joined.pillars)} 돼요.` : "")
-        + (beforeMidnight ? ` 일주가 바뀌는 자정(00:00)과도 ${beforeMidnight.gap} 차이라, 실제로 몇 분 늦게 태어났다면 여기서도 ${pillarPhrase(beforeMidnight.pillars)} 돼요.` : ""),
-      dayPillar: next,
-      ...(joined || beforeMidnight ? { pillars: { ...joined?.pillars, ...beforeMidnight?.pillars } } : {}),
+    warningFacts.push({
+      code: "JASI_DAY_PILLAR", correctedLocalTime: hhmm(clockMs), nextDayPillar: next,
+      hourBoundary: joined ? { minutes: joined.minutes, pillars: joined.pillars } : null,
+      midnight: beforeMidnight ? { minutes: beforeMidnight.minutes, pillars: beforeMidnight.pillars } : null,
     });
   }
   if (nearHour && !joined && Object.keys(nearHour.pillars).length > 0) {
-    const { hour, after, gap, pillars } = nearHour;
-    const head = `보정 시각(${hhmm(clockMs)})이 시주가 바뀌는 시각(${pad(hour)}:00)과 ${gap} 차이예요. 실제로 몇 분 ${after ? "일찍" : "늦게"} 태어났다면 ${pillarPhrase(pillars)}`;
+    const { hour, after, minutes, pillars } = nearHour;
     // just before 23:00 under the split rule a few minutes later is the 23:00 hour, which other calendars count as the next day
     const intoJasiHour = !after && hour === 23 && policy.jasi === "SPLIT_NEXT_DAY_STEM";
-    warnings.push({
-      code: "HOUR_BOUNDARY",
-      message: intoJasiHour ? `${head} 되고, 밤 11시대를 다음 날로 보는 만세력에서는 일주도 ${nextDay}` : `${head} 돼요.`,
-      pillars,
-      ...(intoJasiHour ? { dayPillar: next } : pillars.day ? { dayPillar: pillars.day[0] } : {}),
+    warningFacts.push({
+      code: "HOUR_BOUNDARY", correctedLocalTime: hhmm(clockMs), boundaryHour: hour, minutes, side: after ? "after" : "before", pillars,
+      nextDayPillar: intoJasiHour ? next : null,
     });
   }
   // just after 00:00 a few minutes earlier is the day before: another 일주, so another 일간
   if (afterMidnight) {
-    const { gap, pillars } = afterMidnight;
-    warnings.push({
-      code: "DAY_BOUNDARY",
-      message: `보정 시각(${hhmm(clockMs)})이 일주가 바뀌는 시각(00:00)과 ${gap} 차이예요. 실제로 몇 분 일찍 태어났다면 ${pillarPhrase(pillars)} 돼요.`,
-      pillars,
-      ...(pillars.day ? { dayPillar: pillars.day[0] } : {}),
-    });
+    warningFacts.push({ code: "DAY_BOUNDARY", correctedLocalTime: hhmm(clockMs), minutes: afterMidnight.minutes, pillars: afterMidnight.pillars });
   }
 
   const luck = detail.luckPillars!;
@@ -496,7 +517,7 @@ function readKnownTime(date: CivilDate, time: NonNullable<SajuInput["time"]>, ge
       pillars: luck.pillars.map(p => ({ ganzhi: hanja(p.pillar), ko: p.korean, startAge: p.age })),
     },
     ambiguous: [],
-    warnings,
+    warningFacts,
     notes: noteFacts.map(correctionNote),
     noteFacts,
   };
@@ -536,6 +557,74 @@ function correctionNote(f: SajuNoteFact): string {
     case "CLOCK_SHIFT": {
       const dayTag = f.dayOffset < 0 ? "전날 " : f.dayOffset > 0 ? "다음 날 " : "";
       return `${CLOCK_LABEL_KO[f.clock]} 시각을 ${f.approximate ? "약 " : ""}${Math.abs(f.minutes)}분 ${f.minutes < 0 ? "앞당겨" : "늦춰"}(보정 시각 ${dayTag}${f.correctedLocalTime}) 계산했어요.`;
+    }
+  }
+}
+
+/** The warning of a fact: its code, its Korean message, and the fields that name pillars, as before the facts split. */
+function toWarning(f: SajuWarningFact): SajuWarning {
+  const message = warningMessage(f);
+  switch (f.code) {
+    case "DAY_PILLAR_WINDOW": return { code: f.code, message, window: { from: f.from, to: f.to, dayPillar: f.dayPillar } };
+    case "JASI_DAY_PILLAR":
+      return {
+        code: f.code, message, dayPillar: f.nextDayPillar,
+        ...(f.hourBoundary || f.midnight ? { pillars: { ...f.hourBoundary?.pillars, ...f.midnight?.pillars } } : {}),
+      };
+    case "HOUR_BOUNDARY":
+      return { code: f.code, message, pillars: f.pillars, ...(f.nextDayPillar !== null ? { dayPillar: f.nextDayPillar } : f.pillars.day ? { dayPillar: f.pillars.day[0] } : {}) };
+    case "DAY_BOUNDARY":
+    case "DST_BOUNDARY":
+    case "LEAP_MONTH_UNKNOWN":
+      return { code: f.code, message, pillars: f.pillars, ...(f.pillars.day ? { dayPillar: f.pillars.day[0] } : {}) };
+    default: return { code: f.code, message };
+  }
+}
+
+/** "5분", or "1분 안쪽" for 0 whole minutes. */
+const gapKo = (minutes: number) => (minutes === 0 ? "1분 안쪽" : `${minutes}분`);
+const nextDayKo = (next: string) => `다음 날 일진인 ${withKo(next)}${josa(next, "이", "가")} 돼요.`;
+
+/** The Korean message of a warning fact. */
+function warningMessage(f: SajuWarningFact): string {
+  switch (f.code) {
+    case "PRE_1908": return "1908년 4월 이전 출생이라 입력 시각을 출생지 지방평균시로 보고 계산했어요. 당시 기록 방식에 따라 결과가 달라질 수 있어요.";
+    case "AMBIGUOUS_CIVIL_TIME": return `시계를 되돌려 같은 시각이 두 번 있었던 날이에요. 먼저 지나간 시각${f.dst ? "(서머타임 기준)" : ""}으로 계산했어요.`;
+    case "DST_BOUNDARY": {
+      // 1948–50 starts: KASI's clock jumped at 23:00, so this wall time never showed on its table; a calendar using
+      // the table just subtracts the hour
+      const reading = !f.kasiDst ? "아직 서머타임 전이라 1시간 늦은 순간이 되고, 그러면"
+        : f.edge === "start" ? `그날 ${f.kasiDstStartHour}시에 서머타임이 시작돼서, 그 표대로 1시간을 빼는 만세력에서는`
+        : "아직 서머타임이라 1시간 이른 순간이 되고, 그러면";
+      return `${f.year}년 서머타임 ${f.edge === "start" ? "시작" : "종료"} 무렵은 자료마다 1시간 차이가 나요. 여기서는 국제 시간대 자료(tzdata)를 따랐어요. `
+        + `한국천문연구원 역서 표로는 ${reading} ${pillarPhrase(f.pillars)} 돼요.`;
+    }
+    case "TERM_BOUNDARY": {
+      const name = SOLAR_TERM_NAMES[f.termIndex];
+      return `절입 시각(${name} ${f.month}월 ${f.day}일 ${f.localTime}) 앞뒤 ${spanLabel(f.windowSeconds)} 안에 태어나 ${name === "입춘" ? "연주·월주" : "월주"}가 만세력·천문 자료마다 달라질 수 있어요.`;
+    }
+    case "PILLAR_AMBIGUOUS":
+      return `태어난 시에 따라 ${f.pillar === "year" ? "연주" : "월주"}가 ${withKo(f.before)} 또는 ${withKo(f.after)}${josa(f.after, "이", "가")} 돼요. `
+        + `${f.switchesAt} 이후라면 ${f.after}${josa(f.after, "이에요", "예요")}.`;
+    case "DAY_PILLAR_WINDOW":
+      return f.dayOffset < 0
+        ? `${f.from}~${f.to} 사이에 태어났다면 일주가 전날 일진인 ${withKo(f.dayPillar)}${josa(f.dayPillar, "이", "가")} 돼요.`
+        : `${f.from} 이후에 태어났다면 일주가 다음 날 일진인 ${withKo(f.dayPillar)}${josa(f.dayPillar, "이", "가")} 돼요.`;
+    case "JASI_DAY_PILLAR":
+      return `보정 시각(${f.correctedLocalTime})이 밤 11시대예요. 밤 11시대를 다음 날로 보는 만세력에서는 일주가 ${nextDayKo(f.nextDayPillar)}`
+        + (f.hourBoundary ? ` 시주가 바뀌는 시각(23:00)과도 ${gapKo(f.hourBoundary.minutes)} 차이라, 실제로 몇 분 일찍 태어났다면 ${pillarPhrase(f.hourBoundary.pillars)} 돼요.` : "")
+        + (f.midnight ? ` 일주가 바뀌는 자정(00:00)과도 ${gapKo(f.midnight.minutes)} 차이라, 실제로 몇 분 늦게 태어났다면 여기서도 ${pillarPhrase(f.midnight.pillars)} 돼요.` : "");
+    case "HOUR_BOUNDARY": {
+      const head = `보정 시각(${f.correctedLocalTime})이 시주가 바뀌는 시각(${pad(f.boundaryHour)}:00)과 ${gapKo(f.minutes)} 차이예요. 실제로 몇 분 ${f.side === "after" ? "일찍" : "늦게"} 태어났다면 ${pillarPhrase(f.pillars)}`;
+      return f.nextDayPillar !== null ? `${head} 되고, 밤 11시대를 다음 날로 보는 만세력에서는 일주도 ${nextDayKo(f.nextDayPillar)}` : `${head} 돼요.`;
+    }
+    case "DAY_BOUNDARY":
+      return `보정 시각(${f.correctedLocalTime})이 일주가 바뀌는 시각(00:00)과 ${gapKo(f.minutes)} 차이예요. 실제로 몇 분 일찍 태어났다면 ${pillarPhrase(f.pillars)} 돼요.`;
+    case "LEAP_MONTH_UNKNOWN": {
+      const [leapYear, leapMonth, leapDay] = f.leapSolarDate.split("-").map(Number);
+      // the year only when it is not the lunar year the sentence names (2033 윤11-20 is 2034-01-10)
+      const leapDate = `${leapYear === f.lunarYear ? "" : `${leapYear}년 `}${leapMonth}월 ${leapDay}일`;
+      return `음력 ${f.lunarYear}년 ${f.lunarMonth}월은 평달과 윤달이 둘 다 있어서 평달로 계산했어요. 윤달이라면 양력 ${leapDate}생이고, ${pillarPhrase(f.pillars)} 돼요.`;
     }
   }
 }
@@ -584,9 +673,9 @@ function readUnknownTime(date: CivilDate, gender: SajuInput["gender"], frame: Ci
       pillars: yearCertain && monthCertain ? luck.pillars.map(p => ({ ganzhi: hanja(p.pillar), ko: p.korean, startAge: null })) : [],
     },
     ambiguous,
-    warnings: [
-      ...ambiguous.map(x => ({ code: "PILLAR_AMBIGUOUS" as const, message: pillarAmbiguousMessage(x) })),
-      ...windows.map(w => w.warning),
+    warningFacts: [
+      ...ambiguous.map(x => ({ code: "PILLAR_AMBIGUOUS" as const, pillar: x.pillar, before: x.candidates[0]!, after: x.candidates[1]!, switchesAt: x.switchesAtKST })),
+      ...windows.map(w => w.fact),
     ],
     notes: windows.length
       ? [TIME_UNKNOWN_NOTE, `태어난 시를 몰라 일주는 날짜 기준으로 봤어요. ${windows.map(w => w.sentence).join(" ")}`]
@@ -595,19 +684,13 @@ function readUnknownTime(date: CivilDate, gender: SajuInput["gender"], frame: Ci
   };
 }
 
-function pillarAmbiguousMessage(x: AmbiguousPillar): string {
-  const [before, after] = x.candidates as [string, string];
-  return `태어난 시에 따라 ${x.pillar === "year" ? "연주" : "월주"}가 ${withKo(before)} 또는 ${withKo(after)}${josa(after, "이", "가")} 돼요. `
-    + `${x.switchesAtKST} 이후라면 ${after}${josa(after, "이에요", "예요")}.`;
-}
-
 /**
  * Time unknown: the shown day pillar is the civil date's, but a birth at either edge of the civil day can
  * read as the neighbouring day on the corrected clock (P5): LMT/DST pull the start of the day back into
  * the previous day; DAY_CHANGES_AT_23 (or a forward correction) pushes the end into the next day.
  * Computed minute by minute for this date and policy; nothing is returned when the windows are empty (WALL).
  */
-function dayPillarWindows(date: CivilDate, dayPillar: string, frame: CivilFrame): { sentence: string; warning: SajuWarning }[] {
+function dayPillarWindows(date: CivilDate, dayPillar: string, frame: CivilFrame): { sentence: string; fact: SajuWarningFact }[] {
   const midnight = Date.UTC(date.year, date.month - 1, date.day);
   const shiftAt = (wallMs: number): number | null => {
     const readings = wallClockInstants(wallMs, frame);
@@ -632,31 +715,21 @@ function dayPillarWindows(date: CivilDate, dayPillar: string, frame: CivilFrame)
     return from === null || to === null ? null : { from, to };
   };
 
-  const out: { sentence: string; warning: SajuWarning }[] = [];
+  const out: { sentence: string; fact: SajuWarningFact }[] = [];
   const start = scan(-1);
   if (start) {
     const [from, to] = [hhmm(start.from), hhmm(start.to)];
-    const prev = shiftGanzhi(dayPillar, -1);
     out.push({
       sentence: `${from}~${to} 사이에 태어났다면 일주가 전날로 바뀔 수 있어요.`,
-      warning: {
-        code: "DAY_PILLAR_WINDOW",
-        message: `${from}~${to} 사이에 태어났다면 일주가 전날 일진인 ${withKo(prev)}${josa(prev, "이", "가")} 돼요.`,
-        window: { from, to, dayPillar: prev },
-      },
+      fact: { code: "DAY_PILLAR_WINDOW", dayOffset: -1, from, to, dayPillar: shiftGanzhi(dayPillar, -1) },
     });
   }
   const end = scan(1);
   if (end) {
     const [from, to] = [hhmm(end.from), hhmm(end.to)];
-    const next = shiftGanzhi(dayPillar, 1);
     out.push({
       sentence: `${from} 이후에 태어났다면 일주가 다음 날로 바뀔 수 있어요.`,
-      warning: {
-        code: "DAY_PILLAR_WINDOW",
-        message: `${from} 이후에 태어났다면 일주가 다음 날 일진인 ${withKo(next)}${josa(next, "이", "가")} 돼요.`,
-        window: { from, to, dayPillar: next },
-      },
+      fact: { code: "DAY_PILLAR_WINDOW", dayOffset: 1, from, to, dayPillar: shiftGanzhi(dayPillar, 1) },
     });
   }
   return out;
@@ -685,7 +758,7 @@ function dayProbe(date: CivilDate, which: "first" | "last", frame: CivilFrame): 
 // 절 (month-opening solar terms)
 // ---------------------------------------------------------------------------------------------
 
-interface Jeol { name: string; hanja: string; ms: number }
+interface Jeol { index: number; name: string; hanja: string; ms: number }
 
 /** 절 (even term indices) from the year before to the year after the instant, in time order. */
 function jeolAround(instantMs: number): Jeol[] {
@@ -694,7 +767,7 @@ function jeolAround(instantMs: number): Jeol[] {
   for (const year of [y - 1, y, y + 1]) {
     for (let index = 0; index < 24; index += 2) {
       const t = getSolarTerm(year, index);
-      out.push({ name: t.name, hanja: t.hanja, ms: t.date.getTime() });
+      out.push({ index, name: t.name, hanja: t.hanja, ms: t.date.getTime() });
     }
   }
   return out.sort((p, q) => p.ms - q.ms);
