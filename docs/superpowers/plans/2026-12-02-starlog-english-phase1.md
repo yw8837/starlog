@@ -88,13 +88,14 @@ Recommended order: 0 → 1 → (T and 4 in parallel) → 2 → 3 → 5 → 6 →
   - tests that scan paths, checked one by one: `components/reading/noAiNote.test.ts` lists `app/(ko)/…` folders only, so add `app/(intl)` and an English AI-line pattern; `lib/hostRoutes.test.ts` reads `app/(ko)` only and is unaffected until 7.2; `app/noPoints.test.tsx` already scans every locale's `MESSAGES`; `lib/guide.client.test.ts` keeps guide data out of client chains (English files never import `lib/guide`, 1.1); `CrisisContacts.test.tsx` in 3.2; the gate's line-24 prerender list in 0.5.
   - Test first: the new parity, client-import and ban cases (red on purpose with a fixture). Verify: `pnpm vitest run apps/web/lib/i18n apps/web/components/i18n apps/web/app/noPoints.test.tsx && pnpm typecheck`.
   - (2026-12-04, done, `1ce3b173`: `NAMESPACE_LOCALES` with `pickMessages` throwing for an undeclared pair, `getT` in `lib/i18n/server.ts`, `useT(ns, koFallback)`, `enCopy.test.ts`, `lib/i18n/routing.ts` deleted; the harness edits to `parity.test.ts`, `clientImports.test.ts` and `noAiNote.test.ts` are listed in its message.)
-- [ ] **0.5 Gate (controller-owned script).** `scripts/ops/gate3-lite.sh`:
+- [x] **0.5 Gate (controller-owned script).** `scripts/ops/gate3-lite.sh`:
   - `BRANCH="${BRANCH:-feat/p1-foundation}"` (line 10 fetches that branch only; this work is on `feat/en-routes`);
   - unset `NEXT_PUBLIC_LOCALES NEXT_PUBLIC_LOCALES_PREVIEW NEXT_PUBLIC_SAJU_ABROAD` like `deploy.sh:28`, so a shell export cannot leak in;
   - `LOCALES_PREVIEW=en` builds the English preview, adds `/en/login` and `/en/account` to the line-24 "not prerendered" list, and runs `e2e/en.spec.ts` (excluded otherwise);
   - keeps the Korean HTML of each passing run in `$SP/ko-html/last` and runs 0.2 against it.
   - Verify (controller): one gate run each way; summary lines in the commit message.
   - (2026-12-05, left unchecked: the script part is in `878073bc`, with later edits in `9cae31d0`, `4a604180`, `f73d6564`, `666db75a`, `edf8e58e`, `79738b32` and `8a2ddb46`, and `17b697e7` records the English gate's e2e run (`e2e/en.spec.ts` on c80b089b: 40 passed); no commit or doc found records a gate run without `LOCALES_PREVIEW`, or the gate's summary lines for either run, which is this step's Verify.)
+  - (2026-12-05, done: one gate run each way on `cdeddfac`, every step exit 0. Without locale flags: unit 9347 passed, typecheck 0, Korean HTML 228 pages 0 changed, `/en` and its four spellings the Korean 404, preview e2e 236 passed / 15 skipped, pay-flow + login 114 passed / 12 skipped. With `LOCALES_PREVIEW=en`: unit 9347 passed, typecheck 0, Korean HTML 228 pages 0 changed, `/en` 200 `lang="en"` noindex, `/fr` the Korean 404, preview e2e 276 passed / 23 skipped, pay-flow + login 114 passed / 12 skipped. The summary lines are in this note's commit message.)
 
 ## Stage 1 — Walking skeleton (L)
 
