@@ -75,10 +75,15 @@ export type GaPage = {
 export function gaPage(href: string, documentTitle: string, documentReferrer: string, previous: GaPage | null): GaPage {
   const prefix = idPrefix(new URL(href).pathname);
   const fixed = prefix ? `${ID_PAGES[prefix]} · ${SITE.nameKo}` : null;
-  const title = fixed ?? (documentTitle && documentTitle !== previous?.hiddenTitle ? documentTitle : SITE.nameKo);
+  const title = fixed ?? (gaTitlePending(href, documentTitle, previous) ? SITE.nameKo : documentTitle);
   const referrer = previous ? previous.fields.page_location : gaReferrer(documentReferrer, new URL(href).origin);
   return {
     fields: { page_location: gaLocation(href), page_title: title, ...(referrer ? { page_referrer: referrer } : {}) },
     hiddenTitle: fixed ? documentTitle : null,
   };
+}
+
+/** Whether gaPage would send the site's name for want of the page's own title (none yet, or still the one hidden on the page before); never on an id page. */
+export function gaTitlePending(href: string, documentTitle: string, previous: GaPage | null): boolean {
+  return !idPrefix(new URL(href).pathname) && (!documentTitle || documentTitle === previous?.hiddenTitle);
 }

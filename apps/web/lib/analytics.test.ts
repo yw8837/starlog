@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GA_CONFIG, gaLocation, gaPage, gaReferrer } from "./analytics";
+import { GA_CONFIG, gaLocation, gaPage, gaReferrer, gaTitlePending } from "./analytics";
 
 const APP = "https://starlog.yeolmaeapps.kr";
 const GUIDES = "https://yeolmaeapps.kr";
@@ -94,5 +94,32 @@ describe("gaPage: one page_view's fields, never a raw title that can carry a rea
 
   it("an empty document title goes as the site's name", () => {
     expect(gaPage(`${APP}/now`, "", "", null).fields.page_title).toBe("스타로그");
+  });
+});
+
+describe("gaTitlePending: gaPage would send the site's name for want of the page's own title (the page view waits for it)", () => {
+  const share = gaPage(`${APP}/s/abc123`, "친구가 뽑은 카드 · 바보 · 스타로그", "", null);
+  const home = gaPage(`${APP}/`, "스타로그(Starlog) · 내 질문에 맞춘 타로와 사주 풀이", "", null);
+
+  it("an empty title, or the one hidden on the page before; never on an id page, whose title is fixed", () => {
+    expect(gaTitlePending(`${APP}/me`, "", home)).toBe(true);
+    expect(gaTitlePending(`${APP}/me`, "", null)).toBe(true);
+    expect(gaTitlePending(`${APP}/tarot/new`, "친구가 뽑은 카드 · 바보 · 스타로그", share)).toBe(true);
+    expect(gaTitlePending(`${APP}/me`, "내 정보 · 스타로그", home)).toBe(false);
+    // the page before's own title is not waited out: two pages may share one
+    expect(gaTitlePending(`${APP}/tarot/new`, home.fields.page_title, home)).toBe(false);
+    expect(gaTitlePending(`${APP}/chapter/8f2c1d`, "", home)).toBe(false);
+    expect(gaTitlePending(`${APP}/s/xyz`, "친구가 뽑은 카드 · 바보 · 스타로그", share)).toBe(false);
+  });
+
+  it("is exactly when gaPage falls back to the site's name", () => {
+    for (const href of [`${APP}/me`, `${APP}/tarot/new`, `${APP}/chapter/8f2c1d`, `${APP}/s/xyz`]) {
+      for (const title of ["", "내 정보 · 스타로그", "친구가 뽑은 카드 · 바보 · 스타로그", "스타로그"]) {
+        for (const previous of [null, home, share]) {
+          const fallback = gaPage(href, title, "", previous).fields.page_title === "스타로그" && title !== "스타로그";
+          expect(gaTitlePending(href, title, previous), `${href} "${title}" ${previous?.fields.page_location}`).toBe(fallback);
+        }
+      }
+    }
   });
 });

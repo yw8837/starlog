@@ -169,3 +169,118 @@ describe("GoogleAnalytics: only for visitors who allowed it, only once the GA re
     expect(renderToString(createElement(GoogleAnalytics))).toBe("");
   });
 });
+
+describe("GoogleAnalytics: a page whose <title> Next puts in after the route has changed", () => {
+  const HOME = "스타로그(Starlog) · 내 질문에 맞춘 타로와 사주 풀이";
+  /** A client navigation whose new <title> is not in yet; the old one is gone already (Next remounts the head). */
+  const goUntitled = (path: string) => {
+    window.history.pushState(null, "", path);
+    nav.pathname = new URL(path, ORIGIN).pathname;
+    document.head.querySelector("title")?.remove();
+  };
+  const wait = (ms: number) => act(async () => void vi.advanceTimersByTime(ms));
+  const retitle = (title: string) => act(async () => void (document.title = title));
+  const view = (i: number) => pageViews()[i]?.[2];
+
+  /** Allowed, on / with its title, which is sent at once (no timer run); returns a re-render as after a navigation. */
+  async function started() {
+    vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
+    vi.setSystemTime(IN_FORCE);
+    stored("granted");
+    go("/", HOME);
+    const { rerender } = render(createElement(GoogleAnalytics));
+    await flush();
+    expect(pageViews()).toHaveLength(1);
+    expect(view(0)).toEqual({ page_location: `${ORIGIN}/`, page_title: HOME });
+    return () => {
+      rerender(createElement(GoogleAnalytics));
+      return flush();
+    };
+  }
+
+  it("title empty at the navigation and in 200 ms later: one page_view, with that title", async () => {
+    const navigated = await started();
+    goUntitled("/me");
+    await navigated();
+    expect(pageViews()).toHaveLength(1);
+    await wait(200);
+    expect(pageViews()).toHaveLength(1);
+    await retitle("내 정보 · 스타로그");
+    expect(pageViews()).toHaveLength(2);
+    const fields = { page_location: `${ORIGIN}/me`, page_title: "내 정보 · 스타로그", page_referrer: `${ORIGIN}/` };
+    expect(calls().slice(-2)).toEqual([
+      ["set", fields],
+      ["event", "page_view", fields],
+    ]);
+    await wait(5000);
+    await retitle("내 정보 · 스타로그 (2)");
+    expect(pageViews()).toHaveLength(2);
+  });
+
+  it("title never in: one page_view when the 1.5 s are up, with the site's name", async () => {
+    const navigated = await started();
+    goUntitled("/me");
+    await navigated();
+    await wait(1499);
+    expect(pageViews()).toHaveLength(1);
+    await wait(1);
+    expect(pageViews()).toHaveLength(2);
+    expect(view(1)).toEqual({ page_location: `${ORIGIN}/me`, page_title: "스타로그", page_referrer: `${ORIGIN}/` });
+    await wait(5000);
+    await retitle("내 정보 · 스타로그");
+    expect(pageViews()).toHaveLength(2);
+  });
+
+  it("left during the wait: no page_view for the page left (not even when the next page's title goes in first), one for the next", async () => {
+    const navigated = await started();
+    goUntitled("/me");
+    await navigated();
+    await wait(500);
+    // Next changes the address and puts the next page's title in in one commit, before the effects run
+    go("/tarot/new", "타로 · 스타로그");
+    await flush();
+    expect(pageViews()).toHaveLength(1);
+    await navigated();
+    expect(pageViews()).toHaveLength(2);
+    expect(view(1)).toEqual({ page_location: `${ORIGIN}/tarot/new`, page_title: "타로 · 스타로그", page_referrer: `${ORIGIN}/me` });
+    await wait(5000);
+    expect(pageViews()).toHaveLength(2);
+    // and back to the page before the one left: counted again, as any return is
+    goUntitled("/me");
+    await navigated();
+    go("/tarot/new", "타로 · 스타로그");
+    await navigated();
+    expect(pageViews()).toHaveLength(3);
+    expect(view(2)).toEqual({ page_location: `${ORIGIN}/tarot/new`, page_title: "타로 · 스타로그", page_referrer: `${ORIGIN}/me` });
+  });
+
+  it("거부 during the wait: none, also when the title then goes in; 허용 again sends this page's one, with its title", async () => {
+    const navigated = await started();
+    goUntitled("/me");
+    await navigated();
+    await wait(500);
+    act(() => chooseAnalytics("denied"));
+    await flush();
+    expect(flags[DISABLE]).toBe(true);
+    await retitle("내 정보 · 스타로그");
+    await wait(5000);
+    expect(pageViews()).toHaveLength(1);
+    act(() => chooseAnalytics("granted"));
+    await flush();
+    expect(pageViews()).toHaveLength(2);
+    expect(view(1)).toEqual({ page_location: `${ORIGIN}/me`, page_title: "내 정보 · 스타로그", page_referrer: `${ORIGIN}/` });
+    await wait(5000);
+    expect(pageViews()).toHaveLength(2);
+  });
+
+  it("an id page goes at once with its fixed title, never waiting for the document's", async () => {
+    const navigated = await started();
+    goUntitled("/chapter/8f2c1d");
+    await navigated();
+    expect(pageViews()).toHaveLength(2);
+    expect(view(1)).toEqual({ page_location: `${ORIGIN}/chapter/`, page_title: "내 기록 · 스타로그", page_referrer: `${ORIGIN}/` });
+    await retitle("스타로그-타로-2026-10-30");
+    await wait(5000);
+    expect(pageViews()).toHaveLength(2);
+  });
+});

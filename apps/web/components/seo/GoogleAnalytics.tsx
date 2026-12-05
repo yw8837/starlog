@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import Script from "next/script";
 import { useEffect, useRef, useSyncExternalStore } from "react";
-import { GA_CONFIG, GA_MEASUREMENT_ID, type GaPage, gaDisableKey, gaPage, gaScriptSrc } from "@/lib/analytics";
+import { GA_CONFIG, GA_MEASUREMENT_ID, type GaPage, gaDisableKey, gaPage, gaScriptSrc, gaTitlePending } from "@/lib/analytics";
 import { readChoice, subscribeChoice } from "@/lib/analyticsConsent";
 import { gaRevisionInForce } from "@/lib/legal";
 
@@ -14,6 +14,9 @@ declare global {
   }
 }
 
+/** How long a page view waits for its page's title (see below). */
+const TITLE_WAIT_MS = 1500;
+
 /**
  * GA4 for both hosts, from the root layout, only for a visitor who allowed it (lib/analyticsConsent.ts) and only once
  * the privacy revision that discloses it is in force (lib/legal.ts GA_REVISION_DATE), by this browser's clock. Nothing
@@ -23,18 +26,27 @@ declare global {
  * Page views are sent here, one per pathname (not for a hash or a title change), with the redacted fields of
  * lib/analytics.ts gaPage; they are also `set` first so any other event gtag sends carries them, not the raw address.
  * The config sends no page view of its own, and the stream's enhanced measurement is off. `id` is for tests: "" renders nothing.
+ *
+ * Next may put a page's <title> in after the route has changed (streamed metadata): while the document has no title of
+ * its own for the page (lib/analytics.ts gaTitlePending), the page view waits for one, TITLE_WAIT_MS at most, then goes
+ * with the title then present. Leaving the page, 거부 or unmounting cancels the wait.
  */
 export function GoogleAnalytics({ id = GA_MEASUREMENT_ID }: { id?: string }) {
   const on = useSyncExternalStore(subscribeChoice, () => id !== "" && gaRevisionInForce() && readChoice() === "granted", () => false);
   const pathname = usePathname();
-  /** The page on screen, followed while GA is off too, so the first page_view after 허용 has the right referrer. */
-  const page = useRef<{ pathname: string; ga: GaPage } | null>(null);
+  /**
+   * The page on screen, followed while GA is off too, so the first page_view after 허용 has the right referrer; with
+   * its address and the page before, to read its title again when the page view goes.
+   */
+  const page = useRef<{ pathname: string; href: string; before: GaPage | null; ga: GaPage } | null>(null);
   /** The pathname of the last page_view sent; null while GA is off. */
   const sent = useRef<string | null>(null);
 
   useEffect(() => {
     if (page.current?.pathname !== pathname) {
-      page.current = { pathname, ga: gaPage(window.location.href, document.title, document.referrer, page.current?.ga ?? null) };
+      const href = window.location.href;
+      const before = page.current?.ga ?? null;
+      page.current = { pathname, href, before, ga: gaPage(href, document.title, document.referrer, before) };
     }
     const flags = window as unknown as Record<string, unknown>;
     if (!on) {
@@ -44,23 +56,50 @@ export function GoogleAnalytics({ id = GA_MEASUREMENT_ID }: { id?: string }) {
       return;
     }
     if (sent.current === pathname) return;
-    sent.current = pathname;
-    flags[gaDisableKey(id)] = false;
-    const fresh = !window.gtag;
-    if (fresh) {
-      const dataLayer = (window.dataLayer = window.dataLayer ?? []);
-      // gtag.js reads Arguments objects from the data layer, not arrays.
-      window.gtag = function gtag() {
-        // eslint-disable-next-line prefer-rest-params
-        dataLayer.push(arguments);
-      };
-      window.gtag("js", new Date());
+    const current = page.current;
+    const send = () => {
+      sent.current = pathname;
+      current.ga = gaPage(current.href, document.title, document.referrer, current.before);
+      flags[gaDisableKey(id)] = false;
+      const fresh = !window.gtag;
+      if (fresh) {
+        const dataLayer = (window.dataLayer = window.dataLayer ?? []);
+        // gtag.js reads Arguments objects from the data layer, not arrays.
+        window.gtag = function gtag() {
+          // eslint-disable-next-line prefer-rest-params
+          dataLayer.push(arguments);
+        };
+        window.gtag("js", new Date());
+      }
+      const gtag = window.gtag!;
+      const { fields } = current.ga;
+      gtag("set", fields);
+      if (fresh) gtag("config", id, GA_CONFIG);
+      gtag("event", "page_view", fields);
+    };
+    if (!gaTitlePending(current.href, document.title, current.before)) {
+      send();
+      return;
     }
-    const gtag = window.gtag!;
-    const { fields } = page.current.ga;
-    gtag("set", fields);
-    if (fresh) gtag("config", id, GA_CONFIG);
-    gtag("event", "page_view", fields);
+    const here = window.location.pathname;
+    const settle = () => {
+      // Left already: Next changes the address in the commit that puts the next page's title in, before this cleanup.
+      if (window.location.pathname !== here) return;
+      observer.disconnect();
+      clearTimeout(timer);
+      send();
+    };
+    const observer = new MutationObserver(() => {
+      if (!gaTitlePending(current.href, document.title, current.before)) settle();
+    });
+    observer.observe(document.head, { childList: true, subtree: true, characterData: true });
+    const timer = setTimeout(settle, TITLE_WAIT_MS);
+    return () => {
+      observer.disconnect();
+      clearTimeout(timer);
+      // Not sent: the next run for this pathname (back to it, 허용 again) sends it.
+      if (sent.current !== pathname) sent.current = null;
+    };
   }, [on, pathname, id]);
 
   return on ? <Script src={gaScriptSrc(id)} strategy="afterInteractive" /> : null;
