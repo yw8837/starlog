@@ -104,6 +104,14 @@ describe("toSajuInputIntl / sanitizeSajuFormIntl", () => {
     flag(false);
     expect(sanitizeSajuFormIntl(saved)).toBeNull();
   });
+
+  it("refuses an id abroad with a lunar date (the engine computes births abroad from solar dates only); a Korean id keeps lunar", () => {
+    flag(true);
+    const lunar = { calendar: "lunar", isLeapMonth: false } as const;
+    expect(sanitizeSajuFormIntl(JSON.parse(JSON.stringify(form("sg-singapore", lunar))))).toBeNull();
+    expect(sanitizeSajuFormIntl(JSON.parse(JSON.stringify(form("seoul", lunar))))).toEqual(form("seoul", lunar));
+    expect(sanitizeSajuFormIntl(JSON.parse(JSON.stringify(form("sg-singapore"))))).toEqual(form("sg-singapore"));
+  });
 });
 
 describe("the Korean form and the server stay as they are with the flag on", () => {

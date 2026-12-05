@@ -6,7 +6,8 @@ import { BIRTH_PLACE_GROUPS, findPlace, sanitizeSajuForm, toSajuInput, type Birt
  * Birthplaces for the English saju form (plan 2026-12-02 4.4): country, then place. English pages only: no Korean page
  * or component imports this module, so no English string reaches a Korean client bundle (scripts/check-client-bundle.mjs).
  *
- * Korea offers its 8 metropolitan cities and the 9 province ids of LEGACY_PLACE_IDS, each at the longitude the Korean
+ * Korea offers the 8 cities of the Korean select's first group (Seoul, Busan, Daegu, Incheon, Gwangju, Daejeon, Ulsan,
+ * Sejong) and the 9 province ids of LEGACY_PLACE_IDS, each at the longitude the Korean
  * form already gives that id (a province at the city it stands for). Places abroad are core ABROAD_PLACES with their
  * English names. Both lists' longitudes come from OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0; the objects
  * are named in lib/birthPlaces.ts and packages/core/src/saju/abroadPlaces.ts): where this list is first rendered
@@ -73,10 +74,13 @@ export function toSajuInputIntl(form: SajuForm): SajuInput {
   return { ...toSajuInput(form), place: { name: abroad.names.en, longitude: abroad.longitude, timeZone: abroad.timeZone } };
 }
 
-/** sanitizeSajuForm, plus a place abroad when the flag is on: the rest of the form is checked exactly as the Korean one. */
+/**
+ * sanitizeSajuForm, plus a place abroad when the flag is on: the rest of the form is checked exactly as the Korean one,
+ * and a place abroad takes a solar date only (the engine refuses a lunar one abroad with UNSUPPORTED_CALENDAR).
+ */
 export function sanitizeSajuFormIntl(value: unknown): SajuForm | null {
   const placeId = typeof value === "object" && value !== null ? (value as Record<string, unknown>).placeId : undefined;
   if (!sajuAbroadEnabled() || typeof placeId !== "string" || !abroadPlace(placeId)) return sanitizeSajuForm(value);
   const form = sanitizeSajuForm({ ...(value as object), placeId: "seoul" });
-  return form && { ...form, placeId };
+  return form && form.calendar === "solar" ? { ...form, placeId } : null;
 }
