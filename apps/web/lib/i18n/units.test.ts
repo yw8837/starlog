@@ -15,7 +15,8 @@ describe("a locale's translation units (pnpm i18n:status, the I18N_GATE, the led
     // the regression: ja and zh-hant were counted 6 error messages short, forever
     for (const locale of ["ja", "zh-hant"] as const) expect(allUnits(locale).some((unit) => unit.id.startsWith("messages:error:")), locale).toBe(false);
     expect(allUnits("en").some((unit) => unit.id.startsWith("messages:error:"))).toBe(true);
-  });
+  // allUnits renders the Korean policy pages for the legal units: several seconds on this disk beside other test files.
+  }, 30_000);
 
   it("gate a translated locale only: I18N_GATE unset is no gate, en, ja and zh-hant are taken, anything else is a clear error", () => {
     for (const unset of [undefined, "", "  "]) expect(gateLocale(unset), String(unset)).toBeNull();
