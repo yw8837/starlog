@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { computeChart, type SajuInput, type SajuNoteFact } from "../src/index";
+import { DEFAULT_POLICY, computeChart, type SajuInput, type SajuNoteFact, type SajuPolicy } from "../src/index";
 import { ZONE_TABLES } from "../src/saju/zoneTables";
 
 /**
@@ -115,6 +115,22 @@ describe("summer time and standard time of births abroad", () => {
     const c = computeChart(at(ymd, hm, place));
     expect(c.instantUTC).toBe(instant);
     expect(c.warningFacts!.filter(f => f.code === "AMBIGUOUS_CIVIL_TIME")).toEqual([{ code: "AMBIGUOUS_CIVIL_TIME", dst }]);
+  });
+
+  const era = { ...DEFAULT_POLICY, clock: "ERA_STANDARD" } satisfies SajuPolicy;
+
+  it.each([
+    // Occupation time (+09:00 from 1942-02-16 to 1945-09-11 15:00 UTC, over three years: standard time): 12:00 at +09:00 is
+    // 03:00 UTC; the standard clock is 03:00 + 9:00 = 12:00, the 午 hour (11–13), no summer time. The January/July rule
+    // that zones.ts used before took 1942's smaller offset, January's +07:30: 03:00 + 7:30 = 10:30, 巳 (review E2).
+    ["Singapore", "1942-07-01", "12:00", singapore, "12:00", 0, "午", []],
+    // Summer time (+09:00 from 1973-12-30 to 1974-10-20, standard +08:00): 11:30 at +09:00 is 02:30 UTC; the standard clock
+    // is 02:30 + 8:00 = 10:30, the 巳 hour (09–11), 60 minutes of summer time. January/July (both +09:00 in 1974): 11:30, 午.
+    ["Hong Kong", "1974-07-01", "11:30", hongKong, "10:30", -60, "巳", [{ code: "DST_SHIFT", minutes: 60 }]],
+  ] as const)("%s %s %s on the ERA_STANDARD clock: the zone's standard time then, summer time removed, no longitude correction", (_, ymd, hm, place, clock, minutes, branch, facts) => {
+    const c = computeChart(at(ymd, hm, place), era);
+    expect([c.correctedLocalTime, c.correctionMinutes, c.pillars.hour!.branch]).toEqual([clock, minutes, branch]);
+    expect(c.noteFacts).toEqual(facts);
   });
 });
 
