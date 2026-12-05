@@ -38,7 +38,7 @@ export interface IntlPlace {
   longitude: number;
 }
 
-/** English names of the Korean ids the English form offers: the metropolitan cities, then the provinces. */
+/** English names of the Korean ids the English form offers: the 8 cities of the Korean select's first group, then the provinces. */
 const KOREA_LABELS: Readonly<Record<string, string>> = {
   seoul: "Seoul", busan: "Busan", daegu: "Daegu", incheon: "Incheon", gwangju: "Gwangju", daejeon: "Daejeon", ulsan: "Ulsan", sejong: "Sejong",
   gyeonggi: "Gyeonggi", gangwon: "Gangwon", chungbuk: "North Chungcheong", chungnam: "South Chungcheong", jeonbuk: "North Jeolla",
@@ -67,7 +67,10 @@ export function findAnyPlace(id: string): BirthPlace | AbroadPlace | undefined {
   return findPlace(id) ?? abroadPlace(id);
 }
 
-/** toSajuInput, plus a place abroad (its zone and longitude) when the flag is on; otherwise exactly the Korean input. */
+/**
+ * toSajuInput, plus a place abroad (its zone and longitude) when the flag is on; otherwise exactly the Korean input.
+ * Pass only a form that went through sanitizeSajuFormIntl: this does not check the calendar (the engine refuses a lunar date abroad in Korean).
+ */
 export function toSajuInputIntl(form: SajuForm): SajuInput {
   const abroad = sajuAbroadEnabled() ? abroadPlace(form.placeId) : undefined;
   if (!abroad) return toSajuInput(form);

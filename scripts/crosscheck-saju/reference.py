@@ -40,7 +40,7 @@ PROFILES = {
     "FX": ("FIXED_127_5", 2, True),
     "R": ("WALL", 2, False),
 }
-# Births abroad: only the true-solar-time profiles (D, DU) apply. FX and R are Korea-only (the 127.5°E meridian;
+# Births abroad: only the local mean time profiles (D, DU) apply. FX and R are Korea-only (the 127.5°E meridian;
 # a wall clock read as UTC+9), and ES has no longitude correction; writing them as skipped beats a wrong reference.
 ABROAD_SKIPPED = {
     "ES": "abroad: era standard time has no longitude correction; only D and DU are checked abroad",

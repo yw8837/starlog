@@ -24,7 +24,7 @@ describe("the English form's places", () => {
     expect(INTL_PLACE_GROUPS.flatMap((g) => g.places)).toEqual(INTL_PLACES);
   });
 
-  it("offers Korea's 8 metropolitan cities and the 9 province ids from before, at their existing longitudes", () => {
+  it("offers the 8 cities of the Korean select's first group and the 9 province ids from before, at their existing longitudes", () => {
     const korea = INTL_PLACES.filter((p) => p.country === "KR");
     expect(korea.map((p) => p.id)).toEqual([...BIRTH_PLACE_GROUPS[0]!.places.map((p) => p.id), ...Object.keys(LEGACY_PLACE_IDS)]);
     expect(korea.map((p) => p.label)).toEqual([

@@ -6,7 +6,8 @@ import cases from "./fixtures/korean-text-corpus.cases.json";
  * SajuChart.warningFacts (plan 2026-12-02 R1, 4.3): one fact per warning, same order (index i describes warnings[i]),
  * holding the values its Korean message is built from, so another locale can say them. The Korean messages are
  * rendered from these facts and pinned by saju-korean-text.golden.test.ts and saju.test.ts; here the facts themselves
- * are checked against values worked out by hand.
+ * are checked against values worked out by hand. The warning codes of the births abroad (the last block) were first
+ * observed from a run at cdeddfac, then recomputed by hand in review on 2026-12-05.
  *
  * Seoul (126.98°E) in the comments: 126.98 × 4 min = 507.92 min = UTC+8:27:55.2, so its local mean time (the default
  * clock, LMT) reads KST (UTC+9) minus 32 min 4.8 s.
@@ -210,7 +211,12 @@ describe("warningFacts of births in Singapore and Malaysia", () => {
     // so 23:00 that evening happened twice: 14:00Z and 15:30Z
     expect(zoneWallClockInstants(Date.UTC(1945, 8, 11, 23, 0), "Asia/Singapore").map(r => new Date(r.instantMs).toISOString()))
       .toEqual(["1945-09-11T14:00:00.000Z", "1945-09-11T15:30:00.000Z"]);
-    // The expected codes are pinned observations of what the code returned on cdeddfac, not values worked out by hand.
+    // The chart takes the earlier, at UTC+9; 1945's standard offset (the smaller of January's and July's, both UTC+9)
+    // is also UTC+9, so that reading is not summer time
+    const twice = computeChart(at("1945-09-11", "23:00", singapore));
+    expect(twice.instantUTC).toBe("1945-09-11T14:00:00.000Z");
+    expect(factsOf(twice, "AMBIGUOUS_CIVIL_TIME")).toEqual([{ code: "AMBIGUOUS_CIVIL_TIME", dst: false }]);
+    // The expected codes were first observed from a run at cdeddfac, then recomputed by hand in review on 2026-12-05.
     const births: [string, string | null, SajuInput["place"], SajuWarningFact["code"][]][] = [
       ["1938-10-01", "15:00", kuching, []], ["1938-06-01", "15:00", kuching, []], ["1975-06-15", "12:00", singapore, []],
       ["1990-06-15", "00:30", singapore, ["JASI_DAY_PILLAR"]], ["1941-10-01", "12:00", singapore, []], ["1942-07-01", "12:00", singapore, []],
