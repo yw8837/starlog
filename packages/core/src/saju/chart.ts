@@ -552,7 +552,7 @@ const CLOCK_LABEL_KO = { LMT: "경도 보정으로", LAT: "경도·균시차 보
 /** The Korean note of a correction fact. */
 function correctionNote(f: SajuNoteFact): string {
   switch (f.code) {
-    case "DST_SHIFT": return `서머타임 기간이라 ${f.minutes / 60}시간 빼서 계산했어요.`;
+    case "DST_SHIFT": return `서머타임 기간이라 ${f.minutes % 60 === 0 ? `${f.minutes / 60}시간` : `${f.minutes}분`} 빼서 계산했어요.`;
     case "ERA_STANDARD": return "당시 표준시(UTC+8:30) 기준으로 계산했어요.";
     case "CLOCK_SHIFT": {
       const dayTag = f.dayOffset < 0 ? "전날 " : f.dayOffset > 0 ? "다음 날 " : "";

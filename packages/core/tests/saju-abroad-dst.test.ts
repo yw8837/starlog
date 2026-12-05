@@ -80,7 +80,7 @@ describe("summer time and standard time of births abroad", () => {
     // 12:00 at +08:20 is 03:40 UTC; clock 11:01:22.8; 500 − 480 = 20; 441.38 − 480 = −38.62 → about 39 minutes earlier.
     const c = computeChart(at("1938-10-01", "12:00", kuching));
     expect(c.noteFacts).toEqual([{ code: "DST_SHIFT", minutes: 20 }, lmt(-39, "11:01")]);
-    expect(c.notes.slice(1)).toEqual([lmtNote(-39, "11:01")]);
+    expect(c.notes).toEqual(["서머타임 기간이라 20분 빼서 계산했어요.", lmtNote(-39, "11:01")]);
   });
 
   it("Hong Kong 1941-11-01 in the +08:30 winter time after the +09:00 summer: 30 minutes of summer time", () => {
@@ -88,7 +88,7 @@ describe("summer time and standard time of births abroad", () => {
     // 510 − 480 = 30; 456.676 − 480 = −23.324 → about 23 minutes earlier. No "UTC+8:30" era note (that one is Korea's).
     const c = computeChart(at("1941-11-01", "12:00", hongKong));
     expect(c.noteFacts).toEqual([{ code: "DST_SHIFT", minutes: 30 }, lmt(-23, "11:06")]);
-    expect(c.notes.slice(1)).toEqual([lmtNote(-23, "11:06")]);
+    expect(c.notes).toEqual(["서머타임 기간이라 30분 빼서 계산했어요.", lmtNote(-23, "11:06")]);
   });
 
   it.each([
@@ -166,7 +166,10 @@ describe("every offset period of the pinned zones, at mid-period noon", () => {
           expect(f.code, label).not.toBe("ERA_STANDARD");
           if (f.code === "DST_SHIFT") summers.push(f.minutes);
         }
-        for (const note of c.notes) expect(note, label).not.toMatch(/-\d/);
+        for (const note of c.notes) {
+          expect(note, label).not.toMatch(/-\d/);
+          expect(note, label).not.toMatch(/\d\.\d+시간/);
+        }
       }
       expect(summers, zone).toEqual(expected[zone]);
     }

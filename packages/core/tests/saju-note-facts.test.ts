@@ -14,7 +14,7 @@ const DAY = { [-1]: "전날 ", 0: "", 1: "다음 날 " } as const;
 /** The note a fact stands for, as the Korean chart says it. */
 function sentence(f: SajuNoteFact): string {
   switch (f.code) {
-    case "DST_SHIFT": return `서머타임 기간이라 ${f.minutes / 60}시간 빼서 계산했어요.`;
+    case "DST_SHIFT": return `서머타임 기간이라 ${f.minutes % 60 === 0 ? `${f.minutes / 60}시간` : `${f.minutes}분`} 빼서 계산했어요.`;
     case "ERA_STANDARD": return `당시 표준시(UTC+${Math.floor(f.standardOffsetMinutes / 60)}:${String(f.standardOffsetMinutes % 60).padStart(2, "0")}) 기준으로 계산했어요.`;
     case "CLOCK_SHIFT":
       return `${LABEL[f.clock]} 시각을 ${f.approximate ? "약 " : ""}${Math.abs(f.minutes)}분 ${f.minutes < 0 ? "앞당겨" : "늦춰"}(보정 시각 ${DAY[f.dayOffset]}${f.correctedLocalTime}) 계산했어요.`;
