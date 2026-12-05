@@ -1,7 +1,8 @@
 import { won } from "@/lib/config";
 import { kstMonthDay } from "@/lib/kst";
-import { koreanDate } from "@/lib/legal";
 import { LOCALE_INFO, type Locale } from "./locales";
+
+export { formatIsoDate } from "./isoDate";
 
 /**
  * Numbers, KRW, dates and the KST business clock per locale (spec §8). Korean goes through the
@@ -16,13 +17,6 @@ export const formatNumber = (locale: Locale, n: number): string => new Intl.Numb
 
 export function formatKrw(locale: Locale, krw: number): string {
   return locale === "ko" ? won(krw) : new Intl.NumberFormat(intl(locale), { style: "currency", currency: "KRW" }).format(krw);
-}
-
-/** A calendar date ("2026-10-01"): 시행일, published and updated dates. */
-export function formatIsoDate(locale: Locale, iso: string): string {
-  if (locale === "ko") return koreanDate(iso);
-  const [year, month, day] = iso.split("-").map(Number);
-  return new Intl.DateTimeFormat(intl(locale), { dateStyle: "long", timeZone: "UTC" }).format(new Date(Date.UTC(year!, month! - 1, day!)));
 }
 
 /** The KST calendar day that contains `ms`, as month and day ("10월 1일", "Oct 1", "10月1日"). */
