@@ -123,6 +123,16 @@ describe("births in Singapore and Malaysia", () => {
     expect(errorOf(() => computeChart(input({ ...singapore, longitude: kuching.longitude }, 12, 0)))?.code).toBe("UNSUPPORTED_PLACE");
   });
 
+  it("refuses a place outside the zones with a sentence that names all six countries when the flag is on, and Korea's alone when it is off", () => {
+    const newYork = { name: "NYC", longitude: -74, timeZone: "America/New_York" };
+    vi.stubEnv("NEXT_PUBLIC_SAJU_ABROAD", "1");
+    expect(errorOf(() => computeChart(input(newYork, 12, 0)))).toEqual({
+      code: "UNSUPPORTED_PLACE", message: "지금은 한국, 일본, 대만, 홍콩, 싱가포르, 말레이시아에서 태어난 경우만 계산할 수 있어요.",
+    });
+    vi.stubEnv("NEXT_PUBLIC_SAJU_ABROAD", "");
+    expect(errorOf(() => computeChart(input(newYork, 12, 0)))).toEqual({ code: "UNSUPPORTED_PLACE", message: "지금은 한국에서 태어난 경우만 계산할 수 있어요." });
+  });
+
   it("with the flag off refuses them exactly as an unsupported place", () => {
     vi.stubEnv("NEXT_PUBLIC_SAJU_ABROAD", "");
     const unsupported = errorOf(() => computeChart(input({ name: "NYC", longitude: -74, timeZone: "America/New_York" }, 12, 0)));

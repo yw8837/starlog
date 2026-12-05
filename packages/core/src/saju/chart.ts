@@ -267,7 +267,7 @@ function validatePlace(place: SajuInput["place"]): { longitude: number; timeZone
   const range = timeZone === SUPPORTED_TIME_ZONE || abroad ? (ZONE_LONGITUDE_RANGE as Readonly<Record<string, { min: number; max: number }>>)[timeZone] : undefined;
   if (!range || place.longitude < range.min || place.longitude > range.max) {
     // Korean inputs (and every input while the flag is off) keep their sentence byte for byte; only other zones get the new one.
-    const message = timeZone === SUPPORTED_TIME_ZONE || !abroad ? "지금은 한국에서 태어난 경우만 계산할 수 있어요." : "지금은 한국, 일본, 대만, 홍콩에서 태어난 경우만 계산할 수 있어요.";
+    const message = timeZone === SUPPORTED_TIME_ZONE || !abroad ? "지금은 한국에서 태어난 경우만 계산할 수 있어요." : "지금은 한국, 일본, 대만, 홍콩, 싱가포르, 말레이시아에서 태어난 경우만 계산할 수 있어요.";
     throw new SajuError("UNSUPPORTED_PLACE", message);
   }
   return { longitude: place.longitude, timeZone: timeZone as SupportedZone };
