@@ -117,7 +117,25 @@ export interface SajuChart {
   warnings: SajuWarning[];
   /** Korean 해요체 notes on what the calculation did; with 윤달 '모름' on a day only the 윤달 has, the first one says so */
   notes: string[];
+  /**
+   * What the DST, era-standard and clock-correction notes state, as facts in the order of their notes, for a locale
+   * to word (plan 2026-12-02 R1). Set on every computed chart (optional for charts built by hand); the notes on the
+   * missing hour and the leap-only lunar date have no fact.
+   */
+  noteFacts?: SajuNoteFact[];
 }
+
+export type SajuNoteFact =
+  /** summer time: the civil clock ran `minutes` ahead of the era's standard time, taken off before reading */
+  | { code: "DST_SHIFT"; minutes: number }
+  /** the era's standard time was UTC+8:30 (510 minutes) */
+  | { code: "ERA_STANDARD"; standardOffsetMinutes: number }
+  /**
+   * the day and hour pillars were read on `clock`'s corrected clock: `minutes` from the era's standard clock (negative =
+   * earlier), whole minutes and `approximate` when the shift has seconds; shown as `correctedLocalTime` ("HH:mm"),
+   * `dayOffset` days from the birth date
+   */
+  | { code: "CLOCK_SHIFT"; clock: "LMT" | "LAT" | "FIXED_127_5"; minutes: number; approximate: boolean; correctedLocalTime: string; dayOffset: -1 | 0 | 1 };
 
 const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
@@ -176,6 +194,7 @@ export function computeChart(input: SajuInput, requestedPolicy: SajuPolicy = DEF
     ambiguous: reading.ambiguous,
     warnings,
     notes: reading.notes,
+    noteFacts: reading.noteFacts,
   };
 }
 
@@ -274,7 +293,8 @@ interface CivilFrame { longitude: number; timeZone: string; policy: SajuPolicy; 
 
 /**
  * Instants a wall-clock reading can denote under the policy (empty = skipped by a clock jump).
- * Zones abroad read the runtime's tzdata and ignore applyHistoricalDst: tzdata is their history.
+ * Zones abroad read their pinned offset tables (zoneTables.ts, generated from tzdata) and ignore applyHistoricalDst:
+ * that table is their history.
  */
 function wallClockInstants(wallMs: number, frame: CivilFrame): ResolvedCivilTime[] {
   if (frame.timeZone !== "Asia/Seoul") return zoneWallClockInstants(wallMs, frame.timeZone);
@@ -331,6 +351,7 @@ interface Reading {
   ambiguous: AmbiguousPillar[];
   warnings: SajuWarning[];
   notes: string[];
+  noteFacts: SajuNoteFact[];
 }
 
 function readKnownTime(date: CivilDate, time: NonNullable<SajuInput["time"]>, gender: SajuInput["gender"], frame: CivilFrame): Reading {
@@ -461,6 +482,7 @@ function readKnownTime(date: CivilDate, time: NonNullable<SajuInput["time"]>, ge
   }
 
   const luck = detail.luckPillars!;
+  const noteFacts = correctionFacts(date, civil, clockMs, frame);
   return {
     detail,
     instantMs: civil.instantMs,
@@ -475,30 +497,47 @@ function readKnownTime(date: CivilDate, time: NonNullable<SajuInput["time"]>, ge
     },
     ambiguous: [],
     warnings,
-    notes: correctionNotes(date, civil, clockMs, frame),
+    notes: noteFacts.map(correctionNote),
+    noteFacts,
   };
 }
 
-function correctionNotes(date: CivilDate, civil: ResolvedCivilTime, clockMs: number, frame: CivilFrame): string[] {
-  const notes: string[] = [];
+/** What the correction notes state (DST, the UTC+8:30 era, the corrected clock), in their order. */
+function correctionFacts(date: CivilDate, civil: ResolvedCivilTime, clockMs: number, frame: CivilFrame): SajuNoteFact[] {
+  const facts: SajuNoteFact[] = [];
   if (frame.policy.applyHistoricalDst && !frame.pre1908) {
     const dstMinutes = civil.offsetMinutes - civil.standardOffsetMinutes;
-    if (dstMinutes !== 0) notes.push(`서머타임 기간이라 ${dstMinutes / 60}시간 빼서 계산했어요.`);
-    if (civil.standardOffsetMinutes === 510) notes.push("당시 표준시(UTC+8:30) 기준으로 계산했어요.");
+    if (dstMinutes !== 0) facts.push({ code: "DST_SHIFT", minutes: dstMinutes });
+    if (civil.standardOffsetMinutes === 510) facts.push({ code: "ERA_STANDARD", standardOffsetMinutes: 510 });
   }
-  const label = { LMT: "경도 보정으로", LAT: "경도·균시차 보정으로", FIXED_127_5: "동경 127.5도 기준으로", ERA_STANDARD: null, WALL: null }[frame.policy.clock];
+  const clock = frame.policy.clock;
   // shift relative to the era's standard clock, so DST (noted above) is not counted twice
   const exactShift = (clockMs - (civil.instantMs + civil.standardOffsetMinutes * MINUTE_MS)) / MINUTE_MS;
   const shift = Math.round(exactShift);
-  if (label && shift !== 0) {
+  if (clock !== "ERA_STANDARD" && clock !== "WALL" && shift !== 0) {
     const c = new Date(clockMs);
     const dayDiff = compareDates({ year: c.getUTCFullYear(), month: c.getUTCMonth() + 1, day: c.getUTCDate() }, date);
-    const dayTag = dayDiff < 0 ? "전날 " : dayDiff > 0 ? "다음 날 " : "";
-    // "약" when the shift has seconds, so "약 32분" next to a truncated clock (12:00 → 11:27:55 → "11:27") reads right
-    const about = Math.abs(exactShift - shift) > 1e-6 ? "약 " : "";
-    notes.push(`${label} 시각을 ${about}${Math.abs(shift)}분 ${shift < 0 ? "앞당겨" : "늦춰"}(보정 시각 ${dayTag}${hhmm(clockMs)}) 계산했어요.`);
+    // approximate when the shift has seconds, so "약 32분" next to a truncated clock (12:00 → 11:27:55 → "11:27") reads right
+    facts.push({
+      code: "CLOCK_SHIFT", clock, minutes: shift, approximate: Math.abs(exactShift - shift) > 1e-6, correctedLocalTime: hhmm(clockMs),
+      dayOffset: dayDiff < 0 ? -1 : dayDiff > 0 ? 1 : 0,
+    });
   }
-  return notes;
+  return facts;
+}
+
+const CLOCK_LABEL_KO = { LMT: "경도 보정으로", LAT: "경도·균시차 보정으로", FIXED_127_5: "동경 127.5도 기준으로" } as const;
+
+/** The Korean note of a correction fact. */
+function correctionNote(f: SajuNoteFact): string {
+  switch (f.code) {
+    case "DST_SHIFT": return `서머타임 기간이라 ${f.minutes / 60}시간 빼서 계산했어요.`;
+    case "ERA_STANDARD": return "당시 표준시(UTC+8:30) 기준으로 계산했어요.";
+    case "CLOCK_SHIFT": {
+      const dayTag = f.dayOffset < 0 ? "전날 " : f.dayOffset > 0 ? "다음 날 " : "";
+      return `${CLOCK_LABEL_KO[f.clock]} 시각을 ${f.approximate ? "약 " : ""}${Math.abs(f.minutes)}분 ${f.minutes < 0 ? "앞당겨" : "늦춰"}(보정 시각 ${dayTag}${f.correctedLocalTime}) 계산했어요.`;
+    }
+  }
 }
 
 /**
@@ -552,6 +591,7 @@ function readUnknownTime(date: CivilDate, gender: SajuInput["gender"], frame: Ci
     notes: windows.length
       ? [TIME_UNKNOWN_NOTE, `태어난 시를 몰라 일주는 날짜 기준으로 봤어요. ${windows.map(w => w.sentence).join(" ")}`]
       : [TIME_UNKNOWN_NOTE],
+    noteFacts: [],
   };
 }
 

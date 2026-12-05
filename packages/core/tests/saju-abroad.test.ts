@@ -4,7 +4,7 @@ import { ABROAD_PLACES, SajuError, ZONE_LONGITUDE_RANGE, computeChart, zoneOffse
 const H = 3_600_000;
 const wall = (y: number, m: number, d: number, h: number, min = 0) => Date.UTC(y, m - 1, d, h, min);
 
-describe("zone offsets from the runtime's tzdata", () => {
+describe("zone offsets: the pinned tables for the zones abroad, the runtime's tzdata for any other zone", () => {
   it.each([
     ["Asia/Tokyo", wall(1950, 7, 1, 3), 10],
     ["Asia/Tokyo", wall(1952, 7, 1, 3), 9],

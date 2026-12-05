@@ -110,7 +110,10 @@ export const SUPPORTED_TIME_ZONE = "Asia/Seoul";
 /** Longitudes a Korean birthplace can have (Baengnyeongdo ~124.6°E .. Dokdo ~131.9°E, with margin). */
 export const KOREA_LONGITUDE_RANGE = { min: 124, max: 132 } as const;
 
-/** Korea plus the P6 zones abroad (abroadPlaces.ts). Korea keeps its checked table; the others read tzdata. */
+/**
+ * Korea plus the P6 zones abroad (abroadPlaces.ts). Korea keeps its checked table; the others read their pinned offset
+ * tables (zoneTables.ts, generated from tzdata; plan 2026-12-02 R5).
+ */
 export const SUPPORTED_TIME_ZONES = ["Asia/Seoul", "Asia/Tokyo", "Asia/Taipei", "Asia/Hong_Kong", "Asia/Singapore", "Asia/Kuala_Lumpur", "Asia/Kuching"] as const;
 export const ZONE_LONGITUDE_RANGE: Readonly<Record<(typeof SUPPORTED_TIME_ZONES)[number], { min: number; max: number }>> = {
   "Asia/Seoul": KOREA_LONGITUDE_RANGE,
