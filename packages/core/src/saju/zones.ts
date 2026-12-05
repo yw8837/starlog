@@ -50,8 +50,47 @@ export function zoneWallClockInstants(wallMs: number, timeZone: string): Resolve
     });
 }
 
-/** The year's standard offset: the smaller of the January and July offsets (only the ERA_STANDARD clock uses it). */
+const YEAR_SECONDS = 365 * 86_400;
+
+/**
+ * Each pinned zone's standard offsets: [from (UTC second; -Infinity for the table's first offset), seconds], one per
+ * offset period. The tables hold offsets only, so summer time is read from their shape: a period is summer time when it
+ * is above the standard offset before it, lasts less than a year, and either the clock goes back at its end or it follows
+ * a summer period (Hong Kong's 1941 +08:30 after its +09:00 summer, both summer time in tz). Any other period is standard
+ * time and sets the standard: the occupation's +09:00, Singapore's 1941 +07:30, Taipei's 1945 return to +08:00.
+ */
+const PINNED_STANDARDS: ReadonlyMap<string, readonly (readonly [number, number])[]> = new Map(
+  [...ZONE_TABLES].map(([zone, table]) => {
+    const periods: (readonly [number, number])[] = [[-Infinity, table.initial], ...table.transitions];
+    let standard = table.initial;
+    let previousSummer = false;
+    const standards = periods.map(([at, offset], i) => {
+      const next = periods[i + 1];
+      const summer = next !== undefined && offset > standard && next[0] - at < YEAR_SECONDS && (next[1] < offset || previousSummer);
+      if (!summer) standard = offset;
+      previousSummer = summer;
+      return [at, standard] as const;
+    });
+    return [zone, standards];
+  }),
+);
+
+/**
+ * The standard offset (summer time removed) under the offset in force at `instantMs`: PINNED_STANDARDS for the pinned
+ * zones, else the smaller of that UTC year's January and July offsets. Read by the ERA_STANDARD clock, by CLOCK_SHIFT
+ * (its minutes count from the standard clock), DST_SHIFT (offset − standard) and AMBIGUOUS_CIVIL_TIME's `dst` (chart.ts).
+ */
 function standardOffsetMinutes(instantMs: number, timeZone: string): number {
+  const pinned = PINNED_STANDARDS.get(timeZone);
+  if (pinned) {
+    const seconds = Math.floor(instantMs / 1000);
+    let standard = pinned[0]![1];
+    for (const [at, next] of pinned) {
+      if (at > seconds) break;
+      standard = next;
+    }
+    return standard / 60;
+  }
   const year = new Date(instantMs).getUTCFullYear();
   return Math.min(zoneOffsetMsAt(Date.UTC(year, 0, 15), timeZone), zoneOffsetMsAt(Date.UTC(year, 6, 15), timeZone)) / 60_000;
 }
