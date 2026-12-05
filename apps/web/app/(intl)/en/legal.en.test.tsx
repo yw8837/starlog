@@ -104,6 +104,17 @@ describe.each(POLICIES)("the English $name page (plan 2026-12-02 Stage 1.7)", ({
   });
 });
 
+/**
+ * The two pages as a build with `pixel` as NEXT_PUBLIC_META_PIXEL_ID has them: lib/metaPixel.ts reads it once, on import, so
+ * fresh modules (as components/legal/metaPrivacy.test.tsx does), whatever the environment running the tests holds.
+ */
+async function builtWithPixel(pixel: string) {
+  vi.resetModules();
+  vi.stubEnv("NEXT_PUBLIC_META_PIXEL_ID", pixel);
+  return [(await import("./privacy/page")).default, (await import("./terms/page")).default] as const;
+}
+const PIXEL = "123456789012345";
+
 describe("the effective date: the Korean page's, from the same lib/legal.ts source at the time of the request, in English (formatIsoDate)", () => {
   const shown = async (Page: typeof EnPrivacyPage) => {
     const { container } = render(await Page());
@@ -113,14 +124,24 @@ describe("the effective date: the Korean page's, from the same lib/legal.ts sour
     return line;
   };
 
-  it("today: both policies in force from 2026-10-31 (the sync revision)", async () => {
-    expect(await shown(EnPrivacyPage)).toEqual(["Effective October 31, 2026", "2026-10-31"]);
-    expect(await shown(EnTermsPage)).toEqual(["Effective October 31, 2026", "2026-10-31"]);
+  it("today, no Meta pixel id built in: both policies in force from 2026-10-31 (the sync revision)", { timeout: 30_000 }, async () => {
+    const [privacy, terms] = await builtWithPixel("");
+    expect(await shown(privacy)).toEqual(["Effective October 31, 2026", "2026-10-31"]);
+    expect(await shown(terms)).toEqual(["Effective October 31, 2026", "2026-10-31"]);
   });
 
-  it("on 2026-10-30, before it: the privacy policy's GA revision, the terms' premium clauses", async () => {
+  it("today, a Meta pixel id built in: the privacy policy from the Meta revision (2026-11-17), the terms as without one", { timeout: 30_000 }, async () => {
+    const [privacy, terms] = await builtWithPixel(PIXEL);
+    expect(await shown(privacy)).toEqual(["Effective November 17, 2026", "2026-11-17"]);
+    expect(await shown(terms)).toEqual(["Effective October 31, 2026", "2026-10-31"]);
+  });
+
+  it("on 2026-10-30, before it, with and without a Meta pixel id (its revision not yet in force): the privacy policy's GA revision, the terms' premium clauses", { timeout: 30_000 }, async () => {
     at("2026-10-30T12:00:00+09:00");
-    expect(await shown(EnPrivacyPage)).toEqual(["Effective October 30, 2026", "2026-10-30"]);
-    expect(await shown(EnTermsPage)).toEqual(["Effective October 20, 2026", "2026-10-20"]);
+    for (const pixel of ["", PIXEL]) {
+      const [privacy, terms] = await builtWithPixel(pixel);
+      expect(await shown(privacy), pixel).toEqual(["Effective October 30, 2026", "2026-10-30"]);
+      expect(await shown(terms), pixel).toEqual(["Effective October 20, 2026", "2026-10-20"]);
+    }
   });
 });

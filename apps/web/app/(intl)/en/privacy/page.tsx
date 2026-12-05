@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { assertEnglishRouted, unroutedEnglishMetadata } from "@/lib/i18n/enRouted";
 import { getT } from "@/lib/i18n/server";
-import { META_REVISION_DATE, privacyEffectiveDate } from "@/lib/legal";
+import { privacyPageEffectiveDate } from "@/lib/legal";
 import { META_PIXEL_ID, metaPixelOn } from "@/lib/metaPixel";
 import { PolicyShell } from "../PolicyShell";
 
@@ -19,7 +19,7 @@ export default async function EnPrivacyPage() {
   assertEnglishRouted();
   await connection();
   const now = Date.now();
-  // The Korean page's 시행일, worked out as app/(ko)/privacy/page.tsx does.
-  const effective = metaPixelOn(META_PIXEL_ID, now) ? META_REVISION_DATE : privacyEffectiveDate(now);
+  // The Korean page's 시행일, from the function app/(ko)/privacy/page.tsx calls.
+  const effective = privacyPageEffectiveDate(metaPixelOn(META_PIXEL_ID, now), now);
   return <PolicyShell path="/privacy" title={getT("en", "policy")("privacy.title")} effective={effective} />;
 }

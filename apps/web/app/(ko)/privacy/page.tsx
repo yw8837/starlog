@@ -29,7 +29,7 @@ import {
   metaNoticeShown,
   premiumChangeNoticeShown,
   premiumLegalInForce,
-  privacyEffectiveDate,
+  privacyPageEffectiveDate,
   privacyRevisionInForce,
   syncRevisionInForce,
 } from "@/lib/legal";
@@ -240,7 +240,7 @@ export default function PrivacyPage() {
   const synced = syncRevisionInForce(now);
   // The Meta pixel (sales 2026-11-10 item 7): only where an id is built in; in the text from META_REVISION_DATE.
   const meta = metaPixelOn(META_PIXEL_ID, now);
-  const effective = meta ? META_REVISION_DATE : privacyEffectiveDate(now);
+  const effective = privacyPageEffectiveDate(meta, now);
 
   return (
     <LegalPage

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { SITE } from "./config";
 import {
   APP_REVISION_DATE, APP_REVISION_NOTICED_ON, BOND_LOGIN_DATE, GA_REVISION_DATE, LEGAL_EFFECTIVE_DATE, LEGAL_LINKS, KEPT_RULE_DATE, LOGIN_RULE_DATE, PRIVACY_REVISION_DATE, SYNC_REVISION_DATE, appRevisionNoticeShown, appRevisionTitle, contactChannels, gaRevisionInForce,
-  keptRuleNoticeShown, koreanDate, legalEffectiveDate, bondLoginNoticeShown, loginRuleNoticeShown, privacyEffectiveDate, privacyRevisionInForce, syncRevisionInForce, termsEffectiveDate,
+  keptRuleNoticeShown, koreanDate, legalEffectiveDate, bondLoginNoticeShown, loginRuleNoticeShown, privacyEffectiveDate, privacyPageEffectiveDate, privacyRevisionInForce, syncRevisionInForce, termsEffectiveDate,
 } from "./legal";
 
 describe("legal helpers", () => {
@@ -42,6 +42,14 @@ describe("legal helpers", () => {
     expect(syncRevisionInForce(at)).toBe(true);
     expect(privacyEffectiveDate(at - 1)).toBe("2026-10-30");
     expect(privacyEffectiveDate(at)).toBe("2026-10-31");
+  });
+
+  it("the 시행일 the privacy page shows, the Korean and the English one alike: the Meta revision's while the pixel is on, else privacyEffectiveDate (review M2)", () => {
+    const now = Date.parse("2026-12-05T12:00:00+09:00");
+    expect(privacyPageEffectiveDate(true, now)).toBe("2026-11-17");
+    expect(privacyPageEffectiveDate(false, now)).toBe("2026-10-31");
+    const before = Date.parse("2026-10-30T12:00:00+09:00");
+    expect(privacyPageEffectiveDate(false, before)).toBe(privacyEffectiveDate(before));
   });
 
   it("says what changed on the deploy day 2026-11-05 (AI 풀이 needs a login, counted per account) on top of the terms and the privacy policy for 30 days, as the 30 days' notice it skipped", () => {

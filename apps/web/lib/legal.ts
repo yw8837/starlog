@@ -172,6 +172,12 @@ export const privacyEffectiveDate = (now: number = Date.now()): string =>
         ? PRIVACY_REVISION_DATE
         : legalEffectiveDate(now);
 
+/**
+ * The 시행일 the privacy page shows, the Korean one and the English one alike (review M2): META_REVISION_DATE while the
+ * Meta pixel is on (lib/metaPixel.ts metaPixelOn, passed in: that module imports this one), else privacyEffectiveDate.
+ */
+export const privacyPageEffectiveDate = (metaOn: boolean, now: number = Date.now()): string => (metaOn ? META_REVISION_DATE : privacyEffectiveDate(now));
+
 /** "2026년 10월 1일" */
 export function koreanDate(iso: string): string {
   const [year, month, day] = iso.split("-").map(Number);
