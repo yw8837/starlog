@@ -2594,6 +2594,36 @@
       "reviewer": null,
       "date": null
     },
+    "messages:policy:effective": {
+      "koHash": "0bffb126b2472ea7",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:policy:notice": {
+      "koHash": "1d033a60bf1b7741",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:policy:original": {
+      "koHash": "c6f4cf96258f51bc",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:policy:privacy.title": {
+      "koHash": "9fb41de3065c32ce",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:policy:terms.title": {
+      "koHash": "c7e724d5c4951b72",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
     "messages:shell:account.link": {
       "koHash": "8faa8b81c683b2a2",
       "status": "draft",
