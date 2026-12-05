@@ -38,6 +38,7 @@ afterEach(() => {
   cleanup();
   vi.useRealTimers();
   window.localStorage.clear();
+  document.body.querySelectorAll("title").forEach((title) => title.remove());
   delete window.dataLayer;
   delete window.gtag;
   delete flags[DISABLE];
@@ -271,6 +272,126 @@ describe("GoogleAnalytics: a page whose <title> Next puts in after the route has
     expect(view(1)).toEqual({ page_location: `${ORIGIN}/me`, page_title: "내 정보 · 스타로그", page_referrer: `${ORIGIN}/` });
     await wait(5000);
     expect(pageViews()).toHaveLength(2);
+  });
+
+  it("거부 in another tab during the wait, before this tab hears of it: nothing when the 1.5 s are up nor when the title then goes in, the flag left alone", async () => {
+    const navigated = await started();
+    goUntitled("/me");
+    await navigated();
+    await wait(500);
+    // The other tab's 거부 is in storage; this tab's storage event (so its re-render) has not come yet.
+    stored("denied");
+    delete flags[DISABLE];
+    const before = calls().length;
+    await wait(1000);
+    await retitle("내 정보 · 스타로그");
+    expect(calls()).toHaveLength(before);
+    expect(flags[DISABLE]).toBeUndefined();
+    act(() => {
+      window.dispatchEvent(new StorageEvent("storage", { key: KEY }));
+    });
+    await flush();
+    expect(flags[DISABLE]).toBe(true);
+    expect(pageViews()).toHaveLength(1);
+  });
+
+  it("거부 in another tab during the wait, then the title goes in first: nothing then, nor when the 1.5 s are up", async () => {
+    const navigated = await started();
+    goUntitled("/me");
+    await navigated();
+    await wait(500);
+    stored("denied");
+    delete flags[DISABLE];
+    const before = calls().length;
+    await retitle("내 정보 · 스타로그");
+    await wait(5000);
+    expect(calls()).toHaveLength(before);
+    expect(flags[DISABLE]).toBeUndefined();
+  });
+
+  it("a title put in outside the head (streamed late, before React hoists it) ends the wait at once", async () => {
+    const navigated = await started();
+    goUntitled("/me");
+    await navigated();
+    const title = document.createElement("title");
+    title.textContent = "내 정보 · 스타로그";
+    await act(async () => void document.body.appendChild(title));
+    expect(document.title).toBe("내 정보 · 스타로그");
+    expect(pageViews()).toHaveLength(2);
+    expect(view(1)).toEqual({ page_location: `${ORIGIN}/me`, page_title: "내 정보 · 스타로그", page_referrer: `${ORIGIN}/` });
+  });
+
+  it("left during the wait (address changed, not re-rendered yet) and a title goes in: the wait ends there, no timer left", async () => {
+    const navigated = await started();
+    const idle = vi.getTimerCount();
+    goUntitled("/me");
+    await navigated();
+    expect(vi.getTimerCount()).toBe(idle + 1);
+    await wait(500);
+    window.history.pushState(null, "", "/tarot/new");
+    await retitle("타로 · 스타로그");
+    expect(vi.getTimerCount()).toBe(idle);
+    expect(pageViews()).toHaveLength(1);
+  });
+
+  it("the 1.5 s are up after the visitor left, before the re-render: nothing for the page left", async () => {
+    const navigated = await started();
+    goUntitled("/me");
+    await navigated();
+    await wait(500);
+    window.history.pushState(null, "", "/tarot/new");
+    await wait(1000);
+    expect(pageViews()).toHaveLength(1);
+    nav.pathname = "/tarot/new";
+    document.title = "타로 · 스타로그";
+    await navigated();
+    expect(pageViews()).toHaveLength(2);
+    expect(view(1)).toEqual({ page_location: `${ORIGIN}/tarot/new`, page_title: "타로 · 스타로그", page_referrer: `${ORIGIN}/me` });
+  });
+
+  it("after an id page whose own title is still the document's: waits, then sends the new page's title, not that one", async () => {
+    const navigated = await started();
+    go("/chapter/8f2c1d", "스타로그-타로-2026-10-30");
+    await navigated();
+    expect(pageViews()).toHaveLength(2);
+    window.history.pushState(null, "", "/me");
+    nav.pathname = "/me";
+    await navigated();
+    await wait(200);
+    expect(pageViews()).toHaveLength(2);
+    await retitle("내 정보 · 스타로그");
+    expect(pageViews()).toHaveLength(3);
+    expect(view(2)).toEqual({ page_location: `${ORIGIN}/me`, page_title: "내 정보 · 스타로그", page_referrer: `${ORIGIN}/chapter/` });
+  });
+
+  it("first load with no title yet: waits, then one page_view with the title that goes in", async () => {
+    vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
+    vi.setSystemTime(IN_FORCE);
+    stored("granted");
+    window.history.replaceState(null, "", "/me");
+    nav.pathname = "/me";
+    document.head.querySelector("title")?.remove();
+    render(createElement(GoogleAnalytics));
+    await flush();
+    await wait(200);
+    expect(pageViews()).toHaveLength(0);
+    await retitle("내 정보 · 스타로그");
+    expect(pageViews()).toHaveLength(1);
+    expect(view(0)).toEqual({ page_location: `${ORIGIN}/me`, page_title: "내 정보 · 스타로그" });
+    await wait(5000);
+    expect(pageViews()).toHaveLength(1);
+    expect(calls().filter((args) => args[0] === "config")).toHaveLength(1);
+  });
+
+  it("unmounted during the wait: nothing sent, also when the title goes in or the 1.5 s are up", async () => {
+    const navigated = await started();
+    goUntitled("/me");
+    await navigated();
+    await wait(500);
+    cleanup();
+    await retitle("내 정보 · 스타로그");
+    await wait(5000);
+    expect(pageViews()).toHaveLength(1);
   });
 
   it("an id page goes at once with its fixed title, never waiting for the document's", async () => {

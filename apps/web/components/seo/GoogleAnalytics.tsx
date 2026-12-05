@@ -17,6 +17,9 @@ declare global {
 /** How long a page view waits for its page's title (see below). */
 const TITLE_WAIT_MS = 1500;
 
+/** GA may run: an ID, the revision in force, and 허용 in storage (read again when a page view waited: 거부 may have come from another tab). */
+const allowed = (id: string) => id !== "" && gaRevisionInForce() && readChoice() === "granted";
+
 /**
  * GA4 for both hosts, from the root layout, only for a visitor who allowed it (lib/analyticsConsent.ts) and only once
  * the privacy revision that discloses it is in force (lib/legal.ts GA_REVISION_DATE), by this browser's clock. Nothing
@@ -32,7 +35,7 @@ const TITLE_WAIT_MS = 1500;
  * with the title then present. Leaving the page, 거부 or unmounting cancels the wait.
  */
 export function GoogleAnalytics({ id = GA_MEASUREMENT_ID }: { id?: string }) {
-  const on = useSyncExternalStore(subscribeChoice, () => id !== "" && gaRevisionInForce() && readChoice() === "granted", () => false);
+  const on = useSyncExternalStore(subscribeChoice, () => allowed(id), () => false);
   const pathname = usePathname();
   /**
    * The page on screen, followed while GA is off too, so the first page_view after 허용 has the right referrer; with
@@ -83,16 +86,19 @@ export function GoogleAnalytics({ id = GA_MEASUREMENT_ID }: { id?: string }) {
     }
     const here = window.location.pathname;
     const settle = () => {
-      // Left already: Next changes the address in the commit that puts the next page's title in, before this cleanup.
-      if (window.location.pathname !== here) return;
       observer.disconnect();
       clearTimeout(timer);
+      // Left already: Next changes the address in the commit that puts the next page's title in, before this cleanup.
+      if (window.location.pathname !== here) return;
+      // 거부 in another tab during the wait, before this tab's storage event has re-rendered it: nothing, flag untouched.
+      if (!allowed(id)) return;
       send();
     };
     const observer = new MutationObserver(() => {
       if (!gaTitlePending(current.href, document.title, current.before)) settle();
     });
-    observer.observe(document.head, { childList: true, subtree: true, characterData: true });
+    // The whole document: a late streamed <title> may land outside the head before React hoists it.
+    observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
     const timer = setTimeout(settle, TITLE_WAIT_MS);
     return () => {
       observer.disconnect();
