@@ -41,7 +41,7 @@ afterEach(() => {
 });
 
 const HANGUL = /[가-힣ᄀ-ᇿ㄰-㆏]/;
-const NOTICE = "This translation is for reference; the Korean original governs.";
+const NOTICE = "An English translation is in preparation; the Korean original governs.";
 
 /** What an English screen shows outside the parts marked Korean (lang="ko"). */
 function outsideKorean(container: HTMLElement): string {
