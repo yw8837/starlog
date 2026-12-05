@@ -20,7 +20,7 @@ describe("expectScopedLinks, the link check every English page test calls", () =
     '<a href="/en#top">with a hash</a>',
     '<a href="mailto:hello@example.com">mail</a>',
     '<a href="/" hreflang="ko" lang="ko">한국어</a>',
-    '<a href="/" data-locale-exit="">Korean original</a>',
+    '<a href="/" hreflang="ko" data-locale-exit="">Korean original</a>',
     "<a>no href</a>",
   ];
 
@@ -47,7 +47,7 @@ describe("expectScopedLinks, the link check every English page test calls", () =
     expect(() => expectScopedLinks(root)).toThrow(/\/en\/today/);
   });
 
-  it("lets through the Korean policies, /terms and /privacy, Korean pages of the scope since their English pages (Stage 1.7), only marked as the way out (data-locale-exit)", () => {
+  it("lets through the Korean policies, /terms and /privacy, Korean pages of the scope since their English pages (Stage 1.7), only marked as the way out (hreflang=\"ko\" with data-locale-exit, review L3)", () => {
     const root = container(
       [
         '<a href="/terms" hreflang="ko" data-locale-exit="">Terms</a>',
@@ -59,7 +59,7 @@ describe("expectScopedLinks, the link check every English page test calls", () =
         '<a href="/en/terms" hreflang="ko" data-locale-exit="">its English page</a>',
       ].join(""),
     );
-    expect(unscopedLinks(root)).toEqual(["/terms", "/privacy", "/refund"]);
+    expect(unscopedLinks(root)).toEqual(["/terms", "/privacy", "/privacy", "/refund"]);
   });
 
   it("reads the 한국어 link's hreflang as written too: hreflang=\"KO\" lang=\"ko\" is named, hreflang=\"ko\" lang=\"ko\" goes through (enLinkRule.ts)", () => {
