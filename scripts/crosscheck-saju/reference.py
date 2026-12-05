@@ -13,7 +13,7 @@ are in Beijing time) and day/hour from the profile's clock:
   ES = era standard time (tzdata offset minus DST), sect 2
   FX = fixed 127.5°E (instant + 8h30m), sect 2
   R  = input wall clock read as UTC+9 (no DST table, no correction), sect 2
-Births abroad (place.timeZone set): the civil clock is read in that zone, and only D and DU (true solar
+Births abroad (place.timeZone set): the civil clock is read in that zone, and only D and DU (local mean
 time by the case's own longitude) are computed; ES, FX and R are written as skipped (ABROAD_SKIPPED).
 """
 from __future__ import annotations

@@ -4,9 +4,10 @@ import cases from "./fixtures/korean-text-corpus.cases.json";
 
 /**
  * The Korean sentences of a chart, byte for byte (plan 2026-12-02 R1 and 4.3, golden first): every warning (its fields as
- * they were before 4.3), every note and every refusal, for the 100 Korean births of scripts/crosscheck-saju/cases.json at
+ * they were before 4.3) and every note, for the 100 Korean births of scripts/crosscheck-saju/cases.json at
  * edae331c (the ids that are not AB*, copied into fixtures/korean-text-corpus.cases.json so this test reads only its own
- * file) under each policy profile. Recorded against the code before 4.3 and never re-recorded.
+ * file) under each policy profile. Recorded against the code before 4.3 and never re-recorded. A refusal would be
+ * recorded as its code and message, but no birth in the corpus is refused under any profile, so no refusal is pinned.
  */
 
 const PROFILES = {
