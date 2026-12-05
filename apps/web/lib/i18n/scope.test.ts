@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { EN_PATHS, KO_POLICY_EXITS, hrefIn, inScope } from "./scope";
+import { EN_PATHS, hrefIn, inScope } from "./scope";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -13,17 +13,8 @@ describe("the English scope", () => {
     }
   });
 
-  it("is the English pages that exist so far: the home, sign-in and account (/me, the Korean account screen's path; the two policies join with their pages)", () => {
-    expect(EN_PATHS).toEqual(["/", "/login", "/me"]);
-  });
-
-  it("names the two Korean policies an English page may link as its way out, Korean pages that exist and no English page (review M3)", () => {
-    expect(KO_POLICY_EXITS).toEqual(["/terms", "/privacy"]);
-    const koDir = new URL("../../app/(ko)/", import.meta.url);
-    for (const path of KO_POLICY_EXITS) {
-      expect(existsSync(new URL(`${path.slice(1)}/page.tsx`, koDir)), path).toBe(true);
-      expect(inScope("en", path), path).toBe(false);
-    }
+  it("is the English pages that exist so far: the home, sign-in, account (/me, the Korean account screen's path) and the two policies (Stage 1.7)", () => {
+    expect(EN_PATHS).toEqual(["/", "/login", "/me", "/privacy", "/terms"]);
   });
 
   it("holds only those paths in English, and every path in Korean", () => {

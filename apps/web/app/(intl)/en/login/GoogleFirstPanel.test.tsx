@@ -11,7 +11,7 @@ import { expectScopedLinks } from "@/lib/testing/enLinks";
 import { GoogleFirstPanel } from "./GoogleFirstPanel";
 import EnLoginPage, { generateMetadata } from "./page";
 
-/** Paths a test adds to the English scope, as Stage 1.7 will (/terms and /privacy are not English pages yet). */
+/** Paths a test adds to the English scope (Stage 1.7 has since put /terms and /privacy in it). */
 const scope = vi.hoisted(() => ({ more: [] as string[] }));
 vi.mock("@/lib/i18n/scope", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/i18n/scope")>();
@@ -141,22 +141,13 @@ describe("GoogleFirstPanel, the English sign-in (plan 2026-12-02 Stage 1.6)", ()
     expect(screen.queryByText(/built-in browser/)).toBeNull();
   });
 
-  it("links the Terms and the Privacy Policy to the Korean originals, a full page load marked as a way out, until their English pages are in the scope (Stage 1.7; review M3)", () => {
+  it("links the Terms and the Privacy Policy to their English pages with next/link (Stage 1.7; the Korean originals before it, review M3)", () => {
     const consent = () => screen.getByText((_, el) => el?.tagName === "P" && /^By continuing, you agree to the Terms and the Privacy Policy\.$/.test(el.textContent ?? ""));
     english(<GoogleFirstPanel next="/en" status={null} navigate={() => {}} />);
-    const exits = [...consent().querySelectorAll("a")];
-    expect(exits.map((a) => [a.textContent, a.getAttribute("href"), a.getAttribute("hreflang"), a.hasAttribute("data-locale-exit"), a.getAttribute("lang")])).toEqual([
-      ["Terms", "/terms", "ko", true, null],
-      ["Privacy Policy", "/privacy", "ko", true, null],
-    ]);
-    // plain <a>s, not next/link: a full document load, as another root layout needs
-    expect(exits.map((a) => a.hasAttribute("data-next-link"))).toEqual([false, false]);
-    cleanup();
-    scope.more = ["/terms", "/privacy"];
-    english(<GoogleFirstPanel next="/en" status={null} navigate={() => {}} />);
-    expect([...consent().querySelectorAll("a")].map((a) => [a.textContent, a.getAttribute("href"), a.hasAttribute("data-next-link")])).toEqual([
-      ["Terms", "/en/terms", true],
-      ["Privacy Policy", "/en/privacy", true],
+    const links = [...consent().querySelectorAll("a")];
+    expect(links.map((a) => [a.textContent, a.getAttribute("href"), a.hasAttribute("data-next-link"), a.getAttribute("hreflang"), a.hasAttribute("data-locale-exit")])).toEqual([
+      ["Terms", "/en/terms", true, null, false],
+      ["Privacy Policy", "/en/privacy", true, null, false],
     ]);
   });
 

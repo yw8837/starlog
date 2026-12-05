@@ -1,0 +1,33 @@
+/* The English policy pages (PolicyShell.tsx): the Korean policies' head (components/legal/legal.module.css), and the notice in its calm box. */
+
+.doc {
+  display: grid;
+  gap: 10px;
+  padding: 12px 0 24px;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.title {
+  font-size: 28px;
+  line-height: 1.35;
+}
+
+.meta {
+  color: var(--ink-sub);
+  font-size: var(--fs-sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.notice {
+  padding: 14px 16px;
+  border: 1px solid var(--glass-line);
+  border-radius: 16px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.notice a {
+  text-decoration: underline;
+}

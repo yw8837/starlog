@@ -137,7 +137,7 @@ export function EnAccountView({ status, navigate = (url) => window.location.assi
           {deletableHere(user) ? null : (
             // The way out to the Korean account page, made as the Korean-language link (LangSwitch) makes its own: the same
             // page's Korean path (switchPath), a plain <a> (another root layout: a full page load), hrefLang="ko" and
-            // data-locale-exit; English text, so no lang="ko". /me is an English page, so not a policy exit (KO_POLICY_EXITS).
+            // data-locale-exit; English text, so no lang="ko". /me is in the English scope, so lib/i18n/enLinkRule.ts lets it through.
             <a href={switchPath("/me", "ko")} hrefLang="ko" data-locale-exit="" className={s.link}>
               {t("delete.korean")}
             </a>

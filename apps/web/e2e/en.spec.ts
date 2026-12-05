@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { enLinkAllowed } from "../lib/i18n/enLinkRule";
 import { switchPath } from "../lib/i18n/paths";
-import { EN_PATHS, KO_POLICY_EXITS, inScope } from "../lib/i18n/scope";
+import { EN_PATHS } from "../lib/i18n/scope";
 
 /**
  * The English preview end to end (plan 2026-12-02 Stage 1.8), on a build that routes English (NEXT_PUBLIC_LOCALES_PREVIEW=en):
@@ -133,21 +133,13 @@ for (const path of ["/en", "/en/me"]) {
   });
 }
 
-test("/en/login: Terms and Privacy Policy go to their English pages once in the scope, until then to the Korean originals marked hrefLang=\"ko\" and data-locale-exit", async ({ page }) => {
+test("/en/login: Terms and Privacy Policy go to their English pages (Stage 1.7), which link the Korean originals", async ({ page }) => {
   await page.goto("/en/login");
   for (const [path, name] of [
     ["/terms", "Terms"],
     ["/privacy", "Privacy Policy"],
   ] as const) {
-    const link = page.getByRole("main").getByRole("link", { name, exact: true });
-    if (inScope("en", path)) {
-      await expect(link).toHaveAttribute("href", `/en${path}`);
-      continue;
-    }
-    expect(KO_POLICY_EXITS).toContain(path);
-    await expect(link).toHaveAttribute("href", path);
-    await expect(link).toHaveAttribute("hreflang", "ko");
-    await expect(link).toHaveAttribute("data-locale-exit", "");
+    await expect(page.getByRole("main").getByRole("link", { name, exact: true })).toHaveAttribute("href", `/en${path}`);
   }
 });
 

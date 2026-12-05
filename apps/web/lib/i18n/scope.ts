@@ -7,14 +7,7 @@ import { localizeHref, splitLocale } from "./paths";
  * scope.test.ts fails a path without a page.* under app/(intl)/en; any other /en/… is the English 404 of
  * app/(intl)/en/[...rest]. Exact paths for now: no Stage 1 page has a parameter.
  */
-export const EN_PATHS: readonly string[] = ["/", "/login", "/me"];
-
-/**
- * Korean pages an English page may link as its way out while they have no English page (review M3): the two policies
- * the sign-in's consent line names. Such a link is a plain <a> marked hrefLang="ko" and data-locale-exit (a full page
- * load; lib/i18n/enLinkRule.ts enLinkAllowed lets it through). Not English pages, so not in EN_PATHS; Stage 1.7 gives them English ones.
- */
-export const KO_POLICY_EXITS: readonly string[] = ["/terms", "/privacy"];
+export const EN_PATHS: readonly string[] = ["/", "/login", "/me", "/privacy", "/terms"];
 
 /** Whether `path` (no locale prefix, no query) is a page of `locale`. Korean has every page; ja and zh-hant have no list yet. */
 export function inScope(locale: Locale, path: string): boolean {

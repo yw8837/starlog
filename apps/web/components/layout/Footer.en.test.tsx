@@ -49,9 +49,11 @@ describe("the English footer (plan 2026-12-02 Stage 1.3)", () => {
     expect(footer.textContent).toContain("Your story, told in tarot cards and the Four Pillars");
   });
 
-  it("links the account page and the contact email today: the two policies are not English pages yet", () => {
+  it("links the two policies, the account page and the contact email today: the policies are English pages since Stage 1.7", () => {
     render(<EnFooter path="/" />);
     expect(siteLinks()).toEqual([
+      ["Privacy", "/en/privacy"],
+      ["Terms", "/en/terms"],
       ["Account", "/en/me"],
       ["Contact us", MAIL],
     ]);
