@@ -91,6 +91,7 @@ function standardOffsetMinutes(instantMs: number, timeZone: string): number {
     }
     return standard / 60;
   }
+  // Still used: zoneWallClockInstants (exported) for a zone without a pinned table, as saju-abroad.test.ts's America/New_York; computeChart refuses such zones (UNSUPPORTED_PLACE).
   const year = new Date(instantMs).getUTCFullYear();
   return Math.min(zoneOffsetMsAt(Date.UTC(year, 0, 15), timeZone), zoneOffsetMsAt(Date.UTC(year, 6, 15), timeZone)) / 60_000;
 }
