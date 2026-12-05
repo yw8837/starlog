@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DEFAULT_POLICY, computeChart, type SajuChart, type SajuInput, type SajuPolicy, type SajuWarningFact } from "../src/index";
+import { DEFAULT_POLICY, computeChart, zoneWallClockInstants, type SajuChart, type SajuInput, type SajuPolicy, type SajuWarningFact } from "../src/index";
 import cases from "./fixtures/korean-text-corpus.cases.json";
 
 /**
@@ -61,7 +61,8 @@ describe("warningFacts over the cases.json corpus", () => {
         for (const f of c.warningFacts!) seen.add(f.code);
       }
     }
-    // the codes this corpus raises, whose Korean the golden therefore pins (the others are pinned by saju.test.ts)
+    // the codes this corpus raises, whose Korean the golden therefore pins (the Korean of the other three, DST_BOUNDARY,
+    // LEAP_MONTH_UNKNOWN and PRE_1908, is pinned by saju.test.ts)
     expect([...seen].sort()).toEqual([
       "AMBIGUOUS_CIVIL_TIME", "DAY_BOUNDARY", "DAY_PILLAR_WINDOW", "HOUR_BOUNDARY", "JASI_DAY_PILLAR", "PILLAR_AMBIGUOUS", "TERM_BOUNDARY",
     ]);
@@ -205,15 +206,23 @@ describe("warningFacts of births in Singapore and Malaysia", () => {
 
   it("one per warning, same code at the same index, with no Korean in them, across the zones' offset changes", () => {
     vi.stubEnv("NEXT_PUBLIC_SAJU_ABROAD", "1");
-    const births: [string, string | null, SajuInput["place"]][] = [
-      ["1938-10-01", "15:00", kuching], ["1938-06-01", "15:00", kuching], ["1975-06-15", "12:00", singapore], ["1990-06-15", "00:30", singapore],
-      ["1941-10-01", "12:00", singapore], ["1942-07-01", "12:00", singapore], ["1945-10-01", "12:00", singapore], ["1982-01-01", "00:10", singapore],
-      ["1990-06-15", "12:00", kualaLumpur], ["1990-06-15", "23:50", kualaLumpur], ["1975-06-15", null, singapore], ["1938-10-01", null, kuching],
-      ["2024-02-04", null, singapore], ["2024-02-04", "16:27", singapore],
+    // Singapore set its clock back on 1945-09-11 at 15:00Z (09-12 00:00 at UTC+9 became 09-11 22:30 at UTC+7:30),
+    // so 23:00 that evening happened twice: 14:00Z and 15:30Z
+    expect(zoneWallClockInstants(Date.UTC(1945, 8, 11, 23, 0), "Asia/Singapore").map(r => new Date(r.instantMs).toISOString()))
+      .toEqual(["1945-09-11T14:00:00.000Z", "1945-09-11T15:30:00.000Z"]);
+    // The expected codes are pinned observations of what the code returned on cdeddfac, not values worked out by hand.
+    const births: [string, string | null, SajuInput["place"], SajuWarningFact["code"][]][] = [
+      ["1938-10-01", "15:00", kuching, []], ["1938-06-01", "15:00", kuching, []], ["1975-06-15", "12:00", singapore, []],
+      ["1990-06-15", "00:30", singapore, ["JASI_DAY_PILLAR"]], ["1941-10-01", "12:00", singapore, []], ["1942-07-01", "12:00", singapore, []],
+      ["1945-10-01", "12:00", singapore, []], ["1982-01-01", "00:10", singapore, ["JASI_DAY_PILLAR"]], ["1990-06-15", "12:00", kualaLumpur, []],
+      ["1990-06-15", "23:50", kualaLumpur, []], ["1975-06-15", null, singapore, ["DAY_PILLAR_WINDOW"]], ["1938-10-01", null, kuching, ["DAY_PILLAR_WINDOW"]],
+      ["2024-02-04", null, singapore, ["PILLAR_AMBIGUOUS", "PILLAR_AMBIGUOUS", "DAY_PILLAR_WINDOW"]], ["2024-02-04", "16:27", singapore, ["TERM_BOUNDARY"]],
+      ["1945-09-11", "23:00", singapore, ["AMBIGUOUS_CIVIL_TIME", "HOUR_BOUNDARY"]],
     ];
-    for (const [ymd, hm, place] of births) {
+    for (const [ymd, hm, place, codes] of births) {
       const c = computeChart(at(ymd, hm, place));
       factsOf(c);
+      expect(c.warnings.map(w => w.code), `${place.name} ${ymd} ${hm}`).toEqual(codes);
       expect(JSON.stringify(c.warningFacts), `${place.name} ${ymd} ${hm}`).not.toMatch(HANGUL);
     }
   });

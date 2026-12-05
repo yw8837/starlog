@@ -383,6 +383,7 @@ describe("provenance, corrections and warnings (P3, P10, P12, P13)", () => {
     expect(c.instantUTC).toBe("1900-01-01T03:32:05.280Z");
     expect(c.correctedLocalTime).toBe("12:00");
     expect(c.warnings.map(w => w.code)).toEqual(["PRE_1908"]);
+    expect(c.warnings[0]!.message).toBe("1908년 4월 이전 출생이라 입력 시각을 출생지 지방평균시로 보고 계산했어요. 당시 기록 방식에 따라 결과가 달라질 수 있어요.");
     expect(c.notes).toEqual([]);
   });
   it("ERA_STANDARD drops DST only; FIXED_127_5 is the classic −30 min", () => {
