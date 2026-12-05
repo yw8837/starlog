@@ -211,8 +211,9 @@ describe("warningFacts of births in Singapore and Malaysia", () => {
     // so 23:00 that evening happened twice: 14:00Z and 15:30Z
     expect(zoneWallClockInstants(Date.UTC(1945, 8, 11, 23, 0), "Asia/Singapore").map(r => new Date(r.instantMs).toISOString()))
       .toEqual(["1945-09-11T14:00:00.000Z", "1945-09-11T15:30:00.000Z"]);
-    // The chart takes the earlier, at UTC+9; 1945's standard offset (the smaller of January's and July's, both UTC+9)
-    // is also UTC+9, so that reading is not summer time
+    // The chart takes the earlier, at UTC+9. Its standard offset is also UTC+9 (zones.ts standardOffsetMinutes, from
+    // PINNED_STANDARDS: the occupation's +09:00 ran from 1942-02-16 to this 15:00Z, over three years, so it is standard
+    // time, not summer time), so that reading is not summer time
     const twice = computeChart(at("1945-09-11", "23:00", singapore));
     expect(twice.instantUTC).toBe("1945-09-11T14:00:00.000Z");
     expect(factsOf(twice, "AMBIGUOUS_CIVIL_TIME")).toEqual([{ code: "AMBIGUOUS_CIVIL_TIME", dst: false }]);
