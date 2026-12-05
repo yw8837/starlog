@@ -62,7 +62,7 @@ describe("legalUnits, the policies' Stage T inventory (scripts/i18n/units/legal.
     vi.setSystemTime(before);
     legalUnits();
     expect(rendered).toHaveLength(2);
-    expect(rendered[0]).not.toBe(before);
+    expect(rendered[0]).toBe(Date.parse("2027-01-01T00:00:00+09:00"));
     expect(vi.isFakeTimers()).toBe(true);
     expect(Date.now()).toBe(before);
   });
