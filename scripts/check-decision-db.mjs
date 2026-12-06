@@ -4,6 +4,8 @@
 // usage: node scripts/check-decision-db.mjs            check, then write the runtime copy when clean
 //        node scripts/check-decision-db.mjs --partial  check only the cards written so far (drafting)
 //        node scripts/check-decision-db.mjs --strict   variety warnings fail too
+//        node scripts/check-decision-db.mjs --locale en  check content/kb/decision.en.json and write
+//                                                         apps/web/lib/decision.en.generated.json (plan 2026-12-02 Stage 3.4)
 // Lengths count every character, spaces included.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -27,6 +29,96 @@ const ANSWERS_PER_SIDE = 3;
 const MAX = { answer: 20, why: 70, tip: 40, leanNote: 160 };
 /** Share of all answers one ending may take before it is reported (owner: about 8%). */
 const ENDING_SHARE = 0.08;
+
+// ---- --locale en: the English drafts of the same 156 sides (plan 2026-12-02 Stage 3.4) ----
+// No Hangul, the Korean side's lean, three answers and a why, the English limits and the English copy bans
+// (apps/web/lib/i18n/enCopy.test.ts). No whyStarlog yet (R3). Without --locale the Korean run below is unchanged.
+
+const localeAt = process.argv.indexOf("--locale");
+const locale = localeAt === -1 ? "ko" : process.argv[localeAt + 1];
+if (locale !== "ko" && locale !== "en") {
+  console.error(`check-decision-db: unknown --locale ${locale} (ko or en)`);
+  process.exit(1);
+}
+if (locale === "en") process.exit(checkEnglish());
+
+function checkEnglish() {
+  const enFile = join(root, "content/kb/decision.en.json");
+  const enOut = join(root, "apps/web/lib/decision.en.generated.json");
+  // The Korean limits x 2.5 (these drafts run 2.3-2.4x the Korean length at the median), and a word per 5 characters.
+  const LIMIT = { answer: { chars: MAX.answer * 2.5, words: (MAX.answer * 2.5) / 5 }, why: { chars: MAX.why * 2.5, words: (MAX.why * 2.5) / 5 } };
+  // "balance" and "points" go too, though natural tarot English: Moonlight and Stardust are the paid currencies
+  // (docs/superpowers/specs/2026-10-02-starlog-p6-languages-design.md 6.7), so the Moon's light is the moon's glow here.
+  const BANS = [
+    [/[가-힣ᄀ-ᇿ㄰-㆏]/, "Hangul"],
+    [/stardust|moonlight|\bpoints\b|\bcredits\b|\bbalance\b/i, "currency word"],
+    [/\bbeta\b/i, "beta"],
+    [/\bguarantee[ds]?\b|\bwill definitely\b/i, "outcome promise"],
+    [/\b(?:Claude|Anthropic|Opus|Sonnet|Haiku|GPT|ChatGPT|OpenAI|Gemini|LLM)\b|\blanguage model\b/i, "vendor or model name"],
+  ];
+  /** Destiny and fate only where the card Wheel of Fortune is named. */
+  const FATE = /\b(?:destiny|destined|fate|fated)\b/i;
+
+  const ids = JSON.parse(readFileSync(join(kbDir, "_index.json"), "utf8")).ids;
+  const ko = JSON.parse(readFileSync(dbFile, "utf8")).cards ?? {};
+  const en = JSON.parse(readFileSync(enFile, "utf8"));
+  const problems = [];
+  const fail = (where, message) => problems.push(`${where}: ${message}`);
+
+  function checkLine(where, field, text) {
+    if (typeof text !== "string" || text.trim() !== text || text.length === 0) return fail(where, `${field} must be a trimmed, non-empty string`);
+    if (/\n/.test(text)) fail(where, `${field} has a line break`);
+    const words = text.split(/\s+/).length;
+    if (text.length > LIMIT[field].chars) fail(where, `${field} is ${text.length} chars (max ${LIMIT[field].chars}): ${text}`);
+    if (words > LIMIT[field].words) fail(where, `${field} is ${words} words (max ${LIMIT[field].words}): ${text}`);
+    for (const [pattern, label] of BANS) if (pattern.test(text)) fail(where, `${field} has a banned word (${label}): ${text}`);
+    if (FATE.test(text) && !text.includes("Wheel of Fortune")) fail(where, `${field} names destiny or fate: ${text}`);
+  }
+
+  if (en.schema !== SCHEMA) fail("schema", `expected ${SCHEMA}, got ${en.schema}`);
+  const cards = en.cards ?? {};
+  for (const id of Object.keys(cards)) if (!ids.includes(id)) fail(id, "not in the card catalog (content/kb/cards/_index.json)");
+  let mismatched = 0;
+  for (const id of ids) {
+    for (const side of SIDES) {
+      const where = `${id}/${side}`;
+      const entry = cards[id]?.[side];
+      if (!entry) {
+        fail(where, "missing");
+        continue;
+      }
+      const keys = Object.keys(entry).sort().join(",");
+      if (keys !== "answers,lean,why") fail(where, `unexpected fields: ${keys}`);
+      if (entry.lean !== ko[id]?.[side]?.lean) {
+        mismatched++;
+        fail(where, `lean ${entry.lean} differs from the Korean side's ${ko[id]?.[side]?.lean}`);
+      }
+      if (!Array.isArray(entry.answers) || entry.answers.length !== ANSWERS_PER_SIDE) fail(where, `needs exactly ${ANSWERS_PER_SIDE} answers`);
+      else for (const answer of entry.answers) checkLine(where, "answer", answer);
+      checkLine(where, "why", entry.why);
+    }
+  }
+
+  console.log(`check-decision-db --locale en: ${Object.keys(cards).length} cards, lean differs from the Korean on ${mismatched} sides`);
+  console.log(`  limits: answer ${LIMIT.answer.chars} chars / ${LIMIT.answer.words} words, why ${LIMIT.why.chars} chars / ${LIMIT.why.words} words`);
+  for (const p of problems) console.error(`  ERROR ${p}`);
+  if (problems.length) {
+    console.error(`check-decision-db --locale en: ${problems.length} errors`);
+    return 1;
+  }
+  const runtime = Object.fromEntries(
+    ids.map((id) => [id, Object.fromEntries(SIDES.map((side) => {
+      const { lean, answers, why } = cards[id][side];
+      return [side, { lean, answers, why }];
+    }))]),
+  );
+  const json = JSON.stringify(runtime);
+  writeFileSync(enOut, `${json}\n`);
+  const raw = Buffer.byteLength(json);
+  console.log(`  wrote ${enOut.slice(root.length + 1)} (${(raw / 1024).toFixed(1)} KB raw, ${(gzipSync(json).length / 1024).toFixed(1)} KB gzip)`);
+  console.log("check-decision-db --locale en: ok");
+  return 0;
+}
 
 const index = JSON.parse(readFileSync(join(kbDir, "_index.json"), "utf8"));
 const db = JSON.parse(readFileSync(dbFile, "utf8"));
