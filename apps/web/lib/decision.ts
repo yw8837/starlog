@@ -27,8 +27,13 @@ export interface NowDraw {
   pick: number;
 }
 
-type RawEntry = { lean: string; answers: string[]; why: string; whyStarlog?: string };
-const DB: Record<string, Partial<Record<Orientation, RawEntry>>> = data;
+type RawEntry = { lean: string; answers: readonly string[]; why: string; whyStarlog?: string };
+/**
+ * A 지금의 한 장 DB: per card id and side, the lean, three lines, the why and the Starlog picture's why where written. The
+ * Korean one is decision.generated.json; another language's is handed to drawNowFrom (plan 2026-12-02 Stage 3.3).
+ */
+export type DecisionDb = Readonly<Record<string, Partial<Record<Orientation, RawEntry>>>>;
+const DB: DecisionDb = data;
 
 const toLean = (value: string): Lean => (value === "go" || value === "wait" || value === "rethink" ? value : "wait");
 
@@ -38,7 +43,11 @@ const toLean = (value: string): Lean => (value === "go" || value === "wait" || v
  * all 78 x 2).
  */
 export function decisionFor(cardId: string, orientation: Orientation, design: FrontDeck = "rws1909"): DecisionEntry {
-  const entry = DB[cardId]?.[orientation];
+  return entryIn(DB, cardId, orientation, design);
+}
+
+function entryIn(db: DecisionDb, cardId: string, orientation: Orientation, design: FrontDeck): DecisionEntry {
+  const entry = db[cardId]?.[orientation];
   if (!entry) throw new Error(`No 지금의 한 장 entry for ${cardId} (${orientation})`);
   const why = design === "starlog" && entry.whyStarlog ? entry.whyStarlog : entry.why;
   return { lean: toLean(entry.lean), answers: entry.answers, why };
@@ -50,12 +59,17 @@ export function decisionFor(cardId: string, orientation: Orientation, design: Fr
  * card design the person sees, whose picture the why points at.
  */
 export function drawNow(deck: DeckState, index: number, random: number, design: FrontDeck = "rws1909"): NowDraw {
+  return drawNowFrom(DB, deck, index, random, design);
+}
+
+/** drawNow from the DB it is handed (`db`), so a page in another language draws its own lines with no Korean lookup. */
+export function drawNowFrom(db: DecisionDb, deck: DeckState, index: number, random: number, design: FrontDeck = "rws1909"): NowDraw {
   const cardId = deck.order[index];
   const orientation = deck.orientations[index];
   if (!Number.isInteger(index) || cardId === undefined || orientation === undefined) {
     throw new RangeError(`Card index ${index} is outside the deck`);
   }
-  const { lean, answers, why } = decisionFor(cardId, orientation, design);
+  const { lean, answers, why } = entryIn(db, cardId, orientation, design);
   const pick = Math.min(answers.length - 1, Math.max(0, Math.floor(random * answers.length)));
   return { cardId, orientation, lean, answer: answers[pick] ?? answers[0] ?? "", why, pick: answers[pick] === undefined ? 0 : pick };
 }

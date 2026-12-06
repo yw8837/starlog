@@ -1,0 +1,29 @@
+{
+  "types": {
+    "now-fire-go": { "name": "Green Light Go-Getter", "line": "A Fire card, leaning “go ahead.” Double-check your shoelaces before you set off!" },
+    "now-fire-wait": { "name": "Engine On, Waiting", "line": "The engine's warm, but the light is still yellow. Let's watch for it to change together." },
+    "now-fire-rethink": { "name": "Go-Getter Eyeing a Turn", "line": "You want to go straight, but there's a side road worth a look. Check the map one more time." },
+    "now-water-go": { "name": "Following Your Heart", "line": "It's okay to go where your heart is pointing. Just take it slow." },
+    "now-water-wait": { "name": "Feelings Still Brewing", "line": "Your feelings are still brewing. Give that side of you a little time today." },
+    "now-water-rethink": { "name": "Second Look at the Heart", "line": "Take one more look at this feeling. Going slowly is fine." },
+    "now-air-go": { "name": "Ready to Say It", "line": "Thoughts sorted. Now it's time to say them out loud." },
+    "now-air-wait": { "name": "Mind Meeting, Extended", "line": "The meeting in your head just ran over again. Shall we sort out one more item?" },
+    "now-air-rethink": { "name": "Plan B Meeting Called", "line": "Time to bring Plan B to the table too. Book the meeting room." },
+    "now-earth-go": { "name": "Finger on the Button", "line": "An Earth card, leaning “go ahead.” Check the numbers once more before you press." },
+    "now-earth-wait": { "name": "Measure Twice", "line": "Get the ruler out one more time. Being thorough never costs you." },
+    "now-earth-rethink": { "name": "Weighing Other Routes", "line": "Have a look at another way, too. It'd be a shame to decide after seeing just one." }
+  },
+  "element": { "fire": "Fire", "water": "Water", "air": "Air", "earth": "Earth" },
+  "lean": { "go": "go ahead", "wait": "wait a little longer", "rethink": "look at other paths too" },
+  "facts": "{element} card · leaning “{lean}”",
+  "factsPolite": "It's a {element} card, leaning “{lean}.”",
+  "share": {
+    "nickname": "Taroro's call: {name} · {card} | Starlog One Card for Now",
+    "cardOnly": "Starlog One Card for Now · {card}",
+    "reversed": "{card} (reversed)"
+  },
+  "pair": {
+    "same": { "same": "Same element, same direction. Did the cards plan this?", "other": "Same element, but the arrows point different ways." },
+    "other": { "same": "Different elements, landing on the same side.", "other": "Different elements, different directions. Shall we widen the circle?" }
+  }
+}

@@ -5,6 +5,7 @@ import enCommon from "./en/common.json";
 import enError from "./en/error.json";
 import enHome from "./en/home.json";
 import enLogin from "./en/login.json";
+import enNow from "./en/now.json";
 import enPolicy from "./en/policy.json";
 import enShell from "./en/shell.json";
 import jaCommon from "./ja/common.json";
@@ -13,6 +14,7 @@ import koCommon from "./ko/common.json";
 import koError from "./ko/error.json";
 import koHome from "./ko/home.json";
 import koLogin from "./ko/login.json";
+import koNow from "./ko/now.json";
 import koPolicy from "./ko/policy.json";
 import koShell from "./ko/shell.json";
 import zhHantCommon from "./zh-hant/common.json";
@@ -22,7 +24,7 @@ import zhHantCommon from "./zh-hant/common.json";
  * four languages; clientImports.test.ts forbids it). Korean defines the keys; `satisfies` fails the
  * typecheck when a locale misses one, and parity.test.ts catches extra keys and broken placeholders.
  */
-const ko = { common: koCommon, error: koError, shell: koShell, home: koHome, login: koLogin, account: koAccount, policy: koPolicy };
+const ko = { common: koCommon, error: koError, shell: koShell, home: koHome, login: koLogin, account: koAccount, policy: koPolicy, now: koNow };
 export type KoCatalog = typeof ko;
 export type Namespace = keyof KoCatalog;
 export const NAMESPACES = Object.keys(ko) as Namespace[];
@@ -32,7 +34,7 @@ export const NAMESPACES = Object.keys(ko) as Namespace[];
  * a namespace added for the English screens is ["ko", "en"]. parity.test.ts checks only these pairs, and
  * pickMessages throws for any other.
  */
-export const NAMESPACE_LOCALES = { common: LOCALES, error: ["ko", "en"], shell: ["ko", "en"], home: ["ko", "en"], login: ["ko", "en"], account: ["ko", "en"], policy: ["ko", "en"] } as const satisfies Readonly<
+export const NAMESPACE_LOCALES = { common: LOCALES, error: ["ko", "en"], shell: ["ko", "en"], home: ["ko", "en"], login: ["ko", "en"], account: ["ko", "en"], policy: ["ko", "en"], now: ["ko", "en"] } as const satisfies Readonly<
   Record<Namespace, readonly Locale[]>
 >;
 
@@ -50,6 +52,7 @@ export const MESSAGES: { readonly [L in Locale]: Catalog<L> } = {
     login: enLogin satisfies Shape<typeof koLogin>,
     account: enAccount satisfies Shape<typeof koAccount>,
     policy: enPolicy satisfies Shape<typeof koPolicy>,
+    now: enNow satisfies Shape<typeof koNow>,
   },
   ja: { common: jaCommon satisfies Shape<typeof koCommon> },
   "zh-hant": { common: zhHantCommon satisfies Shape<typeof koCommon> },

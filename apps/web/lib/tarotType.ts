@@ -50,7 +50,12 @@ export const LEAN_KO: Readonly<Record<Lean, string>> = { go: "가 보기", wait:
 
 /** The nickname of one card face: `now-{element}-{lean}`. Throws for a card the deck does not know. */
 export function nowType(cardId: string, orientation: Orientation): NowTypeSlug {
-  return `now-${getCard(cardId).element}-${decisionFor(cardId, orientation).lean}` as NowTypeSlug;
+  return nowTypeOf(getCard(cardId).element, decisionFor(cardId, orientation).lean);
+}
+
+/** The nickname of a card's element and a draw's own lean (lib/decision.ts drawNowFrom): no second lookup in the Korean DB. */
+export function nowTypeOf(element: CardElement, lean: Lean): NowTypeSlug {
+  return `now-${element}-${lean}`;
 }
 
 /** The fact under the nickname (6.2 N3), or the whole judgement when no nickname is shown (N5, `polite`). */
