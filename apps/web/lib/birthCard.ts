@@ -235,9 +235,14 @@ export interface SolarDate {
   day: number;
 }
 
-const NO_SUCH_DAY = "없는 날짜예요. 양력·음력과 날짜를 다시 확인해 주세요.";
-/** The saju form's words for the same mistake. */
-const AFTER_TODAY = "오늘 이후의 날짜는 고를 수 없어요.";
+/** Why a date is refused, for a page that words it in its own language (the English form). */
+export type BirthDateCode = "NO_SUCH_DAY" | "AFTER_TODAY";
+
+const KO_WORDS: Readonly<Record<BirthDateCode, string>> = {
+  NO_SUCH_DAY: "없는 날짜예요. 양력·음력과 날짜를 다시 확인해 주세요.",
+  /** The saju form's words for the same mistake. */
+  AFTER_TODAY: "오늘 이후의 날짜는 고를 수 없어요.",
+};
 
 const dayNumber = ({ year, month, day }: SolarDate) => year * 10_000 + month * 100 + day;
 
@@ -246,6 +251,12 @@ const dayNumber = ({ year, month, day }: SolarDate) => year * 10_000 + month * 1
  * exist, or one after today in Korea (a lunar date by its solar day), is refused with the words to show.
  */
 export function solarBirthDate(input: BirthDateInput, today: CivilDay = todayInKorea()): { date: SolarDate } | { error: string } {
+  const result = solarBirthDateCode(input, today);
+  return "code" in result ? { error: KO_WORDS[result.code] } : result;
+}
+
+/** solarBirthDate with the refusal as its code (NO_SUCH_DAY, AFTER_TODAY) instead of the Korean words. */
+export function solarBirthDateCode(input: BirthDateInput, today: CivilDay = todayInKorea()): { date: SolarDate } | { code: BirthDateCode } {
   const { calendar, year, month, day } = input;
   let date: SolarDate;
   try {
@@ -263,7 +274,7 @@ export function solarBirthDate(input: BirthDateInput, today: CivilDay = todayInK
     const [y, m, d] = chart.solarDate.split("-").map(Number) as [number, number, number];
     date = { year: y, month: m, day: d };
   } catch {
-    return { error: NO_SUCH_DAY };
+    return { code: "NO_SUCH_DAY" };
   }
-  return dayNumber(date) > dayNumber(today) ? { error: AFTER_TODAY } : { date };
+  return dayNumber(date) > dayNumber(today) ? { code: "AFTER_TODAY" } : { date };
 }
