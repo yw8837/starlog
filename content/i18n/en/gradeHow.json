@@ -1,0 +1,101 @@
+{
+  "page": {
+    "metaTitle": "How the Four Pillars (Saju) grade is worked out · The rules and the measured distribution",
+    "metaDescription": "Every rule behind this year's Four Pillars grade. It looks only at the elements of the visible characters and the year's pillar, and leaves out the judgments that differ from school to school. The distribution measured over {known} possible charts and the sources are written out too.",
+    "back": "Back to the grade card",
+    "mine": "See my grade"
+  },
+  "header": {
+    "title": "How your Four Pillars grade is calculated",
+    "lead": "This year's Four Pillars grade isn't generated on the fly. It's calculated with a fixed rule set (version {id}, {date}). The same input always gives the same result, and the rules and the measured distribution are all written out here."
+  },
+  "how-what": {
+    "title": "What we look at",
+    "items": [
+      "We count only the visible characters: eight if you know your birth hour, six if you don't. The energies hidden inside characters (hidden stems, 支藏干) aren't counted.",
+      "Each character has a set element among the five (Wood, Fire, Earth, Metal, Water), and we use the order in which they feed each other (generating cycle: Wood → Fire → Earth → Metal → Water → back to Wood).",
+      "We look at the two characters of the stem-branch pair coming in that year (annual luck, 歲運). The annual luck changes at the Start of Spring (立春)."
+    ]
+  },
+  "how-formula": {
+    "title": "Three parts, added in an 18 : 12 : 70 mix",
+    "items": [
+      "Evenness (18): how evenly your chart is split across the five elements. The most even split is 1, and everything in one element is 0.",
+      "Flow (12): we look at 10 pairs of neighboring characters (7 pairs if the birth hour is unknown): top characters side by side, bottom characters side by side, and the top and bottom of the same pillar. A generating pair (相生) gets 1, the same element gets 0.5, and a controlling pair (相剋) gets 0. Then we take the average.",
+      "This year's rank (70): we add the year's two characters to your chart, then see how much the evenness improves and how many new generating links form. That gives the year a fit value. Then we use where that year ranks among the 60 years your chart meets (0 to 1, ties averaged)."
+    ],
+    "after": "The total (0 to 100) isn't shown on screen. Every possible chart for the same year is scored the same way: the top 8% get S, up to 30% get A, up to 70% get B, and the rest get C. Equal totals get equal grades. There's no D, so a grade never reads like a failing mark.",
+    "grade": "{grade} · {nickname}: {line}"
+  },
+  "how-exact": {
+    "title": "The exact formula",
+    "lead": "The formulas and numbers below are the whole rule. Work them out by hand and you'll get the same grade as the screen.",
+    "items": [
+      "Evenness: let n be the number of characters (8 if you know your birth hour, 6 if not) and c the number of characters in each element. Skew D = Σ|5 × c − n| (summed over the five elements). If D_min is the D of the most even split of n characters, then g = 1 − (D − D_min) ÷ (8n − D_min).",
+      "Flow: each neighboring pair gets 1 if generating, 0.5 if the same element, 0 if controlling. The average is f.",
+      "Generating links: L is the number of generating pairs (Wood (木) and Fire (火), Fire and Earth (土), Earth and Metal (金), Metal and Water (水), Water and Wood) with both elements in your chart. After adding the year's two characters, call the evenness g′ and the links L′. Then e = (g′ − g + 0.2) ÷ 0.5, set to 0 if it's below 0 and to 1 if it's above 1. The year's fit value is m = 30 × e + 20 × (L′ − L) ÷ 2.",
+      "This year's rank: compare m across the 60 annual pillars your chart meets. r = (number of years with a smaller m + (number of years with the same m − 1) ÷ 2) ÷ 59.",
+      "Total: 18 × g + 12 × f + 70 × r, rounded to a whole number (0 to 100).",
+      "Grade: every possible chart for the same year is scored with this formula. If fewer than 8% of charts score above yours, it's S; fewer than 30%, A; fewer than 70%, B; otherwise C. That's why equal totals always get equal grades."
+    ]
+  },
+  "how-left-out": {
+    "title": "What we leave out on purpose",
+    "items": [
+      "Day Master strength (身強·身弱), the needed element (用神), chart structure (格局) and seasonal heat and cold (調候): schools judge these differently, so the same chart gets different answers from book to book. The result has to come out the same no matter who does the math, so we left them out.",
+      "Combining into a new element (合化): the conditions for the change differ by school.",
+      "Combinations, Clashes, Punishments, Destructions and Harms (合·沖·刑·破·害): if a Clash (a pair facing each other head-on) took marks off, the grade could read like a warning that something is coming. If Combinations added marks, we'd run into the disagreement over combining into a new element. Starlog also has two rules side by side for how far to count half-combinations, where only two characters come together.",
+      "10-year Luck Pillar: it changes with gender and birth time, so the possible charts can't all be counted with equal weight."
+    ],
+    "after": "Here's the other view, too. Someone who reads Day Master strength might say \"for a Fire Day Master that's short on Fire, a Byeong-o (丙午) year lends strength,\" and that's a fair reading. So this grade doesn't pick out good years. It only measures how evenly the five elements fill out."
+  },
+  "how-population": {
+    "title": "Possible Four Pillars (Saju) charts",
+    "known": "If you know your birth hour: {known} = 60 years × 12 months × 60 days × 13 hours. A day has 13 hour pillars because Starlog counts the 11 p.m. hour under the next day's Heavenly Stem (late Rat hour, 夜子時). Under a rule that starts the new day at 11 p.m., it would be 518,400.",
+    "unknown": "If you don't: {unknown} = 60 years × 12 months × 60 days.",
+    "after": "The top % in \"{summary}\" is a ranking that counts each of these charts with equal weight. The number of people actually born differs from chart to chart, so this isn't population data."
+  },
+  "how-measured": {
+    "title": "The measured distribution",
+    "lead": "We ran every possible combination against all 60 yearly pillars ({date}). That's {known} charts when the birth hour is known and {unknown} when it isn't.",
+    "gap": "In any year, each grade's share differs from the target (8 / 22 / 40 / 30%) by at most {known}% of all charts ({unknown}% without the birth hour).",
+    "allC": "Whichever 10 years you pick, {known, plural, one {# chart gets} other {# charts get}} a C in all ten of them ({unknown} without the birth hour).",
+    "someS": "Within any 10 years, at least {someS} of charts get an S at least once, and at most {noBright} never get an S or an A ({someSUnknown} and {noBrightUnknown} without the birth hour).",
+    "kinds": "Over 60 years, {three} of charts get three different grades and {four} get all four. No chart gets only one grade.",
+    "meanS": "Average S share over 60 years by Day Master (Wood · Fire · Earth · Metal · Water): {shares}",
+    "neverBright": "The {count} charts whose eight characters are all Earth (土) get no S or A in any of the 60 years. Their cards say so plainly.",
+    "after": "There's one lean we should tell you about. A Day Master that shares its element with the year's pillar gets a lower grade that year. With the same energy doubled up, there's less of a gap for the year to fill. We've left the rule as it is, and the card also shows your next S or A year.",
+    "caption": "{year}: grade share by Day Master ({label})",
+    "dayMaster": "Day Master",
+    "knownLabel": "birth hour known, {size} charts",
+    "unknownLabel": "birth hour unknown, {size} charts",
+    "unknownSummary": "Birth hour unknown ({size} charts)"
+  },
+  "how-sources": {
+    "title": "Sources",
+    "lead": "We read the original texts on Wikisource ourselves and checked against them. Anything we couldn't confirm, and anything Starlog decided on its own, is listed here as it is.",
+    "marks": {
+      "checked": "Checked against the original",
+      "own": "Starlog's own rule",
+      "unconfirmed": "Source not confirmed"
+    },
+    "items": [
+      [{ "text": "The Five Elements of each character: 五行大義, vol. 2, ch. 5, 論配支幹", "mark": "checked" }],
+      [{ "text": "The order of the generating and controlling cycles: 五行大義, vol. 2, ch. 4, 論相生, and ch. 10, 論相剋", "mark": "checked" }],
+      [{ "text": "Heavenly Stems of the month and hour pillars (the Five Tigers and Five Rats rules): 三命通會, vol. 2, 論遁月時", "mark": "checked" }],
+      [
+        { "text": "Flow (neighboring characters): the line “上下貴乎情協 左右貴乎志同” in the Earthly Branches chapter (地支論) of 滴天髓", "mark": "checked" },
+        { "text": "Turning that line into a score that counts generating pairs is Starlog's own reading.", "mark": "own" }
+      ],
+      [{ "text": "Evenness: classical harmony (中和) is judged by the strength of the Day Master. Here we've simplified it to how your five elements are spread.", "mark": "own" }],
+      [{ "text": "This year's rank (a rank among the 60 years of your own chart), the 8 / 30 / 70% cutoffs and the moon nicknames: no classical source.", "mark": "own" }],
+      [{ "text": "Annual luck changing at the Start of Spring (立春): we couldn't find that sentence in 三命通會, vol. 2. It's a rule of Starlog's calendar.", "mark": "unconfirmed" }],
+      [{ "text": "Counting the 11 p.m. hour toward the next day's Heavenly Stem (late Rat hour, 夜子時): we couldn't confirm this in the classical texts. It's Starlog's policy.", "mark": "unconfirmed" }],
+      [{ "text": "淵海子平大全: the Wikisource edition is incomplete, so we couldn't check any table against it.", "mark": "unconfirmed" }]
+    ]
+  },
+  "how-same": {
+    "title": "Same input, same result",
+    "text": "The same input always gives the same result. Your birthday is calculated only in this device's browser and is never sent in the page address or to a server. If the rules change, we'll change the version number (currently {id}) and let you know."
+  }
+}
