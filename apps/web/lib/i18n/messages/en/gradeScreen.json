@@ -2,5 +2,69 @@
   "og": {
     "now": "This year's Four Pillars grade",
     "other": "Four Pillars grade"
+  },
+  "card": {
+    "eyebrowNow": "{year} · This year's Four Pillars grade",
+    "eyebrow": "{year} · Four Pillars grade",
+    "label": "{year}, Four Pillars grade {grade}, {nickname}",
+    "gradeWord": "Grade"
+  },
+  "page": {
+    "metaTitle": "This year's Four Pillars (Saju) grade · Free, no sign-in needed",
+    "metaDescription": "A grade card worked out by fixed rules: how evenly the energy coming in this year fills the five elements in your chart. Your birth details are worked out only on this device, and every rule is published. It's a calculation for fun.",
+    "back": "Home",
+    "title": "This year's Four Pillars (Saju) grade",
+    "lead": "Free, no sign-in needed · Worked out by fixed rules",
+    "rules": "See the rules"
+  },
+  "view": {
+    "example": "Example",
+    "exampleNote": "This example is worked out for a birth on {date} (birth hour unknown).",
+    "findTitle": "Find my grade",
+    "findLead": "Your birth details are worked out only on this device. They never go into the page address or to a server.",
+    "find": "Find my grade",
+    "failed": "We couldn't work out a chart from the saved birth details. Please check them on the form.",
+    "chips": "Grades for 10 years",
+    "chipLabel": "{year}: grade {grade}",
+    "whyTitle": "Three things the rules look at",
+    "how": {
+      "summary": "How is the grade worked out?",
+      "rule": "It's worked out by fixed rules, not generated on the fly. It looks only at the five elements of the visible characters (eight, or six if the birth hour is unknown) and the two characters of the year coming in (annual luck, 歲運).",
+      "mix": "It adds up how evenly the five elements are spread (evenness), whether neighboring characters feed each other (flow), and how well that year fills your gaps among the 60 years your chart meets (this year's rank), in an 18 : 12 : 70 mix. Every possible chart for the same year is scored the same way: the top 8% get S, up to 30% get A, up to 70% get B, and the rest get C. Equal totals get equal grades.",
+      "loading": "Working out the ranking…",
+      "failed": "Couldn't load the ranking table. Please open this again in a moment.",
+      "version": "Rule version {id} · {date}. The same input always gives the same result.",
+      "all": "See the full rules →"
+    }
+  },
+  "share": {
+    "region": "Share my grade",
+    "label": "Share my grade",
+    "textNow": "My Four Pillars grade this year: {grade} · {nickname}. What's yours?",
+    "text": "My Four Pillars grade for {year}: {grade} · {nickname}. What's yours?",
+    "copied": "Link copied",
+    "failed": "Couldn't copy the link",
+    "manual": "Press and hold the link to copy it",
+    "story": "Story image (9:16)",
+    "storyBusy": "Making the image…",
+    "storySaved": "Image saved and link copied",
+    "storySavedNoCopy": "Image saved. The link couldn't be copied, so here it is",
+    "storyFailed": "Couldn't make the image. Please try again in a moment",
+    "private": "Your name and birth date aren't included",
+    "inApp": "An in-app browser may not save the image. Open this page in your browser from the menu to save it."
+  },
+  "shared": {
+    "metaTitle": "This year's Four Pillars (Saju) grade · {year} {grade} {nickname}",
+    "metaDescription": "A friend's {year} Four Pillars grade. You can see yours too, free and with no sign-in needed. It's a calculation for fun.",
+    "imageAlt": "{year} Four Pillars grade {grade} · {nickname} · {site}",
+    "back": "Back to the grade card",
+    "title": "A friend's Four Pillars grade",
+    "lead": "What grade did your friend get? You can see yours too, free and with no sign-in needed.",
+    "tag": "Friend's grade",
+    "mine": "See my grade",
+    "mineRegion": "My grade",
+    "mineTag": "My grade",
+    "detail": "See my grade in detail →",
+    "rules": "See the rules"
   }
 }
