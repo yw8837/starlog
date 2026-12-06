@@ -1,0 +1,69 @@
+{
+  "GRADE_NICKNAME": {
+    "S": "Full Moon Sajuju",
+    "A": "Waxing Moon Sajuju",
+    "B": "Crescent Moon Sajuju",
+    "C": "Moonbeam-Gathering Sajuju"
+  },
+  "LINE": {
+    "S": "A year when the energy coming in fills the gaps in your chart evenly.",
+    "A": "A year that fills most of your gaps. A little fine-tuning keeps things running evenly.",
+    "B": "A year that mixes gaps getting filled with spots that overlap. A good time to build up one step at a time.",
+    "C": "A year whose energy overlaps with what you already have plenty of. A time to start gathering what's missing."
+  },
+  "GRADE_FIXED_LINE": "A grade doesn't say whether a person or a chart is good or bad. It's Starlog's rule-based measure of how evenly this year's incoming energy fills and connects the five elements in your chart. It's recalculated every year.",
+  "GRADE_CONSENT": "I agree to let my birth details be used to calculate my grade",
+  "GRADE_NOTICE": "This is a calculation for fun. It doesn't decide whether a person or a chart is good or bad, or what will happen next. Every rule is written out under 'How is the grade worked out?'",
+  "yearName": "{year} {name} year ({ganzhi})",
+  "numberWords": { "1": "one", "2": "two", "3": "three", "4": "four", "5": "five", "6": "six", "7": "seven", "8": "eight" },
+  "nextBrightLine": {
+    "named": "Next S or A year: {next}",
+    "noneInChips": "Within the 10-year chips there's no S or A. By the rules, the next one is {next}. A grade isn't good or bad.",
+    "noneAfter": "In the chips for {from}–{lastChip} there's no S or A. By the rules, the next one is {next}. A grade isn't good or bad.",
+    "never": "Across all 60 years, this chart has no year that comes out S or A.{why} Over those 60 years, the grade only comes out as {grades}.",
+    "why": " All {count} characters are {element}, and this comes from the rule that sets the evenness share to 0."
+  },
+  "compareLine": {
+    "head": "Friend {friend} · You {mine}",
+    "same": "{head}: same grade",
+    "thenSame": "{head}: in {year}, you're {grade} too",
+    "thenAbove": "{head}: in {year}, you're {grade}"
+  },
+  "balanceLine": {
+    "empty": "Of the five elements, {shownCount, plural, one {{shown} shows up.} other {{shown} show up.}} {missingCount, plural, one {{missing} is missing.} other {{missing} are missing.}}",
+    "full": "All five elements show up. {topCount, plural, one {{top} appears most, as {count} characters.} other {{top} appear most, as {count} characters each.}}"
+  },
+  "flowLine": {
+    "none": "Of the {total} pairs of neighboring characters, none feed each other (generating cycle, 相生).",
+    "all": "All {total} pairs of neighboring characters feed each other (generating cycle, 相生).",
+    "some": "{saengs, plural, one {In # of the {total} pairs of neighboring characters, the two feed each other (generating cycle, 相生).} other {# of the {total} pairs of neighboring characters feed each other (generating cycle, 相生).}}"
+  },
+  "MEETS_END": {
+    "empty": "filling a slot that was empty",
+    "most": "overlapping with what you already have most of",
+    "some": "adding to a slot you already have"
+  },
+  "MEETS_AND": {
+    "empty": "filling a slot that was empty",
+    "most": "overlapping with what you already have most of",
+    "some": "adding to a slot you already have"
+  },
+  "yearLine": {
+    "same": "In the {year}, two characters of {element} energy come in, {meets}.",
+    "both": "In the {year}, the {elements} energies both come in, {meets}.",
+    "mixed": "In the {year}, the {stem} energy comes in {stemMeets}, with the {branch} energy {branchMeets}."
+  },
+  "gradePercentile": {
+    "headKnown": "Out of {population} possible chart combinations",
+    "headUnknown": "Out of {population} chart combinations with an unknown birth hour",
+    "countedKnown": "60 years × 12 months × 60 days × 13 hours (Starlog counts the 11 p.m. hour toward the next day's stem)",
+    "countedUnknown": "60 years × 12 months × 60 days",
+    "band": "{head}: C band (roughly the bottom 30%) · a band that counts each of {counted} with equal weight. These aren't population statistics.",
+    "top": "{head}: top {topPercent}% · a ranking that counts each of {counted} with equal weight. Equal values share the same grade. These aren't population statistics."
+  },
+  "boundaryNotice": {
+    "message": "Your birth time is only a few minutes from when the {turns} changes. If those few minutes make {becomes}, your grade for the {year} would be {grade} ({nickname}).",
+    "becomes": "the {pillar} {name} ({ganzhi})",
+    "pillar": { "year": "year pillar", "month": "month pillar", "day": "day pillar", "hour": "hour pillar" }
+  }
+}
