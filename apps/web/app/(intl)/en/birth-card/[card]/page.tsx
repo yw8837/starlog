@@ -7,7 +7,7 @@ import { NightSky } from "@/components/sky/NightSky";
 import { TarotCard } from "@/components/tarot/TarotCard";
 import { Button } from "@/components/ui/Button";
 import { BIRTH_CARDS, BIRTH_CARD_PATH, birthCardOgPath, birthCardPath, pairCardOf } from "@/lib/birthCard";
-import { birthCardsIn, type BirthCardText } from "@/lib/birthCard.en";
+import { EN_OG_QUERY, birthCardsIn, type BirthCardText } from "@/lib/birthCard.en";
 import { SITE } from "@/lib/config";
 import { assertEnglishRouted, unroutedEnglishMetadata } from "@/lib/i18n/enRouted";
 import { publicLocales } from "@/lib/i18n/locales";
@@ -36,7 +36,7 @@ function notFoundMetadata(): Metadata {
 }
 
 /**
- * The card's own title, description, canonical and preview (its 1909 face and English name, /api/og/birth-card/<slug>?lang=en).
+ * The card's own title, description, canonical and preview (its Starlog face in English lettering and English name, /api/og/birth-card/<slug>?lang=en&deck=starlog-en).
  * Robots: the layout's noindex while English is a preview; once English is public, noindex but followed, as the Korean
  * result pages are (a metadata `robots` replaces the layout's, so it is set only then).
  */
@@ -50,7 +50,7 @@ export async function generateMetadata({ params }: PageProps<"/en/birth-card/[ca
   const title = t("title");
   const path = hrefIn("en", birthCardPath(card.slug));
   const description = t("meta.card", { title, card: `${card.roman} ${card.name}`, traits: card.traits.map((trait) => trait.replace(/\.$/, "")).join(". ") });
-  const image = { url: `${birthCardOgPath(card.slug)}?lang=en`, width: 1200, height: 630, alt: t("meta.imageAlt", { title, card: card.name, site }) };
+  const image = { url: `${birthCardOgPath(card.slug)}${EN_OG_QUERY}`, width: 1200, height: 630, alt: t("meta.imageAlt", { title, card: card.name, site }) };
   return {
     title: `${title} · ${card.name}`,
     description,
@@ -61,8 +61,8 @@ export async function generateMetadata({ params }: PageProps<"/en/birth-card/[ca
 }
 
 /**
- * One English birth card (plan 2026-12-02 Stage 2.3), app/(ko)/birth-card/[card]/page.tsx in English: the 1909 deck's face
- * and name (rws1909), the draft lines of content/i18n/en/birthCards.json, the pair card, Share (no Kakao) and the form
+ * One English birth card (plan 2026-12-02 Stage 2.3), app/(ko)/birth-card/[card]/page.tsx in English: the Starlog deck's face
+ * in English lettering (starlog-en) and the English name, the draft lines of content/i18n/en/birthCards.json, the pair card, Share (no Kakao) and the form
  * below (#find). Not here until their pages are English: the reading the Korean page's gold button and nudge lead to,
  * 지금의 한 장 and the card's guide. The guard first, like every page here.
  */
@@ -100,7 +100,7 @@ export default async function EnBirthCardResultPage({ params }: PageProps<"/en/b
             <h1 id="birth-card-name" className={s.name}>
               <span className={s.roman}>{card.roman}</span> {card.name}
             </h1>
-            <TarotCard cardId={card.cardId} faceUp deck="rws1909" size="lg" alt={t("card.faceAlt", { card: card.name })} className={s.face} imageSizes="200px" loading="eager" />
+            <TarotCard cardId={card.cardId} faceUp deck="starlog-en" size="lg" alt={t("card.faceAlt", { card: card.name })} className={s.face} imageSizes="200px" loading="eager" />
 
             <div className={s.panel}>
               <h2 id="birth-card-traits" className={s.panelTitle}>
@@ -122,7 +122,7 @@ export default async function EnBirthCardResultPage({ params }: PageProps<"/en/b
                 </h2>
                 <p className={s.pairHow}>{t("card.pairHow", { sum: [...String(card.number)].join("+"), number: pair.number })}</p>
                 <Link href={hrefIn("en", birthCardPath(pair.slug))} className={s.pairLink}>
-                  <TarotCard cardId={pair.cardId} faceUp deck="rws1909" size="sm" className={s.pairFace} imageSizes="56px" />
+                  <TarotCard cardId={pair.cardId} faceUp deck="starlog-en" size="sm" className={s.pairFace} imageSizes="56px" />
                   <span className={s.pairText}>
                     <span className={s.pairName}>
                       <span className={s.roman}>{pair.roman}</span> {pair.name}

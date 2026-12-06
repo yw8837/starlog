@@ -39,7 +39,7 @@ describe("drawNowFrom: a draw from the DB it is handed", () => {
     expect(drawNowFrom(FIXTURE, DECK, 0, -0.5).answer).toBe("first line");
   });
 
-  it("points the why at the Starlog picture only where the entry has one (an English entry need not: R3)", () => {
+  it("points the why at the Starlog picture only where the entry has one (a side without one keeps its why)", () => {
     expect(drawNowFrom(FIXTURE, DECK, 1, 0, "starlog").why).toBe("why, Starlog picture");
     expect(drawNowFrom(FIXTURE, DECK, 1, 0, "rws1909").why).toBe("why, reversed");
     expect(drawNowFrom(FIXTURE, DECK, 0, 0, "starlog").why).toBe("why, upright");

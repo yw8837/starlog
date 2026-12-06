@@ -31,8 +31,9 @@ const MAX = { answer: 20, why: 70, tip: 40, leanNote: 160 };
 const ENDING_SHARE = 0.08;
 
 // ---- --locale en: the English drafts of the same 156 sides (plan 2026-12-02 Stage 3.4) ----
-// No Hangul, the Korean side's lean, three answers and a why, the English limits and the English copy bans
-// (apps/web/lib/i18n/enCopy.test.ts). No whyStarlog yet (R3). Without --locale the Korean run below is unchanged.
+// No Hangul, the Korean side's lean, three answers, a why (the 1909 picture) and a whyStarlog (the Starlog deck's picture,
+// which the English pages show in its English lettering since 2026-12-07), the English limits and the English copy bans
+// (apps/web/lib/i18n/enCopy.test.ts). Without --locale the Korean run below is unchanged.
 
 const localeAt = process.argv.indexOf("--locale");
 const locale = localeAt === -1 ? "ko" : process.argv[localeAt + 1];
@@ -46,7 +47,9 @@ function checkEnglish() {
   const enFile = join(root, "content/kb/decision.en.json");
   const enOut = join(root, "apps/web/lib/decision.en.generated.json");
   // The Korean limits x 2.5 (these drafts run 2.3-2.4x the Korean length at the median), and a word per 5 characters.
-  const LIMIT = { answer: { chars: MAX.answer * 2.5, words: (MAX.answer * 2.5) / 5 }, why: { chars: MAX.why * 2.5, words: (MAX.why * 2.5) / 5 } };
+  // whyStarlog keeps why's limits, as the Korean one does.
+  const whyLimit = { chars: MAX.why * 2.5, words: (MAX.why * 2.5) / 5 };
+  const LIMIT = { answer: { chars: MAX.answer * 2.5, words: (MAX.answer * 2.5) / 5 }, why: whyLimit, whyStarlog: whyLimit };
   // "balance" and "points" go too, though natural tarot English: Moonlight and Stardust are the paid currencies
   // (docs/superpowers/specs/2026-10-02-starlog-p6-languages-design.md 6.7), so the Moon's light is the moon's glow here.
   const BANS = [
@@ -58,6 +61,131 @@ function checkEnglish() {
   ];
   /** Destiny and fate only where the card Wheel of Fortune is named. */
   const FATE = /\b(?:destiny|destined|fate|fated)\b/i;
+  /**
+   * The Korean HUMAN_WORDS in English, for whyStarlog: the Starlog deck draws a cat, a rabbit and other animals, so no
+   * he or she, no person, people, human, woman, man, child, sailor or monk, no figure (to figure out is fine), and no king,
+   * queen or knight as the figure: a card's name ("Queen of Cups") and a role before cat or rabbit ("the knight cat") are fine.
+   */
+  const PERSON = /\b(?:he|she|him|his|her|hers|himself|herself|wom[ae]n|(?<!Hanged )m[ae]n|boys?|girls?|lad(?:y|ies)|child(?:ren)?|kids?|persons?|people|humans?)\b|\bfigures?\b(?! out\b)|\b(?:(?:king|queen|knight|prince|sailor|monk)s?|princess(?:es)?)\b(?! of\b)(?! (?:cat|rabbit)s?\b)/i;
+  /**
+   * The animals a whyStarlog may name, each only where the card's Starlog facts have it (content/kb/cards/<id>.json
+   * imagery.decks.starlog.facts, as the facts write it: 말 the horse, not the 두 개 of a count): "facts". The cat, the rabbit
+   * and their paws may also stand on the card's Korean whyStarlog ("picture": Temperance's facts never say 고양이, Two of
+   * Cups' never 앞발), and the cat and the rabbit go both ways ("both"): where the side's Korean whyStarlog names one, the
+   * English names it too.
+   */
+  const ANIMALS = [
+    [/\b(?:cats?|kittens?)\b/i, /고양이/, "a cat", "both"],
+    [/\b(?:rabbits?|bunn(?:y|ies))\b/i, /토끼/, "a rabbit", "both"],
+    [/\bpaws?\b/i, /앞발|뒷발/, "a paw", "picture"],
+    [/\blions?\b/i, /사자/, "a lion", "facts"],
+    [/\b(?:dogs?|pupp(?:y|ies)|hounds?)\b/i, /강아지/, "a dog", "facts"],
+    [/\b(?:horses?|pon(?:y|ies)|steeds?|stallions?|mares?)\b/i, /(?<![가-힣])말(?=[이은을의에도과와]|\s|발굽|$)|백마|흑마|조랑말/, "a horse", "facts"],
+    [/\bdragons?\b/i, /(?<![가-힣])용(?=[이은을의과]|\s|$)/, "a dragon", "facts"],
+    [/\b(?:birds?|doves?|pigeons?|eagles?|falcons?|hawks?|owls?|ravens?|crows?|swans?)\b/i, /(?<![가-힣])새(?=[가는를의들와]|\s|$)|비둘기|독수리|(?<![가-힣])매(?=[가는를의]|\s|$)|부엉이|올빼미|까마귀|백조/, "a bird", "facts"],
+    [/\bfish(?:es)?\b/i, /물고기/, "a fish", "facts"],
+    [/\b(?:snakes?|serpents?)\b/i, /뱀/, "a snake", "facts"],
+    [/\b(?:bulls?|ox(?:en)?)\b/i, /황소|(?<![가-힣])소 ?머리/, "a bull", "facts"],
+    [/\bsalamanders?\b/i, /도롱뇽/, "a salamander", "facts"],
+    [/\bwol(?:f|ves)\b/i, /늑대/, "a wolf", "facts"],
+    [/\b(?:crabs?|crayfish|lobsters?)\b/i, /가재|(?<![가-힣])게(?=[가는를의]|\s|$)/, "a crab", "facts"],
+    [/\b(?:rams?|goats?|sheep|lambs?)\b/i, /숫양|염소|어린 양/, "a ram or a goat", "facts"],
+    [/\bbutterfl(?:y|ies)\b/i, /나비/, "a butterfly", "facts"],
+    [/\bsnails?\b/i, /달팽이/, "a snail", "facts"],
+  ];
+  /**
+   * The English side of the Korean rule "a whyStarlog names something from the card's Starlog facts" (starlogStems
+   * below). The facts are Korean only, so each pair is a picture word in English and the Korean the facts write it in; a
+   * whyStarlog has to use the English of a pair (or an animal above) whose Korean is in its card's facts. The Korean is
+   * fenced where it hides in other words (잔디 is no 잔, 특별 no 별, 담겨 no 담, 끌고 no 끌, 돌아 no 돌).
+   */
+  const PICTURE = [
+    [/\b(?:cups?|goblets?|chalices?)\b/i, /컵|성배|(?<![가-힣])잔(?=[을이에과]|\s|$)/],
+    [/\b(?:wands?|staffs?)\b/i, /지팡이/],
+    [/\b(?:swords?|blades?)\b/i, /칼/],
+    [/\bpentacles?\b/i, /펜타클/],
+    [/\bstar(?:s|ry)?\b/i, /(?<![특작구개차])별/],
+    [/\bsun(?:s|light)?\b/i, /태양|(?<![가-힣])해(?=[가는를의와도]|\s|$)|햇/],
+    [/\b(?:moons?|crescent)\b/i, /(?<![가-힣])달(?=[이은을의과빛]|\s|$)|초승달|보름달|반달/],
+    [/\btowers?\b/i, /탑/],
+    [/\blightning\b/i, /번개/],
+    [/\b(?:flames?|fires?|torch(?:es)?)\b/i, /불길|불꽃|횃불|(?<![가-힣])불(?=[이을길꽃]|\s)/],
+    [/\b(?:water|pool|pond|stream|river|sea|lake|waves?|shore)\b/i, /물줄기|물결|물웅덩이|물가|연못|개울|바다|호수|강물|(?<![가-힣])강(?=[이을]|\s)|(?<![가-힣])물(?=[을이에은과]|\s|$)/],
+    [/\b(?:jugs?|jars?)\b/i, /항아리/],
+    [/\b(?:wings?|winged)\b/i, /날개/],
+    [/\b(?:banners?|flags?)\b/i, /깃발|깃대/],
+    [/\broses?\b/i, /장미/],
+    [/\b(?:lil(?:y|ies)|iris(?:es)?|flowers?|blossoms?)\b/i, /백합|붓꽃|꽃/],
+    [/\bsunflowers?\b/i, /해바라기/],
+    [/\b(?:trees?|woods?|forest|cypress(?:es)?)\b/i, /나무|숲|측백/],
+    [/\bgrape(?:s|vines?)?\b/i, /포도/],
+    [/\bvines?\b/i, /덩굴/],
+    [/\b(?:mountains?|peaks?|hills?)\b/i, /(?<![가-힣])산(?=[이을의줄꼭]|\s|$)|봉우리|언덕/],
+    [/\bcliff\b/i, /절벽|벼랑/],
+    [/\b(?:stones?|rocks?|boulders?)\b/i, /바위|(?<![가-힣])돌(?![아려린리])/],
+    [/\b(?:pillars?|columns?)\b/i, /기둥/],
+    [/\b(?:thrones?|chairs?)\b/i, /왕좌|옥좌|의자/],
+    [/\bcrowns?\b/i, /왕관|금관/],
+    [/\bhats?\b/i, /모자/],
+    [/\b(?:cloaks?|capes?)\b/i, /망토/],
+    [/\barmou?r\b/i, /갑옷/],
+    [/\bshields?\b/i, /방패/],
+    [/\bscales?\b/i, /저울/],
+    [/\bkeys?\b/i, /열쇠/],
+    [/\bchains?\b/i, /사슬/],
+    [/\bcollars?\b/i, /목걸이|목줄/],
+    [/\b(?:lanterns?|lamps?)\b/i, /등불|등잔|랜턴/],
+    [/\bchariots?\b/i, /전차/],
+    [/\bwheels?\b/i, /바퀴/],
+    [/\bblindfold(?:ed)?\b/i, /눈가리개|눈을 가린|가린 채/],
+    [/\b(?:cloth|bandages?|ropes?|cords?|bound|binds?)\b/i, /(?<![가-힣])천(?=[으이을]|\s)|붕대|끈|밧줄/],
+    [/\b(?:boats?|oars?)\b/i, /(?<![가-힣])배(?=[를에가]|\s위)|나룻배|돛단배|노를/],
+    [/\b(?:castle|manor|houses?|village|town|roof)\b/i, /성벽|성채|(?<![가-힣])성(?=[이을과]|\s|$)|저택|집|마을|지붕/],
+    [/\b(?:walls?|fence|railing)\b/i, /성벽|돌벽|돌담|담장|울타리|난간|(?<![가-힣])담(?=[이을]|\s)|(?<![가-힣])벽/],
+    [/\b(?:arch(?:es|ed)?|gate(?:way)?)\b/i, /아치/],
+    [/\bwindows?\b/i, /창문|(?<![가-힣])창(?=[에이으]|\s)/],
+    [/\bskulls?\b/i, /해골/],
+    [/\b(?:wreaths?|garlands?|laurels?)\b/i, /화환|월계/],
+    [/\bribbons?\b/i, /리본/],
+    [/\bscepters?\b/i, /(?<![가-힣])홀(?=[을이과]|\s)/],
+    [/\bglobe\b/i, /지구본/],
+    [/\b(?:orbs?|discs?|disks?|spheres?)\b/i, /구슬|구체|원반/],
+    [/\b(?:books?|scrolls?)\b/i, /책|두루마리/],
+    [/\bclouds?\b/i, /구름/],
+    [/\brainbow\b/i, /무지개/],
+    [/\b(?:tents?|canopy)\b/i, /천막|텐트/],
+    [/\b(?:leaf|leaves|leafy|sprout\w*|budding)\b/i, /잎|새싹|싹/],
+    [/\b(?:garden|field|meadow|grass)\b/i, /정원|들판|밭|잔디|풀밭/],
+    [/\bscythe\b/i, /(?<![가-힣])낫/],
+    [/\btrumpets?\b/i, /나팔|트럼펫/],
+    [/\bcoffins?\b/i, /(?<![가-힣])관(?=[에이을들]|\s|$)/],
+    [/\b(?:path|road)\b/i, /(?<![가-힣])길|오솔길|갈림길|돌길/],
+    [/\bhalo\b/i, /빛무리|후광/],
+    [/\bhammers?\b/i, /망치/],
+    [/\bchisels?\b/i, /(?<![가-힣])끌(?=[로을과]|\s)/],
+    [/\bplans?\b/i, /설계도/],
+    [/\bscaffold\b/i, /비계/],
+    [/\b(?:rugs?|carpet)\b/i, /깔개|양탄자|카펫/],
+    [/\bpomegranates?\b/i, /석류/],
+    [/\b(?:curtains?|veil|tapestry)\b/i, /휘장|장막|커튼/],
+    [/\bcandles?\b/i, /촛불|양초/],
+    [/\b(?:bed|quilt|blanket)\b/i, /침대|이불/],
+    [/\b(?:tears?|drops?)\b/i, /눈물|물방울/],
+    [/\bheart\b/i, /하트|심장/],
+    [/\brays?\b/i, /빛살/],
+    [/\bislands?\b/i, /(?<![가-힣])섬(?=[이과을들]|\s)/],
+    [/\bsails?\b/i, /돛/],
+    [/\bstairs?\b/i, /계단/],
+    [/\bbridge\b/i, /다리(?=[가를]|\s|$)|돌다리/],
+    [/\bnets?\b/i, /그물/],
+    [/\bcave\b/i, /동굴/],
+    [/\bbaskets?\b/i, /바구니/],
+    [/\b(?:bench|table)\b/i, /작업대|탁자|식탁/],
+    [/\bsnow(?:y)?\b/i, /눈 덮인|눈밭|눈 쌓인/],
+    [/\bcross\b/i, /십자가/],
+    [/\bangel\b/i, /천사/],
+    [/\bfur\b/i, /털빛/],
+  ];
 
   const ids = JSON.parse(readFileSync(join(kbDir, "_index.json"), "utf8")).ids;
   const ko = JSON.parse(readFileSync(dbFile, "utf8")).cards ?? {};
@@ -75,6 +203,28 @@ function checkEnglish() {
     if (FATE.test(text) && !text.includes("Wheel of Fortune")) fail(where, `${field} names destiny or fate: ${text}`);
   }
 
+  /**
+   * A whyStarlog beyond checkLine: one sentence, not the 1909 why, no person, something from the Starlog facts, and only
+   * the animals the Starlog picture has.
+   */
+  const seenStarlog = new Map();
+  function checkStarlog(where, id, side, text, why) {
+    if (!text.endsWith(".") || /[.!?]\s/.test(text)) fail(where, `whyStarlog must be one sentence ending in ".": ${text}`);
+    if (text === why) fail(where, `whyStarlog repeats the 1909 why: ${text}`);
+    if (PERSON.test(text)) fail(where, `whyStarlog names a person; the Starlog card draws animals: ${text}`);
+    const card = JSON.parse(readFileSync(join(kbDir, `${id}.json`), "utf8"));
+    const koStarlog = ko[id]?.[side]?.whyStarlog ?? "";
+    const facts = (card.imagery.decks?.starlog?.facts ?? []).map((fact) => fact.ko).join(" ");
+    const picture = [facts, ...SIDES.map((each) => ko[id]?.[each]?.whyStarlog ?? "")].join(" ");
+    if (![...ANIMALS, ...PICTURE].some(([english, korean]) => korean.test(facts) && english.test(text))) fail(where, `whyStarlog names nothing from the card's Starlog facts: ${text}`);
+    for (const [english, korean, label, rule] of ANIMALS) {
+      if (english.test(text) && !korean.test(rule === "facts" ? facts : picture)) fail(where, `whyStarlog names ${label}, which the Starlog card does not draw: ${text}`);
+      if (rule === "both" && korean.test(koStarlog) && !english.test(text)) fail(where, `the Korean whyStarlog names ${label} and the English does not: ${text}`);
+    }
+    if (seenStarlog.has(text)) fail(where, `whyStarlog repeats ${seenStarlog.get(text)}`);
+    else seenStarlog.set(text, where);
+  }
+
   if (en.schema !== SCHEMA) fail("schema", `expected ${SCHEMA}, got ${en.schema}`);
   const cards = en.cards ?? {};
   for (const id of Object.keys(cards)) if (!ids.includes(id)) fail(id, "not in the card catalog (content/kb/cards/_index.json)");
@@ -88,7 +238,7 @@ function checkEnglish() {
         continue;
       }
       const keys = Object.keys(entry).sort().join(",");
-      if (keys !== "answers,lean,why") fail(where, `unexpected fields: ${keys}`);
+      if (keys !== "answers,lean,why,whyStarlog") fail(where, `unexpected fields: ${keys} (answers, lean, why and whyStarlog)`);
       if (entry.lean !== ko[id]?.[side]?.lean) {
         mismatched++;
         fail(where, `lean ${entry.lean} differs from the Korean side's ${ko[id]?.[side]?.lean}`);
@@ -96,11 +246,13 @@ function checkEnglish() {
       if (!Array.isArray(entry.answers) || entry.answers.length !== ANSWERS_PER_SIDE) fail(where, `needs exactly ${ANSWERS_PER_SIDE} answers`);
       else for (const answer of entry.answers) checkLine(where, "answer", answer);
       checkLine(where, "why", entry.why);
+      checkLine(where, "whyStarlog", entry.whyStarlog);
+      if (typeof entry.whyStarlog === "string") checkStarlog(where, id, side, entry.whyStarlog, entry.why);
     }
   }
 
   console.log(`check-decision-db --locale en: ${Object.keys(cards).length} cards, lean differs from the Korean on ${mismatched} sides`);
-  console.log(`  limits: answer ${LIMIT.answer.chars} chars / ${LIMIT.answer.words} words, why ${LIMIT.why.chars} chars / ${LIMIT.why.words} words`);
+  console.log(`  limits: answer ${LIMIT.answer.chars} chars / ${LIMIT.answer.words} words, why and whyStarlog ${LIMIT.why.chars} chars / ${LIMIT.why.words} words`);
   for (const p of problems) console.error(`  ERROR ${p}`);
   if (problems.length) {
     console.error(`check-decision-db --locale en: ${problems.length} errors`);
@@ -108,8 +260,8 @@ function checkEnglish() {
   }
   const runtime = Object.fromEntries(
     ids.map((id) => [id, Object.fromEntries(SIDES.map((side) => {
-      const { lean, answers, why } = cards[id][side];
-      return [side, { lean, answers, why }];
+      const { lean, answers, why, whyStarlog } = cards[id][side];
+      return [side, { lean, answers, why, whyStarlog }];
     }))]),
   );
   const json = JSON.stringify(runtime);

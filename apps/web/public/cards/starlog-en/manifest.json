@@ -1,0 +1,406 @@
+{
+  "generator": "scripts/build-starlog-deck.mjs",
+  "webp": {
+    "faces": {
+      "quality": 60,
+      "effort": 6,
+      "smartSubsample": true
+    }
+  },
+  "sizes": {
+    "lg": "600x1040",
+    "sm": "240x416"
+  },
+  "faces": {
+    "major-00-fool": {
+      "source": "English/M00-The-Fool.png",
+      "sha256": "96fd13a55675f461854bbb5795ec4f1e83dea90ba438ab7d1374bcbc46b5e9ea",
+      "padding": "#16192e"
+    },
+    "major-01-magician": {
+      "source": "English/M01-The-Magician.png",
+      "sha256": "644630b31d57f4f3b6b2391baa616a2ab17d338359a7991c97257ebefc2a2820",
+      "padding": "#12192d"
+    },
+    "major-02-high-priestess": {
+      "source": "English/M02-The-High-Priestess.png",
+      "sha256": "b37e25f891d0eb05a7243774ed4a71c5e9b0857357b79363e26328d847566f2e",
+      "padding": "#12162a"
+    },
+    "major-03-empress": {
+      "source": "English/M03-The-Empress.png",
+      "sha256": "d4bdc4ccb303da522ca3e3652c802bff9c7a7cb968041459fe6fda78c773a45e",
+      "padding": "#13192b"
+    },
+    "major-04-emperor": {
+      "source": "English/M04-The-Emperor.png",
+      "sha256": "eb437def9e34e25a34939cf643a65cf1cf3a6f96fbaad2fc43aadf1a3cad8090",
+      "padding": "#0d1327"
+    },
+    "major-05-hierophant": {
+      "source": "English/M05-The-Hierophant.png",
+      "sha256": "38dad10750bf7138f7063ff315778a6b3ae461e2391067ef4e42bb5ab2730258",
+      "padding": "#14182d"
+    },
+    "major-06-lovers": {
+      "source": "English/M06-The-Lovers.png",
+      "sha256": "806747af9c6fdcf6fa396aefd80c81bd008ed4a935c7658a54f82f840d6de04a",
+      "padding": "#11172b"
+    },
+    "major-07-chariot": {
+      "source": "English/M07-The-Chariot.png",
+      "sha256": "a405e2b312b8ba320f4d65125126adb202dc065512fd507f993d0b4e0f236aa3",
+      "padding": "#14182c"
+    },
+    "major-08-strength": {
+      "source": "English/M08-Strength.png",
+      "sha256": "c84a048a2e7aac428e81995710605008a88349f5a5dee06270b679a27b2d9802",
+      "padding": "#15192d"
+    },
+    "major-09-hermit": {
+      "source": "English/M09-The-Hermit.png",
+      "sha256": "dd87a0577ec0493db1e2738dfcd1147446e2df0fa86f6af78645e8d273a07a09",
+      "padding": "#14172a"
+    },
+    "major-10-wheel-of-fortune": {
+      "source": "English/M10-Wheel-of-Fortune.png",
+      "sha256": "f7b97bc68ce99823e441c5de51c5e9c4e09138f7b3a5b4a7459991e264933b50",
+      "padding": "#0f162a"
+    },
+    "major-11-justice": {
+      "source": "English/M11-Justice.png",
+      "sha256": "9ea14159dabebb54fc502480433e23ff02f5cfa5a759b2b219d38a577d704490",
+      "padding": "#13172c"
+    },
+    "major-12-hanged-man": {
+      "source": "English/M12-The-Hanged-Man.png",
+      "sha256": "9d006685abdccf9e8d7414af7712d10dc668a1bbc0b9ff7f81af1c953cb58d25",
+      "padding": "#14182c"
+    },
+    "major-13-death": {
+      "source": "English/M13-Death.png",
+      "sha256": "8f64e5217062656468cea1878e7a39e6901493ca68745d3f2f9d66337bdaca11",
+      "padding": "#14192f"
+    },
+    "major-14-temperance": {
+      "source": "English/M14-Temperance.png",
+      "sha256": "b6dd6bb8b2a85b44fbb3093f12ea9b8c69bf88cd52038f7b4285b41d644ac0a4",
+      "padding": "#10162b"
+    },
+    "major-15-devil": {
+      "source": "English/M15-The-Devil.png",
+      "sha256": "78a59a22aabba910674db637bd1da1a7c14376ba2237f54b9af2b8e064d37ad1",
+      "padding": "#12182f"
+    },
+    "major-16-tower": {
+      "source": "English/M16-The-Tower.png",
+      "sha256": "858835d9f6bcdb1a9fea31848641f8a2413a56bfd3c5c342fc30debe572be396",
+      "padding": "#15192d"
+    },
+    "major-17-star": {
+      "source": "English/M17-The-Star.png",
+      "sha256": "5e94197349ee605f0379f316761408fb7105fd3b2fb2f30791c34f28445f8abc",
+      "padding": "#0c1125"
+    },
+    "major-18-moon": {
+      "source": "English/M18-The-Moon.png",
+      "sha256": "257a8f3bd065ea0b74f179e4c8182cb9461bc89c0811a747e6ec32dfa27d6381",
+      "padding": "#14162a"
+    },
+    "major-19-sun": {
+      "source": "English/M19-The-Sun.png",
+      "sha256": "3d5b4abbf523493b1edd097f4cc252902b7c75be16a351ea59014174bf66a039",
+      "padding": "#13172d"
+    },
+    "major-20-judgement": {
+      "source": "English/M20-Judgement.png",
+      "sha256": "15308b8cac1dce36d49e755ec39ed0b85aae87db1044799781d88f0fc7a64b23",
+      "padding": "#14182d"
+    },
+    "major-21-world": {
+      "source": "English/M21-The-World.png",
+      "sha256": "d08f10ec4ae081d46d18af2901a0dddde50f954a0625299ba0d64e3716f3c0ae",
+      "padding": "#12162b"
+    },
+    "wands-01": {
+      "source": "English/W01-Ace-of-Wands.png",
+      "sha256": "8a9000b11be69c75a16f993701aff392a7fc7d00a20bcd65a680740d0955f257",
+      "padding": "#111526"
+    },
+    "wands-02": {
+      "source": "English/W02-Two-of-Wands.png",
+      "sha256": "cd79f763d551aae5a51fc398143c67b0ba556f8ffcf23c0c3559858b74ad276f",
+      "padding": "#13172a"
+    },
+    "wands-03": {
+      "source": "English/W03-Three-of-Wands.png",
+      "sha256": "37f5404055e68fd14544483fdf0ca098d7ea3a6d73531af1e683bc0021280609",
+      "padding": "#13172b"
+    },
+    "wands-04": {
+      "source": "English/W04-Four-of-Wands.png",
+      "sha256": "e28d95bbe246b431f113463556858747ab08d69642b06d12385a537c9fc3dabe",
+      "padding": "#11172b"
+    },
+    "wands-05": {
+      "source": "English/W05-Five-of-Wands.png",
+      "sha256": "b325edb3ebf82c747dbcc9b1c4f03a280984c20597c072f31eaef3ed8a903eeb",
+      "padding": "#0f1628"
+    },
+    "wands-06": {
+      "source": "English/W06-Six-of-Wands.png",
+      "sha256": "76ab4f2b9fc3ec65dae915663ff8030345db9eb4ca88b7cc0e8604e6de02c8ba",
+      "padding": "#13182c"
+    },
+    "wands-07": {
+      "source": "English/W07-Seven-of-Wands.png",
+      "sha256": "e7abd29a69f9f16fb71d78d220701ec83b9f0d6df541785eab26aabdee47bcb3",
+      "padding": "#0e1225"
+    },
+    "wands-08": {
+      "source": "English/W08-Eight-of-Wands.png",
+      "sha256": "81b22288b63de0a23064c294bbb88e60380354b1d62aa454fa528c317b01e085",
+      "padding": "#10152b"
+    },
+    "wands-09": {
+      "source": "English/W09-Nine-of-Wands.png",
+      "sha256": "b9e598162abb19e62e582cfb31dfba6ba35e5f4f4a19a62801dc2db807c70bb8",
+      "padding": "#14172a"
+    },
+    "wands-10": {
+      "source": "English/W10-Ten-of-Wands.png",
+      "sha256": "dffe64161c1e4d41b14468bdad99232a41d6d28ef38f3f626a787b81201d1854",
+      "padding": "#14192f"
+    },
+    "wands-11": {
+      "source": "English/W11-Page-of-Wands.png",
+      "sha256": "c6bc8e86b3355ac8879314746832f539e4bdf4884045f98823d4b901054147d8",
+      "padding": "#111427"
+    },
+    "wands-12": {
+      "source": "English/W12-Knight-of-Wands.png",
+      "sha256": "505352fe8972f6827c428f9fe4f44ff59cea603bdb8dce70bb78c2e972925877",
+      "padding": "#131729"
+    },
+    "wands-13": {
+      "source": "English/W13-Queen-of-Wands.png",
+      "sha256": "36f9a7782810e00fd25e4e259deaeef8d03b6a225f3d3e4355f6fe4b6502f3bc",
+      "padding": "#14182d"
+    },
+    "wands-14": {
+      "source": "English/W14-King-of-Wands.png",
+      "sha256": "42f9bdee2fb0dc5f537fe4ec6e40c27aaecd990e6c966c990857e7c73e20a5c8",
+      "padding": "#12172d"
+    },
+    "cups-01": {
+      "source": "English/C01-Ace-of-Cups.png",
+      "sha256": "a75fd9bde8a03230999743e0f5d8761415d86d18da9da08b82afed2327839874",
+      "padding": "#101529"
+    },
+    "cups-02": {
+      "source": "English/C02-Two-of-Cups.png",
+      "sha256": "b396957405fb58f9b1ee848c6dc743348cbf6dc1815f8f84a397e09fb123e0c6",
+      "padding": "#14182e"
+    },
+    "cups-03": {
+      "source": "English/C03-Three-of-Cups.png",
+      "sha256": "9259c8233bd6ed26b4451ed285cc3d3daf26859b15b19f8fd5ed42e262586be3",
+      "padding": "#13182c"
+    },
+    "cups-04": {
+      "source": "English/C04-Four-of-Cups.png",
+      "sha256": "74b4020d5be9f55bd9bdfdcd85ae824dcface39ef06788f4501bae18d3f6fc65",
+      "padding": "#15192f"
+    },
+    "cups-05": {
+      "source": "English/C05-Five-of-Cups.png",
+      "sha256": "02d1c998c49c58dab5a764a74ce4122464afb83433aebcc0bd425068b9a4e50b",
+      "padding": "#13182c"
+    },
+    "cups-06": {
+      "source": "English/C06-Six-of-Cups.png",
+      "sha256": "7e758000a58c5d8f082a077758b80c675a2bbaa85574d2cdd9f76dd707bc5f46",
+      "padding": "#14192e"
+    },
+    "cups-07": {
+      "source": "English/C07-Seven-of-Cups.png",
+      "sha256": "cbeaae5969c88bb66ba426a407fa051eb6f7641ac1b3bce9ee60ff5ea04a291c",
+      "padding": "#12162b"
+    },
+    "cups-08": {
+      "source": "English/C08-Eight-of-Cups.png",
+      "sha256": "227085fda912712b764a29d66faa8abf9ab25cf85ee5ffa6ec95b8e8564b2377",
+      "padding": "#14182c"
+    },
+    "cups-09": {
+      "source": "English/C09-Nine-of-Cups.png",
+      "sha256": "885de400f02aab8d8c4729ca3bd4636b95ab0a8b07b45272e3db4a891bed48e1",
+      "padding": "#13172c"
+    },
+    "cups-10": {
+      "source": "English/C10-Ten-of-Cups.png",
+      "sha256": "7a22e5289efd3b4323319c2a95a88db9f1e8434d1a611d9a784973907e2fb5d7",
+      "padding": "#0c1228"
+    },
+    "cups-11": {
+      "source": "English/C11-Page-of-Cups.png",
+      "sha256": "d05553a6cd64951589806f6eaabda64bf9f1b962c6cd4c910e446bd081be0774",
+      "padding": "#13182c"
+    },
+    "cups-12": {
+      "source": "English/C12-Knight-of-Cups.png",
+      "sha256": "d659095160278d3c929b056f0c38d7d13ecb7c293015a1eba2dc51c578b5e63a",
+      "padding": "#14182d"
+    },
+    "cups-13": {
+      "source": "English/C13-Queen-of-Cups.png",
+      "sha256": "5d8846c8bb9252e9930fc65675b14a8f5c5e6958090c1add95d9423181cc007e",
+      "padding": "#14192e"
+    },
+    "cups-14": {
+      "source": "English/C14-King-of-Cups.png",
+      "sha256": "f52586abf56a28b9cf5874d04177558d7a988579c160755392e359c9b5fa9846",
+      "padding": "#15192d"
+    },
+    "swords-01": {
+      "source": "English/S01-Ace-of-Swords.png",
+      "sha256": "f27114712a50510ae67a9d27d4cc39674b8d266db9fc7ff3388e4e00e707321d",
+      "padding": "#14182d"
+    },
+    "swords-02": {
+      "source": "English/S02-Two-of-Swords.png",
+      "sha256": "47f520a2488f5b6c4908836b8ab637ddb087f7ffe409f245418e15602e1f0f2d",
+      "padding": "#14172b"
+    },
+    "swords-03": {
+      "source": "English/S03-Three-of-Swords.png",
+      "sha256": "85377c187734dfe631d5cbb7f5246f67c7bb1bfdf06dabfbc79215f17ff9a323",
+      "padding": "#13172c"
+    },
+    "swords-04": {
+      "source": "English/S04-Four-of-Swords.png",
+      "sha256": "e0aa103fa2dba3b599fad68f6f8e7303320ff71186ff5f821522473759053de6",
+      "padding": "#12162b"
+    },
+    "swords-05": {
+      "source": "English/S05-Five-of-Swords.png",
+      "sha256": "62d0306fe4c70da1b725355e9a37e5e709d0577d4bb32bca1f638a5ab0c5b562",
+      "padding": "#101426"
+    },
+    "swords-06": {
+      "source": "English/S06-Six-of-Swords.png",
+      "sha256": "7441a8a6897ad77cb74d90ba2248e1396387ebe4857734b5ce3a30bc1d634de9",
+      "padding": "#13172c"
+    },
+    "swords-07": {
+      "source": "English/S07-Seven-of-Swords.png",
+      "sha256": "1da0da61de321dfce58cf65d235a9bd3ed023cf784098045f367ab6fccd76f04",
+      "padding": "#11162a"
+    },
+    "swords-08": {
+      "source": "English/S08-Eight-of-Swords.png",
+      "sha256": "4d5825955073d279fb11ee6cf30aa8064ae51a8fc38b7d17c78ecdf251dcac48",
+      "padding": "#13182b"
+    },
+    "swords-09": {
+      "source": "English/S09-Nine-of-Swords.png",
+      "sha256": "81b75a8b737ea2351dbfd1c700987176826ea4e918deddf2a7911a1606bbb257",
+      "padding": "#14182b"
+    },
+    "swords-10": {
+      "source": "English/S10-Ten-of-Swords.png",
+      "sha256": "a1298f21b10fea334486c084967888178abf5bccde5b5f6a615726ba45078331",
+      "padding": "#12172b"
+    },
+    "swords-11": {
+      "source": "English/S11-Page-of-Swords.png",
+      "sha256": "58d60b009e77eae77cca5b2452246a02c91668dd6fedcb715b0d3774e70bcbb1",
+      "padding": "#111529"
+    },
+    "swords-12": {
+      "source": "English/S12-Knight-of-Swords.png",
+      "sha256": "0d2c61423fc8c172a88e336f5fb74ef5210396b80401a4a29b4d905896ac7dda",
+      "padding": "#14192d"
+    },
+    "swords-13": {
+      "source": "English/S13-Queen-of-Swords.png",
+      "sha256": "d278d53f462e0987bc038ed6be5485c594ef6085d82f68c0dfc10e1b1fffa596",
+      "padding": "#11172b"
+    },
+    "swords-14": {
+      "source": "English/S14-King-of-Swords.png",
+      "sha256": "8dbc91908c55b53a1dd93175af311d950b4ada1ae0920614fe723b28108e2130",
+      "padding": "#15192e"
+    },
+    "pentacles-01": {
+      "source": "English/P01-Ace-of-Pentacles.png",
+      "sha256": "f0615bc9b6d03752031d36dcb50856e5870b8734748aad6bc7caad5bdfe58a24",
+      "padding": "#14182c"
+    },
+    "pentacles-02": {
+      "source": "English/P02-Two-of-Pentacles.png",
+      "sha256": "cc8136f2536bedd22b6eed9f31f227d4d7c65a011bc02f30f10974b771e5468b",
+      "padding": "#14172b"
+    },
+    "pentacles-03": {
+      "source": "English/P03-Three-of-Pentacles.png",
+      "sha256": "63ad784b472abbc2a59b7e60511e4b26fd1b624518af7d431122847f94a4d5f9",
+      "padding": "#14182e"
+    },
+    "pentacles-04": {
+      "source": "English/P04-Four-of-Pentacles.png",
+      "sha256": "bb52db8cfd15c190cd6036266dbd8dca446ef3c522b66388c6342d6899e292b1",
+      "padding": "#13172a"
+    },
+    "pentacles-05": {
+      "source": "English/P05-Five-of-Pentacles.png",
+      "sha256": "4a55bb114470aa1bc8d16491c00049bc93c8e05a9d3afd61302f390f8cce496b",
+      "padding": "#14192d"
+    },
+    "pentacles-06": {
+      "source": "English/P06-Six-of-Pentacles.png",
+      "sha256": "af1dcf7a0a78a4cef62886d7ab52ee31a7aaffb29a8302690b4b60620d04647d",
+      "padding": "#13182c"
+    },
+    "pentacles-07": {
+      "source": "English/P07-Seven-of-Pentacles.png",
+      "sha256": "49103599af15a2810d607e48ab175ed044703b839b86999dcf510af194459df1",
+      "padding": "#14192e"
+    },
+    "pentacles-08": {
+      "source": "English/P08-Eight-of-Pentacles.png",
+      "sha256": "4c807a496914e7e9537e9b308a1c6019ebd97d8c3267414921b01aaa74d2ff61",
+      "padding": "#12172b"
+    },
+    "pentacles-09": {
+      "source": "English/P09-Nine-of-Pentacles.png",
+      "sha256": "cfac95f8032f3aa684d8f28c658fa6d71a53ad8183a832b125e0065d76f21e18",
+      "padding": "#13182e"
+    },
+    "pentacles-10": {
+      "source": "English/P10-Ten-of-Pentacles.png",
+      "sha256": "c1968fd656f7ca6697ea5459a03536d237bc9705bbee4f82898977bca6d2ffac",
+      "padding": "#15192e"
+    },
+    "pentacles-11": {
+      "source": "English/P11-Page-of-Pentacles.png",
+      "sha256": "8cf85f316c9899ed9cfa9be6b6d524cc4c5306cc56b0be8fd2a704453d029f68",
+      "padding": "#10152b"
+    },
+    "pentacles-12": {
+      "source": "English/P12-Knight-of-Pentacles.png",
+      "sha256": "3b9200064a3a22817f676933920b125b9d9f7a707275e780dcea31875f6559c2",
+      "padding": "#12172a"
+    },
+    "pentacles-13": {
+      "source": "English/P13-Queen-of-Pentacles.png",
+      "sha256": "55a9eb16fb16b58f46e8278fc1f4ab51b554142e44fbf8eb09fe0659eb087d1e",
+      "padding": "#11162a"
+    },
+    "pentacles-14": {
+      "source": "English/P14-King-of-Pentacles.png",
+      "sha256": "a878a1502ef7518d04595a6e2f0512389918812279033a545d7e0d77e5c67987",
+      "padding": "#14182e"
+    }
+  }
+}

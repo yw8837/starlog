@@ -5,12 +5,11 @@ import { EnFooter } from "@/components/layout/Footer.en";
 import { NightSky } from "@/components/sky/NightSky";
 import { Button } from "@/components/ui/Button";
 import { accountDb } from "@/lib/db";
-import { cardImage } from "@starlog/core";
 import { assertEnglishRouted, unroutedEnglishMetadata } from "@/lib/i18n/enRouted";
 import { hrefIn } from "@/lib/i18n/scope";
 import { getT } from "@/lib/i18n/server";
 import { NOINDEX } from "@/lib/seoMeta";
-import { enCardLabel, enNickname, findEnNowShare, nowSharePreviewEn } from "@/lib/share/now.en";
+import { enCardLabel, enFaceImage, enNickname, findEnNowShare, nowSharePreviewEn } from "@/lib/share/now.en";
 import s from "../../now/now.module.css";
 
 /** One lookup per request, shared by the metadata and the page: an English 지금의 한 장 share, or null for anything else. */
@@ -48,7 +47,7 @@ export async function generateMetadata({ params }: PageProps<"/en/s/[id]">): Pro
 /**
  * A friend's 지금의 한 장 in English (plan 2026-12-02 6.2), app/(ko)/s/[id]'s SharedNowView in English on the English /now
  * page's CSS: the line as the title, that the question stays with the friend, Taroro's nickname when the share carries it,
- * the card on the 1909 face with its English name and why, then Draw yours (/en/now) and home. Only an English share
+ * the card on its face (enFaceImage) with its English name and why, then Draw yours (/en/now) and home. Only an English share
  * (locale en, lib/share/now.en.ts findEnNowShare): a Korean one, another kind or an unknown address is the English 404.
  * The guard first, like every page here.
  */
@@ -60,7 +59,7 @@ export default async function EnSharedPage({ params }: PageProps<"/en/s/[id]">) 
   const t = getT("en", "now");
   const label = enCardLabel(payload.card);
   const nickname = enNickname(payload);
-  const face = cardImage(payload.card.cardId, "sm");
+  const face = enFaceImage(payload, "sm");
   return (
     <div className="page-shell">
       <NightSky fixed moon={false} />
@@ -85,7 +84,7 @@ export default async function EnSharedPage({ params }: PageProps<"/en/s/[id]">) 
             <div className={s.face} role="img" aria-label={label}>
               <img
                 src={face}
-                srcSet={`${face} 240w, ${cardImage(payload.card.cardId, "lg")} 600w`}
+                srcSet={`${face} 240w, ${enFaceImage(payload, "lg")} 600w`}
                 sizes="112px"
                 alt=""
                 width={600}

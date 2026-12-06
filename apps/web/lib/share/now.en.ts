@@ -1,5 +1,5 @@
 import "server-only";
-import { CARDS, cardNameIn, getCard, type Orientation } from "@starlog/core";
+import { CARDS, cardImage, cardNameIn, getCard, type Orientation } from "@starlog/core";
 // The English 지금의 한 장 DB on the server (plan 2026-12-02 6.1): its second importer beside app/(intl)/en/now/NowOracleEn.tsx,
 // server-only, so it reaches no browser chunk (NowOracleEn.test.tsx holds the two importers).
 import data from "@/lib/decision.en.generated.json";
@@ -26,12 +26,24 @@ export const SHARE_TTL_MS = 180 * 24 * 60 * 60 * 1000;
 const CARD_IDS = new Set(CARDS.map((card) => card.id));
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
 
-/** An English 지금의 한 장 share: written from the English DB, on the 1909 deck (plan R3). */
+/**
+ * An English 지금의 한 장 share: written from the English DB, on the Starlog deck (shown in its English lettering), or on
+ * the 1909 deck for a share made before the English pages showed the Starlog deck (plan R3, until 2026-12-07).
+ */
 export type EnSharedNow = SharedNow & { locale: "en" };
 
-/** The English DB's entry for one card side, its why for the 1909 picture. Throws for an id the DB does not know. */
-export function decisionForEn(cardId: string, orientation: Orientation): DecisionEntry {
-  return entryIn(DB, cardId, orientation, "rws1909");
+/** The English DB's entry for one card side, its why for the picture of `design`. Throws for an id the DB does not know. */
+export function decisionForEn(cardId: string, orientation: Orientation, design: SharedNow["deck"] = "rws1909"): DecisionEntry {
+  return entryIn(DB, cardId, orientation, design);
+}
+
+/**
+ * An English share's face on /en/s/<id>: the Starlog deck's in English lettering (public/cards/starlog-en; lib/deck.ts
+ * faceImage "starlog-en", written out: that module is the browser's), or the 1909 scan of a share made on that deck.
+ */
+export function enFaceImage(share: SharedNow, size: "lg" | "sm"): string {
+  const { cardId } = share.card;
+  return share.deck === "rws1909" ? cardImage(cardId, size) : `/cards/starlog-en/${cardId}${size === "sm" ? "-sm" : ""}.webp`;
 }
 
 /** "The Star" or "The Star (reversed)", as the English share text names a card (messages/en/now.json share.reversed). */
@@ -91,14 +103,15 @@ export async function findEnNowShare(db: D1Binding, id: string, now: number = Da
 
 /**
  * The link preview picture of an English share (/api/og/share/<id>, lib/share/nowImage.en.tsx): "A friend's card for right
- * now", the card's English name and its line, with its 1909 face; Taroro's nickname as the headline when the share carries
- * it. The site's address at the foot (never a "link in profile").
+ * now", the card's English name and its line, with its face as enFaceImage picks it (the JPEG twin under cards/og); Taroro's
+ * nickname as the headline when the share carries it. The site's address at the foot (never a "link in profile").
  */
 export function nowShareOgDataEn(share: SharedNow, origin: string): ShareOgData {
   const t = getT("en", "now");
   const card = enCardLabel(share.card);
   const name = enNickname(share);
-  const face = { cardId: share.card.cardId, src: `${origin}/cards/og/${share.deck}/${share.card.cardId}.jpg`, reversed: share.card.orientation === "reversed" };
+  const faces = share.deck === "rws1909" ? "rws1909" : "starlog-en";
+  const face = { cardId: share.card.cardId, src: `${origin}/cards/og/${faces}/${share.card.cardId}.jpg`, reversed: share.card.orientation === "reversed" };
   const host = new URL(SITE.url).host;
   return name
     ? { label: t("shared.nick"), headline: name, body: `${card} · ${share.answer}`, cards: [face], host }

@@ -101,6 +101,13 @@ describe("deck image paths", () => {
     expect(faceImage("wands-01", "sm", "rws1909")).toBe("/cards/wands-01-sm.webp");
   });
 
+  it("names the Starlog deck's English-lettered face the English pages pin (starlog-en), large or small", () => {
+    expect(faceImage("major-00-fool", "lg", "starlog-en")).toBe("/cards/starlog-en/major-00-fool.webp");
+    expect(faceImage("wands-01", "sm", "starlog-en")).toBe("/cards/starlog-en/wands-01-sm.webp");
+    // Not a design a visitor picks (내 정보 → 카드 디자인 stays the two).
+    expect(FRONT_DECKS).not.toContain("starlog-en");
+  });
+
   it("keeps the 1909 face where the card list has always had it", () => {
     for (const size of ["lg", "sm"] as const) expect(faceImage("pentacles-14", size, "rws1909")).toBe(cardImage("pentacles-14", size));
   });

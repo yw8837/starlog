@@ -1,7 +1,7 @@
 "use client";
 
 import type { Orientation } from "@starlog/core";
-import { backImage, faceImage, useDeckPrefs, type FrontDeck } from "@/lib/deck";
+import { backImage, faceImage, useDeckPrefs, type FaceDeck } from "@/lib/deck";
 import s from "./TarotCard.module.css";
 
 export type CardSize = "lg" | "md" | "sm";
@@ -31,9 +31,9 @@ type TarotCardProps = {
   loading?: "lazy" | "eager";
   /**
    * Pins the face to one deck. Omit it to follow the visitor's choice (내 정보 → 카드 디자인); the guides pass
-   * "rws1909", because their text describes the 1909 pictures. The back always follows the choice.
+   * "rws1909", because their text describes the 1909 pictures; the English pages "starlog-en". The back always follows the choice.
    */
-  deck?: FrontDeck;
+  deck?: FaceDeck;
 };
 
 // Rendered width hint per size; the browser picks the 240w or 600w scan from it and the DPR.

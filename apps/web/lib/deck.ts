@@ -4,12 +4,18 @@ import { createLocalStore } from "@/lib/sessionStore";
 /**
  * The card design this device shows (내 정보 → 카드 디자인): which art the faces are drawn in and which
  * back they wear. Kept in localStorage under `starlog.deck`; safe to import from any client component.
- * The images are built by scripts/build-starlog-deck.mjs into public/cards/starlog and public/cards/backs.
+ * The images are built by scripts/build-starlog-deck.mjs into public/cards/starlog, public/cards/starlog-en (the same
+ * deck in English lettering, for the English pages) and public/cards/backs.
  */
 
 /** "starlog" is the Starlog deck (public/cards/starlog); "rws1909" the 1909 scans in public/cards. */
 export const FRONT_DECKS = ["starlog", "rws1909"] as const;
 export type FrontDeck = (typeof FRONT_DECKS)[number];
+/**
+ * The faces a card can be pinned to (TarotCard `deck`): a design above, or "starlog-en", the Starlog deck with English
+ * lettering (public/cards/starlog-en), which the English pages show. Not a choice in 카드 디자인.
+ */
+export type FaceDeck = FrontDeck | "starlog-en";
 
 export const CARD_BACKS = ["constellation", "navy-gold", "ribbon-garden", "moon-guardian"] as const;
 export type CardBack = (typeof CARD_BACKS)[number];
@@ -51,8 +57,8 @@ type ImageSize = "lg" | "sm";
 const file = (name: string, size: ImageSize) => (size === "sm" ? `${name}-sm.webp` : `${name}.webp`);
 
 /** A face: the 600x1040 file, or the 240x416 one. */
-export function faceImage(cardId: string, size: ImageSize, deck: FrontDeck): string {
-  return deck === "rws1909" ? cardImage(cardId, size) : `/cards/starlog/${file(cardId, size)}`;
+export function faceImage(cardId: string, size: ImageSize, deck: FaceDeck): string {
+  return deck === "rws1909" ? cardImage(cardId, size) : `/cards/${deck}/${file(cardId, size)}`;
 }
 
 /** A back, in the same two sizes. */

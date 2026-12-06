@@ -21,6 +21,14 @@ const EN_CARDS: readonly BirthCardText[] = BIRTH_CARDS.map(({ slug, cardId, numb
   return { slug, cardId, number, roman, name: cardNameIn(cardId, "en"), traits: [first, second, third], asks: lines.asks, nudge: lines.nudge };
 });
 
+/**
+ * The English preview's query (/api/og/birth-card/<slug>?lang=en&deck=starlog-en): the English page's og:image asks for it
+ * and the route keeps the English preview at the edge under it. The deck is a version mark, so a preview kept, or a link card
+ * scraped, under the address from before the English faces became the Starlog deck in English lettering (2026-12-07) is
+ * not shown again. The route reads only lang; the Korean address has no query and its key is as before.
+ */
+export const EN_OG_QUERY = "?lang=en&deck=starlog-en";
+
 /** The 22 cards in number order: Korean as they are, English with its own names and lines. */
 export function birthCardsIn(locale: "ko" | "en"): readonly BirthCardText[] {
   return locale === "ko" ? BIRTH_CARDS : EN_CARDS;

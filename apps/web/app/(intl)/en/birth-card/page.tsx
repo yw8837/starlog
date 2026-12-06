@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * The English birth card hub (plan 2026-12-02 Stage 2.3), app/(ko)/birth-card/page.tsx in English: the date fields
- * (solar only), how the card is found (no lunar sentence), and the 22 cards with the 1909 deck's English names. The form
+ * (solar only), how the card is found (no lunar sentence), and the 22 cards with their English names. The form
  * sends the visitor to /en/birth-card/<slug>; the date never leaves the browser. The guard first, like every page here.
  */
 export default function EnBirthCardPage() {

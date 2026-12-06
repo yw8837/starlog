@@ -513,14 +513,14 @@ const isSide = (value: unknown): value is Orientation => value === "upright" || 
 
 /**
  * 지금의 한 장 as drawn on a device: the card, its side, which of its lines (0-2) and the design. Null for anything else.
- * `locale` "en": drawn on the English page, so the line and why are the English DB's, on the 1909 deck only (plan 2026-12-02
- * 6.1, R3); the payload says `locale: "en"`. Absent: Korean, exactly as before (no locale field).
+ * `locale` "en": drawn on the English page, so the line and why are the English DB's (plan 2026-12-02 6.1), on the Starlog
+ * deck (its English-lettered faces), or the 1909 deck from a page opened before it showed them; the payload says
+ * `locale: "en"`. Absent: Korean, exactly as before (no locale field).
  */
 export function buildNowSharePayload(draw: { cardId: unknown; orientation: unknown; pick: unknown; deck: unknown; nick?: unknown }, locale?: "en"): SharedNow | null {
   const { cardId, orientation, pick, deck } = draw;
   if (!isCardId(cardId) || !isSide(orientation) || !isFrontDeck(deck) || typeof pick !== "number" || !Number.isInteger(pick)) return null;
-  if (locale === "en" && deck !== "rws1909") return null;
-  const entry = locale === "en" ? decisionForEn(cardId, orientation) : decisionFor(cardId, orientation, deck);
+  const entry = locale === "en" ? decisionForEn(cardId, orientation, deck) : decisionFor(cardId, orientation, deck);
   const answer = entry.answers[pick];
   if (pick < 0 || answer === undefined) return null;
   return {

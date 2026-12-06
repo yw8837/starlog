@@ -17,7 +17,7 @@ import { saveShare } from "@/lib/share/store";
  * No AI call: the draw is the card DB's own text. The share routes' per-network limit applies. `nick: true`: the page showed
  * 타로로's nickname with it (spec 2026-11-11 6.2 N8), so the share says it too; its own link, the plain one stays as it was.
  * `locale: "en"` (plan 2026-12-02 6.1, R6): drawn on the English page, where English is routed; the English DB's line and
- * why on the 1909 deck, keyed by the locale too, at /en/s/<id> with the English preview. Any other locale, or English where
+ * why on the design it names, keyed by the locale too, at /en/s/<id> with the English preview. Any other locale, or English where
  * it is not routed: 400. Absent: Korean, exactly as before.
  */
 

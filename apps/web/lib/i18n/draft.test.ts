@@ -91,6 +91,11 @@ describe("draft checks (plan 2026-12-02 T2)", () => {
       schema: "starlog-decision/1",
       cards: { "major-00-fool": { upright: { lean: "go", answers: SIDE_EN.split("\n").slice(0, 3), why: "The first step is worth taking." } } },
     });
+    // a side with its Starlog picture's line as a fifth line (the decision units since 2026-12-07) keeps it as whyStarlog
+    const starlog = "Even at the cliff's edge the cat smiles and lifts one foot forward.";
+    expect(placeDraft(undefined, SIDE, `${SIDE_EN}\n${starlog}`).cards["major-00-fool"].upright).toEqual({
+      lean: "go", answers: SIDE_EN.split("\n").slice(0, 3), why: "The first step is worth taking.", whyStarlog: starlog,
+    });
     expect(placeDraft({ other: 1 }, birth, result.kept.get(birth.id))).toEqual({
       other: 1,
       fool: { traits: ["Curious", "Brave", "Light"], asks: "Where to?", nudge: "Take one step" },

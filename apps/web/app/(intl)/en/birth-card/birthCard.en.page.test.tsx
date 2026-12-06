@@ -115,16 +115,19 @@ describe("/en/birth-card/<slug>, the English result", () => {
     expect(dynamicParams).toBe(true);
   });
 
-  it.each(EN.map((card) => [card.slug, card] as const))("%s: the 1909 face, the English name, three traits, the question, the pair card and the ways on, all English", async (slug, card) => {
+  it.each(EN.map((card) => [card.slug, card] as const))("%s: the Starlog deck's English face, the English name, three traits, the question, the pair card and the ways on, all English", async (slug, card) => {
     nav.pathname = `/en/birth-card/${slug}`;
     const { container } = render(await EnBirthCardResultPage(params(slug)));
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(`${card.roman} ${card.name}`);
     expect(container.textContent).toContain("Your tarot birth card");
 
-    // The face is the 1909 deck's (rws1909), never the Starlog deck's.
+    // The face is the Starlog deck's in English lettering (starlog-en), named in English; never the Korean lettering or a 1909 scan.
     const face = screen.getByRole("img", { name: `${card.name} tarot card` }) as HTMLImageElement;
-    expect(face.getAttribute("src")).toBe(faceImage(card.cardId, "sm", "rws1909"));
-    for (const img of container.querySelectorAll("img")) expect(img.getAttribute("src") ?? "", "Starlog art").not.toMatch(/\/cards\/starlog\//);
+    expect(face.getAttribute("src")).toBe(faceImage(card.cardId, "sm", "starlog-en"));
+    expect(face.getAttribute("srcset")).toBe(`/cards/starlog-en/${card.cardId}-sm.webp 240w, /cards/starlog-en/${card.cardId}.webp 600w`);
+    const faces = [...container.querySelectorAll("img")].map((img) => img.getAttribute("src") ?? "").filter((src) => src.startsWith("/cards/") && !src.startsWith("/cards/backs/"));
+    expect(faces.length, "the card and its pair").toBeGreaterThan(0);
+    for (const src of faces) expect(src, "Korean lettering or 1909 art").toMatch(/^\/cards\/starlog-en\//);
 
     const traits = screen.getByRole("list", { name: "What you're like" });
     expect(within(traits).getAllByRole("listitem").map((li) => li.textContent)).toEqual([...card.traits]);
@@ -193,7 +196,7 @@ describe("/en/birth-card/<slug>, the English result", () => {
     expect(nav.push).toHaveBeenCalledExactlyOnceWith("/en/birth-card/strength", undefined);
   });
 
-  it("gives each card English metadata, its own canonical and the English preview image (?lang=en)", async () => {
+  it("gives each card English metadata, its own canonical and the English preview image (?lang=en, with the deck's mark)", async () => {
     const titles = new Set<string>();
     for (const card of EN) {
       const meta = await generateMetadata(params(card.slug));
@@ -207,7 +210,8 @@ describe("/en/birth-card/<slug>, the English result", () => {
       const og = meta.openGraph as { url: string; siteName: string; images: Array<{ url: string; width: number; height: number; alt: string }> };
       expect(og.url).toBe(`/en/birth-card/${card.slug}`);
       expect(og.siteName).toBe("Starlog");
-      expect(og.images).toEqual([{ url: `/api/og/birth-card/${card.slug}?lang=en`, width: 1200, height: 630, alt: `Your tarot birth card · ${card.name} · Starlog` }]);
+      // the deck in the address: a link card scraped before the English faces became starlog-en is asked for again
+      expect(og.images).toEqual([{ url: `/api/og/birth-card/${card.slug}?lang=en&deck=starlog-en`, width: 1200, height: 630, alt: `Your tarot birth card · ${card.name} · Starlog` }]);
       // robots: the layout's noindex while English is a preview
       expect(meta.robots).toBeUndefined();
     }

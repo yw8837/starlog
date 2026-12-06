@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * The English 지금의 한 장 (plan 2026-12-02 Stage 3.5): app/(ko)/now/page.tsx in English, with the English page's own
- * NowOracleEn (the 1909 deck, the English DB and helplines) and no tool guide. The guard first, like every page here.
+ * NowOracleEn (the Starlog deck in English lettering, the English DB and helplines) and no tool guide. The guard first, like every page here.
  */
 export default function EnNowPage() {
   assertEnglishRouted();

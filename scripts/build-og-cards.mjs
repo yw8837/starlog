@@ -10,7 +10,8 @@ import sharp from "sharp";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const cards = join(root, "apps/web/public/cards");
-const DECKS = { starlog: join(cards, "starlog"), rws1909: cards };
+// starlog-en: the Starlog deck's English-lettered faces, for the English pages' previews.
+const DECKS = { starlog: join(cards, "starlog"), rws1909: cards, "starlog-en": join(cards, "starlog-en") };
 const SMALL = /^([a-z0-9-]+)-sm\.webp$/;
 
 let written = 0;

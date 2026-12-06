@@ -90,7 +90,7 @@ function ask(question: string, slot = 0): NowDraw {
   const index = Number(card.dataset.card);
   fireEvent.click(card);
   settle();
-  return drawNowFrom(EN_DB, createDeck(SEED, DEFAULT_REVERSAL_RATE), index, 0.5, "rws1909");
+  return drawNowFrom(EN_DB, createDeck(SEED, DEFAULT_REVERSAL_RATE), index, 0.5, "starlog");
 }
 
 /** The card's English name as the page names it: "The Fool", or "The Fool, reversed". */
@@ -119,19 +119,27 @@ describe("NowOracleEn, 지금의 한 장 in English (plan 2026-12-02 Stage 3.5)"
     expectScopedLinks(container);
   });
 
-  it("turns the picked card to an English line and why from the English DB, on the 1909 face, with the card's English name", () => {
+  it("turns the picked card to an English line and why from the English DB, on the Starlog deck's English face, with the card's English name", () => {
     const { container } = renderOracle();
     const draw = ask("", 4);
     const entry = EN_DB[draw.cardId]?.[draw.orientation];
     expect(entry?.answers).toContain(draw.answer);
     expect(answerHeading()?.textContent).toBe(draw.answer);
     expect(document.activeElement).toBe(answerHeading());
+    // The why of the picture shown (the Starlog deck's), never the 1909 picture's.
+    expect(draw.why).toBe(entry?.whyStarlog);
     expect(container.textContent).toContain(draw.why);
+    expect(container.textContent).not.toContain(entry?.why);
     expect(container.textContent).toContain(labelOf(draw));
     expect(screen.getByRole("region", { name: "Your card for right now" }).textContent).toContain("One line for the question on your mind");
     const face = screen.getByRole("img", { name: labelOf(draw) });
-    expect(face.querySelector("img")?.getAttribute("src")).toBe(faceImage(draw.cardId, "sm", "rws1909"));
-    for (const img of container.querySelectorAll("img")) expect(img.getAttribute("src") ?? "", "Starlog art").not.toMatch(/\/cards\/starlog\//);
+    const img = face.querySelector("img");
+    expect(img?.getAttribute("src")).toBe(`/cards/starlog-en/${draw.cardId}-sm.webp`);
+    expect(img?.getAttribute("src")).toBe(faceImage(draw.cardId, "sm", "starlog-en"));
+    expect(img?.getAttribute("srcset")).toBe(`/cards/starlog-en/${draw.cardId}-sm.webp 240w, /cards/starlog-en/${draw.cardId}.webp 600w`);
+    // Never the Korean-lettered faces or the 1909 scans; the image itself is unnamed, the box names the card in English.
+    for (const each of container.querySelectorAll("img")) expect(each.getAttribute("src") ?? "", "Korean lettering or 1909 art").not.toMatch(/\/cards\/starlog\/|^\/cards\/(major|cups|wands|swords|pentacles)-/);
+    expect(img?.getAttribute("alt")).toBe("");
     expect(outsideKorean(container)).not.toMatch(HANGUL);
   });
 
@@ -325,7 +333,7 @@ describe("Share on /en/now (plan 2026-12-02 6.3)", () => {
     fireEvent.click(shareButton());
     await flush();
     expect(calls).toEqual([
-      { url: "/api/share/now", method: "POST", body: { cardId: draw.cardId, orientation: draw.orientation, pick: draw.pick, deck: "rws1909", nick: true, locale: "en" } },
+      { url: "/api/share/now", method: "POST", body: { cardId: draw.cardId, orientation: draw.orientation, pick: draw.pick, deck: "starlog", nick: true, locale: "en" } },
     ]);
     expect(JSON.stringify(calls)).not.toMatch(/text him/);
     const slug = nowTypeOf(getCard(draw.cardId).element, draw.lean);
@@ -342,7 +350,7 @@ describe("Share on /en/now (plan 2026-12-02 6.3)", () => {
     const draw = ask("My mum is in hospital", 2);
     fireEvent.click(shareButton());
     await flush();
-    expect(calls[0]?.body).toEqual({ cardId: draw.cardId, orientation: draw.orientation, pick: draw.pick, deck: "rws1909", locale: "en" });
+    expect(calls[0]?.body).toEqual({ cardId: draw.cardId, orientation: draw.orientation, pick: draw.pick, deck: "starlog", locale: "en" });
     expect(share).toHaveBeenCalledWith({ title: "Starlog", text: fill(enNow.share.cardOnly, { card: enCard(draw) }), url });
   });
 

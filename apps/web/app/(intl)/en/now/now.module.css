@@ -341,7 +341,7 @@
   margin-top: 22px;
 }
 
-/* The drawn card's 1909 face, in TarotCard's 600:1040 box; a reversed face is drawn upside down. */
+/* The drawn card's face (the Starlog deck in English lettering; an old 1909 share keeps its 1909 face), in TarotCard's 600:1040 box; a reversed face is drawn upside down. */
 .face {
   flex: none;
   width: 112px;

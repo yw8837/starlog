@@ -141,15 +141,15 @@ describe("/api/og/share/[id]", () => {
     expect(images).toEqual(["data:image/jpeg;base64,/9j/2Q=="]);
   });
 
-  it("draws an English 지금의 한 장 in English (plan 2026-12-02 6.2): its 1909 face, its English name and line, the site's address, no Hangul", async () => {
+  it("draws an English 지금의 한 장 in English (plan 2026-12-02 6.2): the Starlog deck's English face, its English name and line, the site's address, no Hangul", async () => {
     const db = useTestDb();
     const asked = stubFaces(true);
-    const english = buildNowSharePayload({ cardId: "major-17-star", orientation: "reversed", pick: 2, deck: "rws1909" }, "en")!;
-    const id = await saveShare(db, "now:en:rws1909:major-17-star:reversed:2", english, Date.now());
+    const english = buildNowSharePayload({ cardId: "major-17-star", orientation: "reversed", pick: 2, deck: "starlog" }, "en")!;
+    const id = await saveShare(db, "now:en:starlog:major-17-star:reversed:2", english, Date.now());
     const res = await ogGet(new Request(`https://starlog.yeolmaeapps.kr/api/og/share/${id}`), { params: Promise.resolve({ id }) });
     expect(res.status).toBe(200);
     expect(res.headers.get("cache-control")).toBe("public, max-age=3600");
-    expect(asked).toEqual(["https://starlog.yeolmaeapps.kr/cards/og/rws1909/major-17-star.jpg"]);
+    expect(asked).toEqual(["https://starlog.yeolmaeapps.kr/cards/og/starlog-en/major-17-star.jpg"]);
     const { text, images } = drawnParts(drawn[0] as ReactElement);
     expect(text).toContain("A friend's card for right now");
     expect(text).toContain("The Star (reversed)");
@@ -157,6 +157,17 @@ describe("/api/og/share/[id]", () => {
     expect(text).toContain("starlog.yeolmaeapps.kr");
     expect(text).not.toMatch(/[가-힣]/);
     expect(images).toEqual(["data:image/jpeg;base64,/9j/2Q=="]);
+  });
+
+  it("keeps an English share made on the 1909 deck on its 1909 face", async () => {
+    const db = useTestDb();
+    const asked = stubFaces(true);
+    const english = buildNowSharePayload({ cardId: "major-17-star", orientation: "reversed", pick: 2, deck: "rws1909" }, "en")!;
+    const id = await saveShare(db, "now:en:rws1909:major-17-star:reversed:2", english, Date.now());
+    const res = await ogGet(new Request(`https://starlog.yeolmaeapps.kr/api/og/share/${id}`), { params: Promise.resolve({ id }) });
+    expect(res.status).toBe(200);
+    expect(asked).toEqual(["https://starlog.yeolmaeapps.kr/cards/og/rws1909/major-17-star.jpg"]);
+    expect(drawnParts(drawn[0] as ReactElement).text).toContain("The Star (reversed)");
   });
 
   it("draws an English face it cannot read as an English name plate, and Taroro's English nickname first when the share carries it", async () => {

@@ -85,7 +85,7 @@ Rules:
 - No scores, points or ratings the Korean does not have.
 - Use the glossary's English for its terms and follow the style guide below.
 
-The card DB (kind decision): each value is one card side, three short answers and then the line that says why. Keep the same picture of the card and the same lean (go, wait or rethink, given in <leans>). Write a short English oracle line, not a word-for-word translation.`;
+The card DB (kind decision): each value is one card side, three short answers, the line that says why from the 1909 deck's picture, and then the same why from the Starlog deck's picture, whose figures are animals (usually a cat or a rabbit; some cards show other animals or none), never people. Keep each picture of the card and the same lean (go, wait or rethink, given in <leans>). Write a short English oracle line, not a word-for-word translation.`;
 
 /** The system block every call sends, the same bytes each time (cached): the rules, the glossary, the style guide. */
 export const systemBlock = (glossary, style) => `${RULES}\n\n<glossary>\n${glossary.trim()}\n</glossary>\n\n<style>\n${style.trim()}\n</style>\n`;
@@ -336,7 +336,7 @@ export function placeDraft(file, unit, draft) {
     // decision:<cardId>.<upright|reversed>, the Korean file's shape (scripts/i18n/units/decision.ts); lean from the Korean
     const [cardId, side] = unit.id.slice("decision:".length).split(".");
     const db = file ?? { schema: "starlog-decision/1", cards: {} };
-    const sideEn = { lean: unit.lean, answers: lines.slice(0, 3), why: lines[3] };
+    const sideEn = { lean: unit.lean, answers: lines.slice(0, 3), why: lines[3], ...(lines[4] === undefined ? {} : { whyStarlog: lines[4] }) };
     return { ...db, cards: { ...db.cards, [cardId]: { ...db.cards[cardId], [side]: sideEn } } };
   }
   if (unit.kind === "birthCard") {

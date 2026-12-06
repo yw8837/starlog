@@ -1,7 +1,7 @@
 import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BIRTH_CARDS } from "@/lib/birthCard";
-import { birthCardsIn } from "@/lib/birthCard.en";
+import { EN_OG_QUERY, birthCardsIn } from "@/lib/birthCard.en";
 import { GET } from "./[card]/route";
 
 /** /api/og/birth-card/<slug>: next/og and the font download are replaced, so the test reads the element tree the route draws. */
@@ -126,13 +126,13 @@ describe("/api/og/birth-card/[card]?lang=en (plan 2026-12-02 Stage 2.3)", () => 
   };
   afterEach(() => vi.unstubAllEnvs());
 
-  it.each(birthCardsIn("en").map((card) => [card.slug, card] as const))("%s: in a build that routes English, the 1909 face, the English name, the test's English name and the first trait, no Hangul", async (slug, card) => {
+  it.each(birthCardsIn("en").map((card) => [card.slug, card] as const))("%s: in a build that routes English, the Starlog deck's English face, the English name, the test's English name and the first trait, no Hangul", async (slug, card) => {
     build(undefined, "en");
     const asked = stubFaces(true);
     const res = await getWith(slug, "?lang=en");
     expect(res.status).toBe(200);
     expect(res.headers.get("x-size")).toBe("1200x630");
-    expect(asked).toEqual([`https://starlog.yeolmaeapps.kr/cards/og/rws1909/${card.cardId}.jpg`]);
+    expect(asked).toEqual([`https://starlog.yeolmaeapps.kr/cards/og/starlog-en/${card.cardId}.jpg`]);
     const { text, images } = drawnParts(drawn[0] as ReactElement);
     expect(images).toEqual(["data:image/jpeg;base64,/9j/2Q=="]);
     expect(text).toContain(card.name);
@@ -144,13 +144,33 @@ describe("/api/og/birth-card/[card]?lang=en (plan 2026-12-02 Stage 2.3)", () => 
     for (const ch of text.replace(/\s/g, "")) expect(serif + sans, ch).toContain(ch);
   });
 
-  it("keeps the English preview at the edge under its own address, apart from the Korean one", async () => {
+  it("keeps the English preview at the edge under its own address with the deck's mark, apart from the Korean one", async () => {
     build(undefined, "en");
     stubFaces(true);
     const stored = stubEdgeCache();
-    await getWith("hermit", "?lang=en");
+    expect(EN_OG_QUERY).toBe("?lang=en&deck=starlog-en");
+    await getWith("hermit", EN_OG_QUERY);
     await get("hermit");
-    expect(stored).toEqual(["https://starlog.yeolmaeapps.kr/api/og/birth-card/hermit?lang=en", "https://starlog.yeolmaeapps.kr/api/og/birth-card/hermit"]);
+    expect(stored).toEqual(["https://starlog.yeolmaeapps.kr/api/og/birth-card/hermit?lang=en&deck=starlog-en", "https://starlog.yeolmaeapps.kr/api/og/birth-card/hermit"]);
+  });
+
+  it("never serves an English preview kept under the old key (?lang=en, before the English faces became starlog-en): an old address is drawn again and kept under the marked key", async () => {
+    build(undefined, "en");
+    const asked = stubFaces(true);
+    const OLD = "https://starlog.yeolmaeapps.kr/api/og/birth-card/hermit?lang=en";
+    const looked: string[] = [];
+    const stored: string[] = [];
+    vi.stubGlobal("caches", {
+      default: {
+        match: async (request: Request) => (looked.push(request.url), request.url === OLD ? new Response("old preview") : undefined),
+        put: async (request: Request) => void stored.push(request.url),
+      },
+    });
+    const res = await getWith("hermit", "?lang=en");
+    expect(await res.text()).toBe("png");
+    expect(looked).toEqual([`${OLD}&deck=starlog-en`]);
+    expect(asked).toEqual(["https://starlog.yeolmaeapps.kr/cards/og/starlog-en/major-09-hermit.jpg"]);
+    expect(stored).toEqual([`${OLD}&deck=starlog-en`]);
   });
 
   it("draws the Korean preview exactly, under the Korean address, for lang=en in a build that does not route English and for any other lang", async () => {

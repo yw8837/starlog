@@ -86,9 +86,10 @@ test("Stage T inventory and token estimate, English", () => {
     ].join("\n"),
   );
 
-  // the plan's counts (Stage T): 624 DB strings in 156 sides, 22 x 5 birth-card lines, 12 nicknames x 2 + 4 pair lines
+  // the plan's counts (Stage T): 780 DB strings in 156 sides (624 + the 156 whyStarlog, R3 as revised 2026-12-07),
+  // 22 x 5 birth-card lines, 12 nicknames x 2 + 4 pair lines
   const of = (kind: UnitKind) => rows.find((r) => r.kind === kind)!;
-  expect([of("decision").units, of("decision").lines]).toEqual([156, 624]);
+  expect([of("decision").units, of("decision").lines]).toEqual([156, 780]);
   expect([of("birthCard").units, of("birthCard").lines]).toEqual([22, 110]);
   expect([of("nowTypes").units, of("nowTypes").lines]).toEqual([16, 28]);
   expect(of("grade").units).toBeGreaterThan(0);

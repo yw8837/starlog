@@ -1,4 +1,4 @@
-import { cardNameIn } from "@starlog/core";
+import { cardImage, cardNameIn } from "@starlog/core";
 import { afterEach, describe, expect, it } from "vitest";
 import enDb from "@/lib/decision.en.generated.json";
 import { decisionFor } from "@/lib/decision";
@@ -6,7 +6,7 @@ import { setTestDb } from "@/lib/db";
 import enNow from "@/lib/i18n/messages/en/now.json";
 import { useTestDb } from "@/lib/testing/p4";
 import { SHARE_ID as STORE_SHARE_ID, SHARE_TTL_MS as STORE_TTL_MS, saveShare } from "./store";
-import { SHARE_ID, SHARE_TTL_MS, decisionForEn, findEnNowShare, nowShareOgDataEn, parseEnNowShare } from "./now.en";
+import { SHARE_ID, SHARE_TTL_MS, decisionForEn, enFaceImage, findEnNowShare, nowShareOgDataEn, parseEnNowShare } from "./now.en";
 import { buildDailySharePayload, buildNowSharePayload, parseSharePayload } from "./payload";
 
 afterEach(() => setTestDb(null));
@@ -28,8 +28,16 @@ describe("buildNowSharePayload with locale en", () => {
     expect(buildNowSharePayload(DRAW, "en")?.lean).toBe(korean?.lean);
   });
 
-  it("is null for the Starlog design, a line the English DB does not have, or no card", () => {
-    expect(buildNowSharePayload({ ...DRAW, deck: "starlog" }, "en")).toBeNull();
+  it("takes the Starlog design, which the English page draws on now, with the same English line and the Starlog picture's why", () => {
+    const entry = enDb["cups-03"].upright;
+    expect(decisionForEn("cups-03", "upright", "starlog")).toEqual({ lean: entry.lean, answers: entry.answers, why: entry.whyStarlog });
+    expect(buildNowSharePayload({ ...DRAW, deck: "starlog" }, "en")).toEqual({ kind: "now", v: 1, deck: "starlog", card: { cardId: "cups-03", orientation: "upright" }, lean: entry.lean, answer: entry.answers[1], why: entry.whyStarlog, locale: "en" });
+    // A share made on the 1909 deck keeps the 1909 picture's why (the first case above).
+    expect(entry.whyStarlog).not.toBe(entry.why);
+  });
+
+  it("is null for a design that is not one (the English faces' folder is no design), a line the English DB does not have, or no card", () => {
+    expect(buildNowSharePayload({ ...DRAW, deck: "starlog-en" }, "en")).toBeNull();
     expect(buildNowSharePayload({ ...DRAW, pick: 3 }, "en")).toBeNull();
     expect(buildNowSharePayload({ ...DRAW, pick: -1 }, "en")).toBeNull();
     expect(buildNowSharePayload({ ...DRAW, cardId: "cups-99" }, "en")).toBeNull();
@@ -107,5 +115,20 @@ describe("the English share's own reader", () => {
     expect(Object.values(enNow.types).map((type) => type.name)).toContain(nick.headline);
     expect(nick.body).toBe(`${card} · ${reversed.answer}`);
     expect(JSON.stringify(nick)).not.toMatch(/[가-힣]/);
+  });
+
+  it("draws a Starlog share's preview on the Starlog deck's English face, and one made on the 1909 deck on its 1909 face", () => {
+    const origin = "https://starlog.yeolmaeapps.kr";
+    const starlog = buildNowSharePayload({ ...DRAW, deck: "starlog", cardId: "major-17-star", orientation: "reversed" }, "en")!;
+    expect(nowShareOgDataEn(starlog, origin).cards).toEqual([{ cardId: "major-17-star", src: `${origin}/cards/og/starlog-en/major-17-star.jpg`, reversed: true }]);
+    expect(nowShareOgDataEn(english, origin).cards?.[0]?.src).toBe(`${origin}/cards/og/rws1909/cups-03.jpg`);
+  });
+
+  it("shows a Starlog share's face in the Starlog deck's English lettering on /en/s/<id>, and one made on the 1909 deck in its 1909 scan", () => {
+    const starlog = buildNowSharePayload({ ...DRAW, deck: "starlog" }, "en")!;
+    expect(enFaceImage(starlog, "sm")).toBe("/cards/starlog-en/cups-03-sm.webp");
+    expect(enFaceImage(starlog, "lg")).toBe("/cards/starlog-en/cups-03.webp");
+    expect(enFaceImage(english, "sm")).toBe(cardImage("cups-03", "sm"));
+    expect(enFaceImage(english, "lg")).toBe(cardImage("cups-03", "lg"));
   });
 });
