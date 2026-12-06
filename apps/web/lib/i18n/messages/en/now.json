@@ -40,7 +40,7 @@
     "home": "Starlog home"
   },
   "pair": {
-    "same": { "same": "Same element, same direction. Did the cards plan this?", "other": "Same element, but the arrows point different ways." },
+    "same": { "same": "Same element, same direction. Did the cards plan this?", "other": "Same element, but the arrows face different ways." },
     "other": { "same": "Different elements, landing on the same side.", "other": "Different elements, different directions. Shall we widen the circle?" }
   },
   "meta": {

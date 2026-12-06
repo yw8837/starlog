@@ -5,7 +5,7 @@ import { EnFooter } from "@/components/layout/Footer.en";
 import { NightSky } from "@/components/sky/NightSky";
 import { Button } from "@/components/ui/Button";
 import { accountDb } from "@/lib/db";
-import { faceImage } from "@/lib/deck";
+import { cardImage } from "@starlog/core";
 import { assertEnglishRouted, unroutedEnglishMetadata } from "@/lib/i18n/enRouted";
 import { hrefIn } from "@/lib/i18n/scope";
 import { getT } from "@/lib/i18n/server";
@@ -60,7 +60,7 @@ export default async function EnSharedPage({ params }: PageProps<"/en/s/[id]">) 
   const t = getT("en", "now");
   const label = enCardLabel(payload.card);
   const nickname = enNickname(payload);
-  const face = faceImage(payload.card.cardId, "sm", "rws1909");
+  const face = cardImage(payload.card.cardId, "sm");
   return (
     <div className="page-shell">
       <NightSky fixed moon={false} />
@@ -85,7 +85,7 @@ export default async function EnSharedPage({ params }: PageProps<"/en/s/[id]">) 
             <div className={s.face} role="img" aria-label={label}>
               <img
                 src={face}
-                srcSet={`${face} 240w, ${faceImage(payload.card.cardId, "lg", "rws1909")} 600w`}
+                srcSet={`${face} 240w, ${cardImage(payload.card.cardId, "lg")} 600w`}
                 sizes="112px"
                 alt=""
                 width={600}

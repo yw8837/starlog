@@ -453,7 +453,7 @@ describe("the English 지금의 한 장's files", () => {
       .map(rel);
     expect(importers).toEqual(["app/(intl)/en/now/NowOracleEn.tsx", "lib/share/now.en.ts"]);
     // The server one starts with the server-only guard, so no browser chunk can carry it.
-    expect(readFileSync(join(WEB, "lib/share/now.en.ts"), "utf8")).toMatch(/^import "server-only";\n/);
+    expect(readFileSync(join(WEB, "lib/share/now.en.ts"), "utf8")).toMatch(/^import "server-only";\r?\n/);
     // Walking the source tree on this disk can take several seconds when other test files read it too.
   }, 60_000);
 
