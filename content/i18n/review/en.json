@@ -4298,8 +4298,44 @@
       "reviewer": null,
       "date": null
     },
+    "messages:now:share.button": {
+      "koHash": "ab886497e53014be",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
     "messages:now:share.cardOnly": {
       "koHash": "df37624db60b3503",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:share.copied": {
+      "koHash": "86dcd2790941308d",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:share.error": {
+      "koHash": "51729066e99fb951",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:share.failed": {
+      "koHash": "3b39c8fe8b2c6c43",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:share.making": {
+      "koHash": "90b275860af7296d",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:share.manual": {
+      "koHash": "07153bf95340cba8",
       "status": "draft",
       "reviewer": null,
       "date": null
@@ -4310,8 +4346,62 @@
       "reviewer": null,
       "date": null
     },
+    "messages:now:share.note": {
+      "koHash": "11773c6d93d33d55",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
     "messages:now:share.reversed": {
       "koHash": "bde157f3c552bc0e",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:shared.draw": {
+      "koHash": "c8144cedcb0c2b3a",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:shared.eyebrow": {
+      "koHash": "10e3bc0165499e1b",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:shared.home": {
+      "koHash": "6850482d27fd9a7f",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:shared.nick": {
+      "koHash": "a716376242315a60",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:shared.note": {
+      "koHash": "da306d245e750487",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:shared.reversed": {
+      "koHash": "a20a468218d5e794",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:shared.tryText": {
+      "koHash": "e9a03cd3e95b2ef7",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:shared.tryTitle": {
+      "koHash": "c8144cedcb0c2b3a",
       "status": "draft",
       "reviewer": null,
       "date": null
