@@ -184,6 +184,8 @@ test("a draw shared on /en/now: Share makes /en/s/<id>, which is an English page
 
   await expectEnglishPage(page, path);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(line);
+  // The 한국어 link goes to Korean 지금의 한 장, not the Korean /s/<id> (which would show a Korean page around English sentences).
+  await expect(page.getByRole("contentinfo").getByRole("link", { name: "한국어", exact: true })).toHaveAttribute("href", "/now");
   await expect(page.locator("main")).not.toContainText("text him");
   await expectEnglishLinks(page, request, path);
 

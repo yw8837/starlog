@@ -77,8 +77,10 @@ describe("/en/s/<id>, a friend's 지금의 한 장 in English", () => {
     for (const img of container.querySelectorAll("img")) expect(img.getAttribute("src") ?? "", "Starlog art").not.toMatch(/\/cards\/starlog\//);
     expect(screen.getByRole("link", { name: /^Draw yours/ }).getAttribute("href")).toBe("/en/now");
     expect(screen.getByRole("link", { name: enNow.shared.home }).getAttribute("href")).toBe("/en");
-    // The 한국어 link: the same address in Korean (R7).
-    expect(within(screen.getByRole("contentinfo")).getByRole("link", { name: "한국어" }).getAttribute("href")).toBe(`/s/${id}`);
+    // The 한국어 link (R7): Korean 지금의 한 장, not the Korean /s/<id>, which would put a Korean page around English sentences.
+    const korean = within(screen.getByRole("contentinfo")).getAllByRole("link", { name: "한국어" });
+    expect(korean.map((a) => [a.getAttribute("href"), a.getAttribute("hreflang"), a.getAttribute("lang")])).toEqual([["/now", "ko", "ko"]]);
+    expect(container.querySelector(`a[href="/s/${id}"]`)).toBeNull();
     // No nickname without one.
     expect(screen.queryByRole("region", { name: enNow.shared.nick })).toBeNull();
     expect(outsideKorean(container)).not.toMatch(HANGUL);

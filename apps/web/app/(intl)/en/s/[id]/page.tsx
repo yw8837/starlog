@@ -116,7 +116,8 @@ export default async function EnSharedPage({ params }: PageProps<"/en/s/[id]">) 
           </section>
         </article>
       </main>
-      <EnFooter path={`/s/${share.id}`} />
+      {/* The 한국어 link (R7) goes to Korean 지금의 한 장: the Korean /s/<id> would put a Korean page around this English line. */}
+      <EnFooter path="/now" />
     </div>
   );
 }
