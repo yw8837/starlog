@@ -1,8 +1,10 @@
 import { solarTermsOfYear } from "@starlog/core";
 import { ImageResponse } from "next/og";
 import { SITE } from "@/lib/config";
+import { routedLocales } from "@/lib/i18n/locales";
 import { fromCache, toCache } from "@/lib/og/edgeCache";
 import { GRADE_OG, GRADE_STORY, gradeOgImage, gradeOgText } from "@/lib/og/gradeImage";
+import { gradeOgDataEn, gradeOgImageEn, gradeOgTextEn } from "@/lib/og/gradeImage.en";
 import { ogFonts } from "@/lib/og/googleFont";
 import { currentGradeYear, gradeLine, gradeSlug, parseGradeSlug, yearName } from "@/lib/sajuGrade";
 import { inline } from "@/lib/share/og";
@@ -12,6 +14,8 @@ import { inline } from "@/lib/share/og";
  * 1080×1920 with ?size=story (the story image button). It knows the slug alone (no birth, no observation, no share); anything
  * parseGradeSlug refuses (a year outside 2026–2085, any other shape) is a 404 before anything is fetched. Kept at the edge a day
  * under the slug's address and size, and, while its year is in force (drawn with 올해), under that year too and never past 입춘.
+ * ?lang=en in a build that routes English (plan 2026-12-02 5.5): the English page's pictures (lib/og/gradeImage.en.tsx), kept
+ * the same way under lang=en; without lang, with another, or where English is not routed, the Korean picture as before.
  */
 
 const TTL = 24 * 60 * 60;
@@ -22,28 +26,37 @@ const ART = "/characters/og/rabbit-hanbok.v2-600.png";
 export async function GET(request: Request, { params }: { params: Promise<{ slug: string }> }): Promise<Response> {
   const card = parseGradeSlug((await params).slug);
   if (!card) return new Response("Not found", { status: 404 });
+  const english = new URL(request.url).searchParams.get("lang") === "en" && routedLocales().includes("en");
   const story = new URL(request.url).searchParams.get("size") === "story";
   // "올해" is drawn only while the card's year is in force: that is in the key (review 7), so a kept 올해 picture is never served
   // after 입춘, and it is kept no longer than to that 입춘
   const now = Date.now();
   const thisYear = card.year === currentGradeYear(now);
-  const query = [story ? "size=story" : "", thisYear ? `now=${card.year}` : ""].filter(Boolean).join("&");
+  const query = [english ? "lang=en" : "", story ? "size=story" : "", thisYear ? `now=${card.year}` : ""].filter(Boolean).join("&");
   const key = `${new URL(SITE.url).origin}/api/og/saju-grade/${gradeSlug(card.year, card.grade)}${query ? `?${query}` : ""}`;
   const hit = await fromCache(key);
   if (hit) return hit;
 
   const art = await inline(`${new URL(request.url).origin}${ART}`, fetch);
-  const data = {
-    eyebrow: `${yearName(card)} · ${thisYear ? "올해의 사주 등급" : "사주 등급"}`,
-    grade: card.grade,
-    nickname: card.nickname,
-    line: gradeLine(card.grade, thisYear),
-    art,
-    host: new URL(SITE.url).host,
-  };
-  const size = story ? GRADE_STORY : GRADE_OG;
-  const text = gradeOgText(data);
-  const image = new ImageResponse(gradeOgImage(data, size), { ...size, fonts: await ogFonts(text.serif, text.sans) });
+  let image: Response;
+  if (english) {
+    const size = story ? GRADE_STORY : GRADE_OG;
+    const data = gradeOgDataEn({ year: card.year, grade: card.grade, thisYear, art, host: new URL(SITE.url).host });
+    const text = gradeOgTextEn(data);
+    image = new ImageResponse(gradeOgImageEn(data, size), { ...size, fonts: await ogFonts(text.serif, text.sans) });
+  } else {
+    const data = {
+      eyebrow: `${yearName(card)} · ${thisYear ? "올해의 사주 등급" : "사주 등급"}`,
+      grade: card.grade,
+      nickname: card.nickname,
+      line: gradeLine(card.grade, thisYear),
+      art,
+      host: new URL(SITE.url).host,
+    };
+    const size = story ? GRADE_STORY : GRADE_OG;
+    const text = gradeOgText(data);
+    image = new ImageResponse(gradeOgImage(data, size), { ...size, fonts: await ogFonts(text.serif, text.sans) });
+  }
   if (!art) {
     const headers = new Headers(image.headers);
     headers.set("Cache-Control", `public, max-age=${FALLBACK_TTL}`);
