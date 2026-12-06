@@ -1,16 +1,30 @@
 import "server-only";
-import { cardNameIn, getCard, type Orientation } from "@starlog/core";
+import { CARDS, cardNameIn, getCard, type Orientation } from "@starlog/core";
 // The English 지금의 한 장 DB on the server (plan 2026-12-02 6.1): its second importer beside app/(intl)/en/now/NowOracleEn.tsx,
 // server-only, so it reaches no browser chunk (NowOracleEn.test.tsx holds the two importers).
 import data from "@/lib/decision.en.generated.json";
+import { SITE } from "@/lib/config";
+import type { D1Binding } from "@/lib/db/d1";
 import { entryIn, type DecisionDb, type DecisionEntry } from "@/lib/decisionDraw";
 import { hrefIn } from "@/lib/i18n/scope";
 import { getT } from "@/lib/i18n/server";
 import { nowTypeOf } from "@/lib/nowTypeOf";
+import type { ShareOgData } from "@/lib/og/cardsImage";
 import type { SharedNow } from "./payload";
 import type { SharePreview } from "./preview";
 
 const DB: DecisionDb = data;
+
+/**
+ * lib/share/store.ts SHARE_ID and SHARE_TTL_MS, written out (now.en.test.ts holds them equal): /en/s/<id> reads its share
+ * here, since store.ts reads lib/share/payload.ts, which imports lib/premium (no English page may reach it,
+ * lib/i18n/enLinks.test.tsx).
+ */
+export const SHARE_ID = /^[a-z0-9]{12}$/;
+export const SHARE_TTL_MS = 180 * 24 * 60 * 60 * 1000;
+
+const CARD_IDS = new Set(CARDS.map((card) => card.id));
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
 
 /** An English 지금의 한 장 share: written from the English DB, on the 1909 deck (plan R3). */
 export type EnSharedNow = SharedNow & { locale: "en" };
@@ -44,4 +58,49 @@ export function nowSharePreviewEn(share: SharedNow): SharePreview {
     description: share.answer,
     try: { label: t("shared.draw"), path: hrefIn("en", "/now") },
   };
+}
+
+/**
+ * A stored payload as an English 지금의 한 장 (lib/share/payload.ts parseSharePayload's checks for kind now, and locale en),
+ * or null: a Korean share, another kind or anything this version did not write.
+ */
+export function parseEnNowShare(text: string): EnSharedNow | null {
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (!isRecord(value) || value.kind !== "now" || value.v !== 1 || value.locale !== "en") return null;
+  const card = value.card;
+  if (!isRecord(card) || typeof card.cardId !== "string" || !CARD_IDS.has(card.cardId) || (card.orientation !== "upright" && card.orientation !== "reversed")) return null;
+  if ((value.deck !== "rws1909" && value.deck !== "starlog") || typeof value.answer !== "string" || typeof value.why !== "string") return null;
+  return value.nick === undefined || value.nick === true ? (value as unknown as EnSharedNow) : null;
+}
+
+/** An English 지금의 한 장 share by its address (lib/share/store.ts findShare's query), or null for anything else. */
+export async function findEnNowShare(db: D1Binding, id: string, now: number = Date.now()): Promise<{ id: string; payload: EnSharedNow } | null> {
+  if (!SHARE_ID.test(id)) return null;
+  const row = await db
+    .prepare("SELECT id, payload, created_at FROM shares WHERE id = ? AND created_at > ?")
+    .bind(id, now - SHARE_TTL_MS)
+    .first<{ id: string; payload: string; created_at: number }>();
+  const payload = row ? parseEnNowShare(row.payload) : null;
+  return row && payload ? { id: row.id, payload } : null;
+}
+
+/**
+ * The link preview picture of an English share (/api/og/share/<id>, lib/share/nowImage.en.tsx): "A friend's card for right
+ * now", the card's English name and its line, with its 1909 face; Taroro's nickname as the headline when the share carries
+ * it. The site's address at the foot (never a "link in profile").
+ */
+export function nowShareOgDataEn(share: SharedNow, origin: string): ShareOgData {
+  const t = getT("en", "now");
+  const card = enCardLabel(share.card);
+  const name = enNickname(share);
+  const face = { cardId: share.card.cardId, src: `${origin}/cards/og/${share.deck}/${share.card.cardId}.jpg`, reversed: share.card.orientation === "reversed" };
+  const host = new URL(SITE.url).host;
+  return name
+    ? { label: t("shared.nick"), headline: name, body: `${card} · ${share.answer}`, cards: [face], host }
+    : { label: t("shared.eyebrow"), headline: card, body: share.answer, cards: [face], host };
 }

@@ -23,7 +23,14 @@
     "reversed": "{card} (reversed)"
   },
   "shared": {
-    "draw": "Draw yours"
+    "eyebrow": "A friend's card for right now",
+    "note": "The line a friend's card gave for the question on their mind. Their question isn't shared.",
+    "nick": "Your friend's nickname",
+    "reversed": "Reversed",
+    "tryTitle": "Draw your own card",
+    "tryText": "Think of one question and pick the card you feel drawn to from all 78. It's always free.",
+    "draw": "Draw yours",
+    "home": "Starlog home"
   },
   "pair": {
     "same": { "same": "Same element, same direction. Did the cards plan this?", "other": "Same element, but the arrows point different ways." },

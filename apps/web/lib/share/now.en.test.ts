@@ -1,8 +1,15 @@
-import { describe, expect, it } from "vitest";
+import { cardNameIn } from "@starlog/core";
+import { afterEach, describe, expect, it } from "vitest";
 import enDb from "@/lib/decision.en.generated.json";
 import { decisionFor } from "@/lib/decision";
-import { decisionForEn } from "./now.en";
-import { buildNowSharePayload, parseSharePayload } from "./payload";
+import { setTestDb } from "@/lib/db";
+import enNow from "@/lib/i18n/messages/en/now.json";
+import { useTestDb } from "@/lib/testing/p4";
+import { SHARE_ID as STORE_SHARE_ID, SHARE_TTL_MS as STORE_TTL_MS, saveShare } from "./store";
+import { SHARE_ID, SHARE_TTL_MS, decisionForEn, findEnNowShare, nowShareOgDataEn, parseEnNowShare } from "./now.en";
+import { buildDailySharePayload, buildNowSharePayload, parseSharePayload } from "./payload";
+
+afterEach(() => setTestDb(null));
 
 /** The English 지금의 한 장 share on the server (plan 2026-12-02 6.1): the payload the share route writes and the store reads back. */
 
@@ -36,5 +43,69 @@ describe("parseSharePayload of a 지금의 한 장 with a locale", () => {
     for (const locale of ["ko", "fr", "EN", null, 1]) expect(parseSharePayload(JSON.stringify({ ...english, locale })), JSON.stringify(locale)).toBeNull();
     const korean = buildNowSharePayload(DRAW)!;
     expect(parseSharePayload(JSON.stringify(korean))).toEqual(korean);
+  });
+});
+
+/** /en/s/<id> reads its share without lib/share/store.ts (which reaches lib/premium through payload.ts; plan 2026-12-02 6.2). */
+describe("the English share's own reader", () => {
+  const english = buildNowSharePayload(DRAW, "en")!;
+  const daily = buildDailySharePayload(
+    {
+      card: { cardId: "cups-03", orientation: "upright", keyword: "축하" },
+      summary: "함께 웃는 하루",
+      body: "컵 세 개를 든 세 사람이에요.",
+      areas: { love: "a", money: "b", work: "c" },
+      lucky: { color: "금색", number: 3 },
+      tip: "t",
+    },
+    "2026-12-06",
+  );
+
+  it("keeps the store's address shape and lifetime (written out, held equal here)", () => {
+    expect(SHARE_ID.source).toBe(STORE_SHARE_ID.source);
+    expect(SHARE_TTL_MS).toBe(STORE_TTL_MS);
+  });
+
+  it("reads only an English 지금의 한 장: never a Korean one, another kind, a locale it does not know or a broken one", () => {
+    expect(parseEnNowShare(JSON.stringify(english))).toEqual(english);
+    expect(parseEnNowShare(JSON.stringify(buildNowSharePayload({ ...DRAW, nick: true }, "en")))).toMatchObject({ nick: true, locale: "en" });
+    expect(parseEnNowShare(JSON.stringify(buildNowSharePayload(DRAW)))).toBeNull();
+    expect(parseEnNowShare(JSON.stringify(daily))).toBeNull();
+    for (const bad of [{ ...english, locale: "fr" }, { ...english, v: 2 }, { ...english, deck: "other" }, { ...english, card: { cardId: "cups-99", orientation: "upright" } }, { ...english, card: { cardId: "cups-03", orientation: "sideways" } }, { ...english, answer: 1 }, { ...english, why: null }, { ...english, nick: "yes" }]) {
+      expect(parseEnNowShare(JSON.stringify(bad)), JSON.stringify(bad)).toBeNull();
+    }
+    expect(parseEnNowShare("not json")).toBeNull();
+  });
+
+  it("finds an English share by its address in the store, until it is past its lifetime; anything else is null", async () => {
+    const db = useTestDb();
+    const now = Date.now();
+    const id = await saveShare(db, "now:en:rws1909:cups-03:upright:1", english, now);
+    expect(await findEnNowShare(db, id, now)).toEqual({ id, payload: english });
+    expect(await findEnNowShare(db, id, now + SHARE_TTL_MS)).toBeNull();
+    const korean = await saveShare(db, "now:rws1909:cups-03:upright:1", buildNowSharePayload(DRAW)!, now);
+    expect(await findEnNowShare(db, korean, now)).toBeNull();
+    const day = await saveShare(db, "daily:device-day", daily, now);
+    expect(await findEnNowShare(db, day, now)).toBeNull();
+    expect(await findEnNowShare(db, "zzzzzzzzzzzz", now)).toBeNull();
+    expect(await findEnNowShare(db, "../../x", now)).toBeNull();
+  });
+
+  it("gives the link preview's picture in English: the card and its line, or Taroro's nickname first; the site's address", () => {
+    const origin = "https://starlog.yeolmaeapps.kr";
+    const reversed = buildNowSharePayload({ ...DRAW, cardId: "major-17-star", orientation: "reversed" }, "en")!;
+    const card = enNow.share.reversed.replace("{card}", cardNameIn("major-17-star", "en"));
+    expect(nowShareOgDataEn(reversed, origin)).toEqual({
+      label: enNow.shared.eyebrow,
+      headline: card,
+      body: reversed.answer,
+      cards: [{ cardId: "major-17-star", src: `${origin}/cards/og/rws1909/major-17-star.jpg`, reversed: true }],
+      host: "starlog.yeolmaeapps.kr",
+    });
+    const nick = nowShareOgDataEn({ ...reversed, nick: true }, origin);
+    expect(nick.label).toBe(enNow.shared.nick);
+    expect(Object.values(enNow.types).map((type) => type.name)).toContain(nick.headline);
+    expect(nick.body).toBe(`${card} · ${reversed.answer}`);
+    expect(JSON.stringify(nick)).not.toMatch(/[가-힣]/);
   });
 });

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { setTestDb } from "@/lib/db";
 import { TAROT_SAMPLE } from "@/lib/fixtures";
 import type { ChapterContext } from "@/lib/security/chapterToken";
-import { buildDailySharePayload, buildSharePayload } from "@/lib/share/payload";
+import { buildDailySharePayload, buildNowSharePayload, buildSharePayload } from "@/lib/share/payload";
 import { LIMITS_PER_MINUTE, resetMemoryLimiter } from "@/lib/security/rateLimit";
 import { saveShare } from "@/lib/share/store";
 import { useTestDb } from "@/lib/testing/p4";
@@ -139,6 +139,48 @@ describe("/api/og/share/[id]", () => {
     expect(text).toContain("별(역)");
     expect(text).toContain("작은 빛 하나를 따라가 보는 하루");
     expect(images).toEqual(["data:image/jpeg;base64,/9j/2Q=="]);
+  });
+
+  it("draws an English 지금의 한 장 in English (plan 2026-12-02 6.2): its 1909 face, its English name and line, the site's address, no Hangul", async () => {
+    const db = useTestDb();
+    const asked = stubFaces(true);
+    const english = buildNowSharePayload({ cardId: "major-17-star", orientation: "reversed", pick: 2, deck: "rws1909" }, "en")!;
+    const id = await saveShare(db, "now:en:rws1909:major-17-star:reversed:2", english, Date.now());
+    const res = await ogGet(new Request(`https://starlog.yeolmaeapps.kr/api/og/share/${id}`), { params: Promise.resolve({ id }) });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toBe("public, max-age=3600");
+    expect(asked).toEqual(["https://starlog.yeolmaeapps.kr/cards/og/rws1909/major-17-star.jpg"]);
+    const { text, images } = drawnParts(drawn[0] as ReactElement);
+    expect(text).toContain("A friend's card for right now");
+    expect(text).toContain("The Star (reversed)");
+    expect(text).toContain(english.answer);
+    expect(text).toContain("starlog.yeolmaeapps.kr");
+    expect(text).not.toMatch(/[가-힣]/);
+    expect(images).toEqual(["data:image/jpeg;base64,/9j/2Q=="]);
+  });
+
+  it("draws an English face it cannot read as an English name plate, and Taroro's English nickname first when the share carries it", async () => {
+    const db = useTestDb();
+    stubFaces(false);
+    const english = buildNowSharePayload({ cardId: "major-17-star", orientation: "reversed", pick: 2, deck: "rws1909", nick: true }, "en")!;
+    const id = await saveShare(db, "now:en:rws1909:major-17-star:reversed:2:nick", english, Date.now());
+    await ogGet(new Request(`https://starlog.yeolmaeapps.kr/api/og/share/${id}`), { params: Promise.resolve({ id }) });
+    const { text, images, plates } = drawnParts(drawn[0] as ReactElement);
+    expect(images).toEqual([]);
+    expect(plates).toEqual(["major-17-star"]);
+    expect(text).toContain("Your friend's nickname");
+    expect(text).not.toMatch(/[가-힣]/);
+    // The plate itself, drawn: its English name and Reversed, no Korean.
+    const plate = (function find(node: ReactNode): ReactElement<Props> | null {
+      if (Array.isArray(node)) return node.map(find).find(Boolean) ?? null;
+      if (!isValidElement(node)) return null;
+      const props = (node as ReactElement<Props>).props;
+      return props.cardId ? (node as ReactElement<Props>) : find(props.children);
+    })(drawn[0] as ReactElement)!;
+    const plateText = drawnParts((plate.type as (props: Props) => ReactElement)(plate.props)).text;
+    expect(plateText).toContain("The Star");
+    expect(plateText).toContain("Reversed");
+    expect(plateText).not.toMatch(/[가-힣]/);
   });
 
   it("counts every request against the per-network limit, an unknown share too: past it, a 429", async () => {

@@ -14,8 +14,8 @@ describe("the English scope", () => {
     }
   });
 
-  it("is the English pages that exist so far: the home, sign-in, account (/me, the Korean account screen's path), the two policies (Stage 1.7), the birth card (Stage 2.3) and 지금의 한 장 (Stage 3.5)", () => {
-    expect(EN_PATHS).toEqual(["/", "/login", "/me", "/privacy", "/terms", "/birth-card", "/birth-card/:card", "/now"]);
+  it("is the English pages that exist so far: the home, sign-in, account (/me, the Korean account screen's path), the two policies (Stage 1.7), the birth card (Stage 2.3), 지금의 한 장 (Stage 3.5) and its shared card (Stage 6.2)", () => {
+    expect(EN_PATHS).toEqual(["/", "/login", "/me", "/privacy", "/terms", "/birth-card", "/birth-card/:card", "/now", "/s/:id"]);
   });
 
   it("matches a \":name\" segment to any one segment, never to none or to more", () => {

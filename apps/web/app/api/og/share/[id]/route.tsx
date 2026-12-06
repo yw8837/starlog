@@ -4,6 +4,8 @@ import { accountDb } from "@/lib/db";
 import { SHARE_OG, shareOgImage, shareOgText } from "@/lib/og/cardsImage";
 import { ogFonts } from "@/lib/og/googleFont";
 import { rateLimit } from "@/lib/security/rateLimit";
+import { nowShareOgDataEn } from "@/lib/share/now.en";
+import { shareOgImageEn, shareOgTextEn } from "@/lib/share/nowImage.en";
 import { shareOgData, withInlineFaces } from "@/lib/share/og";
 import { findShare } from "@/lib/share/store";
 import { liveBondsShare } from "@/lib/bonds/share";
@@ -19,9 +21,12 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   if (!share) return new Response("Not found", { status: 404 });
   const live = share.payload.kind === "bonds" || share.payload.kind === "bond" ? await liveBondsShare(share.payload) : null;
   if ((share.payload.kind === "bonds" || share.payload.kind === "bond") && !live) return new Response("Not found", { status: 404 });
-  const data = await withInlineFaces(shareOgData(share.payload, new URL(request.url).origin, live));
-  const text = shareOgText(data);
-  return new ImageResponse(shareOgImage(data), {
+  // An English 지금의 한 장 (plan 2026-12-02 6.2) is drawn in English (lib/share/nowImage.en.tsx); every other share as before.
+  const english = share.payload.kind === "now" && share.payload.locale === "en" ? share.payload : null;
+  const origin = new URL(request.url).origin;
+  const data = await withInlineFaces(english ? nowShareOgDataEn(english, origin) : shareOgData(share.payload, origin, live));
+  const text = english ? shareOgTextEn(data) : shareOgText(data);
+  return new ImageResponse(english ? shareOgImageEn(data) : shareOgImage(data), {
     ...SHARE_OG,
     fonts: await ogFonts(text.serif, text.sans),
     // A share only changes by being stopped; for an hour after that a cached preview can still show it: the card
