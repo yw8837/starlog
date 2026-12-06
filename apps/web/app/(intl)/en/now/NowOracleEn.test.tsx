@@ -200,7 +200,7 @@ describe("NowOracleEn, 지금의 한 장 in English (plan 2026-12-02 Stage 3.5)"
     expectScopedLinks(rest);
   });
 
-  it("after the answer: Draw again, then Find your birth card; no 3-card reading, carry, worry list, /help, guide or share", () => {
+  it("after the answer: Share (a button, no Kakao), Draw again, then Find your birth card; no 3-card reading, carry, worry list, /help or guide", () => {
     const { container } = renderOracle();
     ask("", 0);
     expect(screen.getByRole("button", { name: "Draw again" })).toBeTruthy();
@@ -208,7 +208,9 @@ describe("NowOracleEn, 지금의 한 장 in English (plan 2026-12-02 Stage 3.5)"
     // /saju/chart is not in the English scope yet
     expect(screen.queryByRole("link", { name: "See your Four Pillars chart" })).toBeNull();
     expect([...container.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual(["/en", "/en/birth-card"]);
-    expect(shareControls()).toEqual([]);
+    // Stage 6.3: one share control, a button; nothing Kakao.
+    expect(shareControls().map((el) => [el.tagName, el.textContent])).toEqual([["BUTTON", enNow.share.button]]);
+    expect(container.innerHTML).not.toMatch(/kakao/i);
     expectScopedLinks(container);
   });
 
@@ -240,6 +242,107 @@ describe("NowOracleEn, 지금의 한 장 in English (plan 2026-12-02 Stage 3.5)"
     expect(about.querySelector("summary")?.textContent).toBe("How is the answer chosen?");
     expect([...about.querySelectorAll("li")].map((li) => li.textContent)).toEqual([enNow.about.lines, enNow.about.pick, enNow.about.lean, enNow.about.free, enNow.about.expert]);
     expect(about.querySelectorAll("a")).toHaveLength(0);
+  });
+});
+
+describe("Share on /en/now (plan 2026-12-02 6.3)", () => {
+  const ID = "abcdefghij12";
+  /** The share route as the page calls it: what each call sent, and its answer (app/api/share/now: /en/s/<id> for English). */
+  function shareRoute(answer: { ok: boolean; status: number; data: unknown } = { ok: true, status: 200, data: { id: ID, path: `/en/s/${ID}` } }) {
+    const calls: Array<{ url: string; method?: string; body: Record<string, unknown> }> = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, init?: RequestInit) => {
+        calls.push({ url: String(url), method: init?.method, body: JSON.parse(String(init?.body)) as Record<string, unknown> });
+        return { ok: answer.ok, status: answer.status, json: async () => answer.data };
+      }),
+    );
+    return calls;
+  }
+  const sheet = (impl: (data: ShareData) => Promise<void> = async () => undefined) => {
+    const share = vi.fn(impl);
+    Object.defineProperty(navigator, "share", { value: share, configurable: true });
+    return share;
+  };
+  const clipboard = (impl: (text: string) => Promise<void>) => {
+    const writeText = vi.fn(impl);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    return writeText;
+  };
+  /** Lets the share's awaits (the route, its answer, the sheet or the clipboard) run. */
+  const flush = () => act(async () => {
+    for (let i = 0; i < 10; i++) await Promise.resolve();
+  });
+  const shareButton = () => screen.getByRole("button", { name: enNow.share.button });
+  const enCard = (draw: NowDraw) => (draw.orientation === "reversed" ? fill(enNow.share.reversed, { card: cardNameIn(draw.cardId, "en") }) : cardNameIn(draw.cardId, "en"));
+  const url = `${window.location.origin}/en/s/${ID}`;
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    Reflect.deleteProperty(navigator, "share");
+    Reflect.deleteProperty(navigator, "clipboard");
+  });
+
+  it("makes the English link from the draw alone (locale en, never the question) and opens the share sheet with Taroro's call and /en/s/<id>", async () => {
+    const calls = shareRoute();
+    const share = sheet();
+    const { container } = renderOracle();
+    const draw = ask("Should I text him first?", 2);
+    fireEvent.click(shareButton());
+    await flush();
+    expect(calls).toEqual([
+      { url: "/api/share/now", method: "POST", body: { cardId: draw.cardId, orientation: draw.orientation, pick: draw.pick, deck: "rws1909", nick: true, locale: "en" } },
+    ]);
+    expect(JSON.stringify(calls)).not.toMatch(/text him/);
+    const slug = nowTypeOf(getCard(draw.cardId).element, draw.lean);
+    expect(share).toHaveBeenCalledWith({ title: "Starlog", text: fill(enNow.share.nickname, { name: enNow.types[slug].name, card: enCard(draw) }), url });
+    expect(container.textContent).toContain(enNow.share.note);
+    expect(outsideKorean(container)).not.toMatch(HANGUL);
+    expectScopedLinks(container);
+  });
+
+  it("shares the card without the nickname after a heavy question (the page showed none)", async () => {
+    const calls = shareRoute();
+    const share = sheet();
+    renderOracle();
+    const draw = ask("My mum is in hospital", 2);
+    fireEvent.click(shareButton());
+    await flush();
+    expect(calls[0]?.body).toEqual({ cardId: draw.cardId, orientation: draw.orientation, pick: draw.pick, deck: "rws1909", locale: "en" });
+    expect(share).toHaveBeenCalledWith({ title: "Starlog", text: fill(enNow.share.cardOnly, { card: enCard(draw) }), url });
+  });
+
+  it("copies the link where there is no share sheet, makes it once, and shows it to copy by hand when copying is refused", async () => {
+    const calls = shareRoute();
+    const writeText = clipboard(async () => undefined);
+    const { container } = renderOracle();
+    ask("", 0);
+    fireEvent.click(shareButton());
+    await flush();
+    expect(writeText).toHaveBeenCalledWith(url);
+    expect(container.textContent).toContain(enNow.share.copied);
+    clipboard(async () => {
+      throw new Error("denied");
+    });
+    fireEvent.click(shareButton());
+    await flush();
+    expect(calls).toHaveLength(1);
+    expect(container.textContent).toContain(enNow.share.failed);
+    expect((screen.getByLabelText(enNow.share.manual) as HTMLInputElement).value).toBe(url);
+    expect(outsideKorean(container)).not.toMatch(HANGUL);
+  });
+
+  it("says in English when the link cannot be made, never the route's Korean message, and Share stays to try again", async () => {
+    shareRoute({ ok: false, status: 503, data: { error: { code: "NOT_AVAILABLE", message: "지금은 공유 링크를 만들 수 없어요." } } });
+    const share = sheet();
+    const { container } = renderOracle();
+    ask("", 0);
+    fireEvent.click(shareButton());
+    await flush();
+    expect(share).not.toHaveBeenCalled();
+    expect(container.textContent).toContain(enNow.share.error);
+    expect(outsideKorean(container)).not.toMatch(HANGUL);
+    expect((shareButton() as HTMLButtonElement).disabled).toBe(false);
   });
 });
 
@@ -332,13 +435,15 @@ describe("the English 지금의 한 장's files", () => {
     expect(korean.filter((file) => file.startsWith("app/(intl)/"))).toEqual([]);
   }, 60_000);
 
-  it("import no Korean page, Korean CSS module, Korean tarot component, share button or Kakao; their CSS is their own", () => {
+  it("import no Korean page, Korean CSS module, Korean tarot component, share button, share client or Kakao; their CSS is their own", () => {
     const files = sources(join(WEB, "app/(intl)/en/now"));
-    expect(files.map(rel).sort()).toEqual(["app/(intl)/en/now/NowOracleEn.tsx", "app/(intl)/en/now/page.tsx"]);
+    // EnNowShare.tsx (Stage 6.3): the English page's own share control, with its own CSS module.
+    expect(files.map(rel).sort()).toEqual(["app/(intl)/en/now/EnNowShare.tsx", "app/(intl)/en/now/NowOracleEn.tsx", "app/(intl)/en/now/page.tsx"]);
+    const css: Record<string, string> = { "EnNowShare.tsx": "./EnNowShare.module.css", "NowOracleEn.tsx": "./now.module.css", "page.tsx": "./now.module.css" };
     for (const file of files) {
       for (const spec of specs(readFileSync(file, "utf8"))) {
-        expect(spec, rel(file)).not.toMatch(/\(ko\)|components\/tarot\/|components\/share\/|ShareButton|kakaoShare|^@\/lib\/(?:decision|tarotType|guide\w*|premium\/.*|pay\/.*)$/);
-        if (spec.endsWith(".css")) expect(spec, rel(file)).toBe("./now.module.css");
+        expect(spec, rel(file)).not.toMatch(/\(ko\)|components\/tarot\/|components\/share\/|ShareButton|kakaoShare|lib\/share\/|^@\/lib\/(?:decision|tarotType|guide\w*|premium\/.*|pay\/.*)$/);
+        if (spec.endsWith(".css")) expect(spec, rel(file)).toBe(css[file.split(sep).pop()!]);
       }
     }
   });

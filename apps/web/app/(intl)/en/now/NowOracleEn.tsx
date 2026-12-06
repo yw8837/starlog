@@ -15,6 +15,7 @@ import { backImage, faceImage, useDeckPrefs } from "@/lib/deck";
 import { hrefIn, inScope } from "@/lib/i18n/scope";
 import { nowTypeOf } from "@/lib/nowTypeOf";
 import { nowToneIntl } from "@/lib/voice/toneIntl";
+import { EnNowShare } from "./EnNowShare";
 import s from "./now.module.css";
 
 const DB: DecisionDb = data;
@@ -65,8 +66,8 @@ const Emblem = () => (
  * of 21 face-down cards of a fresh 78-card deck, and the card turns to one line of the English DB with why, on the 1909
  * deck. The typed question's tone (lib/voice/toneIntl.ts) decides what else shows: Taroro's nickname for a playful one,
  * the facts only for a heavy one, and for crisis words the card's plain name and the English helplines instead of the
- * line (no share anywhere until Stage 6). Then Draw again, and the birth card and chart pages once they are English.
- * Everything happens in the browser; the question is sent nowhere.
+ * line (and no share). Then Share (Stage 6.3, EnNowShare: the draw only goes to /api/share/now), Draw again, and the birth
+ * card and chart pages once they are English. Everything else happens in the browser; the question is sent nowhere.
  */
 export function NowOracleEn({ instant = false }: { instant?: boolean }) {
   const t = useT("now");
@@ -117,6 +118,8 @@ export function NowOracleEn({ instant = false }: { instant?: boolean }) {
   const name = draw ? cardNameIn(draw.cardId, "en") : "";
   const reversed = draw?.orientation === "reversed";
   const cardLabel = reversed ? t("page.cardReversed", { card: name }) : name;
+  // The card as the share text names it: "The Star (reversed)".
+  const shareCard = reversed ? t("share.reversed", { card: name }) : name;
   const slug = draw && card ? nowTypeOf(card.element, draw.lean) : null;
   const facts = (polite: boolean) => (card && draw ? t(polite ? "factsPolite" : "facts", { element: t(`element.${card.element}`), lean: t(`lean.${draw.lean}`) }) : "");
 
@@ -250,6 +253,15 @@ export function NowOracleEn({ instant = false }: { instant?: boolean }) {
             </section>
           ) : (
             <p className={s.factsOnly}>{facts(true)}</p>
+          )}
+
+          {/* Share (Stage 6.3): never on the care screen; the nickname goes only where it showed. */}
+          {careOnly ? null : (
+            <EnNowShare
+              draw={draw}
+              nick={nickShown && slug !== null}
+              text={nickShown && slug ? t("share.nickname", { name: t(`types.${slug}.name`), card: shareCard }) : t("share.cardOnly", { card: shareCard })}
+            />
           )}
 
           <div className={s.actions}>

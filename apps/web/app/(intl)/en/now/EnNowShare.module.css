@@ -1,0 +1,48 @@
+/* Share on the English 지금의 한 장 (EnNowShare.tsx): the button, a quiet note, the status line and the link to copy by hand. */
+
+.share {
+  display: grid;
+  gap: 6px;
+  margin-top: 22px;
+}
+
+.note,
+.status {
+  color: var(--ink-sub);
+  font-size: var(--fs-sub);
+  line-height: 1.5;
+  text-align: center;
+}
+
+.status {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.status:empty {
+  display: none;
+}
+
+.manual {
+  display: grid;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.manualLabel {
+  color: var(--ink-sub);
+  font-size: var(--fs-sub);
+}
+
+.manualField {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  /* 16px keeps phones from zooming in on focus. */
+  font-size: 16px;
+  user-select: all;
+}

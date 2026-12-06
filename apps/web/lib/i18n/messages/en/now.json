@@ -20,7 +20,14 @@
   "share": {
     "nickname": "Taroro's call: {name} · {card} | Starlog One Card for Now",
     "cardOnly": "Starlog One Card for Now · {card}",
-    "reversed": "{card} (reversed)"
+    "reversed": "{card} (reversed)",
+    "button": "Share this card",
+    "note": "The link shows the card, its line and why. Your question stays with you.",
+    "making": "Making your link…",
+    "copied": "Link copied",
+    "failed": "Couldn't copy the link",
+    "manual": "Press and hold the link to copy it",
+    "error": "Couldn't make a link just now. Please try again in a moment."
   },
   "shared": {
     "eyebrow": "A friend's card for right now",
