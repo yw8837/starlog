@@ -4052,6 +4052,42 @@
       "reviewer": null,
       "date": null
     },
+    "messages:now:about.expert": {
+      "koHash": "cbfcfa594645a8ad",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:about.free": {
+      "koHash": "403a55d1929980bf",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:about.lean": {
+      "koHash": "d0bba96d0b9d4991",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:about.lines": {
+      "koHash": "4848a7fe61abfea8",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:about.pick": {
+      "koHash": "c3533da2701848b4",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:about.title": {
+      "koHash": "78f101024ea1fb0b",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
     "messages:now:element.air": {
       "koHash": "9ec024bb0ceb6fd2",
       "status": "draft",
@@ -4102,6 +4138,138 @@
     },
     "messages:now:lean.wait": {
       "koHash": "fc45a28f6c0c91f9",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:meta.description": {
+      "koHash": "5cd190a80e484462",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:meta.title": {
+      "koHash": "05bfb8a13d1c6d38",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:page.again": {
+      "koHash": "f0f283e1530c7898",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:page.asked": {
+      "koHash": "f110d144df1ea79d",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:page.askedNone": {
+      "koHash": "3fb7dba41b1603fd",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:page.back": {
+      "koHash": "ffe893bace2a4aba",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:page.birthCard": {
+      "koHash": "8ef47d8b1308157f",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:page.card": {
+      "koHash": "c954866477d33352",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:page.cardReversed": {
+      "koHash": "cd90f6268ba1b377",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:page.cat": {
+      "koHash": "fd04522e58479b91",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:page.chart": {
+      "koHash": "3acd08c1657c6710",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:page.hint": {
+      "koHash": "9d9400b32c268c19",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:page.pick": {
+      "koHash": "2e465d58393c59d7",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:page.placeholder": {
+      "koHash": "50be4a9c6e9f99ab",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:page.question": {
+      "koHash": "53aa0d3bf8f97145",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:page.result": {
+      "koHash": "1f631fd30ecfbd8c",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:page.sub": {
+      "koHash": "c362a12b6dbfc534",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:page.table": {
+      "koHash": "6222f1cd9b854018",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:page.title": {
+      "koHash": "bec58cb20c58e91f",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:page.turning": {
+      "koHash": "3c4edfe9ba81303d",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:page.verdict": {
+      "koHash": "af02fc05ea8e3482",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:page.verdictSource": {
+      "koHash": "85aea45a7bd48b5d",
       "status": "draft",
       "reviewer": null,
       "date": null
