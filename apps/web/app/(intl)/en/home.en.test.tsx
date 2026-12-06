@@ -7,7 +7,7 @@ import EnHome from "./page";
 
 /**
  * Paths a test adds to the English scope, as later stages will, or takes out of it (lib/i18n/scope.ts EN_PATHS: /, /login,
- * /me, /privacy, /terms, the birth card and /now today).
+ * /me, /privacy, /terms, the birth card, /now, the Four Pillars form and chart and the grade card's pages today).
  */
 const scope = vi.hoisted(() => ({ more: [] as string[], less: [] as string[] }));
 vi.mock("@/lib/i18n/scope", async (importOriginal) => {
@@ -71,7 +71,7 @@ describe("the English home (plan 2026-12-02 Stage 1.5)", () => {
   it("has the English tab bar (home active) and the English footer, both for this page", () => {
     render(<EnHome />);
     const header = screen.getByRole("banner");
-    // the header's pill and the phone bar's tab (three tabs in the scope today: Home, One card and Birth card)
+    // the header's pill and the phone bar's tab (four tabs in the scope today: Home, One card, Birth card and Four Pillars)
     expect(within(header).getAllByRole("link", { name: "Home" }).map((a) => a.getAttribute("aria-current"))).toEqual(["page", "page"]);
     expect(within(screen.getByRole("contentinfo")).getByRole("link", { name: "한국어" }).getAttribute("href")).toBe("/");
   });
@@ -79,32 +79,39 @@ describe("the English home (plan 2026-12-02 Stage 1.5)", () => {
   it("reserves room at the bottom for the phone tab bar only when the tab bar draws one (two tabs or more in the scope)", () => {
     const shell = (container: HTMLElement) => (container.firstElementChild as HTMLElement).className.split(" ");
     // Home alone: no bar
-    scope.less = ["/birth-card", "/now"];
+    scope.less = ["/birth-card", "/now", "/saju/new"];
     expect(shell(render(<EnHome />).container)).toEqual(["page-shell"]);
     cleanup();
-    // today: Home, One card and Birth card
-    scope.less = [];
+    // Home and one more tab: a bar
+    scope.less = ["/birth-card", "/now"];
     expect(shell(render(<EnHome />).container)).toEqual(["page-shell", "with-tabbar"]);
     cleanup();
-    scope.more = ["/saju/new"];
+    // today: Home, One card, Birth card and Four Pillars
+    scope.less = [];
     expect(shell(render(<EnHome />).container)).toEqual(["page-shell", "with-tabbar"]);
   });
 
   it("shows no row while none of their pages is in the English scope, and no link to them", () => {
-    scope.less = ["/birth-card", "/now"];
+    scope.less = ROWS;
     const { container } = render(<EnHome />);
     expect(rowList()).toBeNull();
     for (const path of ROWS) expect(container.querySelector(`a[href="/en${path}"]`), path).toBeNull();
   });
 
-  it("shows the one-card and birth card rows today, the rows whose pages are in the English scope, and no link to the others", () => {
+  it("shows all four rows today, the rows whose pages are in the English scope, and no link to a row taken out of it", () => {
     const { container } = render(<EnHome />);
     const rows = [...within(rowList() as HTMLElement).getAllByRole("link")].map((a) => [a.querySelector("strong")?.textContent, a.getAttribute("href")]);
     expect(rows).toEqual([
       ["One card for right now", "/en/now"],
       ["Your birth card", "/en/birth-card"],
+      ["Your Four Pillars (Saju)", "/en/saju/new"],
+      ["This year's grade card", "/en/saju/grade"],
     ]);
-    for (const path of ROWS.filter((path) => path !== "/now" && path !== "/birth-card")) expect(container.querySelector(`a[href="/en${path}"]`), path).toBeNull();
+    expectScopedLinks(container);
+    cleanup();
+    scope.less = ["/saju/new", "/saju/grade"];
+    const { container: fewer } = render(<EnHome />);
+    for (const path of scope.less) expect(fewer.querySelector(`a[href="/en${path}"]`), path).toBeNull();
   });
 
   it("shows each row once its path joins the scope: the one-card hook, birth card, Four Pillars, grade card", () => {
@@ -122,7 +129,7 @@ describe("the English home (plan 2026-12-02 Stage 1.5)", () => {
     scope.more = [];
     scope.less = ["/now"];
     render(<EnHome />);
-    expect([...within(rowList() as HTMLElement).getAllByRole("link")].map((a) => a.getAttribute("href"))).toEqual(["/en/birth-card"]);
+    expect([...within(rowList() as HTMLElement).getAllByRole("link")].map((a) => a.getAttribute("href"))).toEqual(["/en/birth-card", "/en/saju/new", "/en/saju/grade"]);
   });
 
   it("has no Hangul outside the parts marked Korean, no price, and only links in the English scope, today and with every row", () => {

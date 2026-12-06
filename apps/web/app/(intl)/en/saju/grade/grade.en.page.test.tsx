@@ -34,9 +34,9 @@ vi.mock("next/link", () => ({
 
 /**
  * The grade paths join the English scope with this task (lib/i18n/scope.ts EN_PATHS, added by the controller); /saju/new is
- * the English form's (5.1), on or off per test.
+ * the English form's (5.1), in EN_PATHS too, on or off per test (`less` takes a path out).
  */
-const scope = vi.hoisted(() => ({ more: [] as string[] }));
+const scope = vi.hoisted(() => ({ more: [] as string[], less: [] as string[] }));
 vi.mock("@/lib/i18n/scope", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/i18n/scope")>();
   const { localizeHref } = await import("@/lib/i18n/paths");
@@ -46,9 +46,10 @@ vi.mock("@/lib/i18n/scope", async (importOriginal) => {
     return want.length === got.length && want.every((segment, i) => segment === got[i] || (segment.startsWith(":") && got[i] !== ""));
   };
   const added = (locale: Locale, path: string) => locale === "en" && scope.more.some((entry) => match(entry, path));
+  const removed = (locale: Locale, path: string) => locale === "en" && scope.less.includes(path);
   return {
     ...actual,
-    inScope: (locale: Locale, path: string) => actual.inScope(locale, path) || added(locale, path),
+    inScope: (locale: Locale, path: string) => !removed(locale, path) && (actual.inScope(locale, path) || added(locale, path)),
     hrefIn: (locale: Locale, href: string) => (added(locale, href.split(/[?#]/)[0] ?? "") ? localizeHref(locale, href) : actual.hrefIn(locale, href)),
   };
 });
@@ -63,6 +64,7 @@ function build(publicFlag: string | undefined, previewFlag: string | undefined) 
 let requests: string[] = [];
 beforeEach(() => {
   scope.more = [...GRADE_PATHS, "/saju/new"];
+  scope.less = [];
   vi.stubEnv("NEXT_PUBLIC_SPLIT_HOSTS", "");
   vi.stubEnv("NEXT_PUBLIC_SAJU_ABROAD", "1");
   build(undefined, "en");
@@ -131,6 +133,7 @@ describe("/en/saju/grade, the English grade card (plan 2026-12-02 5.5)", () => {
 
   it("leaves the way to the form out while /saju/new is not an English page", async () => {
     scope.more = [...GRADE_PATHS];
+    scope.less = ["/saju/new"];
     const { container } = render(<EnGradePage />);
     await waitFor(() => expect(card().textContent).toContain("Example"));
     expect(screen.queryByRole("link", { name: /Find my grade/ })).toBeNull();

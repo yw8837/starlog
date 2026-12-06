@@ -10,7 +10,7 @@ import { EnTabBar } from "./TabBar.en";
 
 /**
  * Paths a test adds to the English scope, as later stages will, or takes out of it (lib/i18n/scope.ts EN_PATHS: among the
- * tabs, the home, One card (/now) and the birth card today).
+ * tabs, the home, One card (/now), the birth card and the Four Pillars form (/saju/new) today).
  */
 const scope = vi.hoisted(() => ({ more: [] as string[], less: [] as string[] }));
 vi.mock("@/lib/i18n/scope", async (importOriginal) => {
@@ -50,9 +50,13 @@ function outsideKorean(container: HTMLElement): string {
 }
 
 describe("the English tab bar (plan 2026-12-02 Stage 1.3)", () => {
-  it("shows Home, One card and Birth card today (the tabs whose pages are in the scope), in the header and the bottom bar, and no tab for a path still outside it", () => {
+  it("shows Home, One card, Birth card and Four Pillars (Saju) today (the tabs whose pages are in the scope), in the header and the bottom bar, and no tab for a path outside it", () => {
     render(<EnTabBar path="/" />);
     expect(navs()).toHaveLength(2);
+    for (const nav of navs()) expect(links(nav)).toEqual([["Home", "/en"], ["One card", "/en/now"], ["Birth card", "/en/birth-card"], ["Four Pillars (Saju)", "/en/saju/new"]]);
+    cleanup();
+    scope.less = ["/saju/new"];
+    render(<EnTabBar path="/" />);
     for (const nav of navs()) expect(links(nav)).toEqual([["Home", "/en"], ["One card", "/en/now"], ["Birth card", "/en/birth-card"]]);
     expect(screen.getByRole("link", { name: "Starlog home" }).getAttribute("href")).toBe("/en");
   });
@@ -61,7 +65,8 @@ describe("the English tab bar (plan 2026-12-02 Stage 1.3)", () => {
     // The bottom bar's tabs carry icons; the header's pills do not.
     const phoneBars = () => navs().filter((nav) => nav.querySelector("svg"));
     for (const [less, more, bars] of [
-      [["/birth-card", "/now"], [], 0],
+      [["/birth-card", "/now", "/saju/new"], [], 0],
+      [["/birth-card", "/now"], [], 1],
       [[], [], 1],
       [[], ["/now"], 1],
       [[], ALL, 1],
@@ -94,7 +99,7 @@ describe("the English tab bar (plan 2026-12-02 Stage 1.3)", () => {
   it("leaves out a tab whose path is not in the scope, whichever it is", () => {
     scope.less = ["/now"];
     render(<EnTabBar path="/" />);
-    for (const nav of navs()) expect(links(nav).map(([label]) => label)).toEqual(["Home", "Birth card"]);
+    for (const nav of navs()) expect(links(nav).map(([label]) => label)).toEqual(["Home", "Birth card", "Four Pillars (Saju)"]);
   });
 
   it("marks only the active tab as the current page, in both variants", () => {

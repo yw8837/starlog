@@ -17,15 +17,16 @@ import { expectScopedLinks } from "@/lib/testing/enLinks";
 import { NowOracleEn } from "./NowOracleEn";
 import EnNowPage, { generateMetadata } from "./page";
 
-/** Paths a test adds to the English scope, as a later stage will (lib/i18n/scope.ts EN_PATHS: /saju/chart is not in it yet). */
-const scope = vi.hoisted(() => ({ more: [] as string[] }));
+/** Paths a test adds to the English scope, or takes out of it (lib/i18n/scope.ts EN_PATHS: /birth-card and /saju/chart are in it today). */
+const scope = vi.hoisted(() => ({ more: [] as string[], less: [] as string[] }));
 vi.mock("@/lib/i18n/scope", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/i18n/scope")>();
   const { localizeHref } = await import("@/lib/i18n/paths");
   const added = (locale: Locale, path: string) => locale === "en" && scope.more.includes(path);
+  const removed = (locale: Locale, path: string) => locale === "en" && scope.less.includes(path);
   return {
     ...actual,
-    inScope: (locale: Locale, path: string) => actual.inScope(locale, path) || added(locale, path),
+    inScope: (locale: Locale, path: string) => !removed(locale, path) && (actual.inScope(locale, path) || added(locale, path)),
     hrefIn: (locale: Locale, href: string) => (added(locale, href.split(/[?#]/)[0] ?? "") ? localizeHref(locale, href) : actual.hrefIn(locale, href)),
   };
 });
@@ -44,6 +45,7 @@ beforeEach(() => {
   // Only the page's own timers: a faked Intl would hide the time zone the helplines' order is read from.
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   scope.more = [];
+  scope.less = [];
   vi.stubEnv("NEXT_PUBLIC_SPLIT_HOSTS", "");
   build(undefined, "en");
   const seeds = [SEED, "now-en-seed-second", "now-en-seed-third"];
@@ -200,29 +202,34 @@ describe("NowOracleEn, 지금의 한 장 in English (plan 2026-12-02 Stage 3.5)"
     expectScopedLinks(rest);
   });
 
-  it("after the answer: Share (a button, no Kakao), Draw again, then Find your birth card; no 3-card reading, carry, worry list, /help or guide", () => {
+  it("after the answer: Share (a button, no Kakao), Draw again, then Find your birth card and See your Four Pillars chart; no 3-card reading, carry, worry list, /help or guide", () => {
     const { container } = renderOracle();
     ask("", 0);
     expect(screen.getByRole("button", { name: "Draw again" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Find your birth card" }).getAttribute("href")).toBe("/en/birth-card");
-    // /saju/chart is not in the English scope yet
-    expect(screen.queryByRole("link", { name: "See your Four Pillars chart" })).toBeNull();
-    expect([...container.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual(["/en", "/en/birth-card"]);
+    // /saju/chart joined the English scope with its page (plan 5.3)
+    expect(screen.getByRole("link", { name: "See your Four Pillars chart" }).getAttribute("href")).toBe("/en/saju/chart");
+    expect([...container.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual(["/en", "/en/birth-card", "/en/saju/chart"]);
     // Stage 6.3: one share control, a button; nothing Kakao.
     expect(shareControls().map((el) => [el.tagName, el.textContent])).toEqual([["BUTTON", enNow.share.button]]);
     expect(container.innerHTML).not.toMatch(/kakao/i);
     expectScopedLinks(container);
   });
 
-  it("shows See your Four Pillars chart once /saju/chart joins the English scope", () => {
-    scope.more = ["/saju/chart"];
+  it("shows See your Four Pillars chart only while /saju/chart is in the English scope", () => {
     renderOracle();
     ask("", 0);
-    const links = screen.getAllByRole("link").filter((a) => a.getAttribute("href") !== "/en");
-    expect(links.map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
+    const links = () => screen.getAllByRole("link").filter((a) => a.getAttribute("href") !== "/en");
+    expect(links().map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
       ["Find your birth card→", "/en/birth-card"],
       ["See your Four Pillars chart→", "/en/saju/chart"],
     ]);
+    cleanup();
+    scope.less = ["/saju/chart"];
+    renderOracle();
+    ask("", 0);
+    expect(screen.queryByRole("link", { name: "See your Four Pillars chart" })).toBeNull();
+    expect(links().map((a) => [a.textContent, a.getAttribute("href")])).toEqual([["Find your birth card→", "/en/birth-card"]]);
   });
 
   it("Draw again lays a fresh deck on the table: the question box and 21 cards, no answer", () => {

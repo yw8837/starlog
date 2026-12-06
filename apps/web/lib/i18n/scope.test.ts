@@ -14,8 +14,23 @@ describe("the English scope", () => {
     }
   });
 
-  it("is the English pages that exist so far: the home, sign-in, account (/me, the Korean account screen's path), the two policies (Stage 1.7), the birth card (Stage 2.3), 지금의 한 장 (Stage 3.5) and its shared card (Stage 6.2)", () => {
-    expect(EN_PATHS).toEqual(["/", "/login", "/me", "/privacy", "/terms", "/birth-card", "/birth-card/:card", "/now", "/s/:id"]);
+  it("is the English pages that exist so far: the home, sign-in, account (/me, the Korean account screen's path), the two policies (Stage 1.7), the birth card (Stage 2.3), 지금의 한 장 (Stage 3.5), its shared card (Stage 6.2), the Four Pillars form and chart (5.1, 5.3) and the grade card's three pages (5.5)", () => {
+    expect(EN_PATHS).toEqual([
+      "/",
+      "/login",
+      "/me",
+      "/privacy",
+      "/terms",
+      "/birth-card",
+      "/birth-card/:card",
+      "/now",
+      "/s/:id",
+      "/saju/new",
+      "/saju/chart",
+      "/saju/grade",
+      "/saju/grade/:slug",
+      "/saju/grade/how",
+    ]);
   });
 
   it("matches a \":name\" segment to any one segment, never to none or to more", () => {
@@ -25,7 +40,7 @@ describe("the English scope", () => {
 
   it("holds only those paths in English, and every path in Korean", () => {
     for (const path of EN_PATHS) expect(inScope("en", path), path).toBe(true);
-    for (const path of ["/today", "/guide/tarot", "/pricing", "/saju/chart", "/login/x", "/help", ""]) expect(inScope("en", path), path).toBe(false);
+    for (const path of ["/today", "/guide/tarot", "/pricing", "/saju/start", "/login/x", "/help", ""]) expect(inScope("en", path), path).toBe(false);
     for (const path of ["/", "/today", "/guide/tarot", "/pricing"]) expect(inScope("ko", path), path).toBe(true);
   });
 });
@@ -52,7 +67,7 @@ describe("hrefIn", () => {
   });
 
   it("throws in dev and tests for an English page outside the scope, prefixed or not", () => {
-    for (const href of ["/today", "/guide/tarot", "/pricing?from=en", "/en/today", "/en/saju/chart#x"]) {
+    for (const href of ["/today", "/guide/tarot", "/pricing?from=en", "/en/today", "/en/pricing#x"]) {
       expect(() => hrefIn("en", href), href).toThrow(/EN_PATHS/);
     }
     vi.stubEnv("NODE_ENV", "development");

@@ -8,7 +8,22 @@ import { localizeHref, splitLocale } from "./paths";
  * app/(intl)/en/[...rest]. A ":name" segment is a page's [name] directory and matches any one segment (Stage 2.3: the
  * birth card's /birth-card/:card; an unknown card is that page's own English 404).
  */
-export const EN_PATHS: readonly string[] = ["/", "/login", "/me", "/privacy", "/terms", "/birth-card", "/birth-card/:card", "/now", "/s/:id"];
+export const EN_PATHS: readonly string[] = [
+  "/",
+  "/login",
+  "/me",
+  "/privacy",
+  "/terms",
+  "/birth-card",
+  "/birth-card/:card",
+  "/now",
+  "/s/:id",
+  "/saju/new",
+  "/saju/chart",
+  "/saju/grade",
+  "/saju/grade/:slug",
+  "/saju/grade/how",
+];
 
 /** Whether `path` is the scope entry `entry`: segment by segment, a ":name" segment matching any one that is not empty. */
 function matches(entry: string, path: string): boolean {
