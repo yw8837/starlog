@@ -1,6 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { cardNameIn, getCard } from "@starlog/core";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { decisionFor } from "@/lib/decision";
+import enDb from "@/lib/decision.en.generated.json";
 import { setTestDb } from "@/lib/db";
+import enNow from "@/lib/i18n/messages/en/now.json";
+import { nowTypeOf } from "@/lib/nowTypeOf";
 import { resetMemoryLimiter } from "@/lib/security/rateLimit";
 import { findShare } from "@/lib/share/store";
 import { NOW_TYPES, nowType } from "@/lib/tarotType";
@@ -53,5 +57,82 @@ describe("POST /api/share/now (지금의 한 장, owner 2026-10-23)", () => {
     expect(bad.status).toBe(400);
     const cross = await browser().send(POST, "/api/share/now", { body: DRAW });
     expect(cross.status).toBe(403);
+  });
+});
+
+describe("POST /api/share/now with locale (plan 2026-12-02 6.1)", () => {
+  afterEach(() => vi.unstubAllEnvs());
+  /** A build that routes English (the preview flag), as lib/i18n/locales.ts reads it. */
+  const routeEnglish = () => vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", "en");
+  const EN_DRAW = { cardId: "major-17-star", orientation: "reversed", pick: 2, deck: "rws1909", locale: "en" };
+  const enEntry = enDb["major-17-star"].reversed;
+  const enCard = enNow.share.reversed.replace("{card}", cardNameIn("major-17-star", "en"));
+
+  it("writes an English draw's link from the English DB at /en/s/<id>, with locale en and nothing typed", async () => {
+    routeEnglish();
+    const db = useTestDb();
+    const res = await browser().send(POST, "/api/share/now", { body: { ...EN_DRAW, question: "Should I quit my job?", answer: "made up" }, origin: true });
+    expect(res.status).toBe(200);
+    const { id, path, preview } = (await res.json()) as { id: string; path: string; preview: { title: string; description: string; try: { label: string; path: string } } };
+    expect(path).toBe(`/en/s/${id}`);
+    const share = await findShare(db, id);
+    expect(share?.payload).toEqual({
+      kind: "now",
+      v: 1,
+      deck: "rws1909",
+      card: { cardId: "major-17-star", orientation: "reversed" },
+      lean: enEntry.lean,
+      answer: enEntry.answers[2],
+      why: enEntry.why,
+      locale: "en",
+    });
+    expect(JSON.stringify(share?.payload)).not.toMatch(/quit|made up/);
+    // What the share says beside the link: English, from messages/en/now.json.
+    expect(preview).toEqual({ title: enNow.share.cardOnly.replace("{card}", enCard), description: enEntry.answers[2], try: { label: enNow.shared.draw, path: "/en/now" } });
+    expect(JSON.stringify(preview)).not.toMatch(/[가-힣]/);
+  });
+
+  it("keys the English link by its locale: the same card, line and design in Korean is another link, and English again the same one", async () => {
+    routeEnglish();
+    useTestDb();
+    const send = async (body: object) => ((await (await browser().send(POST, "/api/share/now", { body, origin: true })).json()) as { id: string; path: string }).id;
+    const { locale: _locale, ...korean } = EN_DRAW;
+    const english = await send(EN_DRAW);
+    expect(await send(EN_DRAW)).toBe(english);
+    expect(await send(korean)).not.toBe(english);
+  });
+
+  it("says Taroro's English nickname when the page showed it, as its own link", async () => {
+    routeEnglish();
+    const db = useTestDb();
+    const plain = (await (await browser().send(POST, "/api/share/now", { body: EN_DRAW, origin: true })).json()) as { id: string };
+    const res = await browser().send(POST, "/api/share/now", { body: { ...EN_DRAW, nick: true }, origin: true });
+    const { id, preview } = (await res.json()) as { id: string; preview: { title: string } };
+    expect(id).not.toBe(plain.id);
+    expect((await findShare(db, id))?.payload).toMatchObject({ kind: "now", nick: true, locale: "en" });
+    const slug = nowTypeOf(getCard("major-17-star").element, enEntry.lean as "go" | "wait" | "rethink");
+    expect(preview.title).toBe(enNow.share.nickname.replace("{name}", enNow.types[slug].name).replace("{card}", enCard));
+  });
+
+  it("answers 400 for a locale that is not a routed one with a 지금의 한 장 DB, for English where it is not routed, and for the Starlog design in English", async () => {
+    useTestDb();
+    const status = async (body: object) => (await browser().send(POST, "/api/share/now", { body, origin: true })).status;
+    // English is not routed in this build.
+    expect(await status(EN_DRAW)).toBe(400);
+    routeEnglish();
+    for (const locale of ["ko", "ja", "zh-hant", "fr", "EN", "", null, 1, ["en"]]) expect(await status({ ...EN_DRAW, locale }), JSON.stringify(locale)).toBe(400);
+    // English shows the 1909 deck only (plan R3).
+    expect(await status({ ...EN_DRAW, deck: "starlog" })).toBe(400);
+    expect(await status(EN_DRAW)).toBe(200);
+  });
+
+  it("leaves a Korean draw as it was where English is routed too: no locale field, /s/<id>, the Korean preview, the same link", async () => {
+    const db = useTestDb();
+    const before = (await (await browser().send(POST, "/api/share/now", { body: DRAW, origin: true })).json()) as { id: string; path: string; preview: unknown };
+    routeEnglish();
+    const after = (await (await browser().send(POST, "/api/share/now", { body: DRAW, origin: true })).json()) as { id: string; path: string; preview: unknown };
+    expect(after).toEqual(before);
+    expect(after.path).toBe(`/s/${after.id}`);
+    expect(Object.keys((await findShare(db, after.id))!.payload)).not.toContain("locale");
   });
 });

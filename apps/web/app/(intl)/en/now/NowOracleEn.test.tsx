@@ -309,12 +309,14 @@ describe("the English 지금의 한 장's files", () => {
       .filter((entry) => entry.isFile() && /\.tsx?$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name))
       .map((entry) => join(entry.parentPath, entry.name));
 
-  it("decision.en.generated.json has exactly one importer, NowOracleEn.tsx (tests aside)", () => {
+  it("decision.en.generated.json has two importers (tests aside): NowOracleEn.tsx in the browser and lib/share/now.en.ts, server-only, for the share (plan 6.1)", () => {
     const importers = ["app", "components", "lib"]
       .flatMap((dir) => sources(join(WEB, dir)))
       .filter((file) => specs(readFileSync(file, "utf8")).some((spec) => spec.endsWith("decision.en.generated.json")))
       .map(rel);
-    expect(importers).toEqual(["app/(intl)/en/now/NowOracleEn.tsx"]);
+    expect(importers).toEqual(["app/(intl)/en/now/NowOracleEn.tsx", "lib/share/now.en.ts"]);
+    // The server one starts with the server-only guard, so no browser chunk can carry it.
+    expect(readFileSync(join(WEB, "lib/share/now.en.ts"), "utf8")).toMatch(/^import "server-only";\n/);
     // Walking the source tree on this disk can take several seconds when other test files read it too.
   }, 60_000);
 
