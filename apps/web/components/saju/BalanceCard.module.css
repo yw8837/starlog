@@ -144,6 +144,14 @@
   }
 }
 
+/* English: the legend under the ring. Beside it, "Companions" left the element word a few pixels and it broke by the letter. */
+@container (min-width: 250px) {
+  :global(html[lang="en"]) .donutBody {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+}
+
 .donut {
   display: block;
   width: 116px;

@@ -9,7 +9,9 @@ import type koConsent from "@/lib/i18n/messages/ko/consent.json";
 import { hrefIn } from "@/lib/i18n/scope";
 import type { Shape } from "@/lib/i18n/shape";
 import { gaRevisionInForce } from "@/lib/legal";
-import s from "./ConsentBanner.en.module.css";
+// The Korean banner's module on purpose: a module of its own split one more stylesheet <link> onto every Korean page
+// (13th gate, 224 pages changed), since the two root layouts' CSS is chunked together.
+import s from "./ConsentBanner.module.css";
 
 /** The consent namespace's shape: the Korean file's keys (Korean defines the keys), string leaves. */
 export type EnConsentCopy = Shape<typeof koConsent>;

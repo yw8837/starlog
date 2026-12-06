@@ -298,6 +298,14 @@ async function measure(page: Page) {
       if (el.closest('[aria-hidden="true"], svg, script, style, nextjs-portal')) continue;
       const ownText = [...el.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim());
       if (!ownText) continue;
+      // A strip meant to be swiped sideways (the chart's luck timeline, the grade card's years) holds text past the edge
+      // by design: skipped when the strip itself is inside the screen.
+      let strip = el.parentElement;
+      while (strip && !/auto|scroll/.test(getComputedStyle(strip).overflowX)) strip = strip.parentElement;
+      if (strip) {
+        const box = strip.getBoundingClientRect();
+        if (box.left >= -0.5 && box.right <= width + 0.5) continue;
+      }
       const style = getComputedStyle(el);
       if (style.clipPath === "inset(50%)" || style.display === "none" || style.visibility === "hidden") continue;
       for (const rect of el.getClientRects()) {

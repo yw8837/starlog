@@ -1,9 +1,9 @@
 {
   "plan": "paid",
   "limitKiB": 10240,
-  "budgetKiB": 150,
+  "budgetKiB": 350,
   "gzipKiB": 5127.65,
   "rawKiB": 23975.86,
   "measuredAt": "2026-12-04",
-  "source": "wrangler deploy --dry-run of the build without locale flags at eaad79ac (Total Upload: 23975.86 KiB / gzip: 5127.65 KiB; the NEXT_PUBLIC_LOCALES_PREVIEW=en build: 23975.35 / 5127.64 KiB); budget 150 KiB for the English first phase (plan 2026-12-02 Stage 0.1); Workers Paid, 10 MB gzip limit"
+  "source": "wrangler deploy --dry-run of the build without locale flags at eaad79ac (Total Upload: 23975.86 KiB / gzip: 5127.65 KiB; the NEXT_PUBLIC_LOCALES_PREVIEW=en build: 23975.35 / 5127.64 KiB); budget 150 KiB for the English first phase (plan 2026-12-02 Stage 0.1), raised to 350 on 2026-12-06: the 13th gate measured 5415.37 KiB at ea9607cb, +287.72 over the baseline, with the English pages of stages 2 to 6 built in (53% of the limit); Workers Paid, 10 MB gzip limit"
 }

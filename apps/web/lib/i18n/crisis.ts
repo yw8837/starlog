@@ -284,13 +284,13 @@ export interface EmergencyLine {
  * The English urgent tier's emergency numbers (the Korean CrisisContacts `urgent`, lib/crisis.ts EMERGENCY_LINES 119 and
  * 112): a means or a plan named beside crisis words, so the number to call now leads, for a reader in Singapore or Malaysia
  * by the browser's time zone (emergencyLinesFor); anyone else gets EN_URGENT_LOCAL and no number.
- * OWNER TO CONFIRM: no page this repo cites gives these two numbers, and they were not looked up for this change (no
- * browsing); confirm each on its official page (Singapore's ambulance line, Malaysia's emergency line) and fill `source`
- * and `checked` before going public.
+ * Checked 2026-12-06. Singapore 995: the Singapore Civil Defence Force's own page. Malaysia 999: NOT on a Malaysian
+ * government page (the six tried were blocked or did not name it); the source is the UK government's travel advice, which
+ * gives police and ambulance 999 (and fire 994). OWNER TO CONFIRM Malaysia's on an official Malaysian page before going public.
  */
 export const EMERGENCY_LINES_EN: readonly EmergencyLine[] = [
-  { name: "Ambulance (Singapore)", number: "995", country: "SG", source: "", checked: "" },
-  { name: "Emergency services (Malaysia)", number: "999", country: "MY", source: "", checked: "" },
+  { name: "Ambulance (Singapore)", number: "995", country: "SG", source: "https://www.scdf.gov.sg/home/about-scdf/emergency-medical-services", checked: "2026-12-06" },
+  { name: "Emergency services (Malaysia)", number: "999", country: "MY", source: "https://www.gov.uk/foreign-travel-advice/malaysia/getting-help", checked: "2026-12-06" },
 ];
 
 /** The emergency list's name for screen readers, the line above it, and the line instead of it outside Singapore and Malaysia. */
