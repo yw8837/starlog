@@ -421,3 +421,39 @@ describe("GoogleAnalytics: a page whose <title> Next puts in after the route has
     expect(pageViews()).toHaveLength(2);
   });
 });
+
+describe("GoogleAnalytics with a locale (the English layout's, plan 2026-12-02 7.4)", () => {
+  it("puts it on the config, the set and every page_view, so English traffic reads apart; only behind the same 허용", async () => {
+    at(IN_FORCE);
+    go("/en/now", "Card of the moment · Starlog");
+    const { container, rerender } = render(createElement(GoogleAnalytics, { locale: "en" }));
+    await flush();
+    expect(container.innerHTML).toBe("");
+    expect(window.dataLayer).toBeUndefined();
+    act(() => chooseAnalytics("granted", false));
+    await flush();
+    const fields = { page_location: `${ORIGIN}/en/now`, page_title: "Card of the moment · Starlog", locale: "en" };
+    expect(calls().slice(1)).toEqual([
+      ["set", fields],
+      ["config", "G-8X11ZGFZKY", { send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false, locale: "en" }],
+      ["event", "page_view", fields],
+    ]);
+    go("/en/birth-card", "Birth card · Starlog");
+    rerender(createElement(GoogleAnalytics, { locale: "en" }));
+    await flush();
+    const next = { page_location: `${ORIGIN}/en/birth-card`, page_title: "Birth card · Starlog", page_referrer: `${ORIGIN}/en/now`, locale: "en" };
+    expect(calls().slice(-2)).toEqual([
+      ["set", next],
+      ["event", "page_view", next],
+    ]);
+  });
+
+  it("without one (the Korean layout's call) no call carries a locale: the Korean hits stay as they were", async () => {
+    at(IN_FORCE);
+    stored("granted");
+    render(createElement(GoogleAnalytics));
+    await flush();
+    expect(calls().map((args) => args[0])).toEqual(["js", "set", "config", "event"]);
+    expect(calls().some((args) => args.some((arg) => typeof arg === "object" && arg !== null && "locale" in arg))).toBe(false);
+  });
+});

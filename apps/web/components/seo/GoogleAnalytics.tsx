@@ -33,8 +33,11 @@ const allowed = (id: string) => id !== "" && gaRevisionInForce() && readChoice()
  * Next may put a page's <title> in after the route has changed (streamed metadata): while the document has no title of
  * its own for the page (lib/analytics.ts gaTitlePending), the page view waits for one, TITLE_WAIT_MS at most, then goes
  * with the title then present. Leaving the page, 거부 or unmounting cancels the wait.
+ *
+ * `locale`: the English layout's "en" (plan 2026-12-02 7.4), a `locale` parameter on the config, the set and every
+ * page_view, so English traffic reads apart. The Korean layout passes none, and its calls are as before.
  */
-export function GoogleAnalytics({ id = GA_MEASUREMENT_ID }: { id?: string }) {
+export function GoogleAnalytics({ id = GA_MEASUREMENT_ID, locale }: { id?: string; locale?: string }) {
   const on = useSyncExternalStore(subscribeChoice, () => allowed(id), () => false);
   const pathname = usePathname();
   /**
@@ -78,9 +81,9 @@ export function GoogleAnalytics({ id = GA_MEASUREMENT_ID }: { id?: string }) {
         window.gtag("js", new Date());
       }
       const gtag = window.gtag!;
-      const { fields } = current.ga;
+      const fields = locale ? { ...current.ga.fields, locale } : current.ga.fields;
       gtag("set", fields);
-      if (fresh) gtag("config", id, GA_CONFIG);
+      if (fresh) gtag("config", id, locale ? { ...GA_CONFIG, locale } : GA_CONFIG);
       gtag("event", "page_view", fields);
     };
     if (!gaTitlePending(current.href, document.title, current.before)) {
@@ -107,7 +110,7 @@ export function GoogleAnalytics({ id = GA_MEASUREMENT_ID }: { id?: string }) {
       // Not sent: the next run for this pathname (back to it, 허용 again) sends it.
       if (sent.current !== pathname) sent.current = null;
     };
-  }, [on, pathname, id]);
+  }, [on, pathname, id, locale]);
 
   return on ? <Script src={gaScriptSrc(id)} strategy="afterInteractive" /> : null;
 }
