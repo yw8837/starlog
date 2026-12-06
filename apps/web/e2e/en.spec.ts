@@ -8,8 +8,8 @@ import { EN_PATHS } from "../lib/i18n/scope";
  * scripts/ops/gate3-lite.sh adds this file to the Workers preview run only when LOCALES_PREVIEW names en. Anywhere else (a
  * Korean-only build, `pnpm e2e` on a dev server without the flag) /en is the Korean 404, and every test here skips itself.
  *
- * The English pages are lib/i18n/scope.ts EN_PATHS (/en, /en/login, /en/me, /en/privacy, /en/terms, /en/birth-card and
- * /en/birth-card/:card today, the last as one example card), so a page joins these checks when it joins the scope. Hangul is allowed only inside what the English unit tests leave out of their check, an element marked
+ * The English pages are lib/i18n/scope.ts EN_PATHS (/en, /en/login, /en/me, /en/privacy, /en/terms, /en/birth-card,
+ * /en/birth-card/:card and /en/now today, :card as one example card), so a page joins these checks when it joins the scope. Hangul is allowed only inside what the English unit tests leave out of their check, an element marked
  * lang="ko" (outsideKorean in me.en.test.tsx, Footer.en.test.tsx and the others): the 한국어 link (hreflang="ko" lang="ko",
  * components/i18n/LangSwitch.tsx) and the footer's Korean business values (data-i18n-allow="ko").
  */

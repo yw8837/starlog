@@ -14,8 +14,8 @@ describe("the English scope", () => {
     }
   });
 
-  it("is the English pages that exist so far: the home, sign-in, account (/me, the Korean account screen's path), the two policies (Stage 1.7) and the birth card (Stage 2.3)", () => {
-    expect(EN_PATHS).toEqual(["/", "/login", "/me", "/privacy", "/terms", "/birth-card", "/birth-card/:card"]);
+  it("is the English pages that exist so far: the home, sign-in, account (/me, the Korean account screen's path), the two policies (Stage 1.7), the birth card (Stage 2.3) and 지금의 한 장 (Stage 3.5)", () => {
+    expect(EN_PATHS).toEqual(["/", "/login", "/me", "/privacy", "/terms", "/birth-card", "/birth-card/:card", "/now"]);
   });
 
   it("matches a \":name\" segment to any one segment, never to none or to more", () => {
@@ -25,7 +25,7 @@ describe("the English scope", () => {
 
   it("holds only those paths in English, and every path in Korean", () => {
     for (const path of EN_PATHS) expect(inScope("en", path), path).toBe(true);
-    for (const path of ["/today", "/guide/tarot", "/pricing", "/now", "/login/x", "/help", ""]) expect(inScope("en", path), path).toBe(false);
+    for (const path of ["/today", "/guide/tarot", "/pricing", "/saju/chart", "/login/x", "/help", ""]) expect(inScope("en", path), path).toBe(false);
     for (const path of ["/", "/today", "/guide/tarot", "/pricing"]) expect(inScope("ko", path), path).toBe(true);
   });
 });
@@ -52,7 +52,7 @@ describe("hrefIn", () => {
   });
 
   it("throws in dev and tests for an English page outside the scope, prefixed or not", () => {
-    for (const href of ["/today", "/guide/tarot", "/pricing?from=en", "/en/today", "/en/now#x"]) {
+    for (const href of ["/today", "/guide/tarot", "/pricing?from=en", "/en/today", "/en/saju/chart#x"]) {
       expect(() => hrefIn("en", href), href).toThrow(/EN_PATHS/);
     }
     vi.stubEnv("NODE_ENV", "development");
