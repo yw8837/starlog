@@ -123,6 +123,28 @@ const ELEMENT_COUNT_WORD = ["", "한", "두", "세", "네", "다섯", "여섯", 
 
 const bright = (g: GradeYear) => g.grade === "S" || g.grade === "A";
 
+// The facts of the lines below (plan 2026-12-02 5.4): what a line says, without its words; the Korean functions and
+// sajuGrade.en.ts word them. The Korean templates keep their expressions as they were: scripts/i18n/units/grade.ts reads
+// them as the translation units.
+
+export type NextBrightFacts =
+  /** within the ten chips (to `lastChip`), or from the last chip on */
+  | { kind: "named"; next: GradeYear }
+  /** past the chips: none in all ten (`noneInChips`), or none in those after `year` (year + 1 to lastChip) */
+  | { kind: "pastChips"; next: GradeYear; noneInChips: boolean; year: number; lastChip: number }
+  /** none in 60 years: the grades the chart gets instead, and the element of every glyph when they share one (`glyphs` of them) */
+  | { kind: "never"; grades: GradeLetter[]; only: SajuElement | null; glyphs: number };
+
+export function nextBrightFacts(chart: GradeChart, year: number, lastChip = year + 9): NextBrightFacts {
+  const next = nextBrightYear(chart, year);
+  if (next && (next.year <= lastChip || year >= lastChip)) return { kind: "named", next };
+  if (next) return { kind: "pastChips", next, noneInChips: !gradeChips(chart, lastChip - 9).some(bright), year, lastChip };
+  const got = new Set(gradeChips(chart, year, 60).map((g) => g.grade));
+  const counts = elementCountsOf(chart);
+  const glyphs = chart.stems.length * 2;
+  return { kind: "never", grades: GRADE_LETTERS.filter((g) => got.has(g)), only: ELEMENTS.find((e) => counts[e] === glyphs) ?? null, glyphs };
+}
+
 /**
  * The end of the observations: the next S or A year after `year`, named while it is within the ten chips (to `lastChip`). Past
  * them (about 4.6% of charts get none in ten years, review 3) it first says, kindly, that the chips hold none (or none after
@@ -130,18 +152,37 @@ const bright = (g: GradeYear) => g.grade === "S" || g.grade === "A";
  * without it), that it does not and which grades it gets instead.
  */
 export function nextBrightLine(chart: GradeChart, year: number, lastChip = year + 9): string {
-  const next = nextBrightYear(chart, year);
-  if (next && (next.year <= lastChip || year >= lastChip)) return `다음 S·A 해: ${yearName(next)}`;
-  if (next) {
-    const none = !gradeChips(chart, lastChip - 9).some(bright);
+  const facts = nextBrightFacts(chart, year, lastChip);
+  if (facts.kind !== "never") {
+    const { next } = facts;
+    if (facts.kind === "named") return `다음 S·A 해: ${yearName(next)}`;
+    const none = facts.noneInChips;
     return `${none ? "10년 칩 안에는" : `${year + 1}~${lastChip}년 칩에는`} S·A가 없어요. 규칙으로는 다음이 ${yearName(next)}이에요. 등급은 좋고 나쁨이 아니에요.`;
   }
-  const got = new Set(gradeChips(chart, year, 60).map((g) => g.grade));
-  const kinds = GRADE_LETTERS.filter((g) => got.has(g));
-  const counts = elementCountsOf(chart);
-  const only = ELEMENTS.find((e) => counts[e] === chart.stems.length * 2);
+  const { grades: kinds, only } = facts;
   const why = only ? ` ${ELEMENT_COUNT_WORD[chart.stems.length * 2]} 글자가 모두 ${label(only)}${particle(ELEMENT_WORD[only], "이/가") === "이" ? "이라" : "라"} 고르기 몫이 0으로 잡히는 규칙 때문이에요.` : "";
   return `60가지 해를 다 돌아도 이 명식에는 S·A가 나오는 해가 없어요.${why} 60가지 해 동안 등급은 ${kinds.join("와 ")}만 나와요.`;
+}
+
+/**
+ * Mine against a friend's grade for the same year: the same, higher (mine), or lower and the first later year mine is at least
+ * the friend's (`then`, null when none comes in 60 years).
+ */
+export type CompareFacts =
+  | { friend: GradeLetter; mine: GradeLetter; kind: "same" }
+  | { friend: GradeLetter; mine: GradeLetter; kind: "higher" }
+  | { friend: GradeLetter; mine: GradeLetter; kind: "lower"; then: { year: number; grade: GradeLetter } | null };
+
+export function compareFacts(friend: GradeLetter, chart: GradeChart, year: number): CompareFacts {
+  const mine = gradeForYear(chart, year).grade;
+  if (mine === friend) return { friend, mine, kind: "same" };
+  if (GRADE_LETTERS.indexOf(mine) < GRADE_LETTERS.indexOf(friend)) return { friend, mine, kind: "higher" };
+  const scores = yearScores(chart);
+  for (let y = year + 1; y <= year + 60; y++) {
+    const { grade } = gradesOf(chart, scores, y);
+    if (GRADE_LETTERS.indexOf(grade) <= GRADE_LETTERS.indexOf(friend)) return { friend, mine, kind: "lower", then: { year: y, grade } };
+  }
+  return { friend, mine, kind: "lower", then: null };
 }
 
 /**
@@ -150,16 +191,14 @@ export function nextBrightLine(chart: GradeChart, year: number, lastChip = year 
  * above it (never "나도 S" to a friend's A, review 7).
  */
 export function compareLine(friend: GradeLetter, chart: GradeChart, year: number): string {
-  const mine = gradeForYear(chart, year).grade;
+  const facts = compareFacts(friend, chart, year);
+  const { mine } = facts;
   const head = `친구 ${friend} · 나 ${mine}`;
-  if (mine === friend) return `${head} — 같은 등급이에요`;
-  if (GRADE_LETTERS.indexOf(mine) < GRADE_LETTERS.indexOf(friend)) return head;
-  const scores = yearScores(chart);
-  for (let y = year + 1; y <= year + 60; y++) {
-    const then = gradesOf(chart, scores, y);
-    if (GRADE_LETTERS.indexOf(then.grade) <= GRADE_LETTERS.indexOf(friend)) return `${head} — ${y}년엔 ${then.grade === friend ? "나도" : "나는"} ${then.grade}예요`;
-  }
-  return head;
+  if (facts.kind === "same") return `${head} — 같은 등급이에요`;
+  if (facts.kind === "higher" || !facts.then) return head;
+  const then = facts.then;
+  const y = then.year;
+  return `${head} — ${y}년엔 ${then.grade === friend ? "나도" : "나는"} ${then.grade}예요`;
 }
 
 // ---- observations (B.5): the grade's own ingredients in plain words, never the grade, a score or a share ----
@@ -224,7 +263,16 @@ export interface GradePercentile {
   text: string;
 }
 
-export async function gradePercentile(chart: GradeChart, year: number): Promise<GradePercentile> {
+/** The year's grade, its place among the combinations (`population` of them, by the hour known or not), and the rank table's top %. */
+export interface PercentileFacts {
+  grade: GradeLetter;
+  /** as GradePercentile.topPercent */
+  topPercent: number;
+  hourKnown: boolean;
+  population: number;
+}
+
+export async function percentileFacts(chart: GradeChart, year: number): Promise<PercentileFacts> {
   const ranks = (await import("./sajuGradeRanks.generated.json")).default;
   const y = yearIndex(year);
   const known = hourKnown(chart);
@@ -232,10 +280,15 @@ export async function gradePercentile(chart: GradeChart, year: number): Promise<
   const score = yearScores(chart)[y]!;
   const atOrAbove = (known ? ranks.known : ranks.unknown)[y]![score]!;
   const topPercent = Math.max(1, Math.ceil((100 * atOrAbove) / population));
+  return { grade: gradeOf(score, cutsFor(chart, y)), topPercent, hourKnown: known, population };
+}
+
+export async function gradePercentile(chart: GradeChart, year: number): Promise<GradePercentile> {
+  const { grade, topPercent, hourKnown: known, population } = await percentileFacts(chart, year);
   const head = known ? `가능한 사주 조합 ${population.toLocaleString("ko-KR")}개 가운데` : `시를 모르는 사주 조합 ${population.toLocaleString("ko-KR")}개 가운데`;
   const counted = known ? "연 60 × 월 12 × 일 60 × 시 13(밤 11시대를 다음 날 천간으로 세는 스타로그 기준)" : "연 60 × 월 12 × 일 60";
   const text =
-    gradeOf(score, cutsFor(chart, y)) === "C"
+    grade === "C"
       ? `${head} C 구간(아래쪽 30% 안팎) · ${counted}을 하나씩 같은 무게로 센 구간이에요. 인구 통계가 아니에요.`
       : `${head} 위에서 ${topPercent}% · ${counted}을 하나씩 같은 무게로 센 순위예요. 값이 같으면 같은 등급으로 묶어요. 인구 통계가 아니에요.`;
   return { topPercent, text };
@@ -256,8 +309,20 @@ const NEIGHBOUR_CODES = new Set(["HOUR_BOUNDARY", "DAY_BOUNDARY", "JASI_DAY_PILL
 const KEYS: readonly PillarKey[] = ["year", "month", "day", "hour"];
 const PILLAR_KO: Readonly<Record<PillarKey, string>> = { year: "연주", month: "월주", day: "일주", hour: "시주" };
 
+/**
+ * The first neighbouring reading whose grade for `year` differs (`theirs`): the pillar whose turn the time is near (the day's
+ * when the pillars a few minutes away name a day), those pillars (`becomes` in pillar order) and the chart they make.
+ */
+export interface BoundaryFacts {
+  turns: "day" | "hour";
+  pillars: Partial<Record<PillarKey, string>>;
+  becomes: { pillar: PillarKey; gz: string }[];
+  chart: GradeChart;
+  theirs: GradeYear;
+}
+
 /** When the time sits within the engine's boundary window and the pillars across it give `year` another grade. */
-export function boundaryNotice(chart: SajuChart, year: number): GradeBoundaryNotice | null {
+export function boundaryFacts(chart: SajuChart, year: number): BoundaryFacts | null {
   const own = gradeChartOf(chart);
   const grade = gradeForYear(own, year);
   for (const warning of chart.warnings) {
@@ -272,17 +337,25 @@ export function boundaryNotice(chart: SajuChart, year: number): GradeBoundaryNot
     }
     const theirs = gradeForYear(other, year);
     if (theirs.grade === grade.grade) continue;
-    const turns = pillars.day ? "일주" : "시주";
     const becomes = (Object.entries(pillars) as [PillarKey, string][])
       .sort(([a], [b]) => KEYS.indexOf(a) - KEYS.indexOf(b))
-      .map(([k, gz]) => `${PILLAR_KO[k]}가 ${ganzhiKo(gz)}(${gz})${particle(ganzhiKo(gz), "이/가")}`)
-      .join(", ");
-    return {
-      grade: theirs.grade,
-      pillars,
-      chart: other,
-      message: `태어난 시각이 ${turns}가 바뀌는 때와 몇 분 차이예요. 몇 분 차이로 ${becomes} 되면 ${year} ${theirs.ko}년 등급은 ${theirs.grade}(${theirs.nickname})예요.`,
-    };
+      .map(([pillar, gz]) => ({ pillar, gz }));
+    return { turns: pillars.day ? "day" : "hour", pillars, becomes, chart: other, theirs };
   }
   return null;
+}
+
+/** The boundaryFacts notice in Korean. */
+export function boundaryNotice(chart: SajuChart, year: number): GradeBoundaryNotice | null {
+  const facts = boundaryFacts(chart, year);
+  if (!facts) return null;
+  const { pillars, theirs } = facts;
+  const turns = facts.turns === "day" ? "일주" : "시주";
+  const becomes = facts.becomes.map(({ pillar, gz }) => `${PILLAR_KO[pillar]}가 ${ganzhiKo(gz)}(${gz})${particle(ganzhiKo(gz), "이/가")}`).join(", ");
+  return {
+    grade: theirs.grade,
+    pillars,
+    chart: facts.chart,
+    message: `태어난 시각이 ${turns}가 바뀌는 때와 몇 분 차이예요. 몇 분 차이로 ${becomes} 되면 ${year} ${theirs.ko}년 등급은 ${theirs.grade}(${theirs.nickname})예요.`,
+  };
 }
