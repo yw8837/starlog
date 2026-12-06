@@ -1,0 +1,26 @@
+{
+  "eyebrow": "Four Pillars (Saju)",
+  "title": "Your chart",
+  "example": "Example chart",
+  "back": "Back to your birth details",
+  "meta": {
+    "title": "{title} · Four Pillars (Saju)"
+  },
+  "input": {
+    "lunar": "Lunar {year}, month {month}, day {day}",
+    "leap": "{date}, leap month",
+    "leapUnknown": "{date}, leap or regular month not known",
+    "timeUnknown": "Time unknown",
+    "female": "Female",
+    "male": "Male"
+  },
+  "own": {
+    "title": "What does your own chart look like?",
+    "text": "Enter your birth details and your own chart is worked out here, on this device.",
+    "cta": "Enter my birth details"
+  },
+  "grade": {
+    "title": "This year's grade card",
+    "body": "How evenly this year fills the five elements in your chart"
+  }
+}
