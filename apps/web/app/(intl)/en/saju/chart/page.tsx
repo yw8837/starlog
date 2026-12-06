@@ -1,0 +1,47 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { EnFooter } from "@/components/layout/Footer.en";
+import { NightSky } from "@/components/sky/NightSky";
+import { assertEnglishRouted, unroutedEnglishMetadata } from "@/lib/i18n/enRouted";
+import { formatMessage, type MessageValues } from "@/lib/i18n/format";
+import enChart from "@/lib/i18n/messages/en/chart.json";
+import enChartScreen from "@/lib/i18n/messages/en/chartScreen.json";
+import { hrefIn } from "@/lib/i18n/scope";
+import { lookup, type Leaves } from "@/lib/i18n/shape";
+import { NOINDEX } from "@/lib/seoMeta";
+import { ChartOnlyView, type ChartScreenCopy } from "./ChartOnlyView";
+import s from "./chartScreen.module.css";
+
+const PATH = "/saju/chart";
+/** The copy, handed to the view as props with chart.json until the namespaces are registered (a client file may not import them). */
+const COPY: ChartScreenCopy = enChartScreen;
+const t = (key: Leaves<ChartScreenCopy>, values?: MessageValues) => formatMessage(lookup(COPY, key) ?? key, values, "en");
+
+/** A personal chart stays out of search, as the Korean one does (spec section 10). */
+export async function generateMetadata(): Promise<Metadata> {
+  return unroutedEnglishMetadata() ?? { title: t("meta.title", { title: t("title") }), robots: NOINDEX };
+}
+
+/**
+ * The English chart (plan 2026-12-02 5.3), app/(ko)/saju/chart/page.tsx in English: the chart alone (ChartOnlyView), with a
+ * back link to the English form and the English footer (its 한국어 link opens /saju/chart). The guard first, like every page here.
+ */
+export default function EnSajuChartPage() {
+  assertEnglishRouted();
+  return (
+    <div className="page-shell">
+      <NightSky fixed moon={false} seed={11} />
+      <main className={`page-col ${s.screen}`}>
+        <header className={s.top}>
+          <Link href={hrefIn("en", "/saju/new")} className={s.back} aria-label={t("back")}>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+              <path d="M15 5.5 8.5 12l6.5 6.5" />
+            </svg>
+          </Link>
+        </header>
+        <ChartOnlyView copy={COPY} chart={enChart} />
+      </main>
+      <EnFooter path={PATH} />
+    </div>
+  );
+}

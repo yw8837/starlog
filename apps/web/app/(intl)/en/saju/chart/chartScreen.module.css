@@ -1,0 +1,141 @@
+/*
+ * The English chart screen (plan 2026-12-02 5.3). The rules are copied unchanged from app/(intl)/en/saju/new/sajuNew.module.css
+ * (the page's top and back link), app/(ko)/saju/chart/SajuChartView.module.css (the head, the example's call to the form),
+ * components/saju/InputLine.module.css (the input line) and components/saju/GradeMini.module.css (the grade card row,
+ * without the grade letter), only those this screen uses; `.head` is its own (the Korean head is a row with the characters,
+ * which this screen leaves out). An English page importing a Korean page's CSS module regrouped the CSS chunks and changed
+ * the Korean pages (6a097e3d).
+ */
+
+/* ---- sajuNew.module.css ---- */
+
+.screen {
+  display: grid;
+  gap: 24px;
+  padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  padding-top: 8px;
+  margin-bottom: -16px;
+}
+
+.back {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -10px;
+  border-radius: 22px;
+  color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.back:hover {
+  background: var(--glass);
+}
+
+.back:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.head {
+  min-width: 0;
+}
+
+/* ---- SajuChartView.module.css ---- */
+
+.eyebrow {
+  color: var(--gold);
+  font-size: var(--fs-sub);
+  font-weight: 700;
+}
+
+.title {
+  margin-top: 2px;
+  font-size: var(--fs-title);
+}
+
+.cta {
+  display: grid;
+  gap: 12px;
+  padding: 22px 20px 20px;
+  border: 1px solid rgba(243, 220, 161, 0.3);
+  border-radius: 20px;
+  background:
+    radial-gradient(90% 100% at 100% 0%, rgba(243, 220, 161, 0.12), transparent 60%),
+    rgba(255, 255, 255, 0.06);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.ctaTitle {
+  font-size: var(--fs-h2);
+}
+
+.ctaText {
+  color: var(--ink-sub);
+  line-height: 1.7;
+}
+
+/* ---- InputLine.module.css (.line), with SajuChartView's .input ---- */
+
+.input {
+  margin-top: 6px;
+  color: var(--ink-sub);
+  font-size: var(--fs-sub);
+  line-height: 1.55;
+}
+
+/* ---- GradeMini.module.css (.mini, .text, .title, .sub, .arrow) ---- */
+
+.grade {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 72px;
+  padding: 14px 40px 14px 14px;
+  border: 1px solid var(--glass-line);
+  border-radius: 18px;
+  background: var(--glass);
+  color: var(--ink);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.grade:hover {
+  border-color: var(--gold);
+}
+
+.grade:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.gradeText {
+  display: grid;
+  gap: 2px;
+}
+
+.gradeTitle {
+  font-weight: 700;
+}
+
+.gradeBody {
+  color: var(--gold);
+  font-size: var(--fs-sub);
+  font-weight: 700;
+}
+
+.arrow {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  color: var(--ink-sub);
+}
