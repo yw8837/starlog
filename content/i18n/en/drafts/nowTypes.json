@@ -1,0 +1,18 @@
+{
+  "nowTypes:now-fire-go": "Green-light go-getter\nYour fire card leans toward giving it a go. Before you head out, just double-check your shoelaces!",
+  "nowTypes:now-fire-wait": "Engine on, waiting at the light\nThe engine's warm, but the light is still yellow. Let's watch for it to change together.",
+  "nowTypes:now-fire-rethink": "Straight-ahead driver, eyeing the wheel\nYou want to go straight, but this card has a side road in view too. Try opening the map one more time.",
+  "nowTypes:now-water-go": "Following where your heart leads\nIt's okay to head where your heart is pointing. Just take it slowly.",
+  "nowTypes:now-water-wait": "Heart still steeping\nYour feelings are still steeping. Today, give that side of you a little more time.",
+  "nowTypes:now-water-rethink": "Taking a second look at your heart\nThis feeling is worth one more look. It's fine to take your time with it.",
+  "nowTypes:now-air-go": "Found the moment to speak\nYour thoughts are sorted. Now it's time to say them out loud.",
+  "nowTypes:now-air-wait": "The meeting in your head runs long\nThe meeting just got extended again. Want to sort out one more item?",
+  "nowTypes:now-air-rethink": "Calling a Plan B meeting\nThis draw leans toward putting a Plan B on the table too. Go book the meeting room.",
+  "nowTypes:now-earth-go": "Standing at the go button\nYour Earth card leans toward go. Before you press it, check the numbers one more time.",
+  "nowTypes:now-earth-wait": "Measuring twice\nHold the ruler up one more time. Being thorough rarely costs you anything.",
+  "nowTypes:now-earth-rethink": "Weighing other paths too\nThis draw leans toward looking at another way, too. It'd be a shame to decide after seeing just one.",
+  "nowTypes:pair.same.same": "Same element, same direction. Did your cards plan this?",
+  "nowTypes:pair.same.other": "Same element, but the arrows point different ways.",
+  "nowTypes:pair.other.same": "Different elements, but they ended up on the same side.",
+  "nowTypes:pair.other.other": "Different elements, different directions. Want to widen the view a little?"
+}

@@ -2,8 +2,134 @@
   "schema": "starlog-i18n-review/1",
   "locale": "en",
   "entries": {
+    "birthCard:chariot": {
+      "koHash": "14afcdefe7225349",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "birthCard:death": {
+      "koHash": "0d68dcdca5e47c35",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "birthCard:devil": {
+      "koHash": "5875be6fef884890",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "birthCard:emperor": {
+      "koHash": "f485e95050063e99",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "birthCard:empress": {
+      "koHash": "237a3252a1f2e2cc",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
     "birthCard:fool": {
       "koHash": "3554c9c592e0b396",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "birthCard:hanged-man": {
+      "koHash": "28f62c06ff92abd3",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "birthCard:hermit": {
+      "koHash": "5eea27632667da7e",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "birthCard:hierophant": {
+      "koHash": "26090739cacee532",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "birthCard:high-priestess": {
+      "koHash": "b26a5d0b80c7b8d5",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "birthCard:judgement": {
+      "koHash": "532565c9c85d053c",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "birthCard:justice": {
+      "koHash": "b35b4d4be2b0d910",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "birthCard:lovers": {
+      "koHash": "7c4d507101cb3e0d",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "birthCard:magician": {
+      "koHash": "7c7e9a350b8fce86",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "birthCard:moon": {
+      "koHash": "7d976a08ac2fb54c",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "birthCard:star": {
+      "koHash": "940855e08d1696ee",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "birthCard:strength": {
+      "koHash": "b5b7d0ac444b69a2",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "birthCard:sun": {
+      "koHash": "973cd6462ce2edf8",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "birthCard:temperance": {
+      "koHash": "222810bb1b7aa2a5",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "birthCard:tower": {
+      "koHash": "003a0b80324d0ac6",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "birthCard:wheel-of-fortune": {
+      "koHash": "e02a68dfb980eb26",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "birthCard:world": {
+      "koHash": "b2f846e51c6e7e4e",
       "status": "draft",
       "reviewer": null,
       "date": null
@@ -1622,14 +1748,1076 @@
       "reviewer": null,
       "date": null
     },
+    "decision:cups-01.reversed": {
+      "koHash": "7b6255bdde727c3e",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:cups-01.upright": {
+      "koHash": "c4bf2fd9b6d6288f",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:cups-02.reversed": {
+      "koHash": "ab86924e893f941d",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:cups-02.upright": {
+      "koHash": "d3e08c8f9bc748ed",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:cups-03.reversed": {
+      "koHash": "d1da7b7fe5a65230",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:cups-03.upright": {
+      "koHash": "e3c4eab8e984469b",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:cups-04.reversed": {
+      "koHash": "a7f7704bf1724def",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:cups-04.upright": {
+      "koHash": "a40cba019fdbb222",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:cups-05.reversed": {
+      "koHash": "2e3790bd726e33a8",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:cups-05.upright": {
+      "koHash": "7e5f277a296dff19",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:cups-06.reversed": {
+      "koHash": "3a248520ec33cd14",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:cups-06.upright": {
+      "koHash": "f991a3a64830f682",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:cups-07.reversed": {
+      "koHash": "93c666c0265ed1e0",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:cups-07.upright": {
+      "koHash": "17c1f48b1927e65e",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:cups-08.reversed": {
+      "koHash": "23d856a3f3ca3bdd",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:cups-08.upright": {
+      "koHash": "2ac987a16787b441",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:cups-09.reversed": {
+      "koHash": "4cffe220900ff06c",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:cups-09.upright": {
+      "koHash": "87f8b1722a8acdab",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:cups-10.reversed": {
+      "koHash": "18f7a966c690f4dd",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:cups-10.upright": {
+      "koHash": "0dd1f851c9d40e9b",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:cups-11.reversed": {
+      "koHash": "47b9d804b9f27617",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:cups-11.upright": {
+      "koHash": "c4915a0247363948",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:cups-12.reversed": {
+      "koHash": "602588c43f42d13f",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:cups-12.upright": {
+      "koHash": "1f662d832a1700ab",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:cups-13.reversed": {
+      "koHash": "df81d8b56eef4d29",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:cups-13.upright": {
+      "koHash": "c1d5da6d468cad9a",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:cups-14.reversed": {
+      "koHash": "908393f48f27bf76",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:cups-14.upright": {
+      "koHash": "aab2526763fa7748",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-00-fool.reversed": {
+      "koHash": "e49ce1422204f1ca",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
     "decision:major-00-fool.upright": {
       "koHash": "67fb78e25ceffc26",
       "status": "draft",
       "reviewer": null,
       "date": null
     },
+    "decision:major-01-magician.reversed": {
+      "koHash": "5c23b429f3880a00",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-01-magician.upright": {
+      "koHash": "bc1f44fd4d327a4c",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-02-high-priestess.reversed": {
+      "koHash": "6c6a6e01ac052494",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-02-high-priestess.upright": {
+      "koHash": "1232e1edaa39623f",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-03-empress.reversed": {
+      "koHash": "2fa6741d36690052",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-03-empress.upright": {
+      "koHash": "020cb61cbff120e6",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-04-emperor.reversed": {
+      "koHash": "3054857853b225da",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-04-emperor.upright": {
+      "koHash": "a5f5eddcaab4af85",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-05-hierophant.reversed": {
+      "koHash": "cfd501d5e04e8d9d",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-05-hierophant.upright": {
+      "koHash": "8bbc4064ea70a33e",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-06-lovers.reversed": {
+      "koHash": "620fde8946d15dcd",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-06-lovers.upright": {
+      "koHash": "54296ed237803e21",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-07-chariot.reversed": {
+      "koHash": "53eba0c18b5d645a",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-07-chariot.upright": {
+      "koHash": "79878b78402ef4b6",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-08-strength.reversed": {
+      "koHash": "a823237d0c7dc21c",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-08-strength.upright": {
+      "koHash": "915234b04fb872b3",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-09-hermit.reversed": {
+      "koHash": "5174a2e12d9e27a5",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-09-hermit.upright": {
+      "koHash": "24c2a14f380c26f1",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-10-wheel-of-fortune.reversed": {
+      "koHash": "27abe79887c592c1",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-10-wheel-of-fortune.upright": {
+      "koHash": "c9082aed1522274d",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-11-justice.reversed": {
+      "koHash": "51eb7add61084d72",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-11-justice.upright": {
+      "koHash": "385484bed629c6b0",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-12-hanged-man.reversed": {
+      "koHash": "ecd8a4eed6a89b8b",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-12-hanged-man.upright": {
+      "koHash": "a892a8e13059bdb4",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-13-death.reversed": {
+      "koHash": "bb84fdfad2938160",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-13-death.upright": {
+      "koHash": "fb9adf6489e8ed3a",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-14-temperance.reversed": {
+      "koHash": "3962ecae74f08c70",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-14-temperance.upright": {
+      "koHash": "9d526ca6f41675ca",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-15-devil.reversed": {
+      "koHash": "305fb7763dfcc74d",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-15-devil.upright": {
+      "koHash": "2968ca30ca97fc68",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-16-tower.reversed": {
+      "koHash": "ed9023332ba1788a",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-16-tower.upright": {
+      "koHash": "ee32c9e13f090f17",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-17-star.reversed": {
+      "koHash": "37e2196226a39648",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-17-star.upright": {
+      "koHash": "1a60f89701b1cb3a",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-18-moon.reversed": {
+      "koHash": "100e402fd5cffe66",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-18-moon.upright": {
+      "koHash": "f50ad232f4ba08b3",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-19-sun.reversed": {
+      "koHash": "6c739a4485256cf7",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-19-sun.upright": {
+      "koHash": "cc98d79fee82e8c7",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-20-judgement.reversed": {
+      "koHash": "670291ef773b4b56",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-20-judgement.upright": {
+      "koHash": "0b96d141e310fa5e",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-21-world.reversed": {
+      "koHash": "8939198768f24a80",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:major-21-world.upright": {
+      "koHash": "6514284a42ac6c0b",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:pentacles-01.reversed": {
+      "koHash": "07cdfbb48cc39d65",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:pentacles-01.upright": {
+      "koHash": "097015bc0af829bd",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:pentacles-02.reversed": {
+      "koHash": "f940c68c6996f93a",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:pentacles-02.upright": {
+      "koHash": "7d5e1f8c3f2b25d0",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:pentacles-03.reversed": {
+      "koHash": "0db1f093d92d7bdf",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:pentacles-03.upright": {
+      "koHash": "432b4c4a708d57b8",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:pentacles-04.reversed": {
+      "koHash": "6e6cee3d7892210c",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:pentacles-04.upright": {
+      "koHash": "7d17097d453cd18f",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:pentacles-05.reversed": {
+      "koHash": "5bd7e6ca1ee55a07",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:pentacles-05.upright": {
+      "koHash": "6e68f90f3941d2c7",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:pentacles-06.reversed": {
+      "koHash": "6cfe0c2a5b1c83d2",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:pentacles-06.upright": {
+      "koHash": "839a4edf97742593",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:pentacles-07.reversed": {
+      "koHash": "101584dc3e17deae",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:pentacles-07.upright": {
+      "koHash": "e69ec2713313484a",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:pentacles-08.reversed": {
+      "koHash": "288bd7e44c548f8b",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:pentacles-08.upright": {
+      "koHash": "79265f99aab303c2",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:pentacles-09.reversed": {
+      "koHash": "12c7f1d463f8a2d4",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:pentacles-09.upright": {
+      "koHash": "4afe77f434a36c54",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:pentacles-10.reversed": {
+      "koHash": "4e083760d6066d54",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:pentacles-10.upright": {
+      "koHash": "dbfcdadc991e16a6",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:pentacles-11.reversed": {
+      "koHash": "4ab4dc02949a858f",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:pentacles-11.upright": {
+      "koHash": "2f23f17494ff180f",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:pentacles-12.reversed": {
+      "koHash": "162e415f4dcf6bc6",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:pentacles-12.upright": {
+      "koHash": "51aa56e02fe57b1c",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:pentacles-13.reversed": {
+      "koHash": "66bc58dd23ae1057",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:pentacles-13.upright": {
+      "koHash": "64547886ca2606f9",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:pentacles-14.reversed": {
+      "koHash": "07085564279ffb41",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:pentacles-14.upright": {
+      "koHash": "80e2a09385f40e54",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:swords-01.reversed": {
+      "koHash": "7c28bdd3796a5352",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:swords-01.upright": {
+      "koHash": "3c435ffb2f51dc25",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:swords-02.reversed": {
+      "koHash": "598ace6837de6441",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:swords-02.upright": {
+      "koHash": "c77a04ce35ebf6f5",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:swords-03.reversed": {
+      "koHash": "d369ed549ae031d2",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:swords-03.upright": {
+      "koHash": "d4eb1f5682ffd7d7",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:swords-04.reversed": {
+      "koHash": "058bc836bb001743",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:swords-04.upright": {
+      "koHash": "67de2b1a39ef6852",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:swords-05.reversed": {
+      "koHash": "3b4611656cc50725",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:swords-05.upright": {
+      "koHash": "a5254d5fa2e66f91",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:swords-06.reversed": {
+      "koHash": "630446c829d2e711",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:swords-06.upright": {
+      "koHash": "07c68dd6b0ede56d",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:swords-07.reversed": {
+      "koHash": "4a705736044106a3",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:swords-07.upright": {
+      "koHash": "fc1e2f90a7a95718",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:swords-08.reversed": {
+      "koHash": "6db14f43f3109e7e",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:swords-08.upright": {
+      "koHash": "6ee860d30a58654f",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:swords-09.reversed": {
+      "koHash": "90113f2c40b4b1ee",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:swords-09.upright": {
+      "koHash": "0c3422a3e1bf421f",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:swords-10.reversed": {
+      "koHash": "a7cbb3fa8fb3a114",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:swords-10.upright": {
+      "koHash": "853b757230d3a4e9",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:swords-11.reversed": {
+      "koHash": "4462dc9411fdb589",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:swords-11.upright": {
+      "koHash": "55b654859ee13608",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:swords-12.reversed": {
+      "koHash": "b69d10d54162f2c8",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:swords-12.upright": {
+      "koHash": "bcaf5a6e419642f2",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:swords-13.reversed": {
+      "koHash": "8769ea8d6fd0f823",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:swords-13.upright": {
+      "koHash": "18ff6a91762948f8",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:swords-14.reversed": {
+      "koHash": "693221e240bbcd2d",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:swords-14.upright": {
+      "koHash": "df56b55ee9233727",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:wands-01.reversed": {
+      "koHash": "c6ef2dd8b35624c0",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:wands-01.upright": {
+      "koHash": "be8c458eb2a9ab4f",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:wands-02.reversed": {
+      "koHash": "e561bd8d2132301a",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:wands-02.upright": {
+      "koHash": "0946cc2edc99372c",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:wands-03.reversed": {
+      "koHash": "136cef54540116ac",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:wands-03.upright": {
+      "koHash": "993438790e56546b",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:wands-04.reversed": {
+      "koHash": "4830a936d1f95e5d",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:wands-04.upright": {
+      "koHash": "d732538bb201d6cb",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:wands-05.reversed": {
+      "koHash": "d9026614b6213abc",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:wands-05.upright": {
+      "koHash": "52447750e30e8693",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:wands-06.reversed": {
+      "koHash": "0c21c64adf5dd768",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:wands-06.upright": {
+      "koHash": "93477455d144ed0f",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:wands-07.reversed": {
+      "koHash": "fe386045f5d7ef4b",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:wands-07.upright": {
+      "koHash": "35c1262c0d32580c",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:wands-08.reversed": {
+      "koHash": "18d5d985a5ff7ab5",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:wands-08.upright": {
+      "koHash": "9e8ae3f32f496623",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:wands-09.reversed": {
+      "koHash": "2d3785d0f4b3c856",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:wands-09.upright": {
+      "koHash": "8e528722d165b162",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:wands-10.reversed": {
+      "koHash": "474b7ee37d801967",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:wands-10.upright": {
+      "koHash": "b11a3fdfe29ca475",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:wands-11.reversed": {
+      "koHash": "024fa7375707dd74",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:wands-11.upright": {
+      "koHash": "23ef141b86b30371",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:wands-12.reversed": {
+      "koHash": "8d73f5477b6fd966",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:wands-12.upright": {
+      "koHash": "db99d6ea916e73de",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:wands-13.reversed": {
+      "koHash": "72bcba426da5b9a6",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:wands-13.upright": {
+      "koHash": "0f892e71871b792d",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:wands-14.reversed": {
+      "koHash": "1e74c6c2aee14525",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "decision:wands-14.upright": {
+      "koHash": "57db867f0fb9bffc",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "grade:balanceLine": {
+      "koHash": "1624b444794a743a",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "grade:boundaryNotice": {
+      "koHash": "5984cb02ef516bfb",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "grade:compareLine": {
+      "koHash": "728ee842c925fdc0",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "grade:flowLine": {
+      "koHash": "4416dff4e453610e",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "grade:GRADE_CONSENT": {
+      "koHash": "efa8b8311e1db0f0",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "grade:GRADE_FIXED_LINE": {
+      "koHash": "7c01a98da5310089",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
     "grade:GRADE_NICKNAME": {
       "koHash": "2c663e1edc92fc1f",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "grade:GRADE_NOTICE": {
+      "koHash": "b27daedf6532eaaa",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "grade:gradePercentile": {
+      "koHash": "5d101ccf845078ab",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "grade:how.header": {
+      "koHash": "30aed5af99f81cc9",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "grade:how.how-exact": {
+      "koHash": "13a6e2f02c657c27",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "grade:how.how-formula": {
+      "koHash": "899cf94ba38972dc",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "grade:how.how-left-out": {
+      "koHash": "654c09635649c0e1",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "grade:how.how-measured": {
+      "koHash": "899c6b1af6bc0443",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "grade:how.how-population": {
+      "koHash": "e5d342f758c6ec73",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "grade:how.how-same": {
+      "koHash": "ed776254c15d9f9e",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "grade:how.how-sources": {
+      "koHash": "c315a9cf1e5f42e7",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "grade:how.how-what": {
+      "koHash": "555c1e380e0a497d",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "grade:LINE": {
+      "koHash": "70412fbc4cd101a5",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "grade:MEETS_AND": {
+      "koHash": "7efa015df48fe38b",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "grade:MEETS_END": {
+      "koHash": "429846854853c46e",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "grade:nextBrightLine": {
+      "koHash": "f4746f0c9bcd3c84",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "grade:yearLine": {
+      "koHash": "b435074e9f924940",
       "status": "draft",
       "reviewer": null,
       "date": null
@@ -2978,6 +4166,42 @@
       "reviewer": null,
       "date": null
     },
+    "nowTypes:now-air-go": {
+      "koHash": "5197e7ec845c376f",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "nowTypes:now-air-rethink": {
+      "koHash": "d86443ecadaf8cf9",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "nowTypes:now-air-wait": {
+      "koHash": "86113ed9ec20d523",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "nowTypes:now-earth-go": {
+      "koHash": "5237bf80b30a1b28",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "nowTypes:now-earth-rethink": {
+      "koHash": "b34291596c4a9daa",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "nowTypes:now-earth-wait": {
+      "koHash": "acff42dcfdf96c67",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
     "nowTypes:now-fire-go": {
       "koHash": "aa9b45fd029b00dd",
       "status": "draft",
@@ -2992,6 +4216,48 @@
     },
     "nowTypes:now-fire-wait": {
       "koHash": "314875e0ca9bebf4",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "nowTypes:now-water-go": {
+      "koHash": "3b32bdb8f600a521",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "nowTypes:now-water-rethink": {
+      "koHash": "e67786c96ffa9b52",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "nowTypes:now-water-wait": {
+      "koHash": "1adef34d84cae8ad",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "nowTypes:pair.other.other": {
+      "koHash": "c388c573f526d9af",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "nowTypes:pair.other.same": {
+      "koHash": "3fbc2bbbe7ef9466",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "nowTypes:pair.same.other": {
+      "koHash": "eebb334fafd5cad2",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "nowTypes:pair.same.same": {
+      "koHash": "2c60184e567718ff",
       "status": "draft",
       "reviewer": null,
       "date": null

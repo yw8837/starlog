@@ -1,0 +1,200 @@
+{
+  "fool": {
+    "traits": [
+      "When you're curious, you try it first and think later.",
+      "Even on a road you've never walked, your step stays light.",
+      "You pack little and travel with an easy heart."
+    ],
+    "asks": "Is there a first step you've been putting off lately?",
+    "nudge": "If there's one you'd like to take, ask the cards."
+  },
+  "magician": {
+    "traits": [
+      "You can whip something up from whatever's on hand",
+      "Once you decide, your words and hands move together",
+      "When something grabs you, your focus is remarkable"
+    ],
+    "asks": "What talent do you have that you haven't used yet?",
+    "nudge": "See with the cards whether it's time to start what you've put off."
+  },
+  "high-priestess": {
+    "traits": [
+      "You read the room before anyone speaks",
+      "A feeling comes first, even before you know why",
+      "Even when you know it all, you wait without rushing"
+    ],
+    "asks": "Is there something you know but haven't said yet?",
+    "nudge": "Weigh that inner feeling against three cards."
+  },
+  "empress": {
+    "traits": [
+      "You take good care of the people around you",
+      "Good food and pretty things give you energy",
+      "You love growing and tending things slowly"
+    ],
+    "asks": "Do you look after yourself as much as you look after others?",
+    "nudge": "If you're curious about a relationship you're tending, look into it with the cards."
+  },
+  "emperor": {
+    "traits": [
+      "Once you make a promise, you keep it to the end",
+      "Your standards tend to be clear",
+      "When things get messy, you're the first to sort them out"
+    ],
+    "asks": "How far does your responsibility reach right now?",
+    "nudge": "If there's a standard you need to set, sort it out with three cards."
+  },
+  "hierophant": {
+    "traits": [
+      "You trust proven methods and go step by step",
+      "People often come to you for advice",
+      "You value the rules you've agreed on together"
+    ],
+    "asks": "Have you asked someone who's been through this before?",
+    "nudge": "If you're unsure whose advice to follow, ask the cards."
+  },
+  "lovers": {
+    "traits": [
+      "You're honest with yourself when you're drawn to someone",
+      "You last with people who share your values",
+      "You have important talks face to face"
+    ],
+    "asks": "Does what you're choosing match what you care about?",
+    "nudge": "If you're torn between two paths, weigh them with three cards."
+  },
+  "chariot": {
+    "traits": [
+      "Once you have a goal, you charge straight ahead",
+      "You pull scattered energy into one direction",
+      "Even when shaken, you don't let go of the reins"
+    ],
+    "asks": "While you're racing, are you looking after your body and mind?",
+    "nudge": "Check with three cards whether to push on or stop."
+  },
+  "strength": {
+    "traits": [
+      "You speak gently, but your will is firm",
+      "You calmly soothe even strong emotions",
+      "You stick with tricky tasks patiently"
+    ],
+    "asks": "Have you set your own feelings aside just to hold things in?",
+    "nudge": "If you can't decide whether to hold back or speak up, sort out your heart with the cards."
+  },
+  "hermit": {
+    "traits": [
+      "Time alone is how you recharge",
+      "You check your own standards before other people's opinions",
+      "When you step back, the answer comes into view"
+    ],
+    "asks": "Has your time sorting things out alone turned into isolation?",
+    "nudge": "Hold the answer you've been choosing alone up to three cards."
+  },
+  "wheel-of-fortune": {
+    "traits": [
+      "You're quick to notice when the tide turns",
+      "When change comes, you hop right on",
+      "You have an eye for chances as they come"
+    ],
+    "asks": "Is there a choice you've put off and left to luck?",
+    "nudge": "See with three cards whether now is the time to move."
+  },
+  "justice": {
+    "traits": [
+      "You weigh facts before feelings",
+      "You try to be fair to everyone",
+      "You own the results of your choices"
+    ],
+    "asks": "While sorting right from wrong, did you overlook a feeling along the way?",
+    "nudge": "If there's something you want to decide fairly, weigh it with the cards."
+  },
+  "hanged-man": {
+    "traits": [
+      "You see things from an angle others don't",
+      "When it's needed, you're willing to pause and wait",
+      "You know how to let go instead of clinging"
+    ],
+    "asks": "Has a long wait left something undecided?",
+    "nudge": "If you want a fresh angle on a stuck worry, spread out the cards."
+  },
+  "death": {
+    "traits": [
+      "You wrap up finished things cleanly",
+      "You believe you have to empty out before you can fill up again",
+      "You stay calm even in the face of big change"
+    ],
+    "asks": "Is there something already over that you're still holding on to?",
+    "nudge": "If you can't decide whether to close it or keep it going, ask three cards."
+  },
+  "temperance": {
+    "traits": [
+      "You find the middle ground between different views",
+      "You know the right amount of anything",
+      "You adjust slowly, without rushing"
+    ],
+    "asks": "Has fitting in with everyone blurred where you stand?",
+    "nudge": "If you're unsure which side to lean toward, weigh it with the cards."
+  },
+  "devil": {
+    "traits": [
+      "You tend to dive deep into what you love",
+      "You can honestly admit what you want",
+      "Once you grab hold of something, you don't easily let go"
+    ],
+    "asks": "Is there a habit you know about but haven't been able to quit?",
+    "nudge": "If there's something you want to let go of but can't, look into it with the cards."
+  },
+  "tower": {
+    "traits": [
+      "You say no clearly when something isn't right",
+      "When things fall, you have the strength to rebuild",
+      "You'd rather see what's real than what's for show"
+    ],
+    "asks": "Are you getting by on painting over the cracks?",
+    "nudge": "If something feels shaky, go over it calmly with three cards."
+  },
+  "star": {
+    "traits": [
+      "After hard times, you quietly get back up",
+      "You're good at finding small hopes",
+      "You share what you have generously"
+    ],
+    "asks": "Is there a small step you've put off while only hoping?",
+    "nudge": "If there's something you wish for, ask the cards where to start."
+  },
+  "moon": {
+    "traits": [
+      "You have a rich imagination and deep sensitivity",
+      "You sense small changes others miss",
+      "The hazier things get, the more you check them one by one"
+    ],
+    "asks": "Are you treating a guess as if it were fact?",
+    "nudge": "If a worry feels hazy, go through it one piece at a time with three cards."
+  },
+  "sun": {
+    "traits": [
+      "You share good news instead of keeping it to yourself",
+      "Your charm is being honest, just as you are",
+      "When you're around, the mood gets brighter"
+    ],
+    "asks": "While you were looking at the bright side, did you skip a check or two?",
+    "nudge": "Ask the cards how to keep a good stretch going."
+  },
+  "judgement": {
+    "traits": [
+      "When you fall, you have it in you to get back up",
+      "You know how to look back and learn from what happened",
+      "You make up your mind by following where your heart calls"
+    ],
+    "asks": "Could you be judging yourself too harshly?",
+    "nudge": "If you're wondering whether to start again, ask with three cards."
+  },
+  "world": {
+    "traits": [
+      "What you start, you see through to the end",
+      "You're good at weaving many threads into one",
+      "Wherever you go, you find your place quickly"
+    ],
+    "asks": "Now that you've arrived, are you hesitating over the next step?",
+    "nudge": "Use three cards to see whether it's time to open the next door."
+  }
+}
