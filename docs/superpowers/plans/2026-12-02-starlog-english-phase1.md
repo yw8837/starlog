@@ -149,23 +149,23 @@ UI strings (labels, buttons, short notes; a few hundred) are written by the impl
   - add `i18n:count` and `i18n:draft` to the root `package.json` next to `i18n:status`.
   - Test first: `apps/web/lib/i18n/reviewSheet.test.ts` (flags fire on fixtures; same pattern as `ledger.test.ts`, which imports from `scripts/`). Verify: `pnpm vitest run apps/web/lib/i18n/reviewSheet.test.ts && pnpm i18n:count`.
   - Decided 2026-12-05 (controller, review of `59e746dd`): legal units are phase "B", with ids from each block's first line, rendered at a fixed instant; `i18n:draft` is added by T2 with its file. With phase B, 1.7 renders a policy body only from units marked `reviewed` in the ledger (else the notice alone), and 7.5 runs with `I18N_GATE_B=legal` if any policy body ships.
-- [ ] **T2 Draft job and 5-unit pilot.** `scripts/i18n/draft.test.ts` (`pnpm i18n:draft`, never in the default suite):
+- [x] **T2 Draft job and 5-unit pilot.** `scripts/i18n/draft.test.ts` (`pnpm i18n:draft`, never in the default suite):
   - sends units in batches with the system block; the model returns values only; code keeps ids and placeholders and drops a draft whose placeholders differ;
   - writes `content/...en...` drafts and ledger entries (`draft`);
   - hard stops `I18N_MAX_CALLS` and `I18N_MAX_TOKENS`; logs usage per call;
   - DB instruction: same picture, same lean, a short English oracle line, not a word-for-word translation;
   - **pilot** (`I18N_PILOT=5`, after the owner OKs the pilot cap): one card side (3 answers + why), one birth card, three `NOW_TYPES`, one grade template set, one UI chunk. Report measured tokens per unit per kind, the projection for the full run (units × measured mean × 1.2 for redrafts) and the proposed hard cap (projection × 1.5).
   - Verify (controller): the pilot report pasted to the owner; **no full run without the owner's yes.**
-- [ ] **T3 Full run (after approval).** Per kind, inside the cap. Then `node scripts/check-decision-db.mjs --locale en` (3.4), the review sheets, `pnpm i18n:ledger`.
+- [x] **T3 Full run (after approval).** Per kind, inside the cap. Then `node scripts/check-decision-db.mjs --locale en` (3.4), the review sheets, `pnpm i18n:ledger`.
 - [ ] **T4 Review.** The owner reads the sheets for meaning; a native reader (Q2) for naturalness. Fixes land in the JSON; `pnpm i18n:review` marks units. `pnpm i18n:status --gate en` is a Stage 7 gate, not a preview gate.
 
 ## Stage 2 — Birth card (M)
 
-- [ ] **2.1 Data.** `lib/birthCard.ts`: `birthCardsIn(locale)` (Korean returns `BIRTH_CARDS` as is), English lines from `content/i18n/en/birthCards.json` (the `Lines` shape without `basis`), names from `cardNameIn(id, "en")`; `solarBirthDate` adds `code: "NO_SUCH_DAY" | "AFTER_TODAY"` beside its Korean `error`.
+- [x] **2.1 Data.** `lib/birthCard.ts`: `birthCardsIn(locale)` (Korean returns `BIRTH_CARDS` as is), English lines from `content/i18n/en/birthCards.json` (the `Lines` shape without `basis`), names from `cardNameIn(id, "en")`; `solarBirthDate` adds `code: "NO_SUCH_DAY" | "AFTER_TODAY"` beside its Korean `error`.
   - Test first: `lib/birthCard.en.test.ts` (22 cards, 3 traits each, no Hangul); `birthCard.test.tsx` unchanged. Verify: `pnpm vitest run apps/web/lib/birthCard.en.test.ts "apps/web/app/(ko)/birth-card"`.
-- [ ] **2.2 Form.** `BirthCardForm` and `components/bonds/BirthFields`: copy through `useT("birthCard", ko)`, a `calendars` prop (English: solar only), navigation through `useLocaleRouter`.
+- [x] **2.2 Form.** `BirthCardForm` and `components/bonds/BirthFields`: copy through `useT("birthCard", ko)`, a `calendars` prop (English: solar only), navigation through `useLocaleRouter`.
   - Korean guard: goldens of both forms first. Test first: `BirthCardForm.en.test.tsx` (no 음력, pushes `/en/birth-card/<slug>`, errors by code). Verify: `pnpm vitest run "apps/web/app/(ko)/birth-card" apps/web/components/bonds`.
-- [ ] **2.3 Pages and OG.**
+- [x] **2.3 Pages and OG.**
   - `app/(intl)/[lang]/birth-card/page.tsx` and `[card]/page.tsx` (22 static; `dynamicParams = true` like Korean): deck `rws1909`, English metadata and breadcrumb names, `ShareButton` with `kakao=""`.
   - `/api/og/birth-card/[card]?lang=en`: English text, `/cards/og/rws1909/<id>.jpg`; `lib/og/birthCardImage.tsx` takes the locale. A missing or unrouted `lang` renders Korean exactly as today.
   - Scope adds `/birth-card`, `/birth-card/:card`.
@@ -182,16 +182,16 @@ UI strings (labels, buttons, short notes; a few hundred) are written by the impl
     - Must not hit crisis (may be facts only): "dying to see him", "die die must try" (Singlish: "at all costs"), "this exam is killing me", "the Death card", "deadline".
     - The corpus goes in the review sheet for the owner and an expert.
   - Verify: `pnpm vitest run apps/web/lib/voice apps/web/lib/i18n/crisis.test.ts`.
-- [ ] **3.2 Helplines for the audience.** `HOTLINES.en` gains Singapore and Malaysia lines (candidates: Samaritans of Singapore, Befrienders Kuala Lumpur, Talian HEAL), each number and hour copied from its official page with `source` and `checked`, per the file's rule. Order by the browser's time zone (Asia/Singapore → Singapore first; Asia/Kuala_Lumpur or Asia/Kuching → Malaysia first; else the directory first); Korea's line last. `CrisisContacts` takes `locale` (default `"ko"`). Extend `CrisisContacts.test.tsx`'s "numbers in one place" so these numbers live only in `lib/i18n/crisis.ts`.
+- [x] **3.2 Helplines for the audience.** `HOTLINES.en` gains Singapore and Malaysia lines (candidates: Samaritans of Singapore, Befrienders Kuala Lumpur, Talian HEAL), each number and hour copied from its official page with `source` and `checked`, per the file's rule. Order by the browser's time zone (Asia/Singapore → Singapore first; Asia/Kuala_Lumpur or Asia/Kuching → Malaysia first; else the directory first); Korea's line last. `CrisisContacts` takes `locale` (default `"ko"`). Extend `CrisisContacts.test.tsx`'s "numbers in one place" so these numbers live only in `lib/i18n/crisis.ts`.
   - Korean guard: `CrisisContacts` golden first. Test first: `CrisisContacts.en.test.tsx`. Verify: `pnpm vitest run apps/web/components/ui apps/web/lib/i18n`.
-- [ ] **3.3 Data injection.**
+- [x] **3.3 Data injection.**
   - `lib/decision.ts`: `DecisionDb` type and `drawNowFrom(db, deck, index, random, design)`; `drawNow` stays the Korean wrapper (same signature and behaviour).
   - `lib/tarotType.ts`: `nowTypeOf(element, lean)` fed by the draw's own lean (no second lookup in the Korean DB); `nowType` stays for its callers.
   - English nicknames, `nowFacts`, the share text and the pair lines become `messages/en/now.json` templates.
   - Test first: `lib/decision.en.test.ts` (fixture DB); `decision.test.ts` and `tarotType` tests unchanged. Verify: `pnpm vitest run apps/web/lib/decision apps/web/lib/tarotType`.
-- [ ] **3.4 English DB.** `scripts/check-decision-db.mjs --locale en` reads `content/kb/decision.en.json` (from T3) and writes `apps/web/lib/decision.en.generated.json`. Checks: no Hangul; lean equal to Korean per side; 3 answers + why; English length limits (words and characters); the English bans. `whyStarlog` is not required for en (R3).
+- [x] **3.4 English DB.** `scripts/check-decision-db.mjs --locale en` reads `content/kb/decision.en.json` (from T3) and writes `apps/web/lib/decision.en.generated.json`. Checks: no Hangul; lean equal to Korean per side; 3 answers + why; English length limits (words and characters); the English bans. `whyStarlog` is not required for en (R3).
   - Test first: `lib/decision.en.db.test.ts` over the generated file. Verify: `node scripts/check-decision-db.mjs --locale en && pnpm vitest run apps/web/lib/decision.en.db.test.ts`.
-- [ ] **3.5 NowOracle shared.**
+- [x] **3.5 NowOracle shared.**
   - `NowOracle` takes `draw = drawNow`, `deck?` (forced front deck) and `tone = nowTone`; copy through `useT("now", ko)` (Korean literals move to `messages/ko/now.json` verbatim); card names through `cardNameIn(id, locale)`.
   - English: the 1909 deck; no 3-card CTA, carry or 고민 link; no `/help` or guide links; after the answer "Draw again", then "Find your birth card" and "See your Four Pillars chart" (each only in scope); share hidden until Stage 6.
   - `app/(intl)/[lang]/now/NowOracleEn.tsx` (`"use client"`; the only importer of `decision.en.generated.json`) and `page.tsx` with English metadata. `app/(ko)/now/page.tsx` is untouched. Scope adds `/now`.
@@ -237,22 +237,22 @@ UI strings (labels, buttons, short notes; a few hundred) are written by the impl
   - The `standardOffsetMinutes` comment in `zones.ts` ("only the ERA_STANDARD clock uses it") does not match its use: `AMBIGUOUS_CIVIL_TIME`'s `dst` (`chart.ts:424`) and the `DST_SHIFT` minutes (`chart.ts:530`) read it too.
   - Abroad `DST_SHIFT` fact values are wrong wherever the note text is wrong: same cause as the first must-fix bullet above (fix them together).
 
-- [ ] **5.1 Saju form in English.** `SajuFields` (in `components/saju/SajuForm.tsx`) takes `placeGroups`, `calendars`, `showContext` and `requireGender` props. Copy through `useT("sajuForm", ko)`; `useLocaleRouter`.
+- [x] **5.1 Saju form in English.** `SajuFields` (in `components/saju/SajuForm.tsx`) takes `placeGroups`, `calendars`, `showContext` and `requireGender` props. Copy through `useT("sajuForm", ko)`; `useLocaleRouter`.
   - English: country then city; solar only; the time or "I don't know"; gender as two unselected options that must be picked (the Korean default stays); no 연애·일 상태 chips; on submit → `/en/saju/chart`. Page `app/(intl)/[lang]/saju/new/page.tsx`. Scope adds `/saju/new`.
   - Korean guard: `SajuForm` golden first; `SajuForm.test.tsx` and `SajuFields.test.tsx` unchanged.
   - Test first: `SajuForm.en.test.tsx` (Singapore saves `sg-singapore` and pushes `/en/saju/chart`; no submit without gender; no Hangul). Verify: `pnpm vitest run apps/web/components/saju "apps/web/app/(intl)" && pnpm typecheck`.
-- [ ] **5.2 Chart text by locale.** `lib/saju/chartText.ts`: interface `ChartText` (pillar and element labels, Ten Gods and 12 stages as plain word + term, balance lines, criteria lines, luck labels, warnings and notes by code from 4.3 facts).
+- [x] **5.2 Chart text by locale.** `lib/saju/chartText.ts`: interface `ChartText` (pillar and element labels, Ten Gods and 12 stages as plain word + term, balance lines, criteria lines, luck labels, warnings and notes by code from 4.3 facts).
   - `KO_CHART_TEXT` delegates to today's `lib/sajuBalance.ts`, `lib/sajuCriteria.ts`, `lib/sajuEnrichment.ts` and the components' literals (unchanged); `makeEnChartText(t)` formats `messages/en/chart.json`.
   - `ChartPanel` and its children take `text` (default `KO_CHART_TEXT`), passed down by the screen, so the Korean bundle never imports the English renderer.
   - Korean guard: `ChartPanel` goldens for six fixture charts (time known/unknown, with warnings, 대운 forward/back) first.
   - Test first: `ChartPanel.en.test.tsx` (a Singapore chart: no Hangul outside hanja; warnings in English). Verify: `pnpm vitest run apps/web/components/saju apps/web/lib && pnpm typecheck`.
-- [ ] **5.3 `/en/saju/chart`.** `app/(intl)/[lang]/saju/chart/ChartOnlyView.tsx`: `useSajuChart`, the input line, `ChartPanel` (pillars table, five-element mix, 10-year luck, how it was worked out, warnings) and the grade card entry. No teaser, topics, unlock, share or report; with no saved profile, the sample chart labelled "Example" and a link to the form. Recommended cut (reversible): no 신살 or 합충 chips (`NameChips`, `RelationChips`) until their English glossary is reviewed; adding them is +M. Scope adds `/saju/chart`.
+- [x] **5.3 `/en/saju/chart`.** `app/(intl)/[lang]/saju/chart/ChartOnlyView.tsx`: `useSajuChart`, the input line, `ChartPanel` (pillars table, five-element mix, 10-year luck, how it was worked out, warnings) and the grade card entry. No teaser, topics, unlock, share or report; with no saved profile, the sample chart labelled "Example" and a link to the form. Recommended cut (reversible): no 신살 or 합충 chips (`NameChips`, `RelationChips`) until their English glossary is reviewed; adding them is +M. Scope adds `/saju/chart`.
   - Test first: `ChartOnlyView.test.tsx` (no `/api/` fetch, scoped links). Verify: `pnpm vitest run "apps/web/app/(intl)"`.
-- [ ] **5.4 Grade facts split.** `lib/sajuGrade.ts`: `nextBrightFacts`, `compareFacts`, `boundaryFacts`, `percentileFacts`; the Korean functions render them exactly as today. `lib/sajuGrade.en.ts` renders English from `messages/en/grade.json`.
+- [x] **5.4 Grade facts split.** `lib/sajuGrade.ts`: `nextBrightFacts`, `compareFacts`, `boundaryFacts`, `percentileFacts`; the Korean functions render them exactly as today. `lib/sajuGrade.en.ts` renders English from `messages/en/grade.json`.
   - English nicknames must avoid "moonlight" (C is 달빛 모으는 사주주; `noPoints.test.tsx` bans the word).
   - Korean guard: `apps/web/lib/__goldens__/sajuGrade.ko.json` recorded first from today's functions over a seeded sample (500 charts × 3 years, hour known and unknown, the 16 all-토 charts, boundary times).
   - Test first: `sajuGrade.en.test.ts` (every branch, no Hangul, no "moonlight"/"points"/"balance"). Verify: `pnpm vitest run apps/web/lib/sajuGrade`.
-- [ ] **5.5 Grade screens.**
+- [x] **5.5 Grade screens.**
   - `GradeView`, `GradeCard`, `GradeMini`, `GradeVisitor` take the locale's text. English: no `PremiumRows`, no 1,900원 lock, no paid-saju row; share with `kakao=""`, URL `/en/saju/grade/<slug>`, story image `?lang=en&size=story`.
   - Pages: `/en/saju/grade`, `/en/saju/grade/[slug]` (the same 40 built ahead, the rest on demand), `/en/saju/grade/how` (`content/i18n/en/gradeHow.json` from T).
   - `/api/og/saju-grade/[slug]?lang=en` (`lib/og/gradeImage.tsx` by locale). Scope adds the three grade paths.
@@ -263,11 +263,11 @@ UI strings (labels, buttons, short notes; a few hundred) are written by the impl
 
 What an English visitor sees today: a share link `/s/<id>` is the Korean page with Korean text (the payload stores the Korean line and why, `lib/share/payload.ts`), and invite links `/b/<code>` are Korean (bonds are hidden in English). Birth-card and grade cards need no `/s/` link: their own `/en/...` pages are the share targets (Stages 2 and 5). Kakao share stays Korean-only.
 
-- [ ] **6.1 Payload and API.** `SharedNow.locale?: "en"`; `buildNowSharePayload(draw, locale)` reads the English DB on the server (Worker +≈20 KiB gzip; checked). `POST /api/share/now` accepts `locale`: `z.enum` of `routedLocales()` minus `ko`, anything else 400, absent = Korean. The share key includes the locale. Korean payloads gain no field.
+- [x] **6.1 Payload and API.** `SharedNow.locale?: "en"`; `buildNowSharePayload(draw, locale)` reads the English DB on the server (Worker +≈20 KiB gzip; checked). `POST /api/share/now` accepts `locale`: `z.enum` of `routedLocales()` minus `ko`, anything else 400, absent = Korean. The share key includes the locale. Korean payloads gain no field.
   - Test first: cases in `app/api/share/now/now-share.test.ts` (existing ones unchanged). Verify: `pnpm vitest run apps/web/app/api/share`.
-- [ ] **6.2 `/en/s/[id]`.** `app/(intl)/[lang]/s/[id]/page.tsx` renders kind `now` with `locale: "en"`; anything else is an English 404. "Draw yours" → `/en/now?with=<slug>`. `/api/og/share/[id]` renders English for an English payload.
+- [x] **6.2 `/en/s/[id]`.** `app/(intl)/[lang]/s/[id]/page.tsx` renders kind `now` with `locale: "en"`; anything else is an English 404. "Draw yours" → `/en/now?with=<slug>`. `/api/og/share/[id]` renders English for an English payload.
   - Test first: page test + `share-og.test.ts` case. Verify: `pnpm vitest run "apps/web/app/(intl)" apps/web/app/api/og/share`.
-- [ ] **6.3 Share on `/en/now`.** `ShareResultButton` with Kakao off and English sheet copy; `createNowShareLink(draw, front, nick, locale)`. Scope adds `/s/:id`.
+- [x] **6.3 Share on `/en/now`.** `ShareResultButton` with Kakao off and English sheet copy; `createNowShareLink(draw, front, nick, locale)`. Scope adds `/s/:id`.
   - Korean guard: `ShareResultButton` golden first. Verify: `pnpm vitest run apps/web/components/share "apps/web/app/(intl)"`.
 
 ## Stage 7 — Going public (M; only on the owner's decision)
@@ -279,7 +279,8 @@ What an English visitor sees today: a share link `/s/<id>` is the Korean page wi
   - Test first: `lib/seo.en.test.ts` (October Task 24's cases reduced to en); Korean SEO tests unchanged while en is preview. Verify: `pnpm vitest run apps/web/lib`.
 - [ ] **7.2 Hosts.** `lib/hostRoutes.ts`: on the root domain, public locale prefixes are known app paths (308 to the app host instead of today's 307 through `APP_PATH`). Test in `hostRoutes.test.ts`.
 - [ ] **7.3 Deploy script.** `scripts/ops/deploy.sh`: `LOCALES=en` sets `NEXT_PUBLIC_LOCALES=en NEXT_PUBLIC_SAJU_ABROAD=1` (still unset by default); live checks add `/en`, `/en/now`, `/en/saju/grade` (200) and the Korean HTML diff against the last deploy.
-- [ ] **7.4 Measurement.** `ConsentBanner` in English and GA4 on English pages behind the same consent, with a `locale` parameter, so English conversion can be read. The Meta pixel stays off on English until the owner says.
+- [x] **7.4 Measurement.** `ConsentBanner` in English and GA4 on English pages behind the same consent, with a `locale` parameter, so English conversion can be read. The Meta pixel stays off on English until the owner says.
+  - (2026-12-07, stages 2, 3, 5, 6 and 7.4 gated: the 14th gate, one run each way on `9993003a`, every step exit 0. Without locale flags: unit 10041 passed, typecheck 0, Korean HTML 228 pages 0 changed, bundle 0 hits, worker size within the budget (raised to 350 KiB in that commit), preview e2e 236 passed / 15 skipped, pay-flow + login 114 passed / 12 skipped. With `LOCALES_PREVIEW=en`: unit 10041 passed, Korean HTML 228 pages 0 changed, `/en` 200 `lang="en"` noindex, preview e2e 342 passed / 43 skipped, pay-flow + login 114 passed / 12 skipped. The Korean HTML base was moved by hand once before this gate: `/evidence` alone links one more stylesheet, its own 2 KB module as a chunk of its own, the content unchanged (the 13th gate, where a CSS module for the English banner had put one more link on 224 pages). Seen in the browser on the gated English build at 360 px: home, birth card form and a card, now with a question, its share link, page and picture, the care screen, the saju form to a chart and a grade card for a Singapore birth, sign-in. Left: T4, 3.1's review sheet, 7.1, 7.2, 7.3's `LOCALES=en` half and 7.5.)
 - [ ] **7.5 Gates (controller):**
   - `pnpm i18n:status --gate en` (every used unit reviewed);
   - and with `I18N_GATE_B=legal` if any policy body ships (every legal unit reviewed: legal units are phase B, T1 decision 2026-12-05);
