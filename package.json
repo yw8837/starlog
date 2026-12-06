@@ -25,6 +25,7 @@
     "grade:table": "vitest run -c vitest.grade.config.ts scripts/saju-grade-report.test.ts",
     "i18n:status": "vitest run -c vitest.i18n.config.ts scripts/i18n/status.test.ts",
     "i18n:count": "vitest run -c vitest.i18n.config.ts scripts/i18n/count.test.ts",
+    "i18n:draft": "vitest run -c vitest.i18n.config.ts scripts/i18n/draft.test.ts",
     "i18n:ledger": "vitest run -c vitest.i18n.config.ts scripts/i18n/ledger-write.test.ts",
     "i18n:review": "vitest run -c vitest.i18n.config.ts scripts/i18n/review.test.ts",
     "indexnow": "node scripts/indexnow.mjs"
