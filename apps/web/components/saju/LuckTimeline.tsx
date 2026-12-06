@@ -3,18 +3,15 @@
 import { branchElement, stemElement, type SajuChart } from "@starlog/core";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Segmented } from "@/components/ui/Segmented";
+import { KO_CHART_TEXT, type ChartText } from "@/lib/saju/chartText";
 import { annualView, luckView } from "@/lib/sajuLuckView";
 import { ELEMENT_KEY } from "./elements";
 import s from "./LuckTimeline.module.css";
 
 type View = "daewoon" | "seun";
-const VIEWS: ReadonlyArray<{ value: View; label: string }> = [
-  { value: "daewoon", label: "대운 · 10년" },
-  { value: "seun", label: "세운 · 1년" },
-];
 
-/** A 간지 as two small tiles in their elements' colours, its hangul under them. */
-function Ganzhi({ gz, ko }: { gz: string; ko: string }) {
+/** A 간지 as two small tiles in their elements' colours, its reading under them. */
+function Ganzhi({ gz, ko, text }: { gz: string; ko: string; text: ChartText }) {
   const stem = gz.charAt(0);
   const branch = gz.charAt(1);
   return (
@@ -27,29 +24,29 @@ function Ganzhi({ gz, ko }: { gz: string; ko: string }) {
           {branch}
         </span>
       </span>
-      <span className={s.ko}>{ko}</span>
+      <span className={s.ko}>{text.reading(gz, ko)}</span>
     </>
   );
 }
 
-function Gods({ stemGod, branchGod }: { stemGod: string; branchGod: string }) {
+function Gods({ stemGod, branchGod, text }: { stemGod: string; branchGod: string; text: ChartText }) {
   return (
     <span className={s.gods}>
       <span>
-        <span className="sr-only">천간 </span>
-        {stemGod}
+        <span className="sr-only">{text.luck.stemPrefix}</span>
+        {text.tenGod(stemGod)}
       </span>
       <span>
-        <span className="sr-only">지지 </span>
-        {branchGod}
+        <span className="sr-only">{text.luck.branchPrefix}</span>
+        {text.tenGod(branchGod)}
       </span>
     </span>
   );
 }
 
-const NOW_BADGE = (
+const nowBadge = (text: ChartText) => (
   <span className={s.badge} aria-hidden="true">
-    지금
+    {text.luck.now}
   </span>
 );
 
@@ -59,7 +56,8 @@ const NOW_BADGE = (
  * (lib/sajuLuckView.ts); the labels under the glyphs are ten gods only, no reading of what a cycle brings. `now` waits for
  * the browser's clock (null: nothing shown), so a page rendered elsewhere never shows another day's cycle.
  */
-export function LuckTimeline({ chart, now: fixedNow }: { chart: SajuChart; now?: number | null }) {
+export function LuckTimeline({ chart, now: fixedNow, text = KO_CHART_TEXT }: { chart: SajuChart; now?: number | null; text?: ChartText }) {
+  const l = text.luck;
   const [clock, setClock] = useState<number | null>(null);
   useEffect(() => {
     if (fixedNow === undefined) setClock(Date.now());
@@ -83,42 +81,48 @@ export function LuckTimeline({ chart, now: fixedNow }: { chart: SajuChart; now?:
   return (
     <section className={s.box} aria-labelledby="luck-title">
       <h2 id="luck-title" className={s.title}>
-        대운과 세운
+        {l.title}
       </h2>
-      <p className={s.lead}>대운은 10년마다, 세운은 한 해마다 바뀌는 흐름이에요. 글자 아래는 나와의 관계 이름(십성)이에요.</p>
+      <p className={s.lead}>{l.lead}</p>
       {luck ? (
-        <Segmented<View> label="대운과 세운 보기" options={VIEWS} value={shown} onChange={setView} />
+        <Segmented<View>
+          label={l.viewsLabel}
+          options={[
+            { value: "daewoon", label: l.views.daewoon },
+            { value: "seun", label: l.views.seun },
+          ]}
+          value={shown}
+          onChange={setView}
+        />
       ) : (
-        <p className={s.note}>태어난 해나 달의 기둥이 확실하지 않아 대운은 세우지 않았어요.</p>
+        <p className={s.note}>{l.noLuck}</p>
       )}
 
       {luck && shown === "daewoon" ? (
         <>
-          <ol ref={row} className={s.row} aria-label="대운, 10년마다">
+          <ol ref={row} className={s.row} aria-label={l.daewoonList}>
             {luck.cycles.map((c) => (
               <li key={c.gz} className={c.current ? `${s.card} ${s.current}` : s.card} aria-current={c.current ? "true" : undefined}>
-                {c.current ? NOW_BADGE : null}
-                <span className={s.when}>
-                  {c.from ? `${luck.approximate ? "약 " : ""}${c.from.getUTCFullYear()}.${c.from.getUTCMonth() + 1}~` : "시기 모름"}
-                </span>
-                {c.startAge !== null ? <span className={s.age}>{`만 ${c.startAge}세`}</span> : null}
-                <Ganzhi gz={c.gz} ko={c.ko} />
-                <Gods stemGod={c.stemGod} branchGod={c.branchGod} />
-                {c.current ? <span className="sr-only">, 지금 대운</span> : null}
+                {c.current ? nowBadge(text) : null}
+                <span className={s.when}>{l.when(c.from, luck.approximate)}</span>
+                {c.startAge !== null ? <span className={s.age}>{l.age(c.startAge)}</span> : null}
+                <Ganzhi gz={c.gz} ko={c.ko} text={text} />
+                <Gods stemGod={c.stemGod} branchGod={c.branchGod} text={text} />
+                {c.current ? <span className="sr-only">{l.currentDaewoon}</span> : null}
               </li>
             ))}
           </ol>
-          {luck.approximate ? <p className={s.note}>태어난 시를 몰라 대운이 바뀌는 때는 앞뒤로 몇 달 달라질 수 있어요.</p> : null}
+          {luck.approximate ? <p className={s.note}>{l.approximateNote}</p> : null}
         </>
       ) : (
-        <ol className={`${s.row} ${s.years}`} aria-label="세운, 한 해마다">
+        <ol className={`${s.row} ${s.years}`} aria-label={l.seunList}>
           {years.map((y) => (
             <li key={y.year} className={y.current ? `${s.card} ${s.current}` : s.card} aria-current={y.current ? "true" : undefined}>
-              {y.current ? NOW_BADGE : null}
-              <span className={s.when}>{`${y.year}년`}</span>
-              <Ganzhi gz={y.gz} ko={y.ko} />
-              <Gods stemGod={y.stemGod} branchGod={y.branchGod} />
-              {y.current ? <span className="sr-only">, 지금 세운</span> : null}
+              {y.current ? nowBadge(text) : null}
+              <span className={s.when}>{l.year(y.year)}</span>
+              <Ganzhi gz={y.gz} ko={y.ko} text={text} />
+              <Gods stemGod={y.stemGod} branchGod={y.branchGod} text={text} />
+              {y.current ? <span className="sr-only">{l.currentSeun}</span> : null}
             </li>
           ))}
         </ol>

@@ -1,3 +1,4 @@
+import { KO_CHART_TEXT, type ChartText } from "@/lib/saju/chartText";
 import type { GroupShare } from "@/lib/sajuBalance";
 import { ELEMENT_KEY } from "./elements";
 import s from "./BalanceCard.module.css";
@@ -8,7 +9,7 @@ const R = 46;
 const GAP = 0.8;
 
 /** 십성 · 비율: each group's share of the counted places, coloured by the element that holds it; the basis in the middle. */
-export function TenGodDonut({ items, total }: { items: GroupShare[]; total: number }) {
+export function TenGodDonut({ items, total, text = KO_CHART_TEXT }: { items: GroupShare[]; total: number; text?: ChartText }) {
   const shown = items.filter((g) => g.percent > 0);
   const gap = shown.length > 1 ? GAP : 0;
   let start = 0;
@@ -17,7 +18,7 @@ export function TenGodDonut({ items, total }: { items: GroupShare[]; total: numb
     start += g.percent;
     return arc;
   });
-  const label = `십성 비율, 일간을 뺀 ${total}글자: ${items.map((g) => `${g.group}(${g.word}) ${g.percent}%`).join(", ")}`;
+  const label = text.balance.donutLabel(items, total);
   return (
     <svg className={s.donut} viewBox="0 0 120 120" role="img" aria-label={label}>
       <circle className={s.track} cx={60} cy={60} r={R} />
@@ -41,7 +42,7 @@ export function TenGodDonut({ items, total }: { items: GroupShare[]; total: numb
         {total}
       </text>
       <text className={s.donutUnit} x={60} y={80} textAnchor="middle">
-        글자
+        {text.balance.donutUnit}
       </text>
     </svg>
   );

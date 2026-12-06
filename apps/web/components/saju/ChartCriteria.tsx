@@ -1,9 +1,10 @@
 import type { SajuChart } from "@starlog/core";
-import { criteriaGroups } from "@/lib/sajuCriteria";
+import { KO_CHART_TEXT, type ChartText } from "@/lib/saju/chartText";
 import s from "./ChartCriteria.module.css";
 
 type ChartCriteriaProps = {
   chart: SajuChart;
+  text?: ChartText;
 };
 
 function Group({ title, lines }: { title: string; lines: string[] }) {
@@ -21,18 +22,18 @@ function Group({ title, lines }: { title: string; lines: string[] }) {
 }
 
 /** "적용한 기준": what this chart assumed and where it could differ, in a calm disclosure (closed by default). */
-export function ChartCriteria({ chart }: ChartCriteriaProps) {
-  const { applied, changes, rules } = criteriaGroups(chart);
-  const place = chart.input.place;
-  const hint = [chart.correctedLocalTime ? `보정 시각 ${chart.correctedLocalTime}` : "시간 모름", `${place.name} 기준`].join(" · ");
+export function ChartCriteria({ chart, text = KO_CHART_TEXT }: ChartCriteriaProps) {
+  const c = text.criteria;
+  const { applied, changes, rules } = c.groups(chart);
+  const hint = c.hint(chart);
 
   return (
     <details className={s.criteria}>
       <summary className={s.summary}>
         <span className={s.summaryText}>
           <span className={s.summaryRow}>
-            <span className={s.summaryTitle}>적용한 기준</span>
-            {changes.length > 0 ? <span className={s.badge}>{`달라질 수 있는 점 ${changes.length}`}</span> : null}
+            <span className={s.summaryTitle}>{c.title}</span>
+            {changes.length > 0 ? <span className={s.badge}>{c.changesBadge(changes.length)}</span> : null}
           </span>
           <span className={s.hint}>{hint}</span>
         </span>
@@ -42,10 +43,10 @@ export function ChartCriteria({ chart }: ChartCriteriaProps) {
       </summary>
 
       <div className={s.body}>
-        <Group title="이 명식에서는" lines={applied} />
-        <Group title="달라질 수 있는 점" lines={changes} />
+        <Group title={c.applied} lines={applied} />
+        <Group title={c.changes} lines={changes} />
         <section className={s.group}>
-          <h3 className={s.groupTitle}>계산 기준</h3>
+          <h3 className={s.groupTitle}>{c.rules}</h3>
           <ul className={s.list}>
             {rules.map((line) => (
               <li key={line}>{line}</li>

@@ -1,3 +1,4 @@
+import { KO_CHART_TEXT, type ChartText } from "@/lib/saju/chartText";
 import type { ElementAxis } from "@/lib/sajuBalance";
 import { ELEMENT_KEY } from "./elements";
 import s from "./BalanceCard.module.css";
@@ -29,9 +30,9 @@ function labelAt(i: number): { x: number; y1: number; y2: number; anchor: "start
 }
 
 /** 오행 · 글자 수: one axis per element, the visible glyphs of it as the distance from the middle. */
-export function ElementRadar({ axes, total }: { axes: ElementAxis[]; total: number }) {
+export function ElementRadar({ axes, total, text = KO_CHART_TEXT }: { axes: ElementAxis[]; total: number; text?: ChartText }) {
   const max = Math.max(3, ...axes.map((a) => a.count));
-  const label = `오행 글자 수, 보이는 ${total}글자: ${axes.map((a) => `${a.word}(${a.group}) ${a.count}`).join(", ")}`;
+  const label = text.balance.radarLabel(axes, total);
   return (
     <svg className={s.radar} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
       <g className={s.grid}>
@@ -52,11 +53,11 @@ export function ElementRadar({ axes, total }: { axes: ElementAxis[]; total: numb
             <circle className={s.vertex} cx={p.x} cy={p.y} r={3.5} />
             <text className={s.axisLabel} x={at.x} textAnchor={at.anchor}>
               <tspan x={at.x} y={at.y1}>
-                <tspan className={s.axisWord}>{a.word}</tspan>
+                <tspan className={s.axisWord}>{text.balance.word(a.element)}</tspan>
                 <tspan className={a.count === 0 ? s.axisZero : s.axisCount}>{` ${a.count}`}</tspan>
               </tspan>
               <tspan className={s.axisGroup} x={at.x} y={at.y2}>
-                {a.group}
+                {text.balance.group(a.group)}
               </tspan>
             </text>
           </g>
