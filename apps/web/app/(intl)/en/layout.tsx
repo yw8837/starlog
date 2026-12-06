@@ -4,8 +4,11 @@ import { CharacterDefs } from "@/components/characters/defs";
 import { LocaleProvider } from "@/components/i18n/LocaleProvider";
 import { EnRouteTracker } from "@/components/layout/RouteTracker.en";
 import { VersionCheck } from "@/components/layout/VersionCheck";
+import { EnConsentBanner, type EnConsentCopy } from "@/components/seo/ConsentBanner.en";
+import { GoogleAnalytics } from "@/components/seo/GoogleAnalytics";
 import { SITE } from "@/lib/config";
 import { publicLocales, routedLocales } from "@/lib/i18n/locales";
+import enConsent from "@/lib/i18n/messages/en/consent.json";
 import { pickMessages } from "@/lib/i18n/translate";
 import { NOINDEX, OG_IMAGE } from "@/lib/seoMeta";
 import "../../globals.css";
@@ -49,11 +52,16 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+/** The consent banner's English copy, held to the Korean file's keys; a prop until the namespace is registered. */
+const CONSENT: EnConsentCopy = enConsent satisfies EnConsentCopy;
+
 /**
- * No app-mode script, analytics, consent banner or Meta pixel in the preview (plan 2026-12-02 Stage 7.4). The client
+ * No app-mode script and no Meta pixel (off on English pages until the owner says, plan 2026-12-02 7.4). The client
  * components (./error.tsx among them) get the English common and error messages only in a build that routes English:
  * should the rewrite ever be bypassed where it does not, they read nothing English and stay Korean, and no English
- * catalog goes out with the page. There the document says lang="ko" too: what it holds is Korean.
+ * catalog goes out with the page. There the document says lang="ko" too: what it holds is Korean. In a build that routes
+ * English, the English consent banner and GA4 with locale "en" (7.4), behind the Korean pages' stored choice; neither
+ * renders anything on the server.
  */
 export default function EnRootLayout({ children }: LayoutProps<"/en">) {
   const english = routedLocales().includes("en");
@@ -70,6 +78,12 @@ export default function EnRootLayout({ children }: LayoutProps<"/en">) {
         )}
         <EnRouteTracker />
         <VersionCheck />
+        {english ? (
+          <>
+            <EnConsentBanner copy={CONSENT} />
+            <GoogleAnalytics locale="en" />
+          </>
+        ) : null}
       </body>
     </html>
   );

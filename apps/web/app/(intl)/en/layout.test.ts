@@ -15,6 +15,10 @@ vi.mock("next/font/google", () => ({
 
 // The route tracker as a marker in the markup: the real one renders nothing and does its work in effects (RouteTracker.en.test.tsx).
 vi.mock("@/components/layout/RouteTracker.en", () => ({ EnRouteTracker: () => "[route tracker]" }));
+// The consent banner and GA as markers with what they are given: the real ones render nothing on the server
+// (ConsentBanner.en.test.tsx, GoogleAnalytics.test.tsx).
+vi.mock("@/components/seo/ConsentBanner.en", () => ({ EnConsentBanner: ({ copy }: { copy: { allow: string } }) => `[consent ${copy.allow}]` }));
+vi.mock("@/components/seo/GoogleAnalytics", () => ({ GoogleAnalytics: ({ locale }: { locale?: string }) => `[ga ${locale}]` }));
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -94,9 +98,23 @@ describe("the English document", () => {
     expect(viewport).toEqual(koViewport);
   });
 
-  it("loads no app-mode script, analytics, consent banner or Meta pixel in the preview (plan Stage 7.4)", () => {
+  it("loads no app-mode script, no Meta pixel (off on English pages until the owner says, plan 7.4) and not the Korean consent banner", () => {
     const source = readFileSync(new URL("./layout.tsx", import.meta.url), "utf8");
-    expect(source).not.toMatch(/APP_MODE_SCRIPT|lib\/app\/mode|AppMode|GoogleAnalytics|MetaPixel|ConsentBanner|components\/seo\//);
+    expect(source).not.toMatch(/APP_MODE_SCRIPT|lib\/app\/mode|AppMode|MetaPixel|metaPixel|components\/seo\/ConsentBanner["']/);
+  });
+
+  it("mounts the English consent banner with the English copy and GA4 with locale en, once each, in a build that routes English (plan 7.4)", () => {
+    for (const [publicFlag, previewFlag] of [[undefined, "en"], ["en", undefined]] as const) {
+      build(publicFlag, previewFlag);
+      const html = rendered();
+      expect(html.split("[consent Allow]"), `${publicFlag} ${previewFlag}`).toHaveLength(2);
+      expect(html.split("[ga en]"), `${publicFlag} ${previewFlag}`).toHaveLength(2);
+    }
+  });
+
+  it("mounts neither in a build that does not route English, should the /en rewrite ever be bypassed: no English copy, no hit counted as English", () => {
+    build(undefined, undefined);
+    expect(rendered()).not.toMatch(/\[consent|\[ga/);
   });
 });
 
