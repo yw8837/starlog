@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { enLinkAllowed } from "../lib/i18n/enLinkRule";
 import { switchPath } from "../lib/i18n/paths";
 import { EN_PATHS } from "../lib/i18n/scope";
@@ -9,21 +9,31 @@ import { EN_PATHS } from "../lib/i18n/scope";
  * Korean-only build, `pnpm e2e` on a dev server without the flag) /en is the Korean 404, and every test here skips itself.
  *
  * The English pages are lib/i18n/scope.ts EN_PATHS (/en, /en/login, /en/me, /en/privacy, /en/terms, /en/birth-card,
- * /en/birth-card/:card and /en/now today, :card as one example card), so a page joins these checks when it joins the scope. Hangul is allowed only inside what the English unit tests leave out of their check, an element marked
+ * /en/birth-card/:card, /en/now, /en/s/:id, /en/saju/new, /en/saju/chart and the three grade pages today, :card and :slug as
+ * one example each), so a page joins these checks when it joins the scope; /en/s/:id only exists once a draw is shared, so
+ * its own test below makes one on /en/now and runs the same checks on it. Hangul is allowed only inside what the English unit tests leave out of their check, an element marked
  * lang="ko" (outsideKorean in me.en.test.tsx, Footer.en.test.tsx and the others): the 한국어 link (hreflang="ko" lang="ko",
  * components/i18n/LangSwitch.tsx) and the footer's Korean business values (data-i18n-allow="ko").
  */
 
-/** One example value for each ":name" segment of EN_PATHS; a segment without one fails here rather than visit a literal ":name". */
-const EXAMPLE: Readonly<Record<string, string>> = { ":card": "hermit" };
+/**
+ * One example value for each ":name" segment of EN_PATHS; a segment without one fails here rather than visit a literal ":name".
+ * ":slug": a grade card, a year of lib/sajuGrade.ts GRADE_YEARS and a grade letter (parseGradeSlug).
+ */
+const EXAMPLE: Readonly<Record<string, string>> = { ":card": "hermit", ":slug": "2027-a" };
 const example = (path: string) =>
   path.replace(/:\w+/g, (segment) => {
     const value = EXAMPLE[segment];
     if (!value) throw new Error(`en.spec.ts: no example for ${segment} in ${path}`);
     return value;
   });
+/**
+ * A shared 지금의 한 장 (plan 2026-12-02 6.2): an id exists only after POST /api/share/now with locale "en", so it is not in the
+ * crawl below; "a draw shared on /en/now" makes one through the page's own Share and runs the same checks on it.
+ */
+const SHARED_PATH = "/s/:id";
 /** Each English page by its /en path. */
-const PAGES = EN_PATHS.map((path) => (path === "/" ? "/en" : `/en${example(path)}`));
+const PAGES = EN_PATHS.filter((path) => path !== SHARED_PATH).map((path) => (path === "/" ? "/en" : `/en${example(path)}`));
 /** Paths outside the English scope, each the English 404 (plan 1.8: hidden features are not reachable by URL either). */
 const NOT_FOUND = ["/en/x", "/en/today", "/en/guide/tarot", "/en/pricing"];
 
@@ -67,39 +77,126 @@ async function koreanOutsideAllowed(page: Page): Promise<string[]> {
   });
 }
 
-/** Each link's attributes for lib/i18n/enLinkRule.ts enLinkAllowed, the rule lib/testing/enLinks.ts applies in the unit tests. */
+/**
+ * The helplines' list (components/ui/CrisisContacts.en.tsx, labelled lib/i18n/crisis.ts EN_HOTLINES_LABEL), on /en/now's care
+ * screen and /en/saju/grade/how: inside it, and only there, a phone number or the helpline directory may be linked (the unit
+ * tests check the same hrefs, NowOracleEn.test.tsx and how.en.page.test.tsx). Written out: that module is not loaded here.
+ */
+const HELPLINES_LABEL = "Helplines";
+const HELPLINE_HREF = /^tel:\+?[\d-]+$|^https:\/\/findahelpline\.com\/$/;
+
+/**
+ * Each link's attributes for lib/i18n/enLinkRule.ts enLinkAllowed, the rule lib/testing/enLinks.ts applies in the unit tests,
+ * and whether it sits in the helplines' list.
+ */
 async function linksOf(page: Page) {
-  return page.locator("a[href]").evaluateAll((links) =>
-    links.map((link) => ({ href: link.getAttribute("href") ?? "", hreflang: link.getAttribute("hreflang"), lang: link.getAttribute("lang"), exit: link.hasAttribute("data-locale-exit") })),
+  return page.locator("a[href]").evaluateAll(
+    (links, label) =>
+      links.map((link) => ({
+        href: link.getAttribute("href") ?? "",
+        hreflang: link.getAttribute("hreflang"),
+        lang: link.getAttribute("lang"),
+        exit: link.hasAttribute("data-locale-exit"),
+        helpline: link.closest(`[role="list"][aria-label="${label}"]`) !== null,
+      })),
+    HELPLINES_LABEL,
   );
+}
+
+/** enLinkAllowed, and a helpline's phone number or directory inside the helplines' list (nothing else there, nothing like it elsewhere). */
+const linkAllowed = (link: Awaited<ReturnType<typeof linksOf>>[number]) => enLinkAllowed(link) || (link.helpline && HELPLINE_HREF.test(link.href));
+
+/** `path` is an English page: 200, lang="en", noindex (meta and X-Robots-Tag), no font preload, no Hangul outside the parts marked Korean. */
+async function expectEnglishPage(page: Page, path: string) {
+  const response = await page.goto(path);
+  expect(response?.status()).toBe(200);
+  const headers = (await response?.allHeaders()) ?? {};
+  expect(headers["x-robots-tag"], "X-Robots-Tag").toMatch(/noindex/);
+  expect(headers.link ?? "", "Link header").not.toMatch(/as="?font/);
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  const robots = await page.locator('meta[name="robots"]').evaluateAll((metas) => metas.map((meta) => meta.getAttribute("content") ?? ""));
+  expect(robots.length, "robots meta").toBeGreaterThan(0);
+  for (const content of robots) expect(content).toMatch(/noindex/);
+  await expect(page.locator('link[rel="preload"][as="font"]')).toHaveCount(0);
+  expect(await koreanOutsideAllowed(page)).toEqual([]);
+}
+
+/** `path` links only English pages in the scope, the 한국어 link, the Korean policy exits and the helplines' own, each page answering 200. */
+async function expectEnglishLinks(page: Page, request: APIRequestContext, path: string) {
+  await page.goto(path);
+  await page.waitForLoadState("networkidle");
+  const links = await linksOf(page);
+  expect(links.filter((link) => !linkAllowed(link)).map((link) => link.href)).toEqual([]);
+  for (const href of new Set(links.map((link) => link.href).filter((href) => href.startsWith("/") && !href.startsWith("//")))) {
+    expect((await request.get(href)).status(), href).toBe(200);
+  }
 }
 
 for (const path of PAGES) {
   test(`${path} is an English page: 200, lang="en", noindex (meta and X-Robots-Tag), no font preload, no Hangul outside the parts marked Korean`, async ({ page }) => {
-    const response = await page.goto(path);
-    expect(response?.status()).toBe(200);
-    const headers = (await response?.allHeaders()) ?? {};
-    expect(headers["x-robots-tag"], "X-Robots-Tag").toMatch(/noindex/);
-    expect(headers.link ?? "", "Link header").not.toMatch(/as="?font/);
-    await page.waitForLoadState("networkidle");
-    await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    const robots = await page.locator('meta[name="robots"]').evaluateAll((metas) => metas.map((meta) => meta.getAttribute("content") ?? ""));
-    expect(robots.length, "robots meta").toBeGreaterThan(0);
-    for (const content of robots) expect(content).toMatch(/noindex/);
-    await expect(page.locator('link[rel="preload"][as="font"]')).toHaveCount(0);
-    expect(await koreanOutsideAllowed(page)).toEqual([]);
+    await expectEnglishPage(page, path);
   });
 
-  test(`${path} links only English pages in the scope, the 한국어 link and the Korean policy exits, each answering 200`, async ({ page, request }) => {
-    await page.goto(path);
-    await page.waitForLoadState("networkidle");
-    const links = await linksOf(page);
-    expect(links.filter((link) => !enLinkAllowed(link)).map((link) => link.href)).toEqual([]);
-    for (const href of new Set(links.map((link) => link.href).filter((href) => href.startsWith("/") && !href.startsWith("//")))) {
-      expect((await request.get(href)).status(), href).toBe(200);
-    }
+  test(`${path} links only English pages in the scope, the 한국어 link, the Korean policy exits and the helplines' own, each answering 200`, async ({ page, request }) => {
+    await expectEnglishLinks(page, request, path);
   });
 }
+
+test("a draw shared on /en/now: Share makes /en/s/<id>, which is an English page with the line and not the question, scoped links, and fits a phone", async ({ page, request }, info) => {
+  // The system share sheet, recorded instead of opened (e2e/share.spec.ts does the same for the Korean sheet).
+  await page.addInitScript(() => {
+    const shared: Array<{ title?: string; text?: string; url?: string }> = [];
+    Object.assign(window, { __shared: shared });
+    Object.defineProperty(navigator, "share", { configurable: true, value: async (data: ShareData) => void shared.push({ title: data.title, text: data.text, url: data.url }) });
+    Object.defineProperty(navigator, "canShare", { configurable: true, value: () => true });
+  });
+  await page.goto("/en/now");
+  await page.getByLabel("Your question").fill("Should I text him first?");
+  const table = page.getByRole("group", { name: "Pick 1 of 21 cards" });
+  await expect(table.getByRole("button", { name: /^Card \d+$/ })).toHaveCount(21);
+  await table.scrollIntoViewIfNeeded();
+  // The cards overlap: tap the middle of one that is on top there (e2e/cards.ts pickCard, with the English table's names).
+  const point = await page.evaluate(() => {
+    for (const el of document.querySelectorAll<HTMLElement>("button[data-card]")) {
+      const r = el.getBoundingClientRect();
+      const x = r.left + r.width / 2;
+      const y = r.top + r.height / 2;
+      if (x < 0 || y < 0 || x > window.innerWidth || y > window.innerHeight) continue;
+      if (document.elementFromPoint(x, y)?.closest("button") === el) return { x, y };
+    }
+    return null;
+  });
+  expect(point, "a card on the table shows its middle").not.toBeNull();
+  await page.mouse.click(point!.x, point!.y);
+  const answer = page.getByRole("region", { name: "Your card for right now" }).getByRole("heading", { level: 2 });
+  await expect(answer).toBeVisible({ timeout: 10_000 });
+  const line = (await answer.innerText()).trim();
+
+  await page.getByRole("button", { name: "Share this card" }).click();
+  await expect.poll(async () => (await page.evaluate(() => (window as unknown as { __shared: unknown[] }).__shared)).length, { timeout: 30_000 }).toBe(1);
+  const sent = (await page.evaluate(() => (window as unknown as { __shared: Array<{ title?: string; text?: string; url?: string }> }).__shared))[0]!;
+  expect(sent.title).toBe("Starlog");
+  expect(sent.text ?? "").not.toMatch(/text him/);
+  const path = new URL(sent.url ?? "").pathname;
+  expect(path).toMatch(/^\/en\/s\/[a-z0-9]{12}$/);
+
+  await expectEnglishPage(page, path);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(line);
+  await expect(page.locator("main")).not.toContainText("text him");
+  await expectEnglishLinks(page, request, path);
+
+  if (info.project.name !== "mobile") return;
+  for (const width of [360, 375]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+    await page.evaluate(() => document.fonts.ready);
+    const { scrollWidth, outside } = await measure(page);
+    expect(scrollWidth, `document scroll width at ${width}px`).toBeLessThanOrEqual(width);
+    expect(outside, `text past the screen edge at ${width}px`).toEqual([]);
+  }
+});
 
 for (const path of NOT_FOUND) {
   test(`${path} is the English 404: status 404, lang="en", noindex (meta and X-Robots-Tag), in English`, async ({ page }) => {
