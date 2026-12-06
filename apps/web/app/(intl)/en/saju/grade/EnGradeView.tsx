@@ -6,9 +6,10 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { boundaryFacts, currentGradeYear, gradeChips, nextBrightFacts, percentileFacts } from "@/lib/sajuGrade";
 import { GRADE_FIXED_LINE_EN, GRADE_NOTICE_EN, boundaryMessageEn, gradeObservationsEn, nextBrightLineEn, percentileTextEn } from "@/lib/sajuGrade.en";
+import { enSajuProfileStore } from "../new/enSajuProfile";
 import { EnGradeCard } from "./EnGradeCard";
 import { EnGradeShare } from "./EnGradeShare";
-import { GRADE_EXAMPLE_FORM_EN, chartForEn, enGradeProfile } from "./enGradeProfile";
+import { GRADE_EXAMPLE_FORM_EN, chartForEn } from "./enGradeProfile";
 import { GRADE_SCREEN_EN, longDateEn, tEn } from "./gradeCopy.en";
 import s from "./grade.en.module.css";
 
@@ -37,7 +38,7 @@ function yearFromAddress(thisYear: number): number {
  * 이 등급인 이유, 다음 풀이 and the app banner.
  */
 export function EnGradeView({ links, site }: { links: GradeLinks; site: string }) {
-  const profile = enGradeProfile.useValue();
+  const profile = enSajuProfileStore.useValue();
   const thisYear = useMemo(() => currentGradeYear(), []);
   const [year, setYear] = useState(() => yearFromAddress(thisYear));
   const result = useMemo(() => (profile === undefined ? null : chartForEn(profile ?? GRADE_EXAMPLE_FORM_EN)), [profile]);

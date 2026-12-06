@@ -6,8 +6,9 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/Button";
 import { compareFacts, currentGradeYear, gradeForYear } from "@/lib/sajuGrade";
 import { compareLineEn } from "@/lib/sajuGrade.en";
+import { enSajuProfileStore } from "../../new/enSajuProfile";
 import { EnGradeCard } from "../EnGradeCard";
-import { chartForEn, enGradeProfile } from "../enGradeProfile";
+import { chartForEn } from "../enGradeProfile";
 import { GRADE_SCREEN_EN } from "../gradeCopy.en";
 import s from "../grade.en.module.css";
 
@@ -27,7 +28,7 @@ export function EnSharedGradeCard({ year, grade }: { year: number; grade: GradeL
  * /saju/new is an English page; `form` is null until then). Not here: the Korean page's fields on this page and its 궁합 row.
  */
 export function EnGradeVisitor({ year, grade, links }: { year: number; grade: GradeLetter; links: { grade: string; form: string | null } }) {
-  const profile = enGradeProfile.useValue();
+  const profile = enSajuProfileStore.useValue();
   const [shown, setShown] = useState(false);
   const result = useMemo(() => (profile ? chartForEn(profile) : null), [profile]);
   if (profile === undefined) return <div className={s.placeholder} aria-hidden="true" style={{ minHeight: 56 }} />;
