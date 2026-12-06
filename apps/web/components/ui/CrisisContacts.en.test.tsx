@@ -3,7 +3,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { crisisLead } from "@/lib/i18n/crisis";
-import { CrisisContacts } from "./CrisisContacts";
+import { CrisisContactsEn } from "./CrisisContacts.en";
 
 afterEach(() => {
   cleanup();
@@ -28,10 +28,10 @@ const LINE = {
 const shownLines = (root: ParentNode = document) => [...root.querySelectorAll('[role="listitem"]')].map((line) => line.textContent);
 const telLinks = (root: ParentNode) => [...root.querySelectorAll<HTMLAnchorElement>('a[href^="tel:"]')].map((a) => a.getAttribute("href"));
 
-describe("CrisisContacts in English", () => {
+describe("CrisisContactsEn", () => {
   it("leads with the English line, then the directory, every helpline and Korea's last, each number a tel: link", () => {
     inTimeZone("Europe/London");
-    const { container } = render(<CrisisContacts locale="en" />);
+    const { container } = render(<CrisisContactsEn />);
     expect(screen.getByText(crisisLead("en"))).toBeTruthy();
     expect(shownLines()).toEqual([LINE.directory, LINE.us, LINE.uk, LINE.sg, LINE.befrienders, LINE.heal, LINE.korea]);
     expect(telLinks(container)).toEqual(["tel:988", "tel:116123", "tel:1767", "tel:+603-76272929", "tel:15555", "tel:109"]);
@@ -42,25 +42,25 @@ describe("CrisisContacts in English", () => {
 
   it("puts Singapore's line first in Singapore's time zone, Korea's still last", () => {
     inTimeZone("Asia/Singapore");
-    render(<CrisisContacts locale="en" />);
+    render(<CrisisContactsEn />);
     expect(shownLines()).toEqual([LINE.sg, LINE.directory, LINE.us, LINE.uk, LINE.befrienders, LINE.heal, LINE.korea]);
   });
 
   it.each(["Asia/Kuala_Lumpur", "Asia/Kuching"])("puts Malaysia's lines first in %s, Korea's still last", (timeZone) => {
     inTimeZone(timeZone);
-    render(<CrisisContacts locale="en" />);
+    render(<CrisisContactsEn />);
     expect(shownLines()).toEqual([LINE.befrienders, LINE.heal, LINE.directory, LINE.us, LINE.uk, LINE.sg, LINE.korea]);
   });
 
   it("renders the directory first on the server, which has no browser time zone", () => {
     inTimeZone("Asia/Singapore");
     const page = document.createElement("div");
-    page.innerHTML = renderToString(<CrisisContacts locale="en" />);
+    page.innerHTML = renderToString(<CrisisContactsEn />);
     expect(shownLines(page)).toEqual([LINE.directory, LINE.us, LINE.uk, LINE.sg, LINE.befrienders, LINE.heal, LINE.korea]);
   });
 
   it("can leave the lead out", () => {
-    const { container } = render(<CrisisContacts locale="en" lead={false} />);
+    const { container } = render(<CrisisContactsEn lead={false} />);
     expect(container.textContent).not.toContain(crisisLead("en"));
     expect(telLinks(container)).toHaveLength(6);
   });
