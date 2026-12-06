@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CRISIS_CONTACTS, CRISIS_WORDS } from "@/lib/crisis";
-import { CRISIS_PATTERNS, HOTLINES, crisisLead, hotlineLines, isCrisisAnyLanguage } from "./crisis";
+import { CRISIS_PATTERNS, EMERGENCY_LINES_EN, HOTLINES, crisisLead, emergencyLinesFor, hotlineLines, isCrisisAnyLanguage } from "./crisis";
 import { LOCALES } from "./locales";
 
 describe("crisis", () => {
@@ -42,5 +42,15 @@ describe("crisis", () => {
   it("writes the lead and the lines in each language", () => {
     expect(crisisLead("ja")).toContain("人と話して");
     expect(hotlineLines("en")[0]).toContain("988");
+  });
+
+  it("gives an urgent English reader their own emergency number by the browser's time zone: Singapore 995, Malaysia 999, none elsewhere or on the server", () => {
+    expect(EMERGENCY_LINES_EN.map((line) => [line.country, line.number])).toEqual([
+      ["SG", "995"],
+      ["MY", "999"],
+    ]);
+    expect(emergencyLinesFor("Asia/Singapore").map((line) => line.number)).toEqual(["995"]);
+    for (const timeZone of ["Asia/Kuala_Lumpur", "Asia/Kuching"]) expect(emergencyLinesFor(timeZone).map((line) => line.number), timeZone).toEqual(["999"]);
+    for (const timeZone of ["Europe/London", "America/New_York", "Asia/Seoul", "Asia/Jakarta", undefined]) expect(emergencyLinesFor(timeZone), String(timeZone)).toEqual([]);
   });
 });

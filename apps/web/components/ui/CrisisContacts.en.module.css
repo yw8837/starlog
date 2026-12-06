@@ -55,6 +55,17 @@
   color: var(--ink-sub);
 }
 
+/* The emergency number (urgent): first, with a line saying to call now (CrisisContacts.module.css .urgent, copied). */
+.urgent {
+  display: grid;
+  gap: 4px;
+}
+
+.urgentLead {
+  font-weight: 700;
+  line-height: 1.6;
+}
+
 @media (min-width: 1024px) {
   .contact,
   .link {

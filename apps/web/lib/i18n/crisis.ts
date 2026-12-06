@@ -268,12 +268,48 @@ export const HOTLINES: Readonly<Record<Locale, readonly Hotline[]>> = {
 /** The English helpline list's name for screen readers. */
 export const EN_HOTLINES_LABEL = "Helplines";
 
+/** An emergency number an urgent English care screen puts first, for readers in its country. */
+export interface EmergencyLine {
+  name: string;
+  /** as dialled and shown */
+  number: string;
+  country: "SG" | "MY";
+  /** the official page; empty until someone checks it */
+  source: string;
+  /** YYYY-MM-DD the source was last checked; empty until then */
+  checked: string;
+}
+
+/**
+ * The English urgent tier's emergency numbers (the Korean CrisisContacts `urgent`, lib/crisis.ts EMERGENCY_LINES 119 and
+ * 112): a means or a plan named beside crisis words, so the number to call now leads, for a reader in Singapore or Malaysia
+ * by the browser's time zone (emergencyLinesFor); anyone else gets EN_URGENT_LOCAL and no number.
+ * OWNER TO CONFIRM: no page this repo cites gives these two numbers, and they were not looked up for this change (no
+ * browsing); confirm each on its official page (Singapore's ambulance line, Malaysia's emergency line) and fill `source`
+ * and `checked` before going public.
+ */
+export const EMERGENCY_LINES_EN: readonly EmergencyLine[] = [
+  { name: "Ambulance (Singapore)", number: "995", country: "SG", source: "", checked: "" },
+  { name: "Emergency services (Malaysia)", number: "999", country: "MY", source: "", checked: "" },
+];
+
+/** The emergency list's name for screen readers, the line above it, and the line instead of it outside Singapore and Malaysia. */
+export const EN_EMERGENCY_LABEL = "Emergency numbers";
+export const EN_URGENT_LEAD = "If you're in danger right now, please call straight away.";
+export const EN_URGENT_LOCAL = "If you're in danger right now, please call your local emergency number straight away.";
+
 /** Time zones whose readers see their own country's lines first (plan 2026-12-02 Stage 3.2). */
 const TIME_ZONE_COUNTRY = new Map<string, Hotline["country"]>([
   ["Asia/Singapore", "SG"],
   ["Asia/Kuala_Lumpur", "MY"],
   ["Asia/Kuching", "MY"],
 ]);
+
+/** The emergency numbers for a reader in `timeZone` (the hotlines' time zones): their country's, or none (the server too). */
+export function emergencyLinesFor(timeZone?: string): EmergencyLine[] {
+  const home = timeZone ? TIME_ZONE_COUNTRY.get(timeZone) : undefined;
+  return EMERGENCY_LINES_EN.filter((line) => line.country === home);
+}
 
 /**
  * The lines in the order a reader in `timeZone` sees them: their own country's lines first (Singapore, Malaysia), then

@@ -78,32 +78,33 @@ async function koreanOutsideAllowed(page: Page): Promise<string[]> {
 }
 
 /**
- * The helplines' list (components/ui/CrisisContacts.en.tsx, labelled lib/i18n/crisis.ts EN_HOTLINES_LABEL), on /en/now's care
- * screen and /en/saju/grade/how: inside it, and only there, a phone number or the helpline directory may be linked (the unit
- * tests check the same hrefs, NowOracleEn.test.tsx and how.en.page.test.tsx). Written out: that module is not loaded here.
+ * The crisis contacts' lists (components/ui/CrisisContacts.en.tsx: the helplines, labelled lib/i18n/crisis.ts
+ * EN_HOTLINES_LABEL, and on an urgent care screen the emergency number, EN_EMERGENCY_LABEL), on /en/now's care screen and
+ * /en/saju/grade/how: inside them, and only there, a phone number or the helpline directory may be linked (the unit tests
+ * check the same hrefs, NowOracleEn.test.tsx and how.en.page.test.tsx). Written out: that module is not loaded here.
  */
-const HELPLINES_LABEL = "Helplines";
+const CRISIS_LISTS = ["Helplines", "Emergency numbers"].map((label) => `[role="list"][aria-label="${label}"]`).join(", ");
 const HELPLINE_HREF = /^tel:\+?[\d-]+$|^https:\/\/findahelpline\.com\/$/;
 
 /**
  * Each link's attributes for lib/i18n/enLinkRule.ts enLinkAllowed, the rule lib/testing/enLinks.ts applies in the unit tests,
- * and whether it sits in the helplines' list.
+ * and whether it sits in the crisis contacts' lists.
  */
 async function linksOf(page: Page) {
   return page.locator("a[href]").evaluateAll(
-    (links, label) =>
+    (links, lists) =>
       links.map((link) => ({
         href: link.getAttribute("href") ?? "",
         hreflang: link.getAttribute("hreflang"),
         lang: link.getAttribute("lang"),
         exit: link.hasAttribute("data-locale-exit"),
-        helpline: link.closest(`[role="list"][aria-label="${label}"]`) !== null,
+        helpline: link.closest(lists) !== null,
       })),
-    HELPLINES_LABEL,
+    CRISIS_LISTS,
   );
 }
 
-/** enLinkAllowed, and a helpline's phone number or directory inside the helplines' list (nothing else there, nothing like it elsewhere). */
+/** enLinkAllowed, and a phone number or the helpline directory inside the crisis contacts' lists (nothing else there, nothing like it elsewhere). */
 const linkAllowed = (link: Awaited<ReturnType<typeof linksOf>>[number]) => enLinkAllowed(link) || (link.helpline && HELPLINE_HREF.test(link.href));
 
 /** `path` is an English page: 200, lang="en", noindex (meta and X-Robots-Tag), no font preload, no Hangul outside the parts marked Korean. */

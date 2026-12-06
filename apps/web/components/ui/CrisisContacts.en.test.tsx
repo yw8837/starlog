@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { crisisLead } from "@/lib/i18n/crisis";
+import { EN_EMERGENCY_LABEL, EN_URGENT_LEAD, EN_URGENT_LOCAL, crisisLead } from "@/lib/i18n/crisis";
 import { CrisisContactsEn } from "./CrisisContacts.en";
 
 afterEach(() => {
@@ -63,5 +63,57 @@ describe("CrisisContactsEn", () => {
     const { container } = render(<CrisisContactsEn lead={false} />);
     expect(container.textContent).not.toContain(crisisLead("en"));
     expect(telLinks(container)).toHaveLength(6);
+  });
+});
+
+describe("CrisisContactsEn urgent (a means or a plan named: the emergency number first, as the Korean CrisisContacts urgent)", () => {
+  const emergencyList = () => screen.queryByRole("list", { name: EN_EMERGENCY_LABEL });
+
+  it("shows no emergency block unless urgent", () => {
+    inTimeZone("Asia/Singapore");
+    const { container } = render(<CrisisContactsEn />);
+    expect(emergencyList()).toBeNull();
+    expect(container.textContent).not.toContain(EN_URGENT_LEAD);
+    expect(container.textContent).not.toContain(EN_URGENT_LOCAL);
+  });
+
+  it("puts Singapore's 995 (ambulance) first in Singapore's time zone, after the lead and before the helplines, as a tel: link", () => {
+    inTimeZone("Asia/Singapore");
+    const { container } = render(<CrisisContactsEn urgent />);
+    const list = emergencyList()!;
+    expect(shownLines(list)).toEqual(["Ambulance (Singapore) 995"]);
+    expect(telLinks(list)).toEqual(["tel:995"]);
+    expect(list.previousElementSibling?.textContent).toBe(EN_URGENT_LEAD);
+    const order = [...container.querySelectorAll("p, [role=list]")].map((el) => el.getAttribute("aria-label") ?? el.textContent);
+    expect(order.indexOf(crisisLead("en"))).toBe(0);
+    expect(order.indexOf(EN_EMERGENCY_LABEL)).toBeLessThan(order.indexOf("Helplines"));
+    // the helplines as without urgent, Singapore's first
+    expect(shownLines(screen.getByRole("list", { name: "Helplines" }))).toEqual([LINE.sg, LINE.directory, LINE.us, LINE.uk, LINE.befrienders, LINE.heal, LINE.korea]);
+    expect(telLinks(container)[0]).toBe("tel:995");
+    expect(container.textContent).not.toMatch(/[가-힣]/);
+  });
+
+  it.each(["Asia/Kuala_Lumpur", "Asia/Kuching"])("puts Malaysia's 999 first in %s", (timeZone) => {
+    inTimeZone(timeZone);
+    const { container } = render(<CrisisContactsEn urgent />);
+    expect(shownLines(emergencyList()!)).toEqual(["Emergency services (Malaysia) 999"]);
+    expect(telLinks(container)[0]).toBe("tel:999");
+  });
+
+  it.each(["Europe/London", "America/New_York", "Asia/Seoul"])("in %s says to call the local emergency number, with no number of its own", (timeZone) => {
+    inTimeZone(timeZone);
+    const { container } = render(<CrisisContactsEn urgent />);
+    expect(screen.getByText(EN_URGENT_LOCAL)).toBeTruthy();
+    expect(emergencyList()).toBeNull();
+    expect(telLinks(container)).toEqual(["tel:988", "tel:116123", "tel:1767", "tel:+603-76272929", "tel:15555", "tel:109"]);
+    expect(container.textContent).not.toMatch(/995|999/);
+  });
+
+  it("renders the neutral line on the server, which has no browser time zone", () => {
+    inTimeZone("Asia/Singapore");
+    const page = document.createElement("div");
+    page.innerHTML = renderToString(<CrisisContactsEn urgent />);
+    expect(page.textContent).toContain(EN_URGENT_LOCAL);
+    expect(page.querySelector(`[aria-label="${EN_EMERGENCY_LABEL}"]`)).toBeNull();
   });
 });

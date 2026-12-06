@@ -235,7 +235,7 @@ export function NowOracleEn({ instant = false }: { instant?: boolean }) {
           </div>
 
           {careOnly ? (
-            <CrisisContactsEn className={s.care} />
+            <CrisisContactsEn urgent={tone.crisis === "urgent"} className={s.care} />
           ) : nickShown && slug ? (
             <section className={s.verdict} aria-labelledby="now-verdict-title">
               <p id="now-verdict-title" className={s.verdictHead}>

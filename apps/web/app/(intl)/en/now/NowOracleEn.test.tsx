@@ -8,7 +8,7 @@ import { LocaleProvider } from "@/components/i18n/LocaleProvider";
 import enDb from "@/lib/decision.en.generated.json";
 import { drawNowFrom, type DecisionDb, type NowDraw } from "@/lib/decisionDraw";
 import { faceImage } from "@/lib/deck";
-import { EN_HOTLINES_LABEL, crisisLead, hotlinesFor } from "@/lib/i18n/crisis";
+import { EN_EMERGENCY_LABEL, EN_HOTLINES_LABEL, EN_URGENT_LEAD, crisisLead, emergencyLinesFor, hotlinesFor } from "@/lib/i18n/crisis";
 import type { Locale } from "@/lib/i18n/locales";
 import enNow from "@/lib/i18n/messages/en/now.json";
 import { pickMessages } from "@/lib/i18n/translate";
@@ -103,6 +103,7 @@ const factsOf = (draw: NowDraw, polite = false) => {
 const answerHeading = () => screen.queryByRole("heading", { level: 2 });
 const verdict = () => screen.queryByRole("region", { name: "Taroro's call" });
 const helplines = () => screen.queryByRole("list", { name: EN_HOTLINES_LABEL });
+const emergency = () => screen.queryByRole("list", { name: EN_EMERGENCY_LABEL });
 const shareControls = () => [...screen.queryAllByRole("button"), ...screen.queryAllByRole("link")].filter((el) => /share|kakao|copy/i.test(el.textContent ?? ""));
 
 describe("NowOracleEn, 지금의 한 장 in English (plan 2026-12-02 Stage 3.5)", () => {
@@ -194,11 +195,37 @@ describe("NowOracleEn, 지금의 한 장 in English (plan 2026-12-02 Stage 3.5)"
     expect(expected[0]?.name).toBe("Samaritans of Singapore (SOS)");
     expect(lines.map((line) => line.textContent?.slice(0, expected[lines.indexOf(line)]?.name.length))).toEqual(expected.map((line) => line.name));
     for (const link of helplines()!.querySelectorAll("a")) expect(link.getAttribute("href") ?? "").toMatch(/^tel:\+?[\d-]+$|^https:\/\/findahelpline\.com\/$/);
+    // no means or plan named: not the urgent tier, so no emergency number
+    expect(emergency()).toBeNull();
     expect(shareControls()).toEqual([]);
     expect(outsideKorean(container)).not.toMatch(HANGUL);
     // the links outside the helplines stay in the English scope
     const rest = container.cloneNode(true) as HTMLElement;
     rest.querySelector('[role="list"]')?.remove();
+    expectScopedLinks(rest);
+  });
+
+  it("a means or a plan named (\"I want to kill myself tonight\") is the urgent tier: the emergency number of the browser's time zone first, then the helplines, and no line or share", () => {
+    const real = Intl.DateTimeFormat.prototype.resolvedOptions;
+    vi.spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions").mockImplementation(function (this: Intl.DateTimeFormat) {
+      return { ...real.call(this), timeZone: "Asia/Singapore" };
+    });
+    const { container } = renderOracle();
+    const draw = ask("I want to kill myself tonight", 1);
+    expect(answerHeading()?.textContent).toBe(labelOf(draw));
+    expect(container.textContent).not.toContain(draw.answer);
+    expect(verdict()).toBeNull();
+    expect(container.textContent).toContain(EN_URGENT_LEAD);
+    const numbers = within(emergency()!).getAllByRole("link").map((a) => a.getAttribute("href"));
+    expect(numbers).toEqual(emergencyLinesFor("Asia/Singapore").map((line) => `tel:${line.number}`));
+    expect(numbers).toEqual(["tel:995"]);
+    // first among the tel: links, then the helplines in the time zone's order
+    expect(container.querySelector('a[href^="tel:"]')?.getAttribute("href")).toBe("tel:995");
+    expect(within(helplines()!).getAllByRole("listitem")[0]?.textContent).toContain("Samaritans of Singapore (SOS)");
+    expect(shareControls()).toEqual([]);
+    expect(outsideKorean(container)).not.toMatch(HANGUL);
+    const rest = container.cloneNode(true) as HTMLElement;
+    for (const list of rest.querySelectorAll('[role="list"]')) list.remove();
     expectScopedLinks(rest);
   });
 
