@@ -1,0 +1,53 @@
+{
+  "title": "Your tarot birth card",
+  "meta": {
+    "title": "{title} · A test by date of birth",
+    "description": "Pick your date of birth to find the one card of the 22 Major Arcana that's most like you, and what it says about you. Free, and no sign-in needed.",
+    "card": "{title} by date of birth: {card}. {traits}. A free test, just for fun.",
+    "imageAlt": "{title} · {card} · {site}"
+  },
+  "hub": {
+    "back": "Home",
+    "sub": "Found from your date of birth",
+    "lead": "The digits of your date of birth pick the one card of the 22 Major Arcana that's most like you. It's free, and you don't need to sign in.",
+    "howTitle": "How the card is found",
+    "how": "Add up all eight digits of your date of birth. If the total is over 22, add its digits once more; a total of 22 is card 0, {fool}.",
+    "example": {
+      "empress": "e.g. 15 May 1990 → 1+9+9+0+0+5+1+5 = 30 → 3+0 = 3, {card}",
+      "fool": "e.g. 29 September 2000 → 2+0+0+0+0+9+2+9 = 22 → 0, {card}"
+    },
+    "pair": "If the total is between 10 and 21, adding its two digits once more gives a pair card as well. For 19, {sun}, that's 1+9 = 10, {wheel}. Cards 0 to 9 have no pair card.",
+    "all": "The 22 Major Arcana"
+  },
+  "form": {
+    "legend": "Date of birth",
+    "year": { "label": "Year of birth", "pick": "Year" },
+    "month": { "label": "Month of birth", "pick": "Month" },
+    "day": { "label": "Day of birth", "pick": "Day" },
+    "helper": "Used only to find your card: it isn't saved, and it never goes into the address.",
+    "clamped": "Month {month} has no day {wanted}, so it's now {day}. Please check it's right.",
+    "missing": "Please pick your full date of birth",
+    "noSuchDay": "That date doesn't exist. Please check it.",
+    "afterToday": "You can't pick a date after today.",
+    "submit": "Find my card"
+  },
+  "card": {
+    "back": "Back to the birth card test",
+    "faceAlt": "{card} tarot card",
+    "traits": "What you're like",
+    "asks": "What this card asks you lately",
+    "pair": "Pair card",
+    "pairHow": "{sum} = {number}. Add the two digits once more and you get one more card that's like you.",
+    "friend": "Try a friend's birthday",
+    "findTitle": "Find your card",
+    "findLead": "Pick a date of birth and we'll find the one card of the 22 Major Arcana that's most like it.",
+    "shareText": "My tarot birth card is {card} · {site}"
+  },
+  "share": {
+    "label": "Share",
+    "copied": "Link copied",
+    "failed": "Couldn't copy the link",
+    "manual": "Press and hold the link to copy it"
+  },
+  "note": "This is a test for fun. The card comes from the digits of a date of birth alone, so it can't describe a whole person. The date you pick is used only to find the card on this screen; it's never sent or saved anywhere."
+}

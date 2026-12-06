@@ -3446,6 +3446,258 @@
       "reviewer": null,
       "date": null
     },
+    "messages:birthCard:card.asks": {
+      "koHash": "15a76c30c46b7803",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:card.back": {
+      "koHash": "614f78ed457b7154",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:card.faceAlt": {
+      "koHash": "b415304f3fcc2f0a",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:card.findLead": {
+      "koHash": "fabbf337bf0bc6a0",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:card.findTitle": {
+      "koHash": "9adeb3bbeddaa093",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:card.friend": {
+      "koHash": "0d896b7017bd15d3",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:card.pair": {
+      "koHash": "460d4f0c81fe0bc1",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:card.pairHow": {
+      "koHash": "954109762f58605f",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:card.shareText": {
+      "koHash": "96a403067faf101e",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:card.traits": {
+      "koHash": "2ceceba6a0f18bf6",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:form.afterToday": {
+      "koHash": "3169fb166213b250",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:form.clamped": {
+      "koHash": "e028b7e4d0186927",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:form.day.label": {
+      "koHash": "4496a4ca506d2616",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:form.day.pick": {
+      "koHash": "dfc76879e2f5c3ea",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:form.helper": {
+      "koHash": "18942c461829e40e",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:form.legend": {
+      "koHash": "f7ea9e331f809359",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:form.missing": {
+      "koHash": "3c728594f6801187",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:form.month.label": {
+      "koHash": "c8621e1d170d3c4f",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:form.month.pick": {
+      "koHash": "ed8a406d02b187b8",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:form.noSuchDay": {
+      "koHash": "d556185356b6957b",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:form.submit": {
+      "koHash": "9adeb3bbeddaa093",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:form.year.label": {
+      "koHash": "e9a4e2844442e39d",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:form.year.pick": {
+      "koHash": "afd218a26904f527",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:hub.all": {
+      "koHash": "fc3d05b2ba7dda42",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:hub.back": {
+      "koHash": "ffe893bace2a4aba",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:hub.example.empress": {
+      "koHash": "4e3fff90272a3eb4",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:hub.example.fool": {
+      "koHash": "e58d688537ba66bf",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:hub.how": {
+      "koHash": "9ac3661c0282657f",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:hub.howTitle": {
+      "koHash": "8f04182e4fcc36f1",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:hub.lead": {
+      "koHash": "7ab8d2ea0ce68557",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:hub.pair": {
+      "koHash": "6faba478a72db125",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:hub.sub": {
+      "koHash": "865e29391a234947",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:meta.card": {
+      "koHash": "b503435cbc9ba763",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:meta.description": {
+      "koHash": "12452ed6493ab804",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:meta.imageAlt": {
+      "koHash": "1180b967976db898",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:meta.title": {
+      "koHash": "a6759c0c0ce07ad7",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:note": {
+      "koHash": "7c49239acb018062",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:share.copied": {
+      "koHash": "86dcd2790941308d",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:share.failed": {
+      "koHash": "3b39c8fe8b2c6c43",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:share.label": {
+      "koHash": "ab886497e53014be",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:share.manual": {
+      "koHash": "07153bf95340cba8",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:birthCard:title": {
+      "koHash": "4a9a90621bc8778b",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
     "messages:common:currency.balance": {
       "koHash": "d603bcf5964b75a9",
       "status": "draft",

@@ -1,0 +1,507 @@
+/*
+ * The English birth card pages (plan 2026-12-02 Stage 2), their form and their share button. The rules are copied unchanged
+ * from app/(ko)/birth-card/birthCard.module.css, components/bonds/bonds.module.css (the date fields) and
+ * components/ui/ShareButton.module.css (the toast and the link to copy by hand), only those the English components use:
+ * an English page importing a Korean CSS module regrouped the CSS chunks and changed the Korean pages (6a097e3d).
+ */
+
+/* ---- birthCard.module.css ---- */
+
+.screen {
+  display: grid;
+  gap: 24px;
+  padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  padding-top: 8px;
+  margin-bottom: -16px;
+}
+
+.back {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -10px;
+  border-radius: 22px;
+  color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.back:hover {
+  background: var(--glass);
+}
+
+.back:focus-visible,
+.cardLink:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.intro {
+  display: grid;
+  gap: 10px;
+  text-align: center;
+}
+
+.heading {
+  margin: 0;
+}
+
+.heading > span {
+  display: block;
+}
+
+.title {
+  font-size: var(--fs-title);
+  line-height: 1.35;
+}
+
+.sub {
+  margin-top: 4px;
+  color: var(--gold);
+  font-size: var(--fs-sub);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.lead {
+  margin: 0;
+  color: var(--ink-sub);
+  line-height: 1.65;
+}
+
+.form {
+  display: grid;
+  gap: 20px;
+  padding: 20px;
+  border: 1px solid var(--glass-line);
+  border-radius: 20px;
+  background: var(--glass);
+}
+
+.block {
+  display: grid;
+  gap: 10px;
+}
+
+.blockTitle {
+  margin: 0;
+  color: var(--gold);
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.prose {
+  margin: 0;
+  color: var(--ink-sub);
+  line-height: 1.7;
+}
+
+.example {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--glass);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.cardList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cardLink {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--glass-line);
+  border-radius: 12px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.cardLink:hover {
+  background: var(--glass);
+}
+
+.cardText {
+  display: grid;
+  gap: 2px;
+  padding: 8px 0;
+}
+
+.cardTrait {
+  color: var(--ink-sub);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.cardRoman {
+  min-width: 2.6em;
+  color: var(--gold);
+  font-family: var(--font-display), serif;
+  font-size: 13px;
+}
+
+.note {
+  margin: 0;
+  color: var(--ink-sub);
+  font-size: var(--fs-sub);
+  line-height: 1.65;
+}
+
+.result {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--gold);
+  font-size: var(--fs-sub);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.name {
+  margin: -8px 0 0;
+  font-size: 30px;
+  line-height: 1.3;
+}
+
+.roman {
+  color: var(--gold);
+  font-size: 20px;
+}
+
+.face {
+  --card-w: 200px;
+  margin: 4px 0;
+  filter: drop-shadow(0 16px 32px rgba(5, 3, 15, 0.45));
+}
+
+.panel {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  padding: 20px;
+  border: 1px solid var(--glass-line);
+  border-radius: 20px;
+  background: var(--glass);
+  text-align: left;
+}
+
+.panelTitle {
+  margin: 0;
+  color: var(--gold);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.panelTitle + .traits,
+.panelTitle + .asks {
+  margin-top: -2px;
+}
+
+.traits {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.traits li {
+  position: relative;
+  padding-left: 18px;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.traits li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.6em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.asks {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.pair {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+}
+
+.pairHow {
+  margin: -2px 0 0;
+  color: var(--ink-sub);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.pairLink {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+  padding: 12px 14px;
+  border: 1px solid var(--glass-line);
+  border-radius: 16px;
+  background: var(--glass);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.pairLink:hover {
+  border-color: var(--line-strong);
+}
+
+.pairLink:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.pairFace {
+  --card-w: 56px;
+}
+
+.pairText {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+
+.pairName {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.pairName .roman {
+  font-size: 14px;
+}
+
+.pairTrait {
+  color: var(--ink-sub);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.pairArrow {
+  color: var(--gold);
+}
+
+.actions {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+
+.share {
+  display: grid;
+  gap: 8px;
+}
+
+.share > a,
+.share > button,
+.share > span {
+  width: 100%;
+}
+
+.find {
+  padding-top: 8px;
+  border-top: 1px solid var(--glass-line);
+  scroll-margin-top: 16px;
+}
+
+/* ---- bonds.module.css: the date fields ---- */
+
+.group {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* A floated <legend> becomes a plain grid item. */
+.label {
+  float: left;
+  width: 100%;
+  padding: 0;
+  color: var(--gold);
+  font-size: var(--fs-sub);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.dateRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+}
+
+.dateField {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.selectWrap {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.selectWrap::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  width: 7px;
+  height: 7px;
+  border-right: 1.8px solid var(--ink-sub);
+  border-bottom: 1.8px solid var(--ink-sub);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+.select {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  margin: 0;
+  padding: 0 24px 0 10px;
+  border: 1px solid var(--glass-line);
+  border-radius: 14px;
+  background: var(--glass);
+  color: var(--ink);
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  appearance: none;
+  cursor: pointer;
+}
+
+.select:hover {
+  border-color: var(--line-strong);
+}
+
+.select:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.select[aria-invalid="true"] {
+  border-color: #ff9aa8;
+}
+
+.select option {
+  background: #1d1850;
+  color: var(--ink);
+}
+
+.helper {
+  color: var(--ink-sub);
+  font-size: var(--fs-sub);
+  line-height: 1.55;
+}
+
+.error {
+  color: var(--error);
+  font-size: var(--fs-sub);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* ---- ShareButton.module.css: the toast and the link to copy by hand ---- */
+
+.toast {
+  position: fixed;
+  bottom: calc(var(--tab-h) + 20px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  z-index: 30;
+  max-width: calc(100% - 2 * var(--gutter));
+  color: var(--paper-ink);
+  font-size: var(--fs-body);
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.toast[data-shown] {
+  padding: 10px 18px;
+  border-radius: 22px;
+  background: #fffdf7;
+  box-shadow: 0 10px 28px rgba(5, 3, 15, 0.45);
+  animation: toastIn 240ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+}
+
+.manual {
+  display: grid;
+  flex-basis: 100%;
+  gap: 6px;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.manualLabel {
+  color: var(--ink-sub);
+  font-size: var(--fs-sub);
+}
+
+.manualField {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  /* 16px keeps phones from zooming in on focus. */
+  font-size: 16px;
+  user-select: all;
+}
