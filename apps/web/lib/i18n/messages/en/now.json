@@ -25,5 +25,39 @@
   "pair": {
     "same": { "same": "Same element, same direction. Did the cards plan this?", "other": "Same element, but the arrows point different ways." },
     "other": { "same": "Different elements, landing on the same side.", "other": "Different elements, different directions. Shall we widen the circle?" }
+  },
+  "meta": {
+    "title": "Free tarot · One card for right now",
+    "description": "Think of one question and pick one tarot card. You'll get one line read from the card's picture, and why, straight away. Free, with no limit on draws."
+  },
+  "page": {
+    "back": "Home",
+    "title": "One card for right now",
+    "sub": "One line from a free one-card tarot draw",
+    "question": "Your question",
+    "placeholder": "e.g. Should I message them first today?",
+    "hint": "You can also just hold it in your mind instead of typing it",
+    "pick": "Pick the one card you feel drawn to",
+    "turning": "Turning your card over",
+    "table": "Pick {max} of {count} cards",
+    "card": "Card {n}",
+    "result": "Your card for right now",
+    "asked": "Your question",
+    "askedNone": "One line for the question on your mind",
+    "cardReversed": "{card}, reversed",
+    "verdict": "Taroro's call",
+    "cat": "Taroro, the cat astrologer who reads the stars",
+    "verdictSource": "The nickname comes from the card's element and which way it leans",
+    "again": "Draw again",
+    "birthCard": "Find your birth card",
+    "chart": "See your Four Pillars chart"
+  },
+  "about": {
+    "title": "How is the answer chosen?",
+    "lines": "Each of the 78 cards has answer lines for its upright and reversed sides, matched to the scene in its picture. They're written ahead of time from what the cards mean.",
+    "pick": "You get one of the lines for the card and side you picked.",
+    "lean": "Each answer leans one way: go ahead, wait a little longer, or look at other paths too.",
+    "free": "It's free, with no limit on draws. Still, rather than drawing again and again for the same question, try mulling over the first card you got.",
+    "expert": "For big decisions about health, money or the law, please talk to a professional."
   }
 }
