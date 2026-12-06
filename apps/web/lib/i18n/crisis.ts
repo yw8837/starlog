@@ -213,6 +213,8 @@ export interface Hotline {
   source: string;
   /** YYYY-MM-DD the source was last checked */
   checked: string;
+  /** The country the line serves, where the order by time zone needs it (hotlinesFor). */
+  country?: "SG" | "MY" | "KR";
 }
 
 /**
@@ -248,10 +250,40 @@ export const HOTLINES: Readonly<Record<Locale, readonly Hotline[]>> = {
   en: [
     { name: "988 Suicide & Crisis Lifeline (US)", number: "988", note: "call or text, 24/7", source: "https://988lifeline.org/", checked: "2026-10-02" },
     { name: "Samaritans (UK and Ireland)", number: "116 123", note: "24/7", source: "https://www.samaritans.org/", checked: "2026-10-02" },
+    // "24-hour Hotline: 1767" on the contact page. sos.org.sg answered 503 from Korea (its firewall: "Access from your area
+    // has been temporarily limited"), so the page was read through a relay (r.jina.ai); the owner should confirm it from a
+    // Singapore connection.
+    { name: "Samaritans of Singapore (SOS)", number: "1767", note: "24 hours", country: "SG", source: "https://www.sos.org.sg/contact-us/", checked: "2026-12-06" },
+    // "Phone: +603-7627 2929 (24 hours, free, confidential)".
+    { name: "Befrienders Kuala Lumpur (Malaysia)", number: "+603-7627 2929", note: "24 hours", country: "MY", source: "https://befrienders.org.my/", checked: "2026-12-06" },
+    // The Ministry of Health home page's banner (an image): "Talian HEAL 15555", "Waktu Operasi: 8 Pagi - 12 Tengah Malam",
+    // "Setiap Hari Termasuk Cuti Umum". The line's own page (sites.google.com/moh.gov.my/ncemh/talian-sokongan-psikososial)
+    // names the number but not the hours.
+    { name: "Talian HEAL (Malaysia)", number: "15555", note: "8am to midnight, every day including public holidays", country: "MY", source: "https://www.moh.gov.my/", checked: "2026-12-06" },
     { name: "Find a helpline in your country", number: "", url: "https://findahelpline.com/", source: "https://findahelpline.com/", checked: "2026-10-02" },
-    { name: "In Korea: suicide prevention line", number: KR_LINE.number, note: "24/7", source: KR_LINE.source, checked: "2026-10-02" },
+    { name: "In Korea: suicide prevention line", number: KR_LINE.number, note: "24/7", country: "KR", source: KR_LINE.source, checked: "2026-10-02" },
   ],
 };
+
+/** The English helpline list's name for screen readers. */
+export const EN_HOTLINES_LABEL = "Helplines";
+
+/** Time zones whose readers see their own country's lines first (plan 2026-12-02 Stage 3.2). */
+const TIME_ZONE_COUNTRY = new Map<string, Hotline["country"]>([
+  ["Asia/Singapore", "SG"],
+  ["Asia/Kuala_Lumpur", "MY"],
+  ["Asia/Kuching", "MY"],
+]);
+
+/**
+ * The lines in the order a reader in `timeZone` sees them: their own country's lines first (Singapore, Malaysia), then
+ * the directory, then the rest as listed, Korea's line last. With no time zone (the server) the directory leads.
+ */
+export function hotlinesFor(locale: Locale, timeZone?: string): Hotline[] {
+  const home = timeZone ? TIME_ZONE_COUNTRY.get(timeZone) : undefined;
+  const rank = (line: Hotline) => (line.country === "KR" ? 3 : home && line.country === home ? 0 : line.number === "" ? 1 : 2);
+  return [...HOTLINES[locale]].sort((a, b) => rank(a) - rank(b));
+}
 
 const LEADS: Readonly<Record<Locale, string>> = {
   ko: CRISIS_LEAD,

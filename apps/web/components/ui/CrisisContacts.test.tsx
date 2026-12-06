@@ -40,10 +40,13 @@ describe("CrisisContacts", () => {
     for (const contact of CRISIS_CONTACTS) expect(answers).toContain(contact.number);
   });
 
-  it("keeps the numbers in one place (lib/crisis.ts)", () => {
+  it("keeps the numbers in one place (lib/crisis.ts; the Singapore and Malaysia lines in lib/i18n/crisis.ts)", () => {
     const root = join(__dirname, "..", "..");
     const numbers = /1577-0199|1588-9191|(?<![\d-])1388(?![\d-])|tel:\d|109(?=\s*(에|·|는|번|\)|$))|자살예방상담전화/;
+    // Samaritans of Singapore 1767, Befrienders Kuala Lumpur 03-7627 2929, Talian HEAL 15555 (plan 2026-12-02 Stage 3.2).
+    const intlNumbers = /(?<!\d)1767(?!\d)|7627[\s-]?2929|(?<!\d)15555(?!\d)/;
     const offenders: string[] = [];
+    const intlOffenders: string[] = [];
     const walk = (dir: string) => {
       for (const name of readdirSync(dir)) {
         const path = join(dir, name);
@@ -51,13 +54,16 @@ describe("CrisisContacts", () => {
           if (!["node_modules", ".next", "e2e", "test-results", "public"].includes(name)) walk(path);
         } else if (/\.(ts|tsx)$/.test(name) && !/\.test\.tsx?$/.test(name)) {
           const rel = relative(root, path).replaceAll("\\", "/");
+          const text = readFileSync(path, "utf8");
+          if (rel !== "lib/i18n/crisis.ts" && intlNumbers.test(text)) intlOffenders.push(rel);
           if (rel === "lib/crisis.ts" || rel.startsWith("lib/ai/") || rel.startsWith("app/api/") || rel.startsWith("lib/api/")) continue;
-          if (numbers.test(readFileSync(path, "utf8"))) offenders.push(rel);
+          if (numbers.test(text)) offenders.push(rel);
         }
       }
     };
     walk(root);
     expect(offenders).toEqual([]);
+    expect(intlOffenders).toEqual([]);
     // Walking the source tree on this disk takes a few seconds.
   }, 60_000);
 });

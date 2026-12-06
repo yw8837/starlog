@@ -1,4 +1,5 @@
 import { CARE_URGENT, CRISIS_CONTACTS, CRISIS_LEAD, EMERGENCY_LINES, TEXT_HELP, type CrisisContact } from "@/lib/crisis";
+import { CrisisContactsEn } from "./CrisisContacts.en";
 import s from "./CrisisContacts.module.css";
 
 type CrisisContactsProps = {
@@ -12,6 +13,8 @@ type CrisisContactsProps = {
   /** A plan or a means next to the crisis words: the emergency lines lead. */
   urgent?: boolean;
   className?: string;
+  /** English shows its own lines (lib/i18n/crisis.ts), the lead and the list; compact and urgent are Korean screens' forms. */
+  locale?: "ko" | "en";
 };
 
 function Line({ contact }: { contact: CrisisContact }) {
@@ -31,7 +34,8 @@ function Line({ contact }: { contact: CrisisContact }) {
  * rule; each line is a tel: link with a full touch target. Paragraphs with list roles, so text
  * extraction (FAQ structured data) reads exactly what is shown.
  */
-export function CrisisContacts({ lead = true, compact = false, urgent = false, className }: CrisisContactsProps) {
+export function CrisisContacts({ lead = true, compact = false, urgent = false, className, locale = "ko" }: CrisisContactsProps) {
+  if (locale === "en") return <CrisisContactsEn lead={lead} className={className} />;
   const first = CRISIS_CONTACTS[0]!;
   return (
     <div className={[s.crisis, className].filter(Boolean).join(" ")}>
