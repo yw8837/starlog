@@ -3,6 +3,7 @@
 # usage: bash deploy.sh <full-or-short-sha-that-gate3-passed>
 set -u
 SHA="${1:?gated commit sha required}"
+BRANCH="${BRANCH:-feat/p1-foundation}"   # the branch the gated commit is on
 SP="${DEPLOY_SP:-/c/starlog-ops}"   # folder holding the isolated clone ./deploy: on the SSD (D: is a USB disk, 10x slower) and out of %TEMP% (Windows cleaned files out of the old one, 10/16 and 10/17)
 D="$SP/deploy"
 LOG="${OPS_LOG:-$HOME/starlog-ops}/deploy-run"
@@ -12,7 +13,7 @@ source "$(dirname "$0")/preclean.sh"; preclean
 for port in ${PREVIEW_PORT:-8787} 3100; do for p in $(netstat -ano | grep -E "[:.]$port[[:space:]].*LISTENING" | awk '{print $NF}' | sort -u); do [ "$p" != "0" ] && taskkill //F //T //PID $p > /dev/null 2>&1; done; done
 
 cd "$D" || exit 1
-git checkout -q -- . && { git fetch -q /d/Money/apps/saju-tarot feat/p1-foundation || git -c fetch.negotiationAlgorithm=noop fetch -q /d/Money/apps/saju-tarot feat/p1-foundation; } && git checkout -q --detach "$SHA" || { step "checkout $SHA failed"; exit 1; }
+git checkout -q -- . && { git fetch -q /d/Money/apps/saju-tarot "$BRANCH" || git -c fetch.negotiationAlgorithm=noop fetch -q /d/Money/apps/saju-tarot "$BRANCH"; } && git checkout -q --detach "$SHA" || { step "checkout $SHA failed"; exit 1; }
 BUILD_ID="$(git rev-parse --short=12 HEAD)"
 step "HEAD $(git log --oneline -1)"
 pnpm install --frozen-lockfile > "$LOG/install.log" 2>&1; step "install exit=$?"
@@ -25,7 +26,11 @@ step "remote D1 pending migrations: $(grep -cE '^[│| ]*[0-9]{4}_' "$LOG/migrat
 grep -qi "no migrations" "$LOG/migrations.log" || { step "STOP: pending migrations or unknown state — apply them first"; exit 2; }
 
 rm -rf .open-next .next/dev; [ -e .open-next ] && { step "STOP: .open-next still locked"; exit 9; }
-unset STARLOG_AI STARLOG_PAY NEXT_PUBLIC_SAJU_TOPICS NEXT_PUBLIC_LOCALES NEXT_PUBLIC_LOCALES_PREVIEW
+unset STARLOG_AI STARLOG_PAY NEXT_PUBLIC_SAJU_TOPICS NEXT_PUBLIC_LOCALES NEXT_PUBLIC_LOCALES_PREVIEW NEXT_PUBLIC_SAJU_ABROAD
+# LOCALES_PREVIEW=en routes the English preview (noindex, out of the sitemap) with the birthplaces abroad, as gate3-lite.sh
+# does (plan 2026-12-02); without it English stays closed. Never from a shell export: only from this variable.
+if [ -n "${LOCALES_PREVIEW:-}" ]; then export NEXT_PUBLIC_LOCALES_PREVIEW="$LOCALES_PREVIEW" NEXT_PUBLIC_SAJU_ABROAD=1; fi
+step "locales preview: ${LOCALES_PREVIEW:-none}"
 export NEXT_PUBLIC_SPLIT_HOSTS=1 NEXT_PUBLIC_FEATURE_BONDS=1 NEXT_PUBLIC_BUILD_ID="$BUILD_ID"
 # 주제별 사주 is live (saju starts with the topic list): on unless TOPICS says otherwise. A build without it
 # falls back to lib/config.ts's production default (off), which redirects /saju/start and refuses topic requests.
@@ -53,9 +58,17 @@ done
 # Saju step 1 is the topic list (200 with its rows); a build with the topics off answers 307 to /saju/new instead.
 rm -f "$LOG/saju-start.html"   # a failed curl must not read the last run's page
 step "saju topics live: $(curl -s -o "$LOG/saju-start.html" -w '%{http_code}' https://starlog.yeolmaeapps.kr/saju/start) $(grep -q '재회운' "$LOG/saju-start.html" && echo 'topic list shown' || echo 'NO topic list') (want 200 topic list shown)"
-# English is not routed in production (the locale flags are unset above): /en is the Korean 404.
+# English: closed (/en is the Korean 404) unless LOCALES_PREVIEW names en; then /en is English and noindex.
 rm -f "$LOG/en.html"   # a failed curl must not read the last run's page
-step "english closed live: $(curl -s -o "$LOG/en.html" -w '%{http_code}' https://starlog.yeolmaeapps.kr/en) $(grep -q 'lang="ko"' "$LOG/en.html" && echo 'lang=ko' || echo 'NO lang=ko') (want 404 lang=ko)"
+if case ",$(printf %s "${LOCALES_PREVIEW:-}" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')," in *,en,*) true;; *) false;; esac; then
+  step "english preview live: $(curl -s -o "$LOG/en.html" -w '%{http_code}' https://starlog.yeolmaeapps.kr/en) $(grep -q 'lang="en"' "$LOG/en.html" && echo 'lang=en' || echo 'NO lang=en') $(grep -qiE '<meta name="robots" content="[^"]*noindex' "$LOG/en.html" && echo 'noindex' || echo 'NO noindex') (want 200 lang=en noindex)"
+  for u in https://starlog.yeolmaeapps.kr/en/now https://starlog.yeolmaeapps.kr/en/birth-card https://starlog.yeolmaeapps.kr/en/saju/new https://starlog.yeolmaeapps.kr/en/saju/grade; do
+    step "$(curl -s -o /dev/null -w '%{http_code}' "$u") $u"
+  done
+  step "sitemap english urls: $(curl -s https://starlog.yeolmaeapps.kr/sitemap.xml | grep -c '/en') (want 0)"
+else
+  step "english closed live: $(curl -s -o "$LOG/en.html" -w '%{http_code}' https://starlog.yeolmaeapps.kr/en) $(grep -q 'lang="ko"' "$LOG/en.html" && echo 'lang=ko' || echo 'NO lang=ko') (want 404 lang=ko)"
+fi
 # The guide's home is the root domain's /: the tarot tab's old address redirects there.
 for u in https://yeolmaeapps.kr/guide/tarot https://starlog.yeolmaeapps.kr/guide/tarot; do
   step "$(curl -s -o /dev/null -w '%{http_code} -> %{redirect_url}' "$u") $u"
