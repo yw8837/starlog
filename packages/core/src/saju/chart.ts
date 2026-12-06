@@ -120,9 +120,18 @@ export interface SajuChart {
   /**
    * What the DST, era-standard and clock-correction notes state, as facts in the order of their notes, for a locale
    * to word (plan 2026-12-02 R1). Set on every computed chart (optional for charts built by hand); the notes on the
-   * missing hour and the leap-only lunar date have no fact.
+   * missing hour and the leap-only lunar date have no fact, so its indexes are not the notes': text worded for
+   * another locale reads `allNoteFacts` instead.
    */
   noteFacts?: SajuNoteFact[];
+  /**
+   * What every note states, one fact per note in the same order (`allNoteFacts[i]` is `notes[i]`'s): the facts of
+   * `noteFacts` plus the missing-hour and leap-only notes' (8th review). Text worded for another locale reads this one.
+   * Two fields because `noteFacts` was published holding the correction facts only, and its readers and tests pin
+   * that; it is kept as it was, and a correction fact is in both as separate equal objects. Set on every computed
+   * chart (optional for charts built by hand).
+   */
+  allNoteFacts?: SajuAnyNoteFact[];
   /**
    * What each warning's message states, as facts, for a locale to word (plan 2026-12-02 R1): one per warning, in the
    * same order (`warningFacts[i]` is `warnings[i]`'s). Set on every computed chart (optional for charts built by hand).
@@ -141,6 +150,26 @@ export type SajuNoteFact =
    * `dayOffset` days from the birth date
    */
   | { code: "CLOCK_SHIFT"; clock: "LMT" | "LAT" | "FIXED_127_5"; minutes: number; approximate: boolean; correctedLocalTime: string; dayOffset: -1 | 0 | 1 };
+
+/** What any note states (`allNoteFacts`): a correction fact, or one of the notes `noteFacts` has no fact for. */
+export type SajuAnyNoteFact =
+  | SajuNoteFact
+  /** time unknown: the hour pillar is left empty and nothing the hour pillar covers is read */
+  | { code: "TIME_UNKNOWN" }
+  /**
+   * time unknown: the day pillar is the civil date's, but births in each window (civil clock "HH:mm", inclusive) get
+   * the day `dayOffset` away; the note names `from`–`to` for the day before and `from` onward for the next day
+   */
+  | { code: "DAY_PILLAR_BY_DATE"; windows: { dayOffset: -1 | 1; from: string; to: string }[] }
+  /** 윤달 '모름' on lunar `lunarYear`/`lunarMonth`/`lunarDay`, a day only the 윤달 has: read as the 윤달 */
+  | { code: "LEAP_MONTH_ONLY"; lunarYear: number; lunarMonth: number; lunarDay: number };
+
+/** A chart `computeChart` returns: unlike one built by hand, it always has its facts. */
+export interface ComputedSajuChart extends SajuChart {
+  noteFacts: SajuNoteFact[];
+  allNoteFacts: SajuAnyNoteFact[];
+  warningFacts: SajuWarningFact[];
+}
 
 /**
  * The values a warning's message is built from. `pillars` are the other reading's differing pillars as on the warning;
@@ -198,7 +227,7 @@ const TIME_UNKNOWN_NOTE = "태어난 시를 몰라 시주를 비웠어요. 시�
 
 interface CivilDate { year: number; month: number; day: number }
 
-export function computeChart(input: SajuInput, requestedPolicy: SajuPolicy = DEFAULT_POLICY): SajuChart {
+export function computeChart(input: SajuInput, requestedPolicy: SajuPolicy = DEFAULT_POLICY): ComputedSajuChart {
   if (input.calendar === "lunar" && input.isLeapMonth === "unknown") return leapUnknownChart(input, requestedPolicy);
   const policy = validatePolicy(requestedPolicy); // a fresh copy, stored on the chart
   const { longitude, timeZone } = validatePlace(input.place);
@@ -246,6 +275,7 @@ export function computeChart(input: SajuInput, requestedPolicy: SajuPolicy = DEF
     warnings: warningFacts.map(toWarning),
     notes: reading.notes,
     noteFacts: reading.noteFacts,
+    allNoteFacts: reading.allNoteFacts,
     warningFacts,
   };
 }
@@ -307,8 +337,8 @@ function outOfRange(): SajuError {
  * With the 평달 chart in hand the 윤달 is only an alternative, so any input error there (that day missing, a time
  * its date skipped, past 2100) leaves nothing to name instead of failing the chart.
  */
-function leapUnknownChart(input: SajuInput, policy: SajuPolicy): SajuChart {
-  const attempt = (isLeapMonth: boolean, giveUp: (e: SajuError) => boolean): SajuChart | null => {
+function leapUnknownChart(input: SajuInput, policy: SajuPolicy): ComputedSajuChart {
+  const attempt = (isLeapMonth: boolean, giveUp: (e: SajuError) => boolean): ComputedSajuChart | null => {
     try {
       return computeChart({ ...input, isLeapMonth }, policy);
     } catch (e) {
@@ -320,13 +350,17 @@ function leapUnknownChart(input: SajuInput, policy: SajuPolicy): SajuChart {
   const leap = attempt(true, e => regular !== null || e.code === "INVALID_LUNAR_DATE");
   const { year, month, day } = input;
   if (!regular && !leap) throw new SajuError("INVALID_LUNAR_DATE", `음력 ${year}년 ${month}월 ${day}일은 평달에도 윤달에도 없는 날짜예요. 날짜를 다시 확인해 주세요.`);
-  if (!regular) return { ...leap!, input: { ...input }, notes: [`음력 ${year}년 ${month}월 ${day}일은 윤달에만 있는 날이라 윤달로 계산했어요.`, ...leap!.notes] };
-  const chart: SajuChart = { ...regular, input: { ...input } };
+  if (!regular) {
+    const only: SajuAnyNoteFact = { code: "LEAP_MONTH_ONLY", lunarYear: year, lunarMonth: month, lunarDay: day };
+    return { ...leap!, input: { ...input }, notes: [noteKo(only), ...leap!.notes], allNoteFacts: [only, ...leap!.allNoteFacts] };
+  }
+  const chart: ComputedSajuChart = { ...regular, input: { ...input } };
   if (!leap) return chart;
   const pillars = differingPillars(chartPillars(regular), chartPillars(leap));
   if (Object.keys(pillars).length === 0) return chart;
   const fact: SajuWarningFact = { code: "LEAP_MONTH_UNKNOWN", lunarYear: year, lunarMonth: month, leapSolarDate: leap.solarDate, pillars };
-  return { ...chart, warnings: [toWarning(fact), ...regular.warnings], warningFacts: [fact, ...(regular.warningFacts ?? [])] };
+  // a computed chart always has warningFacts (ComputedSajuChart), so the facts stay one per warning
+  return { ...chart, warnings: [toWarning(fact), ...regular.warnings], warningFacts: [fact, ...regular.warningFacts] };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -396,6 +430,7 @@ interface Reading {
   warningFacts: SajuWarningFact[];
   notes: string[];
   noteFacts: SajuNoteFact[];
+  allNoteFacts: SajuAnyNoteFact[];
 }
 
 function readKnownTime(date: CivilDate, time: NonNullable<SajuInput["time"]>, gender: SajuInput["gender"], frame: CivilFrame): Reading {
@@ -520,6 +555,7 @@ function readKnownTime(date: CivilDate, time: NonNullable<SajuInput["time"]>, ge
     warningFacts,
     notes: noteFacts.map(correctionNote),
     noteFacts,
+    allNoteFacts: noteFacts.map(f => ({ ...f })), // flat facts: a spread is a full copy
   };
 }
 
@@ -561,6 +597,26 @@ function correctionNote(f: SajuNoteFact): string {
   }
 }
 
+/** The Korean note of any note fact. */
+function noteKo(f: SajuAnyNoteFact): string {
+  switch (f.code) {
+    case "TIME_UNKNOWN": return TIME_UNKNOWN_NOTE;
+    case "DAY_PILLAR_BY_DATE": {
+      const windows = f.windows.map(w => (w.dayOffset < 0
+        ? `${w.from}~${w.to} 사이에 태어났다면 일주가 전날로 바뀔 수 있어요.`
+        : `${w.from} 이후에 태어났다면 일주가 다음 날로 바뀔 수 있어요.`));
+      return `태어난 시를 몰라 일주는 날짜 기준으로 봤어요. ${windows.join(" ")}`;
+    }
+    case "LEAP_MONTH_ONLY": return `음력 ${f.lunarYear}년 ${f.lunarMonth}월 ${f.lunarDay}일은 윤달에만 있는 날이라 윤달로 계산했어요.`;
+    default: return correctionNote(f);
+  }
+}
+
+/** A copy of a pillar set, its arrays too and its keys in their order, so a warning shares nothing with its fact. */
+function copyPillars(pillars: PillarSet): PillarSet {
+  return Object.fromEntries(Object.entries(pillars).map(([key, candidates]) => [key, [...candidates]]));
+}
+
 /** The warning of a fact: its code, its Korean message, and the fields that name pillars, as before the facts split. */
 function toWarning(f: SajuWarningFact): SajuWarning {
   const message = warningMessage(f);
@@ -569,14 +625,14 @@ function toWarning(f: SajuWarningFact): SajuWarning {
     case "JASI_DAY_PILLAR":
       return {
         code: f.code, message, dayPillar: f.nextDayPillar,
-        ...(f.hourBoundary || f.midnight ? { pillars: { ...f.hourBoundary?.pillars, ...f.midnight?.pillars } } : {}),
+        ...(f.hourBoundary || f.midnight ? { pillars: copyPillars({ ...f.hourBoundary?.pillars, ...f.midnight?.pillars }) } : {}),
       };
     case "HOUR_BOUNDARY":
-      return { code: f.code, message, pillars: f.pillars, ...(f.nextDayPillar !== null ? { dayPillar: f.nextDayPillar } : f.pillars.day ? { dayPillar: f.pillars.day[0] } : {}) };
+      return { code: f.code, message, pillars: copyPillars(f.pillars), ...(f.nextDayPillar !== null ? { dayPillar: f.nextDayPillar } : f.pillars.day ? { dayPillar: f.pillars.day[0] } : {}) };
     case "DAY_BOUNDARY":
     case "DST_BOUNDARY":
     case "LEAP_MONTH_UNKNOWN":
-      return { code: f.code, message, pillars: f.pillars, ...(f.pillars.day ? { dayPillar: f.pillars.day[0] } : {}) };
+      return { code: f.code, message, pillars: copyPillars(f.pillars), ...(f.pillars.day ? { dayPillar: f.pillars.day[0] } : {}) };
     default: return { code: f.code, message };
   }
 }
@@ -657,6 +713,8 @@ function readUnknownTime(date: CivilDate, gender: SajuInput["gender"], frame: Ci
   }
 
   const windows = dayPillarWindows(date, hanja(chosen.day), frame);
+  const allNoteFacts: SajuAnyNoteFact[] = [{ code: "TIME_UNKNOWN" }];
+  if (windows.length) allNoteFacts.push({ code: "DAY_PILLAR_BY_DATE", windows: windows.map(({ dayOffset, from, to }) => ({ dayOffset, from, to })) });
   const yearCertain = !ambiguous.some(x => x.pillar === "year");
   const monthCertain = !ambiguous.some(x => x.pillar === "month");
   const luck = chosen.luckPillars!;
@@ -675,12 +733,11 @@ function readUnknownTime(date: CivilDate, gender: SajuInput["gender"], frame: Ci
     ambiguous,
     warningFacts: [
       ...ambiguous.map(x => ({ code: "PILLAR_AMBIGUOUS" as const, pillar: x.pillar, before: x.candidates[0]!, after: x.candidates[1]!, switchesAt: x.switchesAtKST })),
-      ...windows.map(w => w.fact),
+      ...windows,
     ],
-    notes: windows.length
-      ? [TIME_UNKNOWN_NOTE, `태어난 시를 몰라 일주는 날짜 기준으로 봤어요. ${windows.map(w => w.sentence).join(" ")}`]
-      : [TIME_UNKNOWN_NOTE],
+    notes: allNoteFacts.map(noteKo),
     noteFacts: [],
+    allNoteFacts,
   };
 }
 
@@ -690,7 +747,7 @@ function readUnknownTime(date: CivilDate, gender: SajuInput["gender"], frame: Ci
  * the previous day; DAY_CHANGES_AT_23 (or a forward correction) pushes the end into the next day.
  * Computed minute by minute for this date and policy; nothing is returned when the windows are empty (WALL).
  */
-function dayPillarWindows(date: CivilDate, dayPillar: string, frame: CivilFrame): { sentence: string; fact: SajuWarningFact }[] {
+function dayPillarWindows(date: CivilDate, dayPillar: string, frame: CivilFrame): Extract<SajuWarningFact, { code: "DAY_PILLAR_WINDOW" }>[] {
   const midnight = Date.UTC(date.year, date.month - 1, date.day);
   const shiftAt = (wallMs: number): number | null => {
     const readings = wallClockInstants(wallMs, frame);
@@ -715,23 +772,11 @@ function dayPillarWindows(date: CivilDate, dayPillar: string, frame: CivilFrame)
     return from === null || to === null ? null : { from, to };
   };
 
-  const out: { sentence: string; fact: SajuWarningFact }[] = [];
+  const out: Extract<SajuWarningFact, { code: "DAY_PILLAR_WINDOW" }>[] = [];
   const start = scan(-1);
-  if (start) {
-    const [from, to] = [hhmm(start.from), hhmm(start.to)];
-    out.push({
-      sentence: `${from}~${to} 사이에 태어났다면 일주가 전날로 바뀔 수 있어요.`,
-      fact: { code: "DAY_PILLAR_WINDOW", dayOffset: -1, from, to, dayPillar: shiftGanzhi(dayPillar, -1) },
-    });
-  }
+  if (start) out.push({ code: "DAY_PILLAR_WINDOW", dayOffset: -1, from: hhmm(start.from), to: hhmm(start.to), dayPillar: shiftGanzhi(dayPillar, -1) });
   const end = scan(1);
-  if (end) {
-    const [from, to] = [hhmm(end.from), hhmm(end.to)];
-    out.push({
-      sentence: `${from} 이후에 태어났다면 일주가 다음 날로 바뀔 수 있어요.`,
-      fact: { code: "DAY_PILLAR_WINDOW", dayOffset: 1, from, to, dayPillar: shiftGanzhi(dayPillar, 1) },
-    });
-  }
+  if (end) out.push({ code: "DAY_PILLAR_WINDOW", dayOffset: 1, from: hhmm(end.from), to: hhmm(end.to), dayPillar: shiftGanzhi(dayPillar, 1) });
   return out;
 }
 
