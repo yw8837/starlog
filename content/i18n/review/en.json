@@ -2,6 +2,12 @@
   "schema": "starlog-i18n-review/1",
   "locale": "en",
   "entries": {
+    "birthCard:fool": {
+      "koHash": "3554c9c592e0b396",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
     "core:card:cups-01": {
       "koHash": "fdf5954bf784b5d0",
       "status": "draft",
@@ -1616,6 +1622,18 @@
       "reviewer": null,
       "date": null
     },
+    "decision:major-00-fool.upright": {
+      "koHash": "67fb78e25ceffc26",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "grade:GRADE_NICKNAME": {
+      "koHash": "2c663e1edc92fc1f",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
     "kb:cups-01": {
       "koHash": "8e8df615e458df7f",
       "status": "draft",
@@ -2594,6 +2612,246 @@
       "reviewer": null,
       "date": null
     },
+    "messages:now:element.air": {
+      "koHash": "9ec024bb0ceb6fd2",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:element.earth": {
+      "koHash": "fe84d047fd559320",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:element.fire": {
+      "koHash": "05e6efdf147502fc",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:element.water": {
+      "koHash": "2e7edc957ce601f5",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:facts": {
+      "koHash": "103a5f1971c71c77",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:factsPolite": {
+      "koHash": "086f076a188de950",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:lean.go": {
+      "koHash": "a00acdf7e38d02cc",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:lean.rethink": {
+      "koHash": "81fe1a55d02d9cee",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:lean.wait": {
+      "koHash": "fc45a28f6c0c91f9",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:pair.other.other": {
+      "koHash": "c388c573f526d9af",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:pair.other.same": {
+      "koHash": "3fbc2bbbe7ef9466",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:pair.same.other": {
+      "koHash": "eebb334fafd5cad2",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:pair.same.same": {
+      "koHash": "2c60184e567718ff",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:share.cardOnly": {
+      "koHash": "df37624db60b3503",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:share.nickname": {
+      "koHash": "654ffa8d2747d286",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:share.reversed": {
+      "koHash": "bde157f3c552bc0e",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:types.now-air-go.line": {
+      "koHash": "88054f27be8a94d8",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:types.now-air-go.name": {
+      "koHash": "a79ba05d724c7a6a",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:types.now-air-rethink.line": {
+      "koHash": "28ece7ecac7cc10b",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:types.now-air-rethink.name": {
+      "koHash": "cc7b9e822dfbcf0b",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:types.now-air-wait.line": {
+      "koHash": "f8c8225f45621331",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:types.now-air-wait.name": {
+      "koHash": "f1da51dbca93d64b",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:types.now-earth-go.line": {
+      "koHash": "82144939e56e0db2",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:types.now-earth-go.name": {
+      "koHash": "bf3b2ad20b8d489a",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:types.now-earth-rethink.line": {
+      "koHash": "560c38db8650af72",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:types.now-earth-rethink.name": {
+      "koHash": "0652bd794ca9472e",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:types.now-earth-wait.line": {
+      "koHash": "7f3033ff28bc2b21",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:types.now-earth-wait.name": {
+      "koHash": "2cf1923acc6343dc",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:types.now-fire-go.line": {
+      "koHash": "8a0e96ed6552e493",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:types.now-fire-go.name": {
+      "koHash": "19baf212c54bd486",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:types.now-fire-rethink.line": {
+      "koHash": "5d29a90e11f515ff",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:types.now-fire-rethink.name": {
+      "koHash": "fa2b43281f5ad0d1",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:types.now-fire-wait.line": {
+      "koHash": "a84dfc30e7b6b2d5",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:types.now-fire-wait.name": {
+      "koHash": "ff0bf9f0d7cdf4d1",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:types.now-water-go.line": {
+      "koHash": "6948db48408ef83a",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:types.now-water-go.name": {
+      "koHash": "e113b87c228217d8",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:types.now-water-rethink.line": {
+      "koHash": "8612ddcb6b219cae",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:types.now-water-rethink.name": {
+      "koHash": "eb03d45c48580ff1",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:types.now-water-wait.line": {
+      "koHash": "01c022650782f35a",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "messages:now:types.now-water-wait.name": {
+      "koHash": "8b2c1a5e387f220e",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
     "messages:policy:effective": {
       "koHash": "0bffb126b2472ea7",
       "status": "draft",
@@ -2716,6 +2974,24 @@
     },
     "messages:shell:tabs.saju": {
       "koHash": "35c3571ccfb9ea85",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "nowTypes:now-fire-go": {
+      "koHash": "aa9b45fd029b00dd",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "nowTypes:now-fire-rethink": {
+      "koHash": "fb99d419afdb6218",
+      "status": "draft",
+      "reviewer": null,
+      "date": null
+    },
+    "nowTypes:now-fire-wait": {
+      "koHash": "314875e0ca9bebf4",
       "status": "draft",
       "reviewer": null,
       "date": null
