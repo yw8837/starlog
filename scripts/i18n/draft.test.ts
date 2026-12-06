@@ -104,7 +104,9 @@ test("English drafts (plan 2026-12-02 T2): a dry run unless I18N_DRAFT_RUN=1", a
   const system = systemBlock(readFileSync(at("content/i18n/glossary.json"), "utf8"), readFileSync(at("content/i18n/style/en.md"), "utf8"));
   const units = allUnits("en");
   const staged: Record<string, Record<string, string>> = Object.fromEntries(STAGED.map((kind) => [kind, readJson(DRAFT_FILES[kind]) ?? {}]));
-  const hasEnglish = (unit: Unit) => presentIn("en", unit) || staged[unit.kind]?.[unit.id] !== undefined;
+  // I18N_SKIP_KINDS=legal: kinds a full run leaves out (the owner's call, 2026-12-06: no legal drafts in the first run).
+  const skipped = new Set((env.I18N_SKIP_KINDS ?? "").split(",").map((kind) => kind.trim()).filter(Boolean));
+  const hasEnglish = (unit: Unit) => skipped.has(unit.kind) || presentIn("en", unit) || staged[unit.kind]?.[unit.id] !== undefined;
   const log = (line: string) => console.log(line);
   const apiKey = env.ANTHROPIC_API_KEY?.trim() ?? "";
   const job = await draftJob({ env, units, hasEnglish, system, transport: anthropicTransport(apiKey), log });
@@ -127,7 +129,7 @@ test("English drafts (plan 2026-12-02 T2): a dry run unless I18N_DRAFT_RUN=1", a
     head.push(...job.calls.map((call: { kind: string; units: Unit[] }, i: number) => `call ${i + 1}: ${call.kind}, ${call.units.length} units: ${call.units.length > 3 ? `${call.units[0]!.id} … ${call.units.at(-1)!.id}` : call.units.map((u) => u.id).join(", ")}`));
   } else {
     const has = FULL_KINDS.map((kind) => `${kind} ${units.filter((u) => u.kind === kind && hasEnglish(u)).length}`);
-    head.push(`units with English already, not sent: ${has.join(", ")}`);
+    head.push(`units with English already or of a kind left out (I18N_SKIP_KINDS: ${[...skipped].join(", ") || "none"}), not sent: ${has.join(", ")}`);
   }
   console.log(head.join("\n"));
   if (!job.run) return;
