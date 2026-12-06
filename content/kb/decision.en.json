@@ -6,7 +6,7 @@
         "lean": "go",
         "answers": [
           "One small bundle is enough",
-          "Look up at the sky, and down at your feet too",
+          "Look up at the sky, and down at your feet",
           "Set out with that bright, eager feeling"
         ],
         "why": "The Fool stands at the cliff's very edge and still lifts his head to the sky, so you don't need to know how it all turns out before you take the first step."
@@ -216,7 +216,7 @@
         "answers": [
           "Don't force the wheel to turn",
           "For now, watch the flow and get ready",
-          "If you're stuck in the same spot, change your approach"
+          "If you're stuck in place, change your approach"
         ],
         "why": "A creature rises and a snake slides down on the same wheel, so the flow carries both ups and downs, and you don't have to hold on by force."
       }
@@ -285,7 +285,7 @@
       "upright": {
         "lean": "go",
         "answers": [
-          "Find your balance slowly",
+          "Even things out slowly",
           "Start at a pace that fits, without pushing",
           "Look after both sides as you go"
         ],
@@ -369,7 +369,7 @@
           "Trust only what you've checked",
           "When your imagination runs big, step back"
         ],
-        "why": "Under the moonlight a path winds between two towers; when things are blurry, start with what you can verify."
+        "why": "Under the moon's glow a path winds between two towers; when things are blurry, start with what you can verify."
       },
       "reversed": {
         "lean": "go",
@@ -378,7 +378,7 @@
           "Ask directly about what you're wondering",
           "Let the noise pass and keep going"
         ],
-        "why": "The path from the water's edge to the far hills shows in the moonlight, so it's time to check the things you've worried about, one by one, for yourself."
+        "why": "The path from the water's edge to the far hills shows in the moon's glow, so it's time to check the things you've worried about, one by one, for yourself."
       }
     },
     "major-19-sun": {
@@ -656,7 +656,7 @@
         "answers": [
           "A step before words",
           "Don't spread the news while you're giddy",
-          "Pour in your passion once you've picked a direction"
+          "Pour in your passion once you pick a direction"
         ],
         "why": "Staring only at the tip of the staff makes it easy to lose track of where your feet are pointed, so choose where you're headed before the excitement turns into talk."
       }
@@ -915,7 +915,7 @@
         "lean": "rethink",
         "answers": [
           "Ask if you see the same picture",
-          "Even when things look happy, talk about what's underneath",
+          "Even if all looks happy, share what's underneath",
           "If expectations differ, say so early"
         ],
         "why": "The two adults raise their arms to the rainbow while the children dance on their own, and people under one roof can want different things, so line up your expectations."
@@ -935,7 +935,7 @@
         "lean": "wait",
         "answers": [
           "Speak once your feelings are sorted",
-          "If the words come out clumsy, polish them once more",
+          "If the words come out clumsy, polish them again",
           "Fold the daydreams away for now"
         ],
         "why": "Stare only at the fish in the cup and it's easy to miss the sea behind it, so check what's real before you share how you feel."
@@ -1027,14 +1027,14 @@
         "answers": [
           "Decide a little later",
           "Don't choose without knowing",
-          "For now, just keep your balance"
+          "For now, just hold steady"
         ],
         "why": "Like the blindfolded woman holding two swords crossed over her chest, you still have more to see, so choose once more information comes in."
       },
       "reversed": {
         "lean": "wait",
         "answers": [
-          "You've looked into it enough, so set it aside for now",
+          "You've researched enough, so set it aside for now",
           "Just decide what matters most",
           "When your head feels crowded, take a step back"
         ],
@@ -1185,7 +1185,7 @@
       "upright": {
         "lean": "rethink",
         "answers": [
-          "If this is rock bottom, you don't have to hold on any longer",
+          "If this is rock bottom, you can stop holding on",
           "Call what's over, over",
           "Find the next path slowly"
         ],
@@ -1318,7 +1318,7 @@
           "Set your priorities first",
           "You only have two hands"
         ],
-        "why": "With tall waves rising on the sea behind him, trying to keep hold of both pentacles throws you off balance, so try setting one down first."
+        "why": "With tall waves rising on the sea behind him, trying to keep hold of both pentacles makes you wobble, so try setting one down first."
       }
     },
     "pentacles-03": {
