@@ -31,7 +31,8 @@ describe("the 한국어 link (plan 2026-12-02 Stage 1.4, R7)", () => {
   it("never leads to a Korean 404: every English page's path exists in Korean (the app/(ko) directories)", () => {
     for (const path of EN_PATHS) {
       const korean = switchPath(path, "ko");
-      const dir = join(WEB, "app/(ko)", ...korean.split("/").filter(Boolean));
+      // a ":name" segment (lib/i18n/scope.ts) is the page's [name] directory
+      const dir = join(WEB, "app/(ko)", ...korean.split("/").filter(Boolean).map((segment) => segment.replace(/^:(\w+)$/, "[$1]")));
       expect(["tsx", "ts", "jsx", "js"].some((ext) => existsSync(join(dir, `page.${ext}`))), korean).toBe(true);
     }
   });

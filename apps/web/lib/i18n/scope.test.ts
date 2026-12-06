@@ -8,13 +8,19 @@ describe("the English scope", () => {
   it("holds only paths whose English page exists (a page.* under app/(intl)/en), so a scoped link never leads to the English 404", () => {
     const enDir = new URL("../../app/(intl)/en/", import.meta.url);
     for (const path of EN_PATHS) {
-      const dir = path === "/" ? "" : `${path.slice(1)}/`;
+      // a ":name" segment is the page's [name] directory
+      const dir = path === "/" ? "" : `${path.slice(1).replace(/:(\w+)/g, "[$1]")}/`;
       expect(["tsx", "ts", "jsx", "js"].some((ext) => existsSync(new URL(`${dir}page.${ext}`, enDir))), path).toBe(true);
     }
   });
 
-  it("is the English pages that exist so far: the home, sign-in, account (/me, the Korean account screen's path) and the two policies (Stage 1.7)", () => {
-    expect(EN_PATHS).toEqual(["/", "/login", "/me", "/privacy", "/terms"]);
+  it("is the English pages that exist so far: the home, sign-in, account (/me, the Korean account screen's path), the two policies (Stage 1.7) and the birth card (Stage 2.3)", () => {
+    expect(EN_PATHS).toEqual(["/", "/login", "/me", "/privacy", "/terms", "/birth-card", "/birth-card/:card"]);
+  });
+
+  it("matches a \":name\" segment to any one segment, never to none or to more", () => {
+    for (const path of ["/birth-card/hermit", "/birth-card/wheel-of-fortune"]) expect(inScope("en", path), path).toBe(true);
+    for (const path of ["/birth-card/", "/birth-card/hermit/x", "/birth-card//hermit", "/:card"]) expect(inScope("en", path), path).toBe(false);
   });
 
   it("holds only those paths in English, and every path in Korean", () => {
@@ -36,6 +42,7 @@ describe("hrefIn", () => {
     expect(hrefIn("en", "/?next=%2Fen")).toBe("/en?next=%2Fen");
     expect(hrefIn("en", "/#top")).toBe("/en#top");
     expect(hrefIn("en", "/en")).toBe("/en");
+    expect(hrefIn("en", "/birth-card/hermit#find")).toBe("/en/birth-card/hermit#find");
   });
 
   it("passes the API, files, hashes, mail and other sites through unprefixed", () => {

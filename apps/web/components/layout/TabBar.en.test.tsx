@@ -8,21 +8,26 @@ import type { Locale } from "@/lib/i18n/locales";
 import { expectScopedLinks } from "@/lib/testing/enLinks";
 import { EnTabBar } from "./TabBar.en";
 
-/** Paths a test adds to the English scope, as later stages will (lib/i18n/scope.ts EN_PATHS holds the home only today). */
-const scope = vi.hoisted(() => ({ more: [] as string[] }));
+/**
+ * Paths a test adds to the English scope, as later stages will, or takes out of it (lib/i18n/scope.ts EN_PATHS: among the
+ * tabs, the home and the birth card today).
+ */
+const scope = vi.hoisted(() => ({ more: [] as string[], less: [] as string[] }));
 vi.mock("@/lib/i18n/scope", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/i18n/scope")>();
   const { localizeHref } = await import("@/lib/i18n/paths");
   const added = (locale: Locale, path: string) => locale === "en" && scope.more.includes(path);
+  const removed = (locale: Locale, path: string) => locale === "en" && scope.less.includes(path);
   return {
     ...actual,
-    inScope: (locale: Locale, path: string) => actual.inScope(locale, path) || added(locale, path),
+    inScope: (locale: Locale, path: string) => !removed(locale, path) && (actual.inScope(locale, path) || added(locale, path)),
     hrefIn: (locale: Locale, href: string) => (added(locale, href.split(/[?#]/)[0] ?? "") ? localizeHref(locale, href) : actual.hrefIn(locale, href)),
   };
 });
 
 beforeEach(() => {
   scope.more = [];
+  scope.less = [];
   vi.stubEnv("NEXT_PUBLIC_SPLIT_HOSTS", "");
 });
 afterEach(() => {
@@ -45,25 +50,28 @@ function outsideKorean(container: HTMLElement): string {
 }
 
 describe("the English tab bar (plan 2026-12-02 Stage 1.3)", () => {
-  it("shows the home tab only today, in the desktop header alone: the scope has no other English page yet", () => {
+  it("shows Home and Birth card today (the tabs whose pages are in the scope), in the header and the bottom bar, and no tab for a path still outside it", () => {
     render(<EnTabBar path="/" />);
-    expect(navs()).toHaveLength(1);
-    for (const nav of navs()) expect(links(nav)).toEqual([["Home", "/en"]]);
+    expect(navs()).toHaveLength(2);
+    for (const nav of navs()) expect(links(nav)).toEqual([["Home", "/en"], ["Birth card", "/en/birth-card"]]);
     expect(screen.getByRole("link", { name: "Starlog home" }).getAttribute("href")).toBe("/en");
   });
 
   it("leaves out the phone bottom bar while fewer than two tabs are in the scope (a bar of Home alone leads nowhere); the desktop header stays", () => {
     // The bottom bar's tabs carry icons; the header's pills do not.
     const phoneBars = () => navs().filter((nav) => nav.querySelector("svg"));
-    for (const [more, bars] of [
-      [[], 0],
-      [["/now"], 1],
-      [ALL, 1],
+    for (const [less, more, bars] of [
+      [["/birth-card"], [], 0],
+      [[], [], 1],
+      [[], ["/now"], 1],
+      [[], ALL, 1],
     ] as const) {
+      scope.less = [...less];
       scope.more = [...more];
+      const label = `-${less.join()} +${more.join()}`;
       render(<EnTabBar path="/" />);
-      expect(phoneBars(), more.join()).toHaveLength(bars);
-      expect(navs().filter((nav) => !nav.querySelector("svg")), more.join()).toHaveLength(1);
+      expect(phoneBars(), label).toHaveLength(bars);
+      expect(navs().filter((nav) => !nav.querySelector("svg")), label).toHaveLength(1);
       expect(screen.getByRole("link", { name: "Starlog home" })).toBeTruthy();
       cleanup();
     }

@@ -5,13 +5,21 @@ import { localizeHref, splitLocale } from "./paths";
  * The English pages, by their path without /en (plan 2026-12-02 Stage 1.1). Only pages that exist: each later task adds
  * its path together with its page (1.6 /login and /me, 1.7 /privacy and /terms, each later stage its own), and
  * scope.test.ts fails a path without a page.* under app/(intl)/en; any other /en/… is the English 404 of
- * app/(intl)/en/[...rest]. Exact paths for now: no Stage 1 page has a parameter.
+ * app/(intl)/en/[...rest]. A ":name" segment is a page's [name] directory and matches any one segment (Stage 2.3: the
+ * birth card's /birth-card/:card; an unknown card is that page's own English 404).
  */
-export const EN_PATHS: readonly string[] = ["/", "/login", "/me", "/privacy", "/terms"];
+export const EN_PATHS: readonly string[] = ["/", "/login", "/me", "/privacy", "/terms", "/birth-card", "/birth-card/:card"];
+
+/** Whether `path` is the scope entry `entry`: segment by segment, a ":name" segment matching any one that is not empty. */
+function matches(entry: string, path: string): boolean {
+  const want = entry.split("/");
+  const got = path.split("/");
+  return want.length === got.length && want.every((segment, i) => segment === got[i] || (segment.startsWith(":") && got[i] !== ""));
+}
 
 /** Whether `path` (no locale prefix, no query) is a page of `locale`. Korean has every page; ja and zh-hant have no list yet. */
 export function inScope(locale: Locale, path: string): boolean {
-  return locale !== "en" || EN_PATHS.includes(path);
+  return locale !== "en" || EN_PATHS.some((entry) => matches(entry, path));
 }
 
 /**

@@ -5,15 +5,19 @@ import type { Locale } from "@/lib/i18n/locales";
 import { expectScopedLinks } from "@/lib/testing/enLinks";
 import EnHome from "./page";
 
-/** Paths a test adds to the English scope, as later stages will (lib/i18n/scope.ts EN_PATHS: /, /login, /me, /privacy and /terms today). */
-const scope = vi.hoisted(() => ({ more: [] as string[] }));
+/**
+ * Paths a test adds to the English scope, as later stages will, or takes out of it (lib/i18n/scope.ts EN_PATHS: /, /login,
+ * /me, /privacy, /terms and the birth card today).
+ */
+const scope = vi.hoisted(() => ({ more: [] as string[], less: [] as string[] }));
 vi.mock("@/lib/i18n/scope", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/i18n/scope")>();
   const { localizeHref } = await import("@/lib/i18n/paths");
   const added = (locale: Locale, path: string) => locale === "en" && scope.more.includes(path);
+  const removed = (locale: Locale, path: string) => locale === "en" && scope.less.includes(path);
   return {
     ...actual,
-    inScope: (locale: Locale, path: string) => actual.inScope(locale, path) || added(locale, path),
+    inScope: (locale: Locale, path: string) => !removed(locale, path) && (actual.inScope(locale, path) || added(locale, path)),
     hrefIn: (locale: Locale, href: string) => (added(locale, href.split(/[?#]/)[0] ?? "") ? localizeHref(locale, href) : actual.hrefIn(locale, href)),
   };
 });
@@ -26,6 +30,7 @@ function build(publicFlag: string | undefined, previewFlag: string | undefined) 
 
 beforeEach(() => {
   scope.more = [];
+  scope.less = [];
   vi.stubEnv("NEXT_PUBLIC_SPLIT_HOSTS", "");
   build(undefined, "en");
 });
@@ -66,23 +71,37 @@ describe("the English home (plan 2026-12-02 Stage 1.5)", () => {
   it("has the English tab bar (home active) and the English footer, both for this page", () => {
     render(<EnHome />);
     const header = screen.getByRole("banner");
-    expect(within(header).getByRole("link", { name: "Home" }).getAttribute("aria-current")).toBe("page");
+    // the header's pill and the phone bar's tab (two tabs in the scope today: Home and Birth card)
+    expect(within(header).getAllByRole("link", { name: "Home" }).map((a) => a.getAttribute("aria-current"))).toEqual(["page", "page"]);
     expect(within(screen.getByRole("contentinfo")).getByRole("link", { name: "한국어" }).getAttribute("href")).toBe("/");
   });
 
   it("reserves room at the bottom for the phone tab bar only when the tab bar draws one (two tabs or more in the scope)", () => {
     const shell = (container: HTMLElement) => (container.firstElementChild as HTMLElement).className.split(" ");
-    const today = render(<EnHome />);
-    expect(shell(today.container)).toEqual(["page-shell"]);
+    // Home alone: no bar
+    scope.less = ["/birth-card"];
+    expect(shell(render(<EnHome />).container)).toEqual(["page-shell"]);
+    cleanup();
+    // today: Home and Birth card
+    scope.less = [];
+    expect(shell(render(<EnHome />).container)).toEqual(["page-shell", "with-tabbar"]);
     cleanup();
     scope.more = ["/now"];
     expect(shell(render(<EnHome />).container)).toEqual(["page-shell", "with-tabbar"]);
   });
 
-  it("shows no row while their pages are outside the English scope (today), and no link to them", () => {
+  it("shows no row while none of their pages is in the English scope, and no link to them", () => {
+    scope.less = ["/birth-card"];
     const { container } = render(<EnHome />);
     expect(rowList()).toBeNull();
     for (const path of ROWS) expect(container.querySelector(`a[href="/en${path}"]`), path).toBeNull();
+  });
+
+  it("shows the birth card's row today, the one row whose page is in the English scope, and no link to the others", () => {
+    const { container } = render(<EnHome />);
+    const rows = [...within(rowList() as HTMLElement).getAllByRole("link")].map((a) => [a.querySelector("strong")?.textContent, a.getAttribute("href")]);
+    expect(rows).toEqual([["Your birth card", "/en/birth-card"]]);
+    for (const path of ROWS.filter((path) => path !== "/birth-card")) expect(container.querySelector(`a[href="/en${path}"]`), path).toBeNull();
   });
 
   it("shows each row once its path joins the scope: the one-card hook, birth card, Four Pillars, grade card", () => {
