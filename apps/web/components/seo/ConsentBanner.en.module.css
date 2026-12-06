@@ -1,0 +1,91 @@
+/*
+ * The English consent banner (ConsentBanner.en.tsx): a copy of ConsentBanner.module.css, so the Korean module stays the
+ * Korean banner's alone, without the floating-button rule (no English page has one). A small sheet, the column's width on
+ * phones and a corner card on desktop, at the end of <body>: sticky near the bottom on the pages with the tab bar, at the
+ * end of the page elsewhere.
+ */
+.banner {
+  --banner-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  position: static;
+  bottom: var(--banner-bottom);
+  /* Above the tab bar (20), below the share toast (30). */
+  z-index: 25;
+  display: grid;
+  gap: 8px;
+  width: calc(100% - 2 * var(--gutter));
+  max-width: var(--col-max);
+  margin: 12px auto var(--banner-bottom);
+  padding: 16px 18px;
+  border: 1px solid rgba(243, 220, 161, 0.22);
+  border-radius: 22px;
+  background: linear-gradient(180deg, #2c2670 0%, #1d1850 100%);
+  box-shadow: 0 10px 40px rgba(5, 3, 15, 0.5);
+  /* Off under prefers-reduced-motion (globals.css). */
+  animation: rise 240ms ease-out both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* globals.css's class for the pages with the tab bar. */
+:root:has(:global(.with-tabbar)) .banner {
+  position: sticky;
+}
+
+/* Phones and tablets: above the fixed bottom tab bar. */
+@media (max-width: 1023px) {
+  :root:has(:global(.with-tabbar)) .banner {
+    --banner-bottom: calc(var(--tab-h) + 12px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Desktop: a card in the bottom-right corner. */
+@media (min-width: 1024px) {
+  .banner {
+    --banner-bottom: 24px;
+    width: 380px;
+    margin: 24px 24px var(--banner-bottom) auto;
+  }
+}
+
+/* A field being typed in: the keyboard may lift it over the field, so it steps aside (keeping its room) as the tab bar does. */
+body:has(textarea:focus, input:focus:not([type="checkbox"], [type="radio"])) .banner {
+  visibility: hidden;
+}
+
+.title {
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: var(--fs-body);
+  line-height: 1.4;
+}
+
+.body {
+  color: var(--ink-sub);
+  font-size: var(--fs-sub);
+  line-height: 1.6;
+}
+
+.more {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+/* Allow and Decline: the same button, side by side, the same width. */
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+@media print {
+  .banner {
+    display: none;
+  }
+}
