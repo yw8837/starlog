@@ -1,0 +1,314 @@
+/*
+ * The English Four Pillars input (plan 2026-12-02 5.1) and its form. The rules are copied unchanged from
+ * app/(intl)/en/birth-card/birthCard.module.css (the page's top, back link and intro), components/saju/SajuForm.module.css
+ * (the fields), components/ui/ui.module.css (the segmented choice) and components/ui/Checkbox.module.css (the consent box),
+ * only those the English form uses; `.stack` is its own. An English page importing a Korean CSS module regrouped the CSS
+ * chunks and changed the Korean pages (6a097e3d).
+ */
+
+/* ---- birthCard.module.css (English) ---- */
+
+.screen {
+  display: grid;
+  gap: 24px;
+  padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  padding-top: 8px;
+  margin-bottom: -16px;
+}
+
+.back {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -10px;
+  border-radius: 22px;
+  color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.back:hover {
+  background: var(--glass);
+}
+
+.back:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.intro {
+  display: grid;
+  gap: 10px;
+  text-align: center;
+}
+
+.heading {
+  margin: 0;
+}
+
+.heading > span {
+  display: block;
+}
+
+.title {
+  font-size: var(--fs-title);
+  line-height: 1.35;
+}
+
+.sub {
+  margin-top: 4px;
+  color: var(--gold);
+  font-size: var(--fs-sub);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.lead {
+  margin: 0;
+  color: var(--ink-sub);
+  line-height: 1.65;
+}
+
+/* ---- SajuForm.module.css ---- */
+
+.form {
+  display: grid;
+  gap: 26px;
+}
+
+.group {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* A floated <legend> is no longer drawn on the fieldset border; it becomes a plain grid item. */
+.label {
+  float: left;
+  width: 100%;
+  padding: 0;
+  color: var(--gold);
+  font-size: var(--fs-sub);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.timeRow {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* Native select on glass, with a drawn chevron. 16px text keeps iOS from zooming in. */
+.selectWrap {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.selectWrap::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  width: 7px;
+  height: 7px;
+  border-right: 1.8px solid var(--ink-sub);
+  border-bottom: 1.8px solid var(--ink-sub);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+.select {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  margin: 0;
+  padding: 0 34px 0 14px;
+  border: 1px solid var(--glass-line);
+  border-radius: 14px;
+  background: var(--glass);
+  color: var(--ink);
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  appearance: none;
+  cursor: pointer;
+}
+
+.select:hover {
+  border-color: var(--line-strong);
+}
+
+.select:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.select[aria-invalid="true"] {
+  border-color: #ff9aa8;
+}
+
+/* Disabled only until hydration (SajuForm `ready`): the browser's dimming would flash as it ends. */
+.select:disabled {
+  opacity: 1;
+}
+
+.select option {
+  background: #1d1850;
+  color: var(--ink);
+}
+
+.helper {
+  color: var(--ink-sub);
+  font-size: var(--fs-sub);
+}
+
+.error {
+  padding-left: 4px;
+  color: #ffb3bd;
+  font-size: var(--fs-sub);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.consent {
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.submit {
+  display: grid;
+  gap: 10px;
+  outline: none;
+}
+
+/* ---- the country and city selects, one per line: English place names are long for half a phone's width ---- */
+
+.stack {
+  display: grid;
+  gap: 10px;
+}
+
+/* ---- ui.module.css: segmented control (toggles); the active segment is a light surface with dark ink, never gold ---- */
+
+.segmented {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--glass-line);
+  border-radius: 26px;
+  background: var(--glass);
+}
+
+.segment {
+  flex: 1 1 0;
+  min-height: 44px;
+  padding: 0 14px;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: 22px;
+  background: transparent;
+  color: var(--ink-sub);
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: var(--fs-body);
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.segmentActive {
+  background: var(--ink);
+  color: var(--paper-ink);
+  font-weight: 700;
+  box-shadow: 0 2px 10px rgba(5, 3, 15, 0.35);
+}
+
+.segment:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ---- Checkbox.module.css ---- */
+
+.check {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 1px solid var(--glass-line);
+  border-radius: 16px;
+  background: var(--glass);
+  font-size: var(--fs-body);
+  font-weight: 700;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.check input {
+  position: absolute;
+  top: 50%;
+  left: 28px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.box {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--ink-sub);
+  border-radius: 7px;
+  color: transparent;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.check input:checked + .box {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: #2a1b4d;
+}
+
+.check input:focus-visible + .box {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.check input[aria-invalid="true"] + .box {
+  border-color: #ff9aa8;
+}

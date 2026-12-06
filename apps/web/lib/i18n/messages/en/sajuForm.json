@@ -1,0 +1,56 @@
+{
+  "title": "Four Pillars (Saju)",
+  "sub": "Your chart from your birth date, time and place",
+  "lead": "Pick when and where you were born. If you don't know the time, your chart is worked out from three pillars instead of four.",
+  "back": "Home",
+  "meta": {
+    "title": "{title} · Work out your birth chart",
+    "description": "Work out your Four Pillars (Saju) chart from your date, time and place of birth: the four pillars, the mix of the five elements and your 10-year Luck Pillars. No time of birth? Three pillars still make a chart."
+  },
+  "date": {
+    "legend": "Date of birth",
+    "year": { "label": "Year of birth", "pick": "Year" },
+    "month": { "label": "Month of birth", "pick": "Month" },
+    "day": { "label": "Day of birth", "pick": "Day" },
+    "helper": "The date on your birth certificate, in the Western (Gregorian) calendar."
+  },
+  "time": {
+    "legend": "Time of birth",
+    "question": "Do you know your time of birth?",
+    "known": "I know it",
+    "unknown": "I don't know",
+    "hour": { "label": "Hour of birth, 24-hour clock", "pick": "Hour" },
+    "minute": { "label": "Minute of birth", "pick": "Minute" },
+    "helper": "If you don't know it, your chart is worked out without the Hour Pillar."
+  },
+  "gender": {
+    "legend": "Gender",
+    "female": "Female",
+    "male": "Male",
+    "helper": "Used only to set which way your 10-year Luck Pillars run."
+  },
+  "place": {
+    "legend": "Place of birth",
+    "country": { "label": "Country of birth", "pick": "Country" },
+    "city": { "label": "City of birth", "pick": "City" },
+    "credit": "Birthplace coordinates © OpenStreetMap contributors (openstreetmap.org/copyright)"
+  },
+  "consent": "I agree to my birth details being used to work out my chart",
+  "submit": "See my chart",
+  "error": {
+    "blank": {
+      "date": "Please pick your date of birth.",
+      "time": "Please pick the hour and minute you were born.",
+      "gender": "Please pick female or male.",
+      "place": "Please pick where you were born."
+    },
+    "consent": "Please tick the box above to agree first.",
+    "afterToday": "You can't pick a date after today.",
+    "date": "That date can't be used for a chart. Please check it.",
+    "time": "That time can't be used for a chart. On some days the clocks skipped ahead, so a time may never have existed. Please check your birth record.",
+    "range": "Charts can be worked out for births from {min} to {max} only.",
+    "place": "Charts can't be worked out for this birthplace yet.",
+    "policy": "The chart's rules couldn't be loaded. Please try again in a moment.",
+    "unknown": "We couldn't work out a chart from these details. Please check them and try again."
+  }
+}
