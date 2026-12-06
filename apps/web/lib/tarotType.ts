@@ -1,6 +1,7 @@
 import { getCard, type CardElement, type Orientation } from "@starlog/core";
 import { SITE } from "@/lib/config";
 import { decisionFor, type Lean } from "@/lib/decision";
+import { NOW_TYPE_SLUGS, nowTypeOf, type NowTypeSlug } from "@/lib/nowTypeOf";
 
 /**
  * 타로로's nickname for a draw (spec 2026-11-11 entry funnel renewal, 3.4 and 6.8 D). No model writes it: a rule picks it from
@@ -9,14 +10,8 @@ import { decisionFor, type Lean } from "@/lib/decision";
  * B1: 지금의 한 장's 12 (every one of the 156 faces maps to one). The 3-card spread's 20 come in B2.
  */
 
-export const NOW_TYPE_SLUGS = [
-  "now-fire-go", "now-fire-wait", "now-fire-rethink",
-  "now-water-go", "now-water-wait", "now-water-rethink",
-  "now-air-go", "now-air-wait", "now-air-rethink",
-  "now-earth-go", "now-earth-wait", "now-earth-rethink",
-] as const;
-
-export type NowTypeSlug = (typeof NOW_TYPE_SLUGS)[number];
+// The 12 slugs and nowTypeOf live in lib/nowTypeOf.ts, which carries no words and no DB (the English page imports it).
+export { NOW_TYPE_SLUGS, nowTypeOf, type NowTypeSlug } from "@/lib/nowTypeOf";
 
 export interface NowTypeDef {
   element: CardElement;
@@ -51,11 +46,6 @@ export const LEAN_KO: Readonly<Record<Lean, string>> = { go: "가 보기", wait:
 /** The nickname of one card face: `now-{element}-{lean}`. Throws for a card the deck does not know. */
 export function nowType(cardId: string, orientation: Orientation): NowTypeSlug {
   return nowTypeOf(getCard(cardId).element, decisionFor(cardId, orientation).lean);
-}
-
-/** The nickname of a card's element and a draw's own lean (lib/decision.ts drawNowFrom): no second lookup in the Korean DB. */
-export function nowTypeOf(element: CardElement, lean: Lean): NowTypeSlug {
-  return `now-${element}-${lean}`;
 }
 
 /** The fact under the nickname (6.2 N3), or the whole judgement when no nickname is shown (N5, `polite`). */
