@@ -1,6 +1,8 @@
 import { ImageResponse } from "next/og";
 import { birthCardOgPath, findBirthCard } from "@/lib/birthCard";
+import { birthCardsIn } from "@/lib/birthCard.en";
 import { SITE } from "@/lib/config";
+import { routedLocales } from "@/lib/i18n/locales";
 import { BIRTH_CARD_OG, birthCardOgImage, birthCardOgText } from "@/lib/og/birthCardImage";
 import { fromCache, toCache } from "@/lib/og/edgeCache";
 import { ogFonts } from "@/lib/og/googleFont";
@@ -10,7 +12,9 @@ import { inline } from "@/lib/share/og";
  * GET → the 1200×630 link preview of /birth-card/<slug> (나를 닮은 타로 카드): the card's Starlog face, its
  * name and first trait. Only the 22 slugs exist; anything else is a 404 before anything is fetched. The
  * picture depends on the slug alone, so it is kept at the edge for a day under the slug's own address
- * (a query string never makes a new render).
+ * (a query string never makes a new render), except ?lang=en in a build that routes English (plan 2026-12-02
+ * Stage 2.3): the English page's preview, the 1909 deck's face and the English name and first trait, kept under
+ * <address>?lang=en. Without lang, with another, or where English is not routed: the Korean preview as before.
  */
 
 const TTL = 24 * 60 * 60;
@@ -18,16 +22,19 @@ const TTL = 24 * 60 * 60;
 const FALLBACK_TTL = 5 * 60;
 
 export async function GET(request: Request, { params }: { params: Promise<{ card: string }> }): Promise<Response> {
-  const card = findBirthCard((await params).card);
-  if (!card) return new Response("Not found", { status: 404 });
-  const key = `${new URL(SITE.url).origin}${birthCardOgPath(card.slug)}`;
+  const korean = findBirthCard((await params).card);
+  if (!korean) return new Response("Not found", { status: 404 });
+  const locale = new URL(request.url).searchParams.get("lang") === "en" && routedLocales().includes("en") ? "en" : "ko";
+  const card = locale === "en" ? (birthCardsIn("en")[korean.number] ?? korean) : korean;
+  const key = `${new URL(SITE.url).origin}${birthCardOgPath(card.slug)}${locale === "en" ? "?lang=en" : ""}`;
   const hit = await fromCache(key);
   if (hit) return hit;
 
-  const face = await inline(`${new URL(request.url).origin}/cards/og/starlog/${card.cardId}.jpg`, fetch);
+  const deck = locale === "en" ? "rws1909" : "starlog";
+  const face = await inline(`${new URL(request.url).origin}/cards/og/${deck}/${card.cardId}.jpg`, fetch);
   const data = { roman: card.roman, name: card.name, trait: card.traits[0], face, host: new URL(SITE.url).host };
-  const text = birthCardOgText(data);
-  const image = new ImageResponse(birthCardOgImage(data), { ...BIRTH_CARD_OG, fonts: await ogFonts(text.serif, text.sans) });
+  const text = birthCardOgText(data, locale);
+  const image = new ImageResponse(birthCardOgImage(data, locale), { ...BIRTH_CARD_OG, fonts: await ogFonts(text.serif, text.sans) });
   if (!face) {
     const headers = new Headers(image.headers);
     headers.set("Cache-Control", `public, max-age=${FALLBACK_TTL}`);

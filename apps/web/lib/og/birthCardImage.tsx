@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import { BIRTH_CARD_TITLE } from "@/lib/birthCard";
+import { getT } from "@/lib/i18n/server";
 import { GOLD, INK, INK_SUB, NIGHT, starField } from "./bondsImage";
 
 /**
@@ -23,10 +24,20 @@ export interface BirthCardOgData {
 const FACE = { width: 240, height: 416 } as const;
 const LINE = `${BIRTH_CARD_TITLE} · 스타로그`;
 
-/** Long names (운명의 수레바퀴) step down so they stay on one line beside the card. */
-const nameSize = (name: string) => (name.length <= 3 ? 112 : name.length <= 5 ? 92 : 72);
+/** The preview's language: Korean as always; English for /api/og/birth-card/<slug>?lang=en (plan 2026-12-02 Stage 2.3). */
+export type BirthCardOgLocale = "ko" | "en";
 
-export function birthCardOgImage(data: BirthCardOgData): ReactElement {
+/** The line above the numeral: the test's name and the site's, in the preview's language. */
+const lineIn = (locale: BirthCardOgLocale): string => (locale === "ko" ? LINE : `${getT("en", "birthCard")("title")} · ${getT("en", "common")("site.name")}`);
+
+/**
+ * Long names (운명의 수레바퀴) step down so they stay on one line beside the card. English names are longer in letters
+ * (The High Priestess, 18) and step down by their own lengths.
+ */
+const nameSize = (name: string, locale: BirthCardOgLocale) =>
+  locale === "ko" ? (name.length <= 3 ? 112 : name.length <= 5 ? 92 : 72) : name.length <= 9 ? 80 : name.length <= 13 ? 64 : 52;
+
+export function birthCardOgImage(data: BirthCardOgData, locale: BirthCardOgLocale = "ko"): ReactElement {
   const { width, height } = BIRTH_CARD_OG;
   return (
     <div style={{ position: "relative", display: "flex", width: "100%", height: "100%", backgroundColor: "#0d0a26", backgroundImage: NIGHT, color: INK, fontFamily: "Sans" }}>
@@ -57,9 +68,9 @@ export function birthCardOgImage(data: BirthCardOgData): ReactElement {
         )}
       </div>
       <div style={{ position: "absolute", left: 480, top: 150, width: 640, display: "flex", flexDirection: "column" }}>
-        <div style={{ display: "flex", color: GOLD, fontSize: 32, fontWeight: 700, letterSpacing: 2 }}>{LINE}</div>
+        <div style={{ display: "flex", color: GOLD, fontSize: 32, fontWeight: 700, letterSpacing: 2 }}>{lineIn(locale)}</div>
         <div style={{ display: "flex", marginTop: 34, color: GOLD, fontFamily: "Serif", fontSize: 40, fontWeight: 700 }}>{data.roman}</div>
-        <div style={{ display: "flex", marginTop: 4, fontFamily: "Serif", fontSize: nameSize(data.name), fontWeight: 700, lineHeight: 1.2 }}>{data.name}</div>
+        <div style={{ display: "flex", marginTop: 4, fontFamily: "Serif", fontSize: nameSize(data.name, locale), fontWeight: 700, lineHeight: 1.2 }}>{data.name}</div>
         <div style={{ display: "flex", marginTop: 26, color: INK_SUB, fontSize: 34, lineHeight: 1.45, wordBreak: "keep-all" }}>{data.trait}</div>
       </div>
       <div style={{ position: "absolute", left: 480, bottom: 64, display: "flex", color: GOLD, fontSize: 26, letterSpacing: 2 }}>{data.host}</div>
@@ -68,6 +79,6 @@ export function birthCardOgImage(data: BirthCardOgData): ReactElement {
 }
 
 /** The characters each font draws, so the subsets fetched for the image cover them. */
-export function birthCardOgText(data: BirthCardOgData): { serif: string; sans: string } {
-  return { serif: `${data.roman}${data.name}`, sans: `${LINE}${data.trait}${data.host}` };
+export function birthCardOgText(data: BirthCardOgData, locale: BirthCardOgLocale = "ko"): { serif: string; sans: string } {
+  return { serif: `${data.roman}${data.name}`, sans: `${lineIn(locale)}${data.trait}${data.host}` };
 }

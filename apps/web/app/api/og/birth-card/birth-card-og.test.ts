@@ -1,6 +1,7 @@
 import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BIRTH_CARDS } from "@/lib/birthCard";
+import { birthCardsIn } from "@/lib/birthCard.en";
 import { GET } from "./[card]/route";
 
 /** /api/og/birth-card/<slug>: next/og and the font download are replaced, so the test reads the element tree the route draws. */
@@ -110,5 +111,66 @@ describe("/api/og/birth-card/[card]", () => {
     for (const slug of ["major-09-hermit", "cups-03", "HERMIT", "constructor", "1990-05-15"]) expect((await get(slug)).status).toBe(404);
     expect(asked).toEqual([]);
     expect(drawn).toEqual([]);
+  });
+});
+
+/** The address with a query, as the English page's og:image asks for it (/api/og/birth-card/<slug>?lang=en). */
+const getWith = (slug: string, query: string) => GET(new Request(`https://starlog.yeolmaeapps.kr/api/og/birth-card/${slug}${query}`), { params: Promise.resolve({ card: slug }) });
+const HANGUL = /[가-힣ᄀ-ᇿ㄰-㆏]/;
+
+describe("/api/og/birth-card/[card]?lang=en (plan 2026-12-02 Stage 2.3)", () => {
+  /** The two build flags (lib/i18n/locales.ts), as a build would have them. */
+  const build = (publicFlag: string | undefined, previewFlag: string | undefined) => {
+    vi.stubEnv("NEXT_PUBLIC_LOCALES", publicFlag);
+    vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", previewFlag);
+  };
+  afterEach(() => vi.unstubAllEnvs());
+
+  it.each(birthCardsIn("en").map((card) => [card.slug, card] as const))("%s: in a build that routes English, the 1909 face, the English name, the test's English name and the first trait, no Hangul", async (slug, card) => {
+    build(undefined, "en");
+    const asked = stubFaces(true);
+    const res = await getWith(slug, "?lang=en");
+    expect(res.status).toBe(200);
+    expect(res.headers.get("x-size")).toBe("1200x630");
+    expect(asked).toEqual([`https://starlog.yeolmaeapps.kr/cards/og/rws1909/${card.cardId}.jpg`]);
+    const { text, images } = drawnParts(drawn[0] as ReactElement);
+    expect(images).toEqual(["data:image/jpeg;base64,/9j/2Q=="]);
+    expect(text).toContain(card.name);
+    expect(text).toContain("Your tarot birth card · Starlog");
+    expect(text).toContain(card.traits[0]);
+    expect(text).toContain("starlog.yeolmaeapps.kr");
+    expect(text).not.toMatch(HANGUL);
+    const [serif, sans] = fonts[0]!;
+    for (const ch of text.replace(/\s/g, "")) expect(serif + sans, ch).toContain(ch);
+  });
+
+  it("keeps the English preview at the edge under its own address, apart from the Korean one", async () => {
+    build(undefined, "en");
+    stubFaces(true);
+    const stored = stubEdgeCache();
+    await getWith("hermit", "?lang=en");
+    await get("hermit");
+    expect(stored).toEqual(["https://starlog.yeolmaeapps.kr/api/og/birth-card/hermit?lang=en", "https://starlog.yeolmaeapps.kr/api/og/birth-card/hermit"]);
+  });
+
+  it("draws the Korean preview exactly, under the Korean address, for lang=en in a build that does not route English and for any other lang", async () => {
+    stubFaces(true);
+    const stored = stubEdgeCache();
+    await get("hermit");
+    const korean = drawnParts(drawn[0] as ReactElement);
+    for (const [preview, query] of [
+      [undefined, "?lang=en"],
+      ["en", "?lang=ja"],
+      ["en", "?lang=EN"],
+      ["en", ""],
+    ] as const) {
+      build(undefined, preview);
+      drawn.length = 0;
+      const asked = stubFaces(true);
+      await getWith("hermit", query);
+      expect(asked, query).toEqual(["https://starlog.yeolmaeapps.kr/cards/og/starlog/major-09-hermit.jpg"]);
+      expect(drawnParts(drawn[0] as ReactElement), query).toEqual(korean);
+    }
+    expect(new Set(stored)).toEqual(new Set(["https://starlog.yeolmaeapps.kr/api/og/birth-card/hermit"]));
   });
 });
