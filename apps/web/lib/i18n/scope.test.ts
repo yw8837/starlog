@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { EN_PATHS, hrefIn, inScope } from "./scope";
+import { EN_COMMERCE_PATHS, EN_ONLY_PATHS, EN_PATHS, hrefIn, inScope } from "./scope";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -42,6 +42,68 @@ describe("the English scope", () => {
     for (const path of EN_PATHS) expect(inScope("en", path), path).toBe(true);
     for (const path of ["/today", "/guide/tarot", "/pricing", "/saju/start", "/login/x", "/help", ""]) expect(inScope("en", path), path).toBe(false);
     for (const path of ["/", "/today", "/guide/tarot", "/pricing"]) expect(inScope("ko", path), path).toBe(true);
+  });
+});
+
+describe("the English commerce pages behind NEXT_PUBLIC_EN_COMMERCE_PAGES (plan 2026-12-07 task 1.6, design 8)", () => {
+  it("are /pricing, /refund and /contact, in a list of their own: EN_PATHS stays as it is (e2e/en.spec.ts opens each of its pages on the default build)", () => {
+    expect(EN_COMMERCE_PATHS).toEqual(["/pricing", "/refund", "/contact"]);
+    for (const path of EN_COMMERCE_PATHS) expect(EN_PATHS, path).not.toContain(path);
+  });
+
+  it("each have an English page under app/(intl)/en and a Korean one under app/(ko), so the 한국어 link never leads to a 404", () => {
+    for (const path of EN_COMMERCE_PATHS) {
+      for (const root of ["../../app/(intl)/en/", "../../app/(ko)/"]) expect(existsSync(new URL(`${path.slice(1)}/page.tsx`, new URL(root, import.meta.url))), `${root}${path}`).toBe(true);
+    }
+  });
+
+  it("stay outside the English scope while the flag is off, and hrefIn throws for them in dev and tests", () => {
+    for (const value of [undefined, "", "0", "true"]) {
+      vi.stubEnv("NEXT_PUBLIC_EN_COMMERCE_PAGES", value);
+      for (const path of EN_COMMERCE_PATHS) {
+        expect(inScope("en", path), `${value} ${path}`).toBe(false);
+        expect(() => hrefIn("en", path), `${value} ${path}`).toThrow(/EN_PATHS/);
+      }
+    }
+  });
+
+  it("join the scope once the flag is on, under /en; nothing else joins, and every EN_PATHS page stays", () => {
+    vi.stubEnv("NEXT_PUBLIC_EN_COMMERCE_PAGES", "1");
+    for (const path of EN_COMMERCE_PATHS) {
+      expect(inScope("en", path), path).toBe(true);
+      expect(hrefIn("en", path), path).toBe(`/en${path}`);
+    }
+    for (const path of ["/today", "/guide/tarot", "/pay/checkout", "/pricing/x", "/refund/", ""]) expect(inScope("en", path), path).toBe(false);
+    for (const path of EN_PATHS) expect(inScope("en", path), path).toBe(true);
+  });
+});
+
+describe("the English-only pages: no Korean page by design (plan 2026-12-07 task 1.3b)", () => {
+  it("are /notify/unsubscribe alone, outside EN_PATHS and EN_COMMERCE_PATHS (both of those require a Korean page: LangSwitch.test.tsx, the case above)", () => {
+    expect(EN_ONLY_PATHS).toEqual(["/notify/unsubscribe"]);
+    for (const path of EN_ONLY_PATHS) {
+      expect(EN_PATHS, path).not.toContain(path);
+      expect(EN_COMMERCE_PATHS, path).not.toContain(path);
+    }
+  });
+
+  it("each have an English page under app/(intl)/en and no Korean one under app/(ko): a Korean page joining makes it an EN_PATHS entry instead", () => {
+    for (const path of EN_ONLY_PATHS) {
+      expect(existsSync(new URL(`${path.slice(1)}/page.tsx`, new URL("../../app/(intl)/en/", import.meta.url))), `en ${path}`).toBe(true);
+      expect(existsSync(new URL(`${path.slice(1)}/page.tsx`, new URL("../../app/(ko)/", import.meta.url))), `ko ${path}`).toBe(false);
+    }
+  });
+
+  it("are in the English scope in every build, whatever the commerce and notify flags (an address once given can always be taken off)", () => {
+    for (const value of [undefined, "", "1"]) {
+      vi.stubEnv("NEXT_PUBLIC_EN_COMMERCE_PAGES", value);
+      vi.stubEnv("NEXT_PUBLIC_EN_NOTIFY", value);
+      for (const path of EN_ONLY_PATHS) {
+        expect(inScope("en", path), `${value} ${path}`).toBe(true);
+        expect(hrefIn("en", path), `${value} ${path}`).toBe(`/en${path}`);
+      }
+      for (const path of ["/notify", "/notify/unsubscribe/x", "/notify/unsubscribe/"]) expect(inScope("en", path), `${value} ${path}`).toBe(false);
+    }
   });
 });
 

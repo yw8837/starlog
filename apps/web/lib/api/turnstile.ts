@@ -80,7 +80,7 @@ async function siteverify(secret: string, token: string, ip: string | undefined)
 }
 
 /** Null when the request may go on; the 403 BOT_CHECK otherwise. */
-export async function checkBot(request: Request, gate: Gate): Promise<Response | null> {
+export async function checkBot(request: Request, gate: Pick<Gate, "owner">): Promise<Response | null> {
   const config = turnstileConfig();
   if (!config || gate.owner) return null;
   const refused = () => errorResponse("BOT_CHECK", { siteKey: config.siteKey });

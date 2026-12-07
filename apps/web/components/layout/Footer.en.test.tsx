@@ -81,6 +81,33 @@ describe("the English footer (plan 2026-12-02 Stage 1.3)", () => {
     expect(screen.getByRole("link", { name: "Terms" }).querySelector("strong")).toBeNull();
   });
 
+  it("links Pricing, Refunds and Contact after the policies only in a build with NEXT_PUBLIC_EN_COMMERCE_PAGES on (plan 2026-12-07 task 1.6)", () => {
+    for (const value of ["", "0"]) {
+      vi.stubEnv("NEXT_PUBLIC_EN_COMMERCE_PAGES", value);
+      render(<EnFooter path="/" />);
+      expect(siteLinks(), value).toEqual([
+        ["Privacy", "/en/privacy"],
+        ["Terms", "/en/terms"],
+        ["Account", "/en/me"],
+        ["Contact us", MAIL],
+      ]);
+      cleanup();
+    }
+    vi.stubEnv("NEXT_PUBLIC_EN_COMMERCE_PAGES", "1");
+    const { container } = render(<EnFooter path="/" />);
+    expect(siteLinks()).toEqual([
+      ["Privacy", "/en/privacy"],
+      ["Terms", "/en/terms"],
+      ["Pricing", "/en/pricing"],
+      ["Refunds", "/en/refund"],
+      ["Contact", "/en/contact"],
+      ["Account", "/en/me"],
+      ["Contact us", MAIL],
+    ]);
+    expect(outsideKorean(container)).not.toMatch(HANGUL);
+    expectScopedLinks(container);
+  });
+
   it("has the 한국어 link to the same page in Korean, in a language row of its own under the tagline (plan 1.4)", () => {
     render(<EnFooter path="/" />);
     const row = screen.getByRole("navigation", { name: "Language" });

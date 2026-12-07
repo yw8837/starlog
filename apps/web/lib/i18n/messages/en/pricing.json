@@ -1,0 +1,9 @@
+{
+  "title": "Pricing",
+  "lead": "Each reading is a one-time payment, not a subscription.",
+  "listLabel": "Readings and prices",
+  "disclaimer": "For entertainment and self-reflection.",
+  "footer": { "pricing": "Pricing", "refund": "Refunds", "contact": "Contact" },
+  "refundPage": { "title": "Refund Policy" },
+  "contactPage": { "title": "Contact" }
+}

@@ -1,0 +1,27 @@
+{
+  "title": "Get one email when English readings open",
+  "lead": "They are not on sale yet. Leave your email and we will write to you once, with a link to unsubscribe.",
+  "email": "Email",
+  "emailHint": "Please check that the address is yours and spelled correctly.",
+  "product": "Which reading are you interested in?",
+  "choose": "Choose one",
+  "consent": "Email me once when the reading I chose goes on sale.",
+  "consentNotice": "Agreeing is optional, but without it we cannot send you this email. We send one email to this address when the reading you chose goes on sale. If you sign up for more than one reading, you get one email for each. That email has a link to unsubscribe. We keep your email address, the reading you chose, the page you signed up on, your language, the time you signed up and agreed, a random unsubscribe code, and when we sent the email or you unsubscribed. We delete them 30 days after we send that email, 30 days after you unsubscribe, or 12 months after you sign up, whichever comes first. This list is not linked to any account. Please check that the address is yours. To stop the email, use the unsubscribe link; we then delete your details within 30 days.",
+  "consentPrivacy": "See our Privacy Policy.",
+  "submit": "Notify me",
+  "sending": "Sending…",
+  "botCheckNote": "We need a quick security check. Please tick the box below.",
+  "done": "Thank you. We will write to you when it goes on sale.",
+  "errors": {
+    "email": "Please enter a valid email address.",
+    "product": "Please choose a reading.",
+    "consent": "Please tick the box to agree."
+  },
+  "unsubscribe": {
+    "title": "Unsubscribe",
+    "lead": "Press the button below to stop our emails about English readings going on sale. Nothing changes until you press it.",
+    "button": "Unsubscribe",
+    "done": "Done. If this address was on our list, we will not email it about this again.",
+    "incomplete": "This link is incomplete. Please open the whole link from the email again."
+  }
+}

@@ -20,6 +20,13 @@ export const GIFT_CLAIM_KEEP_MS = 365 * DAY_MS;
 export const RECORD_KEEP_MS = 1827 * DAY_MS;
 /** 풀이 신고 from the Android app (migrations/0025_reading_reports.sql) are kept a year, then purged (owner 2026-11-13; app/privacy). */
 export const READING_REPORT_KEEP_MS = 365 * DAY_MS;
+/**
+ * 출시 알림 (migrations/0027_launch_notify.sql, design 4.6): a row is deleted this long after its one notice was sent, after
+ * its unsubscribe, or after its signup, whichever comes first. Proposed values for the privacy draft (design 14 Q6).
+ */
+export const NOTIFY_SENT_KEEP_MS = 30 * DAY_MS;
+export const NOTIFY_UNSUBSCRIBED_KEEP_MS = 30 * DAY_MS;
+export const NOTIFY_SIGNUP_KEEP_MS = 365 * DAY_MS;
 /** An order still `created` after this never reached Toss's confirm: it is closed (ABANDONED). */
 export const ABANDON_AFTER_MS = 60 * 60_000;
 /**
@@ -69,6 +76,8 @@ export interface MaintenanceReport {
   accountCounts: number;
   /** 풀이 신고 older than READING_REPORT_KEEP_MS */
   readingReports: number;
+  /** 출시 알림 rows past NOTIFY_SENT_KEEP_MS, NOTIFY_UNSUBSCRIBED_KEEP_MS or NOTIFY_SIGNUP_KEEP_MS */
+  launchNotify: number;
   purgedAccounts: number;
   /** Google Play purchases granted and consumed only now (their consume at the purchase failed) */
   playConsumed: number;
@@ -142,7 +151,7 @@ export async function runMaintenance(
 ): Promise<MaintenanceReport> {
   const clock = options.clock ?? Date.now;
   const report: MaintenanceReport = {
-    confirming: 0, refunding: 0, released: 0, expired: 0, abandoned: 0, erased: 0, sessions: 0, giftClaims: 0, openingClaims: 0, chapterTurns: 0, shares: 0, accountCounts: 0, readingReports: 0, purgedAccounts: 0,
+    confirming: 0, refunding: 0, released: 0, expired: 0, abandoned: 0, erased: 0, sessions: 0, giftClaims: 0, openingClaims: 0, chapterTurns: 0, shares: 0, accountCounts: 0, readingReports: 0, launchNotify: 0, purgedAccounts: 0,
     playConsumed: 0, playVoided: 0, playRefunds: 0, failed: 0,
   };
   /** One item or step: its result, or null when it threw (logged, counted, and the run goes on). */
@@ -215,6 +224,18 @@ export async function runMaintenance(
       (await db
         .prepare("DELETE FROM reading_reports WHERE id IN (SELECT id FROM reading_reports WHERE created_at < ? LIMIT ?)")
         .bind(now - READING_REPORT_KEEP_MS, ROWS_PER_PURGE)
+        .run()).meta?.changes ?? 0;
+  });
+  await attempt("cron.purge_failed", async () => {
+    report.launchNotify =
+      (await db
+        .prepare(
+          `DELETE FROM launch_notify WHERE id IN (
+             SELECT id FROM launch_notify WHERE notified_at < ?
+             UNION SELECT id FROM launch_notify WHERE unsubscribed_at < ?
+             UNION SELECT id FROM launch_notify WHERE created_at < ? LIMIT ?)`,
+        )
+        .bind(now - NOTIFY_SENT_KEEP_MS, now - NOTIFY_UNSUBSCRIBED_KEEP_MS, now - NOTIFY_SIGNUP_KEEP_MS, ROWS_PER_PURGE)
         .run()).meta?.changes ?? 0;
   });
   await attempt("cron.purge_failed", async () => {

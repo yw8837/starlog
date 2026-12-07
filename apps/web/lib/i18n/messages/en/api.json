@@ -1,0 +1,26 @@
+{
+  "BAD_REQUEST": "We couldn't read that request. Please try again from the start.",
+  "BAD_TOKEN": "Your cards have expired or don't match. Please draw again.",
+  "BETA_LIMIT": "You've reached the limit for this.",
+  "RATE_LIMIT": "Too many requests just now. Please try again in a minute.",
+  "AI_UNAVAILABLE": "Readings can't be written right now. Please try again shortly.",
+  "REFUSED": "We can't write a reading from this. Please change your question or note and try again.",
+  "QUALITY": "The reading didn't come out right. Please try again shortly.",
+  "UPSTREAM": "Something went wrong while writing the reading. Please try again shortly.",
+  "LOGIN_REQUIRED": "Please sign in and try again.",
+  "PAYMENT_REQUIRED": "The full reading opens after payment.",
+  "NO_CREDIT": "You have no paid reading to open.",
+  "PAY_FAILED": "The payment didn't go through. You haven't been charged.",
+  "FORBIDDEN": "We can't accept this request. Please refresh the page and try again.",
+  "NOT_AVAILABLE": "This reading isn't available right now.",
+  "PAY_PENDING": "We're still confirming the payment. Please check again in a moment.",
+  "NOT_REFUNDABLE": "This reading has been opened, or this payment can't be refunded.",
+  "REFUND_WINDOW_CLOSED": "The refund period has passed. If something went wrong, please contact us.",
+  "REFUND_AMOUNT_CHANGED": "The refund amount has changed. Please check the amount again.",
+  "PAY_UNAVAILABLE": "This part of the site is unavailable right now. Please try again shortly.",
+  "BOT_CHECK": "We couldn't finish the security check. Please try again.",
+  "default": "Something went wrong. Please try again.",
+  "withReset": {
+    "BETA_LIMIT": "You've reached today's limit. It resets at midnight, Korea time."
+  }
+}

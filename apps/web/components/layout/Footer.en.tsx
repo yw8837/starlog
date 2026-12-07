@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { Fragment } from "react";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { LangSwitch } from "@/components/i18n/LangSwitch";
 import { SITE } from "@/lib/config";
+import commerce from "@/lib/i18n/messages/en/pricing.json";
 import { hrefIn, inScope } from "@/lib/i18n/scope";
 import { getT } from "@/lib/i18n/server";
 import styles from "./Footer.module.css";
@@ -15,6 +17,17 @@ const LINKS = [
   { path: "/privacy", key: "footer.privacy", emphasis: true },
   { path: "/terms", key: "footer.terms", emphasis: false },
   { path: "/me", key: "account.link", emphasis: false },
+] as const;
+
+/**
+ * Prices, refunds and contact after the terms (plan 2026-12-07 task 1.6, design 8): in the English scope only in a build
+ * with NEXT_PUBLIC_EN_COMMERCE_PAGES on (lib/i18n/scope.ts EN_COMMERCE_PATHS), so a default build's footer is unchanged.
+ * Labels from the English-only messages/en/pricing.json: no Korean namespace for them.
+ */
+const COMMERCE_LINKS = [
+  { path: "/pricing", label: commerce.footer.pricing },
+  { path: "/refund", label: commerce.footer.refund },
+  { path: "/contact", label: commerce.footer.contact },
 ] as const;
 
 /** The Korean footer's business fields in its order (lib/config.ts FOOTER_FIELDS; Footer.en.test.tsx holds the two equal). */
@@ -35,6 +48,7 @@ export function EnFooter({ path }: { path: string }) {
   const t = getT("en", "common");
   const shell = getT("en", "shell");
   const links = LINKS.filter((link) => inScope("en", link.path));
+  const commerceLinks = COMMERCE_LINKS.filter((link) => inScope("en", link.path));
   const fields = BUSINESS.flatMap((key) => {
     const value = SITE.business[key].trim();
     return value ? [[key, value] as const] : [];
@@ -57,11 +71,22 @@ export function EnFooter({ path }: { path: string }) {
         <nav className={styles.nav} aria-label={t("footer.siteInfo")}>
           <ul className={styles.links}>
             {links.map((link) => (
-              <li key={link.path}>
-                <Link href={hrefIn("en", link.path)} className={styles.link}>
-                  {link.emphasis ? <strong className={styles.strong}>{shell(link.key)}</strong> : shell(link.key)}
-                </Link>
-              </li>
+              <Fragment key={link.path}>
+                <li>
+                  <Link href={hrefIn("en", link.path)} className={styles.link}>
+                    {link.emphasis ? <strong className={styles.strong}>{shell(link.key)}</strong> : shell(link.key)}
+                  </Link>
+                </li>
+                {link.path === "/terms"
+                  ? commerceLinks.map((page) => (
+                      <li key={page.path}>
+                        <Link href={hrefIn("en", page.path)} className={styles.link}>
+                          {page.label}
+                        </Link>
+                      </li>
+                    ))
+                  : null}
+              </Fragment>
             ))}
             {email ? (
               <li>

@@ -1,0 +1,26 @@
+{
+  "tarot": {
+    "name": "Tarot reading",
+    "summary": "Three cards on a question of your own, read one by one, with small things to try."
+  },
+  "saju": {
+    "name": "Four Pillars (Saju) reading",
+    "summary": "Your chart from your birth date and time, read in plain words, with everyday ways to work with it."
+  },
+  "tarot-deep": {
+    "name": "Deep tarot (10-card Celtic Cross)",
+    "summary": "Ten cards in the Celtic Cross spread for one bigger question, each position explained."
+  },
+  "match": {
+    "name": "Compatibility: how you two work together",
+    "summary": "Where you two tend to clash and how to meet each other, from both of your Four Pillars charts."
+  },
+  "newyear-2027": {
+    "name": "Your 2027: themes to watch",
+    "summary": "Month by month through 2027: one theme to watch and one thing to try, from your Four Pillars chart."
+  },
+  "set-2027": {
+    "name": "2027 + Compatibility set",
+    "summary": "Your 2027 and Compatibility together: one reading of each."
+  }
+}

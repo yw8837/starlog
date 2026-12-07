@@ -11,9 +11,10 @@ import s from "./policy.module.css";
  * Korean root layout) marked hrefLang="ko" and data-locale-exit (lib/i18n/enLinkRule.ts). No body: a policy body renders
  * only from legal units marked reviewed in the i18n ledger (T1, phase B), from content/i18n/en/legal/<policy>.json once
  * Stage T fills it; none is reviewed yet, so the notice stands alone. The tab bar and footer are mounted here, after the
- * page's guard, as on the other English pages.
+ * page's guard, as on the other English pages. /refund and /contact (plan 2026-12-07 task 1.6) too; no `effective` line
+ * where the Korean page has no 시행일 (문의), and no notice on /contact, which is no policy for an original to govern.
  */
-export function PolicyShell({ path, title, effective }: { path: "/privacy" | "/terms"; title: string; effective: string }) {
+export function PolicyShell({ path, title, effective }: { path: "/privacy" | "/terms" | "/refund" | "/contact"; title: string; effective?: string }) {
   const t = getT("en", "policy");
   return (
     <div className={enPhoneBar() ? "page-shell with-tabbar" : "page-shell"}>
@@ -24,15 +25,19 @@ export function PolicyShell({ path, title, effective }: { path: "/privacy" | "/t
           <h1 id="doc-title" className={s.title}>
             {title}
           </h1>
-          <p className={s.meta}>
-            {t("effective")} <time dateTime={effective}>{formatIsoDate("en", effective)}</time>
-          </p>
-          <p className={s.notice}>
-            {t("notice")}{" "}
-            <a href={path} hrefLang="ko" data-locale-exit="">
-              {t("original")}
-            </a>
-          </p>
+          {effective ? (
+            <p className={s.meta}>
+              {t("effective")} <time dateTime={effective}>{formatIsoDate("en", effective)}</time>
+            </p>
+          ) : null}
+          {path === "/contact" ? null : (
+            <p className={s.notice}>
+              {t("notice")}{" "}
+              <a href={path} hrefLang="ko" data-locale-exit="">
+                {t("original")}
+              </a>
+            </p>
+          )}
         </article>
       </main>
       <EnFooter path={path} />

@@ -1,3 +1,4 @@
+import { enCommercePages } from "../enFlags";
 import type { Locale } from "./locales";
 import { localizeHref, splitLocale } from "./paths";
 
@@ -25,6 +26,21 @@ export const EN_PATHS: readonly string[] = [
   "/saju/grade/how",
 ];
 
+/**
+ * The English commerce pages (plan 2026-12-07 task 1.6, design 8), in the scope only in a build with
+ * NEXT_PUBLIC_EN_COMMERCE_PAGES on (lib/enFlags.ts). A list of their own: e2e/en.spec.ts opens every EN_PATHS page on the
+ * default build, where these are the English 404.
+ */
+export const EN_COMMERCE_PATHS: readonly string[] = ["/pricing", "/refund", "/contact"];
+
+/**
+ * English pages with no Korean page by design, in the scope in every build (plan 2026-12-07 task 1.3b): the launch-notify
+ * unsubscribe link, which works whatever the flags (an address once given can always be taken off). Kept out of EN_PATHS
+ * and EN_COMMERCE_PATHS, whose pages need a Korean one (components/i18n/LangSwitch.test.tsx, scope.test.ts); such a page
+ * renders no 한국어 link. scope.test.ts fails one that gains a Korean page.
+ */
+export const EN_ONLY_PATHS: readonly string[] = ["/notify/unsubscribe"];
+
 /** Whether `path` is the scope entry `entry`: segment by segment, a ":name" segment matching any one that is not empty. */
 function matches(entry: string, path: string): boolean {
   const want = entry.split("/");
@@ -34,7 +50,12 @@ function matches(entry: string, path: string): boolean {
 
 /** Whether `path` (no locale prefix, no query) is a page of `locale`. Korean has every page; ja and zh-hant have no list yet. */
 export function inScope(locale: Locale, path: string): boolean {
-  return locale !== "en" || EN_PATHS.some((entry) => matches(entry, path));
+  if (locale !== "en") return true;
+  return (
+    EN_PATHS.some((entry) => matches(entry, path)) ||
+    EN_ONLY_PATHS.some((entry) => matches(entry, path)) ||
+    (enCommercePages() && EN_COMMERCE_PATHS.some((entry) => matches(entry, path)))
+  );
 }
 
 /**

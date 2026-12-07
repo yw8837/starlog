@@ -121,6 +121,9 @@ Parallel marks: tasks tagged **∥A**, **∥B**… inside one stage touch disjoi
   - Test first: `app/api/notify/notify.int.test.ts` (off → 404; missing consent → 400; duplicate → 200 and one row; malformed email → 400; rate limit; unsubscribe sets the stamp once; unknown token → same response; with `console` spied, no call carries the email).
   - Verify: `pnpm exec vitest run apps/web/app/api/notify/notify.int.test.ts`.
   - Needs: 1.2, 0.3.
+- [ ] **1.3b Unsubscribe page.** New `app/(intl)/en/notify/unsubscribe/page.tsx` and its island: reads `?t=` in the browser, a short explanation and one button; only the button POSTs `{ token }` to `/api/notify/unsubscribe` (never on load: mail scanners open links); one neutral result line whether or not the token existed; no token → the button stays off and a "link is incomplete" line. `noindex`, `referrer: no-referrer`, no tab bar or footer (no Korean page, so no 한국어 link), GA gets the path without the query (`lib/analytics.ts` `gaLocation`). Works with `enNotify()` off. `lib/i18n/scope.ts`: a third list `EN_ONLY_PATHS` (English pages with no Korean page by design), always in scope. Strings in `messages/en/notify.json`.
+  - Test first: `app/(intl)/en/notify/unsubscribe/unsubscribe.en.page.test.tsx` (no POST on mount; the button posts the token; neutral result; no Hangul); `lib/i18n/scope.test.ts` (the list, English page present and Korean page absent, in scope whatever the flags).
+  - Verify: one command per test file. Needs: 1.3.
 - [ ] **1.4 Notify retention in the cron.** `lib/pay/maintenance.ts`: delete `launch_notify` rows 30 days after `notified_at` or `unsubscribed_at`, or 12 months after `created_at` (values behind one constant each; **[Q6]**). No subrequest is added (D1 only).
   - Test first: `lib/notify/retention.int.test.ts` with a fake clock; the existing maintenance tests untouched.
   - Verify: `pnpm exec vitest run apps/web/lib/notify/retention.int.test.ts`.
