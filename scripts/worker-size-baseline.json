@@ -1,9 +1,9 @@
 {
   "plan": "paid",
   "limitKiB": 10240,
-  "budgetKiB": 350,
+  "budgetKiB": 700,
   "gzipKiB": 5127.65,
   "rawKiB": 23975.86,
   "measuredAt": "2026-12-04",
-  "source": "wrangler deploy --dry-run of the build without locale flags at eaad79ac (Total Upload: 23975.86 KiB / gzip: 5127.65 KiB; the NEXT_PUBLIC_LOCALES_PREVIEW=en build: 23975.35 / 5127.64 KiB); budget 150 KiB for the English first phase (plan 2026-12-02 Stage 0.1), raised to 350 on 2026-12-06: the 13th gate measured 5415.37 KiB at ea9607cb, +287.72 over the baseline, with the English pages of stages 2 to 6 built in (53% of the limit); Workers Paid, 10 MB gzip limit"
+  "source": "wrangler deploy --dry-run of the build without locale flags at eaad79ac (Total Upload: 23975.86 KiB / gzip: 5127.65 KiB; the NEXT_PUBLIC_LOCALES_PREVIEW=en build: 23975.35 / 5127.64 KiB); budget 150 KiB for the English first phase (plan 2026-12-02 Stage 0.1), raised to 350 on 2026-12-06: the 13th gate measured 5415.37 KiB at ea9607cb, +287.72 over the baseline, with the English pages of stages 2 to 6 built in (53% of the limit); Workers Paid, 10 MB gzip limit; raised to 700 on 2026-12-07 for the paid English launch (plan 2026-12-07 tasks 0.5 and 0.6, owner decision: measure, then estimate plus margin, the total within 70% of the limit = 7168 KiB): the gate at 3700108e measured 5426.69 KiB, +299.04 over the baseline; estimated addition about 270 KiB from the gzip of the Korean counterparts' sources (prompts 67.9, validators and mocks up to 119.5, reading and checkout screens about 64, payment adapter about 20), so about 569 used, margin 131; baseline + 700 = 5827.65 KiB, 57% of the limit"
 }
