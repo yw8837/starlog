@@ -4,7 +4,7 @@ import { buildFactSet, type SajuFactSet, type SajuProfile } from "@/lib/ai/promp
 import { buildTopicFactSet, type SajuTopicFactSet } from "@/lib/ai/prompts/sajuTopics";
 import { sajuTopicsMode } from "@/lib/config";
 import type { SajuTopicId } from "@/lib/reading/types";
-import { checkSajuForm, todayInKorea } from "@/lib/sajuForm";
+import { checkSajuForm, todayInKorea, type toSajuInput } from "@/lib/sajuForm";
 import { crisisResponse, errorResponse, isCrisisText, readJson, type Gate } from "./http";
 import { LOVE_STATUS, SajuBody, WORK_STATUS, type BirthInput, type SajuBodyData } from "./inputs";
 
@@ -23,9 +23,14 @@ export function withoutConcern(profile: SajuProfile | undefined): SajuProfile | 
   return Object.keys(rest).length ? rest : undefined;
 }
 
-/** Recomputes the chart on the server (client chart facts are never trusted) and builds the FactSet. */
-export function factsFromBirth(birth: BirthInput, now: number, profile?: SajuProfile, history?: readonly HistoryItem[]): SajuFactSet | Response {
-  const checked = checkSajuForm(birth, todayInKorea(new Date(now)));
+/**
+ * Recomputes the chart on the server (client chart facts are never trusted) and builds the FactSet. `toInput`: an English
+ * request's toSajuInputIntl (checkSajuForm); Korean callers pass nothing.
+ */
+export function factsFromBirth(
+  birth: BirthInput, now: number, profile?: SajuProfile, history?: readonly HistoryItem[], toInput?: typeof toSajuInput,
+): SajuFactSet | Response {
+  const checked = checkSajuForm(birth, todayInKorea(new Date(now)), toInput);
   if ("error" in checked) return errorResponse("BAD_REQUEST", { field: checked.error.field, message: checked.error.message });
   return buildFactSet(checked.chart, now, profile, history);
 }
@@ -34,8 +39,10 @@ export function factsFromBirth(birth: BirthInput, now: number, profile?: SajuPro
  * The same for a topic: the topic FactSet from the server's own chart (spec §7.4). The engine's optional
  * situation chip is never passed (owner cut §0).
  */
-export function topicFactsFromBirth(birth: BirthInput, now: number, topic: SajuTopicId, history?: readonly HistoryItem[]): SajuTopicFactSet | Response {
-  const checked = checkSajuForm(birth, todayInKorea(new Date(now)));
+export function topicFactsFromBirth(
+  birth: BirthInput, now: number, topic: SajuTopicId, history?: readonly HistoryItem[], toInput?: typeof toSajuInput,
+): SajuTopicFactSet | Response {
+  const checked = checkSajuForm(birth, todayInKorea(new Date(now)), toInput);
   if ("error" in checked) return errorResponse("BAD_REQUEST", { field: checked.error.field, message: checked.error.message });
   return buildTopicFactSet(checked.chart, now, topic, undefined, history);
 }

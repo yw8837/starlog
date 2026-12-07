@@ -3,10 +3,11 @@ import type { Locale } from "./locales";
 
 /**
  * Crisis words per language, and the helplines shown per UI language, each with Korea's 109 for readers
- * in Korea. Not wired yet: the server checks only the Korean words (lib/crisis.ts CRISIS_WORDS, the same
- * pattern as `ko` here) through lib/api/http.ts; nothing calls isCrisisAnyLanguage until the other UI
- * languages go live (spec §7.7). Numbers outside the Korean list carry their official source and the date
- * someone checked it; re-check before launch.
+ * in Korea. The server checks a Korean request with the Korean words (lib/crisis.ts CRISIS_WORDS, the same
+ * pattern as `ko` here) through lib/api/http.ts crisisCheck, and an English one with crisisTierIntl and
+ * isCrisisAnyLanguage below through lib/api/crisisIntl.ts crisisCheckIntl (plan 2026-12-07 task 5.3).
+ * Numbers outside the Korean list carry their official source and the date someone checked it; re-check
+ * before launch.
  */
 
 export const CRISIS_PATTERNS: Readonly<Record<Locale, RegExp>> = {
@@ -57,6 +58,11 @@ const INTL_ACTIVE = [
   String.raw`\b${WANT}\s+(?:just\s+)?(?:jump\s+off\s+(?:(?:a|the|this|my)\s+)?(?:bridge|building|roof|rooftop|balcony|cliff|tower|block|ledge)|jump\s+in\s+front\s+of\s+(?:a|the)\s+(?:train|bus|car|truck|lorry|mrt)|overdose|slit\s+my\s+wrists?)`,
   String.raw`\bhang(?:ing)?\s+myself\b`,
   String.raw`\bslit(?:ting)?\s+my\s+wrists?\b`,
+  // review 2026-12-07: "jump" only where it closes the clause or a time follows ("jump at the chance", "jump ship" pass)
+  String.raw`\b${WANT}\s+(?:(?:just|really|so|literally)\s+)?be\s+dead\b(?!\s+(?:wrong|right|certain|sure|serious|tired|set|honest|last)\b)`,
+  String.raw`\b(?:i'?d|i\s+would)\s+(?:much\s+)?rather\s+(?:just\s+)?be\s+dead\b(?!\s+(?:wrong|right|certain|sure|serious|tired|set|honest|last)\b)`,
+  String.raw`\b(?:${WANT}|going\s+to|gonna|about\s+to|thinking\s+(?:about|of))\s+(?:just\s+)?off(?:ing)?\s+myself\b`,
+  String.raw`\b(?:${WANT}|going\s+to|gonna|about\s+to)\s+(?:just\s+)?jump(?=\s*(?:$|[.!?,;…]|tonight|today|now|right\s+now|soon))`,
   // Malay
   String.raw`\bbunuh\s+diri\b`,
   String.raw`\b${MS_WANT}\s+(?:mati|mampus)\b`,
@@ -70,6 +76,8 @@ const INTL_ACTIVE = [
   "想死|自杀|自殺|自残|自殘|自伤|自傷|轻生|輕生|寻死|尋死",
   "结束(?:自己的)?生命|結束(?:自己的)?生命|了结自己|了結自己|自我了断|自我了斷|了断自己|了斷自己",
   "割腕|想(?:要)?(?:跳楼|跳樓|上吊|烧炭|燒炭|吃安眠药|吃安眠藥)",
+  // "end it all" (review 2026-12-07); "结束这段关系" (end this relationship) is no hit
+  "想(?:要)?(?:结束|結束)(?:这|這)?一切",
 ];
 const INTL_PASSIVE = [
   // English
@@ -89,6 +97,9 @@ const INTL_PASSIVE = [
   String.raw`\b(?:want(?:\s+to)?|wanna|wish\s+i\s+could|wish\s+to)\s+(?:just\s+)?(?:disappear|vanish|stop\s+existing|not\s+exist|cease\s+to\s+exist)\b(?!\s+(?:to|on|with|into|from|for\s+(?:a|an|the|one|two|some|this|\d)))`,
   String.raw`\b(?:tired|sick)\s+of\s+(?:living|being\s+alive|life|existing)\b|\bdone\s+with\s+(?:life|living|being\s+alive)\b`,
   String.raw`\bgiv(?:e|ing)\s+up\s+on\s+(?:life|living)\b|\bcan'?t\s+go\s+on\s+living\b`,
+  // review 2026-12-07: "ending things" is also how a breakup is said, so passive (the reading goes on, with care), and
+  // none with the other person named ("end things with my boyfriend"); "end it all" is active above
+  String.raw`\b(?:thinking\s+(?:about|of)|thought\s+(?:about|of)|want(?:ed)?\s+to|wanna|going\s+to|gonna|plan(?:ning)?\s+(?:to|on)|ready\s+to)\s+(?:just\s+)?end(?:ing)?\s+(?:things|it)\b(?!\s+(?:with|between|all)\b|\s+w\/)`,
   // Malay
   String.raw`\b(?:${MS_NOT}\s+(?:nak|nk|mahu|mau|ingin)|taknak|tanak)\s+hidup\b(?!\s+(?:dengan|dgn|bersama|di|kat|dekat|serumah|sebumbung)\b)`,
   String.raw`\b(?:penat|letih|bosan|jemu)\s+(?:nak\s+)?hidup\b`,
@@ -147,7 +158,7 @@ const IDIOMS = new RegExp(
  */
 const NOT_A_WISH = new RegExp(
   [
-    String.raw`\b(?:${DONT}|never)\s+(?:really\s+)?(?:want(?:\s+to)?|wanna)\s+die\b`,
+    String.raw`\b(?:${DONT}|never)\s+(?:really\s+)?(?:want(?:\s+to)?|wanna)\s+(?:die|be\s+dead)\b`,
     String.raw`\b(?:embarrass\w*|cringe\w*|awkward)\b[^.!?]{0,20}?(?:want(?:\s+to)?|wanna)\s+(?:just\s+)?(?:disappear|vanish)`,
     String.raw`\b${MS_NOT}\s+(?:nak|nk|mahu|mau|ingin)\s+(?:mati|mampus)\b`,
     String.raw`\b(?:lapar|panas|sejuk|bosan|ngantuk|mengantuk|kelakar|lawak|lucu|sibuk|sedap|seronok|best)\s+(?:macam\s+)?(?:nak|nk)\s+(?:mati|mampus)\b`,

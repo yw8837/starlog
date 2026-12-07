@@ -6,10 +6,11 @@ import { bannedReach, rel, sources, WEB } from "@/lib/i18n/testing/importWalk";
 
 /**
  * What no Korean page may load, itself or through its imports (plan 2026-12-07 "Import direction", task 0.2): the English
- * pages (app/(intl)/), the English prompts (lib/ai/prompts/intl/) and the English generators (lib/ai/*Intl.ts). Type-only
- * imports are erased by the build and allowed, as in lib/i18n/enLinks.test.tsx.
+ * pages (app/(intl)/), the English prompts (lib/ai/prompts/intl/), the English generators (lib/ai/*Intl.ts) and the English
+ * request checks (lib/api/*Intl.ts, lib/premium/*Intl.ts). Type-only imports are erased by the build and allowed, as in
+ * lib/i18n/enLinks.test.tsx.
  */
-const INTL_MODULE = /(?:^|\/)(?:app\/\(intl\)\/|lib\/ai\/prompts\/intl\/|lib\/ai\/[^/]+Intl\.ts$)/;
+const INTL_MODULE = /(?:^|\/)(?:app\/\(intl\)\/|lib\/ai\/prompts\/intl\/|lib\/ai\/[^/]+Intl\.ts$|lib\/(?:api|premium)\/[^/]+Intl\.ts$)/;
 const KO_BANS = { modules: INTL_MODULE, texts: [] };
 
 describe("the files under app/(ko)", () => {
@@ -22,9 +23,9 @@ describe("the files under app/(ko)", () => {
 });
 
 describe("the check itself (fixtures)", () => {
-  it("names the three kinds of English module, only those, and a type-only import of one not at all", () => {
-    for (const path of ["app/(intl)/en/page.tsx", "lib/ai/prompts/intl/core.ts", "lib/ai/tarotIntl.ts"]) expect(INTL_MODULE.test(path), path).toBe(true);
-    for (const path of ["app/(ko)/page.tsx", "lib/ai/prompts/tarot.ts", "lib/ai/tarot.ts", "lib/i18n/intl.ts", "lib/birthPlacesIntl.ts", "lib/ai/prompts/intlNotes/x.ts"]) expect(INTL_MODULE.test(path), path).toBe(false);
+  it("names the four kinds of English module, only those, and a type-only import of one not at all", () => {
+    for (const path of ["app/(intl)/en/page.tsx", "lib/ai/prompts/intl/core.ts", "lib/ai/tarotIntl.ts", "lib/api/crisisIntl.ts", "lib/premium/inputsIntl.ts"]) expect(INTL_MODULE.test(path), path).toBe(true);
+    for (const path of ["app/(ko)/page.tsx", "lib/ai/prompts/tarot.ts", "lib/ai/tarot.ts", "lib/i18n/intl.ts", "lib/birthPlacesIntl.ts", "lib/ai/prompts/intlNotes/x.ts", "lib/api/inputs.ts", "lib/premium/inputs.ts", "lib/api/sub/xIntl.ts"]) expect(INTL_MODULE.test(path), path).toBe(false);
   });
 
   it("fails a Korean page that loads an English module, directly or through another file", () => {

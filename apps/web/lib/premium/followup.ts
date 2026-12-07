@@ -13,7 +13,7 @@ import { generateValidated, type GenerationHooks, type ReadingProvider } from "@
 import { validateMatchFollowUp } from "@/lib/ai/validatePremium";
 import { validateSajuFollowUp, validateTarotFollowUp } from "@/lib/ai/validate";
 import { errorResponse } from "@/lib/api/http";
-import { checkSajuForm, todayInKorea } from "@/lib/sajuForm";
+import { checkSajuForm, todayInKorea, type toSajuInput } from "@/lib/sajuForm";
 import type { ChapterContext } from "@/lib/security/chapterToken";
 import { openPartner } from "./partnerSeal";
 import { MATCH_FOLLOWUP_DEVICE_ONLY } from "./products";
@@ -85,10 +85,12 @@ const common = { name: "premium-followup" as const, schema: FollowUpAnswerSchema
 
 /**
  * The follow-up for a premium chapter, or the 400 when its reading or births no longer read (checked before a
- * stream starts). `now`: when the reading was written, so the computed facts are the ones it was written from.
+ * stream starts). `now`: when the reading was written, so the computed facts are the ones it was written from. `toInput`:
+ * an English reading's toSajuInputIntl for the births (lib/sajuForm.ts checkSajuForm); Korean callers pass nothing.
  */
 export async function preparePremiumFollowUp(
   ctx: Extract<ChapterContext, { kind: "tarot-deep" | "match" | "newyear-2027" }>, reading: unknown, now: number, secret: string, chapterId: string,
+  toInput?: typeof toSajuInput,
 ): Promise<PreparedFollowUp | Response> {
   const today = todayInKorea(new Date(now));
   if (ctx.kind === "tarot-deep") {
@@ -108,8 +110,8 @@ export async function preparePremiumFollowUp(
     // The partner travels sealed in the device's token only (owner 2026-10-16): a token without it is no follow-up.
     const partnerBirth = await openPartner((ctx.partner as { sealed?: unknown }).sealed, secret, chapterId);
     if (!partnerBirth) return errorResponse("BAD_TOKEN", { message: MATCH_FOLLOWUP_DEVICE_ONLY });
-    const me = checkSajuForm(ctx.me.birth, today);
-    const partner = checkSajuForm(partnerBirth, today);
+    const me = checkSajuForm(ctx.me.birth, today, toInput);
+    const partner = checkSajuForm(partnerBirth, today, toInput);
     if ("error" in me || "error" in partner) return errorResponse("BAD_TOKEN");
     const facts = buildMatchFacts(me.chart, partner.chart, { relation: ctx.relation, label: ctx.partner.label ?? "", concern: ctx.concern ?? "", meProfile: ctx.me.profile }, now);
     return {
@@ -121,7 +123,7 @@ export async function preparePremiumFollowUp(
     };
   }
   if (!NewYearReadingSchema.safeParse(reading).success) return errorResponse("BAD_TOKEN");
-  const checked = checkSajuForm(ctx.birth, today);
+  const checked = checkSajuForm(ctx.birth, today, toInput);
   if ("error" in checked) return errorResponse("BAD_TOKEN");
   const year = buildNewYearFacts(checked.chart, ctx.profile);
   // the year's 세운 and twelve 월건 are allowed too, as in the reading's own checks

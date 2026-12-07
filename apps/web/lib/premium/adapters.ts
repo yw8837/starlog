@@ -12,7 +12,7 @@ import { CUSTOM_TOPIC_ID, type BirthInput, type TarotInputData } from "@/lib/api
 import { profileOf } from "@/lib/api/sajuRequest";
 import { premiumChapter } from "@/lib/readings/chapters";
 import type { ServerChapter } from "@/lib/readings/store";
-import { checkSajuForm, todayInKorea } from "@/lib/sajuForm";
+import { checkSajuForm, todayInKorea, type toSajuInput } from "@/lib/sajuForm";
 import type { ChapterContext } from "@/lib/security/chapterToken";
 import { openDraw } from "@/lib/security/drawToken";
 import {
@@ -29,7 +29,8 @@ export interface Adapter<B, C extends PremiumContext> {
   readingBody: z.ZodType<B & { unlock: { method: "paid" | "owner" }; resume?: string }>;
   /** every string the user wrote (spec §9: the partner's label included) */
   crisisTexts(body: B): Array<string | undefined>;
-  context(body: B, gate: Gate): Promise<C | Response>;
+  /** `toInput`: an English request's toSajuInputIntl for the births (lib/sajuForm.ts checkSajuForm); Korean callers pass nothing. */
+  context(body: B, gate: Gate, toInput?: typeof toSajuInput): Promise<C | Response>;
   teaser(provider: ReadingProvider, ctx: C, hooks?: GenerationHooks): Promise<unknown>;
   /** What the chapter token carries; `secret` seals what only this server may read again (the 궁합 partner), bound to `chapterId`. */
   chapterContext(body: B, ctx: C, secret: string, chapterId: string): ChapterContext | Promise<ChapterContext>;
@@ -42,8 +43,8 @@ const cardsOf = (tarot: TarotContext): Array<[string, Orientation]> => tarot.car
 const drawnOf = (tarot: TarotContext) => tarot.cards.map(({ position, cardId, orientation }) => ({ position, cardId, orientation }));
 
 /** The chart the server computes from a birth, or the 400 naming its field (`me.date`, `partner.time`, `birth.date`, …). */
-function chartOf(birth: BirthInput, field: string, now: number): SajuChart | Response {
-  const checked = checkSajuForm(birth, todayInKorea(new Date(now)));
+function chartOf(birth: BirthInput, field: string, now: number, toInput?: typeof toSajuInput): SajuChart | Response {
+  const checked = checkSajuForm(birth, todayInKorea(new Date(now)), toInput);
   return "error" in checked ? errorResponse("BAD_REQUEST", { field: `${field}.${checked.error.field}`, message: checked.error.message }) : checked.chart;
 }
 
@@ -90,10 +91,10 @@ export const MATCH_ADAPTER: Adapter<MatchBodyData, ContextOf<"match">> = {
   teaserBody: MatchBody,
   readingBody: MatchReadingBody,
   crisisTexts: (b) => [b.concern, b.partner.label],
-  async context(b, gate) {
-    const me = chartOf(b.me.birth, "me", gate.now);
+  async context(b, gate, toInput) {
+    const me = chartOf(b.me.birth, "me", gate.now, toInput);
     if (me instanceof Response) return me;
-    const partner = chartOf(b.partner.birth, "partner", gate.now);
+    const partner = chartOf(b.partner.birth, "partner", gate.now, toInput);
     if (partner instanceof Response) return partner;
     const facts = buildMatchFacts(me, partner, {
       relation: b.relation,
@@ -140,8 +141,8 @@ export const NEWYEAR_ADAPTER: Adapter<NewYearBodyData, ContextOf<"newyear-2027">
   teaserBody: NewYearBody,
   readingBody: NewYearReadingBody,
   crisisTexts: () => [], // chips only, no free text
-  async context(b, gate) {
-    const chart = chartOf(b.birth, "birth", gate.now);
+  async context(b, gate, toInput) {
+    const chart = chartOf(b.birth, "birth", gate.now, toInput);
     if (chart instanceof Response) return chart;
     return { product: "newyear-2027", year: buildNewYearFacts(chart, profileOf(b)) };
   },

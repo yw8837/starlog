@@ -14,8 +14,8 @@ import "server-only";
  */
 
 /** paymentsMode lives in lib/paymentsMode.ts, which the English sign-in page imports without the rest of lib/pay. */
-import type { PaymentsMode } from "../paymentsMode";
-export { paymentsMode, type PaymentsMode } from "../paymentsMode";
+import { paymentsMode, type PaymentsMode } from "../paymentsMode";
+export { paymentsMode, type PaymentsMode };
 
 /**
  * New orders, new accounts and signup gifts are open for this device. A production deploy on test
@@ -86,7 +86,8 @@ export function payConfigProblems(env: NodeJS.ProcessEnv = process.env): string[
 /**
  * English sales (design 5.3, 10), all secrets so no committed file opens them. English pages never import this module: they
  * ask an API route. `STARLOG_INTL_PAY`: `off` (default, and any other value), `owner` (the owner device and the review
- * account), `on` (everyone, once the Dodo keys are live).
+ * account), `on` (everyone, once the Dodo keys are live). Whatever it says, `STARLOG_PAYMENTS=paused` closes English sales
+ * too (intlSalesOpen): the outage switch stops both languages.
  */
 export type IntlPayMode = "off" | "owner" | "on";
 
@@ -113,14 +114,17 @@ export function dodoMode(env: NodeJS.ProcessEnv = process.env): DodoMode | null 
 }
 
 /**
- * A new English order may be created (design 5.3's table). `owner`: the caller's owner pass or review account, the same
+ * A new English order may be created (design 5.3's table). Never while STARLOG_INTL_PAY is `off` or STARLOG_PAYMENTS is
+ * `paused` (the Korean rollback closes English sales too, owner included: the two share one ledger, owner decision
+ * 2026-12-07). `owner`: the caller's owner pass or review account, the same
  * `ctx.owner || isReviewer(...)` as the Korean order route. Everyone only while `on`, and on a production deploy only with
  * the live keys of the provider that takes the payment (STARLOG_INTL_PROVIDER), never another's: test keys charge nobody
  * (M1, as salesOpen), and without a provider or its key there is nothing to sell yet.
  */
 export function intlSalesOpen(env: NodeJS.ProcessEnv, owner: boolean): boolean {
   const mode = intlPayMode(env);
-  if (mode === "off") return false;
+  // The outage switch stops both languages (owner decision 2026-12-07): the two share one ledger.
+  if (mode === "off" || paymentsMode(env) === "paused") return false;
   if (owner) return true;
   if (mode !== "on") return false;
   if (env.NODE_ENV !== "production") return true;

@@ -230,14 +230,17 @@ export function todayInKorea(now: Date = new Date()): CivilDay {
 
 const dayNumber = ({ year, month, day }: CivilDay) => year * 10_000 + month * 100 + day;
 
-/** Checks the form, then runs the engine; either the chart or the one error to show. */
-export function checkSajuForm(form: SajuForm, today: CivilDay): { chart: SajuChart } | { error: FieldError } {
+/**
+ * Checks the form, then runs the engine; either the chart or the one error to show. `toInput`: an English request's
+ * lib/birthPlacesIntl.ts toSajuInputIntl, for a birth abroad (plan 2026-12-07 task 5.2); Korean callers pass nothing.
+ */
+export function checkSajuForm(form: SajuForm, today: CivilDay, toInput: (form: SajuForm) => SajuInput = toSajuInput): { chart: SajuChart } | { error: FieldError } {
   if (form.timeKnown && (form.hour === null || form.minute === null)) {
     return { error: { field: "time", message: "태어난 시각을 골라 주세요." } };
   }
   let chart: SajuChart;
   try {
-    chart = computeChart(toSajuInput(form));
+    chart = computeChart(toInput(form));
   } catch (error) {
     return { error: describeSajuError(error) };
   }

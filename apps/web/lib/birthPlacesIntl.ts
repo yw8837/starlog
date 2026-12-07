@@ -13,10 +13,11 @@ import { BIRTH_PLACE_GROUPS, findPlace, sanitizeSajuForm, toSajuInput, type Birt
  * are named in lib/birthPlaces.ts and packages/core/src/saju/abroadPlaces.ts): where this list is first rendered
  * (Stage 5.1) the page must show that credit, as the Korean select does with BIRTH_PLACE_CREDIT_URL.
  *
- * The API validates births with the Korean findPlace (lib/api/inputs.ts BirthBody) and the server computes them with
- * toSajuInput (checkSajuForm), so those stay Korean-only and no paid or AI route receives a chart abroad. Ids abroad
- * are accepted here, by the English form's own toSajuInputIntl and sanitizeSajuFormIntl, and only with
- * NEXT_PUBLIC_SAJU_ABROAD=1. Labels are drafts.
+ * Korean requests stay Korean-only: the API validates their births with the Korean findPlace (lib/api/inputs.ts
+ * BirthBody) and the server computes them with toSajuInput (checkSajuForm's default). An English request is validated
+ * with findAnyPlace (lib/api/inputsIntl.ts, lib/premium/inputsIntl.ts) and computed with toSajuInputIntl, which its
+ * route passes to checkSajuForm (plan 2026-12-07 tasks 5.1, 5.2). Ids abroad are computed here, by the English form's
+ * own toSajuInputIntl and sanitizeSajuFormIntl, and only with NEXT_PUBLIC_SAJU_ABROAD=1. Labels are drafts.
  */
 
 export type IntlCountry = "KR" | AbroadPlace["country"];
@@ -78,12 +79,22 @@ export function toSajuInputIntl(form: SajuForm): SajuInput {
 }
 
 /**
- * sanitizeSajuForm, plus a place abroad when the flag is on: the rest of the form is checked exactly as the Korean one,
- * and a place abroad takes a solar date only (the engine refuses a lunar one abroad with UNSUPPORTED_CALENDAR).
+ * Whether the server computes a birth at `placeId` from a `calendar` date: any Korean id; a place abroad only with the flag
+ * on and a solar date (the engine refuses a lunar one abroad with UNSUPPORTED_CALENDAR). The one rule of
+ * sanitizeSajuFormIntl and of the English API's BirthBodyIntl (lib/api/inputsIntl.ts), so the two cannot drift.
+ */
+export function intlBirthPlaceOk(placeId: string, calendar: SajuForm["calendar"]): boolean {
+  if (findPlace(placeId)) return true;
+  return abroadPlace(placeId) !== undefined && sajuAbroadEnabled() && calendar === "solar";
+}
+
+/**
+ * sanitizeSajuForm, plus a place abroad where intlBirthPlaceOk allows it: the rest of the form is checked exactly as the
+ * Korean one.
  */
 export function sanitizeSajuFormIntl(value: unknown): SajuForm | null {
   const placeId = typeof value === "object" && value !== null ? (value as Record<string, unknown>).placeId : undefined;
-  if (!sajuAbroadEnabled() || typeof placeId !== "string" || !abroadPlace(placeId)) return sanitizeSajuForm(value);
+  if (typeof placeId !== "string" || findPlace(placeId)) return sanitizeSajuForm(value);
   const form = sanitizeSajuForm({ ...(value as object), placeId: "seoul" });
-  return form && form.calendar === "solar" ? { ...form, placeId } : null;
+  return form && intlBirthPlaceOk(placeId, form.calendar) ? { ...form, placeId } : null;
 }

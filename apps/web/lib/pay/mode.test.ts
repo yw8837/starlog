@@ -124,6 +124,14 @@ describe("English sales (design 5.3, 10)", () => {
     expect(buyers(env({ NODE_ENV: "development", ...DODO_TEST, STARLOG_INTL_PAY: "on" }))).toEqual([true, true]);
   });
 
+  it("sells to nobody, the owner included, while payments are paused (owner decision 2026-12-07: one switch stops both languages)", () => {
+    const open = { ...DODO_LIVE, STARLOG_INTL_PAY: "on", STARLOG_INTL_PROVIDER: "dodo" };
+    expect(buyers(prod({ ...open, STARLOG_PAYMENTS: "paused" }))).toEqual([false, false]);
+    expect(buyers(prod({ ...open, STARLOG_INTL_PAY: "owner", STARLOG_PAYMENTS: " Paused " }))).toEqual([false, false]);
+    expect(buyers(env({ NODE_ENV: "development", ...open, STARLOG_PAYMENTS: "paused" }))).toEqual([false, false]);
+    for (const korean of ["off", "owner", "on"]) expect(buyers(prod({ ...open, STARLOG_PAYMENTS: korean })), korean).toEqual([true, true]);
+  });
+
   it("voids a dodo_test payment on a production deploy too, and not a dodo_live one", () => {
     const prodTossLive = prod({ NEXT_PUBLIC_TOSS_CLIENT_KEY: "live_gck_a", TOSS_SECRET_KEY: "live_gsk_b" });
     expect([paymentsUnbacked(prodTossLive, "dodo_test"), paymentsUnbacked(prod({}), "dodo_test")]).toEqual([true, true]);

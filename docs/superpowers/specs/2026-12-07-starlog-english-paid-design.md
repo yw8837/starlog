@@ -537,7 +537,7 @@ Google 로그인은 `openid`만 요청해서 이메일을 저장하지 않는다
 
 `lib/ai/validate.ts`는 한글을 강제한다(`:198` 근처 `hasHangul`). 영어는 통과하지 못한다. **한국어 `validate.ts`는 고치지 않는다.** 1차 문서는 한국어 검사를 로케일 프로필로 바꾸자고 했지만, `PROFILES`에는 한국어가 없다(`lib/ai/locale/index.ts:37-41`, `IntlLocale = Exclude<Locale, "ko">`는 `lib/ai/locale/text.ts:4`). 영어는 어차피 따로 검증하므로 한국어 쪽을 건드릴 이유가 없다.
 
-- 영어 전용 검사를 새 파일에 둔다: `validateIntl.ts`, `validateSajuIntl.ts`, `validatePremiumIntl.ts`, 스키마 `intlSchemas.ts`. `PROFILES.en`(지금은 `safety.test.ts`에서만 쓰임)이 여기서 처음 실사용된다.
+- 영어 전용 검사를 새 파일에 둔다: `validateIntl.ts`, `validateSajuIntl.ts`, `validatePremiumIntl.ts`, 스키마 `schemasIntl.ts`. `PROFILES.en`(지금은 `safety.test.ts`에서만 쓰임)이 여기서 처음 실사용된다.
 - **한국어와 같은 수준이어야 한다.** 과제의 첫 단계로 한국어 검증기(`validate.ts`, 사주·프리미엄 검증기)의 규칙을 전부 표로 뽑고, 규칙마다 "영어로 옮김 / 해당 없음(이유)"을 적는다. 빠지면 안 되는 것: 카드 그림 사실 충실도(factIds), 뽑지 않은 카드 이름 금지, 카드 오묘사 검사, 간지를 쓸 때 괄호 안 한자 필수, 코드가 가진 제목과 일치, 길이 범위.
 - 영어에만 더하는 것: 한글 0(괄호 안 한자는 허용), 금지 표현(`lib/ai/locale/tells.ts`, `safety.ts`), 점수 패턴.
 - **예측·단정 없음 규칙(사장님 12/07 결정).** 다섯 상품 전부에 건다. 잡는 것: 미래 사건 단정("you will meet/get/lose", "will happen", "is going to"), 보장("guaranteed", "destined", "certain to"), 예언 낱말("predict", "forecast", "prophecy", "fortune" 을 결과의 뜻으로 쓴 경우), 날짜·달을 찍은 사건("in March you will"). 허용하는 것: 조건과 권유("a good month to…", "worth watching", "if X, try Y"). 신년·궁합은 문단마다 주제와 해 볼 일이 있어야 한다는 구조 검사를 더한다. 규칙마다 통과 예와 실패 예를 테스트에 넣는다.
