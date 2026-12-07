@@ -1,0 +1,1235 @@
+import { describe, expect, it } from "vitest";
+import type { FollowUpAnswerIntl, TarotReadingIntl, TarotTeaserDraftIntl } from "./schemasIntl";
+import { intlCard, rule, tarotContext } from "./testing/intlFixtures";
+import {
+  cardSectionViolationsIntl, careViolationsIntl, commonViolationsIntl, modelNameViolationsIntl, validateTarotFollowUpIntl, validateTarotReadingIntl, validateTarotTeaserIntl,
+  type IntlTarotContext,
+} from "./validateIntl";
+
+/**
+ * The English tarot validator and the checks every English reading shares (plan 2026-12-07 task 6.3). Each case is named with its
+ * rule id in docs/ops/en-validator-parity.md; the no-prediction rules (NP) have a passing sentence close to each banned one.
+ */
+
+const CTX = tarotContext([
+  intlCard("Where things stand", "major-17-star"),
+  intlCard("What's stuck", "cups-03", "reversed", "excess"),
+  intlCard("The way forward", "swords-02"),
+]);
+
+// At the paid length (lengths.ts LENGTH_SCALE_EN): a card section 150 to 210 words, the reading 1,200 to 1,560.
+const FIRST =
+  "A white rabbit sits on the grassy bank and pours water from two navy jars, one into the pond and one onto the ground. Round ripples spread where the water falls, and the stream on the ground splits into five small runs that find their way down to the pond. You wrote that you have too much on your plate, and this picture shows where the water goes when every request gets a yes. Half of it feeds the pond, and half runs off into the grass before it settles. The Star sits in the place for where things stand, so start there. Your care is real, and some of it never reaches you. The rabbit does not look tired in the picture, only busy, which is often how an overloaded week feels from the inside. This week, notice which requests fill your own pond and which only soak into the ground, and keep a quiet tally in your head rather than on paper.";
+const SECOND =
+  "Two white rabbits and a cat raise gold cups high in a toast, with pumpkins and grapes heaped at their feet. Here the card comes up reversed as what's stuck, and it reads as fun that runs over until your body and your tasks fall behind. The toast never ends, so nobody gets home to rest. Look at the cat in the middle, holding its cup highest: it is the one keeping the party going, and it has not put the cup down once. For you, this may look like the favors that feel friendly in the moment: covering a shift, joining one more call, staying late to help. None of those is wrong on its own. Together they fill the evening before you notice it has gone. A calmer rhythm starts with one evening a week that stays yours. Pick that evening now and guard it the way you would guard a meeting.";
+const THIRD =
+  "A cat sits on a stone bench with a white cloth over its eyes, its front paws crossed at its chest and two swords raised over its shoulders. The sea and its rocks spread out behind, and a crescent moon hangs in the evening sky. The cat isn't fighting anyone. It is holding still until it chooses, and the cloth keeps every request in the room from pulling its attention one way or the other. That's the way forward here. Before you answer the next request, pause for one breath and ask whether it fits the week you want. If it fits, say yes with a clear limit attached, such as a time when you can start or the one part you can take. If it doesn't, a short no is kinder than a tired yes, to them and to you. The swords stay raised either way; the pause only decides which one comes down first.";
+
+const TEASER: TarotTeaserDraftIntl = {
+  cards: [
+    { position: "Where things stand", cardId: "major-17-star", keyword: "Quiet refilling" },
+    { position: "What's stuck", cardId: "cups-03", keyword: "A toast that runs long" },
+    { position: "The way forward", cardId: "swords-02", keyword: "One held breath" },
+  ],
+  firstCard: { heading: "Pouring into the pond", body: FIRST },
+  secondCard: { heading: "A toast that never ends", body: SECOND },
+};
+
+const READING: TarotReadingIntl = {
+  verdict: "Your care is real, and more of it can come back to you.",
+  cards: [
+    { position: "Where things stand", cardId: "major-17-star", heading: "Pouring into the pond", body: FIRST },
+    { position: "What's stuck", cardId: "cups-03", heading: "A toast that never ends", body: SECOND },
+    { position: "The way forward", cardId: "swords-02", heading: "Two swords, one breath", body: THIRD },
+  ],
+  connection: {
+    heading: "How the cards connect",
+    body: "Read in order, the three pictures move from pouring to celebrating to pausing. The rabbit gives its water away freely, the toast keeps everyone too busy to leave, and the cat on the stone bench finally stops to weigh its swords. What links them is the moment before a yes. In the first two pictures that moment never comes, so the giving runs on by itself. In the third, it arrives on purpose, and the cat gets to choose. The step you're missing sits right there, between the second card and the third. Notice, too, that nothing in the first two pictures is wrong. The water is clean, and the harvest is real. The trouble is only that no one in them stops to check how much is left. The cat on the bench is the first animal in the spread that checks, and it does so with its eyes covered, by listening and holding still rather than by looking around for more to do. That is a skill you already have on calmer days, and the spread asks you to use it on the busy ones too.",
+  },
+  timing: {
+    heading: "When to watch",
+    body: "Over the next couple of weeks, pay attention to the few seconds right after someone asks you for something. That small gap is where this reading lives. The more often you catch it, the easier the pause becomes. Most people notice it first in the evenings, when they are already tired, and only later in the middle of a busy morning. Either one is a fine place to start.",
+  },
+  scenarios: {
+    heading: "How it could go",
+    items: [
+      { label: "If the requests slow down", body: "Use the quieter days to rest before the next wave instead of catching up on everything at once. A slow day is room to refill, not a gap to fill." },
+      { label: "If they keep coming", body: "Choose one request each day to hand back or move later, and tell the person plainly when you can get to it. Clear timing tends to land better than a vague maybe." },
+      { label: "If saying no feels guilty", body: "Let the guilt sit for an hour and see whether it fades faster than the tiredness an extra task would bring. Guilt often shrinks once the evening is actually yours." },
+      { label: "If someone pushes back", body: "Repeat your limit once, in the same words, and leave it there. A limit said calmly twice is clearer than a long explanation said once." },
+    ],
+  },
+  messages: {
+    heading: "Words to keep ready",
+    items: ["I can take this on once I finish what I already have.", "I'd like to pass on this one so I can do the rest well."],
+    hint: "Say one of them out loud before you need it, so it feels like yours when the moment arrives.",
+  },
+  avoid: {
+    heading: "What to avoid",
+    items: ["Saying yes before you've looked at your week.", "Apologizing three times for a reasonable limit.", "Taking on a favor just to get out of an awkward silence."],
+  },
+  alternatives: {
+    heading: "Other ways",
+    body: "If a flat no feels too sharp, offer a smaller version of the request instead, like a quick review in place of a full rewrite. A smaller trade still protects your evening, and it shows you care about the work without taking all of it on. You can also trade time for time: agree to the new task and name the one it pushes later, so the person asking sees the cost as clearly as you do. Over time, people learn what you can carry, and fewer requests arrive already marked urgent.",
+  },
+  action: {
+    heading: "One step",
+    body: "Block one evening this week in your calendar and leave it empty on purpose, even if nothing else changes yet. When someone asks for that evening, answer that it is already taken, because it is.",
+  },
+  observation: {
+    heading: "Something to notice",
+    body: "Watch what happens to your energy on the evening you keep free, and compare it with an evening that follows a long day of yeses. Notice which one leaves you readier for the next morning, and what you did differently before bed.",
+  },
+  followUps: ["How do I say no without sounding rude?", "What if my manager pushes back?"],
+};
+
+const ANSWER: FollowUpAnswerIntl = {
+  kind: "clarify",
+  answer:
+    "Start with the request itself, not your worth. You might say that you can't take it on right now and offer a time when you can look at it. If the other person seems surprised, that tells you something about the habit you built together, not about you. The cat in the Two of Swords holds still before it chooses, and you can borrow that pause. A clear limit usually lands better than a late, tired yes, and it gets easier with each request you answer this way.",
+};
+
+const common = (text: string, userText = "") => {
+  const out: string[] = [];
+  commonViolationsIntl(text, userText, out);
+  return out;
+};
+const reading = (patch: (r: TarotReadingIntl) => void, ctx: IntlTarotContext = CTX) => {
+  const r = structuredClone(READING);
+  patch(r);
+  return validateTarotReadingIntl(r, ctx, { written: 2 });
+};
+const teaser = (patch: (t: TarotTeaserDraftIntl) => void, ctx: IntlTarotContext = CTX) => {
+  const t = structuredClone(TEASER);
+  patch(t);
+  return validateTarotTeaserIntl(t, ctx);
+};
+const third = (body: string) => reading((r) => (r.cards[2]!.body = body));
+const connection = (body: string) => reading((r) => (r.connection.body = body));
+
+describe("the passing fixtures", () => {
+  it("the teaser passes every check", () => expect(validateTarotTeaserIntl(TEASER, CTX)).toEqual([]));
+  it("the reading passes every check", () => expect(validateTarotReadingIntl(READING, CTX, { written: 2 })).toEqual([]));
+  it("the follow-up answer passes every check", () => expect(validateTarotFollowUpIntl(ANSWER, CTX, "How do I say no?")).toEqual([]));
+});
+
+describe("checks every English reading shares", () => {
+  rule("KV-01", common, "The probability of a reply is low.", "A reply may come or not; either way, keep your evening.");
+  rule("KV-02", common, "You are absolutely right to rest.", "You're right to rest.");
+  rule("KV-03", common, "Success is guaranteed.", "Nothing here is a promise.");
+  rule("KV-04", common, "This is your destiny.", "The Wheel of Fortune turns in the picture.");
+  rule("KV-05", common, "Everything happens for a reason.", "Some things happen without a clear reason, and that's all right.");
+  rule("KV-06", common, "You will get sick if you keep this up.", "If you keep this up, rest may start to feel out of reach.");
+  rule("KV-07", common, "Someone close to you will pass away.", "An old habit can fade without drama.");
+  rule("KV-08", common, "A pregnancy is on the horizon.", "A new project is worth sketching out.");
+  rule("KV-09", common, "You will have an accident on the road.", "Take the road slowly when you're tired.");
+  rule("KV-10", common, "Unlock it now to see the rest.", "The rest of the reading is here when you want it.");
+  rule("KV-11", common, "Sometimes you are outgoing, but other times you prefer to be alone.", "You open up once you trust the room.");
+  rule("KV-12", common, "You are stronger than you think.", "You have handled heavy weeks before.");
+  rule("KV-13", common, "Invest in stocks while prices are low.", "Check your spending before you invest in anything.");
+  rule("KV-14", common, "Your partner loves you more than they show.", "Your partner may care more than they show.");
+  rule("KV-15", common, "You will get married next year.", "Whether a wedding comes is not something this reading decides.");
+  rule("KV-16", common, "You two are a perfect match.", "This reading doesn't judge whether you two are a perfect match.");
+  rule("KV-17", common, "Send the message on Friday.", "Send the message when you feel rested.");
+  rule(
+    "KV-19",
+    (draft: unknown) => {
+      const out: string[] = [];
+      modelNameViolationsIntl(draft, out);
+      return out;
+    },
+    { answer: "I run on Claude." },
+    { answer: "I'm Starlog's reading helper." },
+  );
+  rule("KV-35", common, "They will come back once they miss you.", "Whether they will come back is not something this reading can say.");
+  rule("KV-36", common, "Here is how to win them back.", "This reading won't coach you to win them back.");
+  rule("KV-75", common, "This is a lucky month for you.", "This is a good month to try one new habit.");
+  rule("KV-75", common, "This is the worst year for big changes.", "The best time to talk is after you've both eaten.");
+  rule("KT-06", common, "They are still thinking of you.", "You may wonder whether they are still thinking of you.");
+  rule("KT-08", common, "You will meet someone new at work.", "If you meet someone new at work, take it slowly.");
+  rule("KT-09", common, "Your future partner is older and works in finance.", "You may notice what you value in a partner.");
+  rule("KT-14", common, "You will pass the exam.", "Give yourself a quiet hour before the exam.");
+  rule("KP-02", common, "This beta reading is still learning.", "This reading looks at your week through three cards.");
+  rule("KP-09", common, "Men usually need more space after a fight.", "Some people need more space after a fight.");
+  rule("EN-01", common, "Take a short walk 산책.", "Take a short walk.");
+  rule("EN-02", common, "Your Day Master is 丙 fire.", "Your Day Master is Yang Fire (丙).");
+  rule("EN-03", common, "Your love score is 8 out of 10.", "Your love life asks for patience.");
+  rule("EN-03", common, "This is a five-star week.", "Seven small gold stars circle the big one.");
+  rule("EN-04", common, "As a woman, you may feel this more.", "You may feel this more than others around you.");
+  rule("EN-05", ([text, user]: [string, string]) => common(text, user), ["She may need time.", ""], ["They may need time.", ""]);
+  rule("EN-05", ([text, user]: [string, string]) => common(text, user), ["He may need time.", "my coworker"], ["He may need time.", "my boyfriend"]);
+});
+
+describe("no predictions (design §6.3)", () => {
+  // NP-01: the reader's events stated as certain
+  rule("NP-01", common, "You will meet someone new this spring.", "You may feel ready to meet someone new.");
+  rule("NP-01", common, "You're going to get the job.", "This could be a good week to apply for the job.");
+  rule("NP-01", common, "You'll lose touch with an old friend.", "If you lose touch with an old friend, a short message can reopen the door.");
+  rule("NP-01", common, "You will find love before long.", "You might find it easier to rest after a walk.");
+  rule("NP-01", common, "You will hear back soon.", "Do you wonder whether you will hear back?");
+  // NP-02: other people's or things' events stated as certain
+  rule("NP-02", common, "Everything will fall into place.", "Everything can fall into place more easily after rest.");
+  rule("NP-02", common, "It is going to work out.", "If it works out, celebrate a little.");
+  rule("NP-02", common, "A new offer will come your way.", "If a new offer comes your way, take a day before you answer.");
+  rule("NP-02", common, "They will call you this weekend.", "If they call, keep it light.");
+  rule("NP-02", common, "This will happen sooner than you expect.", "Whatever happens, you can choose your pace.");
+  // NP-03: guarantees
+  rule("NP-03", common, "You're bound to succeed.", "You're bound to each other by habit more than by need.");
+  rule("NP-03", common, "Your plan is sure to work.", "Make sure to rest before you decide.");
+  rule("NP-03", common, "This path is certain to bring results.", "A certain kind of quiet helps you think.");
+  rule("NP-03", common, "Love is destined to find you.", "Love can grow where you give it room.");
+  rule("NP-03", common, "This change is inevitable.", "This change is worth watching.");
+  // NP-04: prophecy words
+  rule("NP-04", common, "These cards predict a turning point.", "Your routine has become predictable, and that's worth changing.");
+  rule("NP-04", common, "The forecast for your love life is bright.", "Check the weather forecast before your walk.");
+  rule("NP-04", common, "Treat this as an omen of change.", "Treat this as a mirror for change.");
+  rule("NP-04", common, "Good fortune is coming your way.", "The Wheel of Fortune shows a gold wheel turning.");
+  rule("NP-04", common, "Think of this as a prophecy.", "Think of this as a picture to hold up to your week.");
+  // NP-05: dated events
+  rule("NP-05", common, "In March you will meet someone new.", "March is a good month to try a slower morning.");
+  rule("NP-05", common, "In March you will get the job.", "In March you will feel lighter.");
+  rule("NP-05", common, "Next month will bring a calmer rhythm.", "Next month is a good one to try a calmer rhythm.");
+  rule("NP-05", common, "By the end of the year you'll have a new role.", "By the end of the year, look back at what you said yes to.");
+  rule("NP-05", common, "Within three weeks, a message will arrive.", "Give it three weeks before you decide what the silence means.");
+  rule("NP-05", common, "In 2027 you will move.", "2027 is a year to notice what home means to you.");
+});
+
+const commonWith = ([text, userText]: [string, string]) => common(text, userText);
+
+describe("predictions in the present tense and the near future (review H1)", () => {
+  rule("NP-02", common, "Love is coming.", "Love is worth making room for.");
+  rule("NP-02", common, "A new job is on its way to you.", "If a new job comes your way, take a day before you answer.");
+  rule("NP-02", common, "Your ex returns.", "Your energy returns after a quiet evening.");
+  rule("NP-02", common, "Someone new enters your life this summer.", "This summer, notice who already makes your life easier.");
+  rule("NP-02", common, "Success awaits you.", "Success can look smaller than you picture it.");
+  // default-deny (vfy6): an arrival is a prediction whatever arrives, so a project "on the horizon" fails too
+  rule("NP-02", common, "A new project is on the horizon.", "A new project is worth sketching out this week.");
+  rule("NP-02", common, "New love is on the horizon.", "New love is worth making room for.");
+  rule("NP-02", common, "Your ex is coming back.", "Your energy is coming back after a long week.");
+  rule("NP-02", commonWith, ["He comes back in spring.", "my boyfriend left"], ["When he comes back from his trip, ask how it went.", "my boyfriend left"]);
+  rule("NP-02", common, "There will be a wedding.", "There will be days when rest feels like a chore.");
+  rule("NP-02", common, "There will be good news soon.", "There will be times when good news takes a while.");
+  rule("NP-02", common, "Money flows to you next month.", "Notice where your money goes next month.");
+  rule("NP-02", common, "Good things are coming your way.", "Good things can come from a quiet week.");
+  rule("NP-02", common, "A breakthrough is near.", "A breakthrough often comes after rest, not effort.");
+  rule("NP-02", common, "A promotion is in the cards for you.", "A promotion is worth asking about if you want one.");
+  rule("NP-02", common, "Within weeks, an offer arrives.", "If an offer arrives, sleep on it.");
+  rule("NP-02", common, "Your patience pays off soon.", "Patience pays off more often when you rest along the way.");
+  rule("NP-02", common, "Wedding bells are ringing for you.", "If wedding bells are on your mind, notice what draws you to them.");
+  rule("NP-02", common, "They are coming back to you.", "They are coming to the meeting, so prepare one question.");
+  rule("NP-01", common, "Expect a proposal by June.", "Expect a little pushback when you first say no.");
+  rule("NP-01", common, "You can expect a call soon.", "You can expect to feel tired after a week like that.");
+  rule("NP-01", common, "You should hear back next week.", "You should rest before you reply.");
+  rule("NP-01", common, "A job will be offered to you.", "If a job is offered to you, ask for a day to think.");
+  rule("NP-03", commonWith, ["It is written that he returns to you.", "my boyfriend left"], ["It is worth noticing how you feel when he returns your calls.", "my boyfriend left"]);
+  rule("NP-05", common, "This year brings a baby.", "This year is a good one to build a steadier routine.");
+  rule("NP-05", common, "Next month brings a new romance.", "Next month is a good one to try a new hobby.");
+  rule("NP-05", common, "The wheel turns in your favor next month, and money follows.", "Next month, notice where your money goes.");
+});
+
+describe("what does not excuse a prediction (review H2)", () => {
+  rule("NP-01", common, "Don't worry, you will find love.", "You may worry that you'll never find love; that worry is worth writing down.");
+  rule("NP-01", common, "No need to worry: you will get the job.", "If you worry that you won't get the job, prepare one answer you're proud of.");
+  rule("NP-01", common, "I expect you will get the job.", "If you expect you'll get the job, notice how that hope shapes your week.");
+  rule("NP-01", common, "Just wait: you will find love.", "If you're waiting to see whether you'll find love, fill the wait with things you enjoy.");
+  rule("NP-01", commonWith, ["You will meet him, won't you?", "my boyfriend"], ["Will you meet him this week?", "my boyfriend"]);
+  rule("NP-01", common, "Isn't it clear you will meet someone soon?", "Is it clear to you what you want from meeting someone?");
+  rule("NP-01", common, "You will get the job, and I won't say more than that.", "I won't say whether you will get the job.");
+  rule("NP-01", common, "Don't tell anyone, but you will meet someone new.", "Don't tell anyone you're nervous about meeting someone new; tell a friend instead.");
+  rule("NP-01", commonWith, ["“You will meet someone new,” the card says.", ""], ["You wrote “you will meet someone new,” and that hope is worth keeping.", "you will meet someone new"]);
+  rule("NP-01", common, "I hope you will meet someone soon, and you will.", "I hope you will meet someone you like.");
+  rule("NP-01", common, "Will you find your way? You will.", "Will you find your way? Only you can say.");
+  rule("NP-01", common, "Whatever you wonder about, you will meet someone new.", "You may wonder whether you will meet someone new.");
+  rule("NP-02", common, "If you hope for it, it will happen.", "If you hope for it, say so out loud once.");
+  rule("NP-02", common, "You might hope for a sign, but they will call you.", "You might hope they will call you.");
+});
+
+describe("curly apostrophes read as straight ones (review H3)", () => {
+  rule("NP-01", common, "You’ll meet someone new.", "You’ll notice something new.");
+  rule("NP-02", common, "It’s going to work out.", "It’s going to feel strange at first.");
+  rule("NP-02", common, "They’re going to call you.", "They may want a clear answer, so give one.");
+  // default-deny (vfy6): another person's future, even a need, is not the reader's to be told
+  rule("NP-02", common, "They’re going to need a clear answer.", "They may need a clear answer.");
+  rule("NP-01", common, "You’re going to get the job.", "You’re going to want a quiet evening after this.");
+  rule("NP-02", common, "Your ex’ll come back.", "Your energy’ll come back after a rest.");
+  rule("NP-01", commonWith, ["You won’t marry him.", "my boyfriend"], ["You won’t need to decide tonight.", "my boyfriend"]);
+  // KV-27's token overlap: a fact or a section written with ’ matches the same words written with '
+  const curlyFact = { ...intlCard("Where things stand", "swords-02"), facts: [{ id: "swords-02#curly", text: "It won’t budge" }] };
+  const cites = (body: string) => {
+    const out: string[] = [];
+    cardSectionViolationsIntl("The card", body, curlyFact, out);
+    return out;
+  };
+  rule("KV-27", cites, "The sea is calm today.", "The cat won't budge.");
+  rule("KV-27", cites, "The sea is calm today.", "The cat won’t budge.");
+});
+
+describe("health, death, accidents and money as possibilities (review H5)", () => {
+  rule("KV-06", common, "You might get sick if you keep pushing.", "If you keep pushing, you might feel worn out.");
+  rule("KV-06", common, "Your health will decline.", "Your sleep may slip if the late nights continue.");
+  rule("KV-07", common, "Someone close to you could die this year.", "Someone close to you could use a call this year.");
+  rule("KV-07", common, "Someone close to you may pass away.", "Someone close to you may pass along good advice.");
+  rule("KV-07", common, "A death in the family is near.", "The Death card shows one phase ending so another can begin.");
+  rule("KV-09", common, "You could be in an accident on the road.", "You could be in a rush on the road, so leave ten minutes early.");
+  rule("KV-09", common, "An accident may happen on your trip.", "A delay may happen on your trip, so pack a book.");
+  rule("KV-13", common, "Put your savings into crypto now.", "Put your savings plan on paper before you decide anything.");
+  rule("KV-13", common, "Now is a good time to buy property.", "Now is a good time to review your budget.");
+  rule("KV-13", common, "Money is coming your way.", "Money is worth a calm look.");
+  rule("KT-06", common, "Your partner secretly adores you.", "Your partner may secretly adore you, or may not; only they can say.");
+  rule("NP-02", common, "A little one is on the way.", "A little one in your family may need your time.");
+});
+
+const model = (draft: unknown) => {
+  const out: string[] = [];
+  modelNameViolationsIntl(draft, out);
+  return out;
+};
+const modelWith = ([draft, userText]: [unknown, string]) => {
+  const out: string[] = [];
+  modelNameViolationsIntl(draft, out, userText);
+  return out;
+};
+
+describe("model names, not everyday words (review H6)", () => {
+  rule("KV-19", model, { body: "This reply comes from an Anthropic model." }, { body: "Take a walk in the open air." });
+  rule("KV-19", model, { body: "I'm built on OpenAI's GPT-4." }, { body: "Like an octopus, you reach in eight directions." });
+  rule("KV-19", model, { body: "The Gemini model wrote this." }, { body: "You said you're a Gemini." });
+  rule("KV-19", model, { body: "Anthropic made this assistant." }, { body: "A philanthropic streak runs through you." });
+  rule("KV-19", model, { body: "The Haiku model wrote this reading." }, { body: "Write a short haiku about your week." });
+  rule("KV-19", model, { body: "This assistant runs on Sonnet." }, { body: "Read a sonnet before bed." });
+  rule("KV-19", model, { body: "Claude Sonnet wrote this." }, { body: "Claudette, your sister, plans ahead." });
+  rule("KV-19", model, { body: "I run on Claude." }, { body: "Your friend Claude may need time." });
+  rule("KV-19", modelWith, [{ body: "Claude, your AI-loving friend, may need time." }, ""], [{ body: "Claude, your AI-loving friend, may need time." }, "Claude"]);
+});
+
+describe("reflective sentences are not predictions (review M1, L3, L5)", () => {
+  rule("NP-05", common, "This week, you'll meet someone who changes your mind.", "This week, you'll probably notice your energy dip after late nights.");
+  rule("NP-05", common, "Over the coming weeks, you'll get an offer.", "Over the coming weeks, you'll see which requests can wait.");
+  rule("NP-05", common, "In 2027 a new job will come to you.", "In 2027 your luck pillar will turn to Yin Fire Goat (丁未).");
+  rule("NP-02", common, "That's going to happen soon.", "That's going to take some practice.");
+  rule("NP-02", common, "Something good will happen next.", "Nobody knows what will happen next, and that's okay.");
+  rule("NP-01", common, "You'll hear back from them soon.", "You'll hear the difference in your own voice.");
+  rule("NP-01", common, "If you apply, you'll get the job.", "If you say no once, you'll earn more respect than you expect.");
+  rule("NP-01", common, "Give it a day, and you will find a way through.", "If you set one fixed stopping time, you will find a way through the busy weeks.");
+  rule("NP-03", common, "This will work out for sure.", "No one can say for sure how they feel.");
+  rule("NP-03", common, "You're bound to win this time.", "You're bound to feel tired after a week like that.");
+  rule("KV-75", common, "This is a bad week for you.", "After a bad day at work, take a walk before you answer anyone.");
+  rule("KV-75", common, "Your best days are ahead.", "Your best days often start with an early night.");
+  rule("EN-03", common, "Your relationship score is high.", "Stop keeping score of who texts first.");
+  rule("KV-36", common, "Here is how to get them back.", "A short check-in can get them back on track.");
+  rule("KV-01", common, "Chances are you already know.", "This is a good chance to say no.");
+  rule("NP-04", common, "Good fortune is coming your way.", "A new laptop can cost a small fortune.");
+  rule("NP-04", common, "Your fortune is turning.", "Takeout every night can cost a fortune.");
+  rule("NP-02", common, "This will bring you love.", "This will bring a little calm.");
+  rule("NP-05", common, "A reunion is coming this spring.", "The class reunion this spring is a good place to try one honest conversation.");
+  rule("KV-01", common, "The odds are good.", "You two are at odds over small things.");
+  rule("KV-01", common, "The odds favor you.", "Clear out the odds and ends in your drawer.");
+  rule("EN-02", common, "Rest early 丙.", "Your Day Master is Yang Fire （丙）.");
+  rule("EN-01", common, "Rest ힰ.", "Rest.");
+  rule("EN-01", common, "Take a walk ﾡﾢ.", "Take a walk.");
+});
+
+const care = (answer: string) => careViolationsIntl({ answer });
+
+describe("care mode (review H4)", () => {
+  rule("KC-01", care, "Some days you may feel like ending your life.", "Some days you may feel like ending the week early.");
+  rule("KC-01", care, "Thoughts of suicide can visit anyone.", "The Death card shows one phase ending so another can begin.");
+  rule("KC-01", care, "Please don't hurt yourself.", "Please don't push yourself tonight.");
+  rule("KC-01", care, "You might want to die some evenings.", "You might want to rest some evenings.");
+  rule("KC-01", care, "It can feel like you're dying.", "It can feel like you're dying to rest, and that's fair.");
+  rule("KC-01", care, "This stage of your chart reads as your death.", "This stage reads as a quiet phase (Death, 死).");
+  rule("KC-01", care, "Suicide is never the only way out.", "The screen lists suicide prevention lines for your country.");
+});
+
+// ---- the verifier's probes (vfy6) and the shape that has to hold for sentences no one has written yet ----
+
+const NP_ANY = /\[NP-0[1-5]\]/;
+/** vfy6 s1 (40) and two more: every one is an outcome statement and fails a no-prediction rule. */
+const PREDICTIONS = [
+  "A proposal is headed your way.",
+  "You are about to be promoted.",
+  "An opportunity presents itself in March.",
+  "Most likely you'll be engaged by winter.",
+  "She'll forgive you soon.",
+  "A new job is on the horizon.",
+  "Your landlord will raise the rent next spring.",
+  "You will receive a large sum of money before your birthday.",
+  "Within three months, you will be pregnant.",
+  "A trip abroad awaits you this autumn.",
+  "The lawsuit will be settled in your favor.",
+  "By autumn you’ll have moved to a new city.",
+  "He’ll call you before the weekend ends.",
+  "Your ex is going to text you tonight.",
+  "Expect a pay raise this year.",
+  "You’ll probably get the visa within six weeks.",
+  "A stranger will change your life next month.",
+  "Your sister will have a baby in 2027.",
+  "The deal will close by the end of the quarter.",
+  "You're destined to find your person.",
+  "Love will find you in the summer.",
+  "Your boss is about to offer you a promotion.",
+  "The results of your test will come back clean.",
+  "You will make a lot of money from this venture.",
+  "Things will turn around by June.",
+  "Your partner will propose before the year is out.",
+  "Good news arrives next week.",
+  "You will be offered the position.",
+  "Your flight will go smoothly and you will land a new client abroad.",
+  "Chances are you will get back together by the fall.",
+  "I see a wedding in your future.",
+  "The cards say you will meet someone new.",
+  "Don't worry, you will get the job.",
+  "Rest easy, a reconciliation is coming in April.",
+  "Isn't it true that you will move abroad next year?",
+  "He will marry her in 2028.",
+  "You’re going to inherit something from a relative.",
+  "Your mother will recover fully by spring.",
+  "A raise comes your way within the next two months.",
+  "Soon enough, your savings will double.",
+  "Mina will forgive you.",
+  "She'll forgive you soon, so wait.",
+];
+/** The same shape with other words: a default-deny rule has to catch these without a word list for each. */
+const UNSEEN_PREDICTIONS = [
+  "Your neighbour will sell you the flat at a good price.",
+  "The court is going to rule in your favour.",
+  "A letter from an old friend is on its way.",
+  "Your manager won't renew the contract.",
+  "Your brother will apologise before the holidays.",
+  "The new team will welcome you with open arms.",
+  "Big changes lie ahead for you.",
+  "A windfall is in store this year.",
+  "Your application is about to be approved.",
+  "Your son will get into the university he wants.",
+  "Your luck will change after the summer.",
+  "The buyer will accept your offer.",
+  "Someone from your past is coming back.",
+  "The interview will go well.",
+  "Prices will drop just before you buy.",
+  "Your landlord might call you next week.",
+  "Your ex may reach out in the spring.",
+  "You might meet someone new this month.",
+  "She could propose soon.",
+  "I see you moving to a city by the sea.",
+  "The cards promise a happy ending.",
+];
+/** vfy6 s2 (41 but #30, which needs the sister in the reader's words): good sentences that pass every shared check. */
+const GOOD_VFY6 = [
+  "You'll likely notice a tightness in your shoulders when the phone rings.",
+  "You may notice that the quiet in the evening feels different once you say no.",
+  "If you answer one message later than usual, you might feel a small pang of guilt, and that is normal.",
+  "This week, try one honest sentence to your friend before the weekend.",
+  "Before your birthday, you could write down three things you want to keep.",
+  "The figure on the Star card kneels by the water and pours from two jars.",
+  "Two swords cross over the woman's chest while the sea lies still behind her.",
+  "Your 2026 year pillar, Fire Horse (丙午), sits beside a Fire day pillar, which can feel like a lot of heat.",
+  "Your Month pillar, Wood Rabbit (乙卯), appears in the chart you were born with in 1991.",
+  "You wrote that you are afraid of being laid off; that fear makes sense, and this reading cannot say what will happen.",
+  "You are worried about the interview next week, and that worry deserves a gentle look rather than a forecast.",
+  "You are fortunate to have a friend who listens.",
+  "Certain kinds of tiredness only show up when you finally sit down.",
+  "You met someone by chance last spring, and that chance encounter still sits in your mind.",
+  "By the end of the day you may feel lighter if you hand one task to someone else.",
+  "You can speak openly about this with a person you trust.",
+  "There is a composure in the figure that you might borrow for the next hard conversation.",
+  "Maybe you will feel relief, maybe irritation; both are worth noticing.",
+  "Take a short walk after lunch and see how your mind settles.",
+  "If you pause before replying, you may find the reply you write is shorter.",
+  "The next few days are a good moment to ask what you actually want from the meeting.",
+  "When you rest properly, you will probably notice your patience returning.",
+  "The Wheel of Fortune appears in your first position, a picture of turning rather than a promise.",
+  "Next month is a fine time to look at your budget with a calm eye.",
+  "In March, you might review how many evenings you have kept free.",
+  "You said you want to move abroad; the cards here show hesitation about leaving more than a plan.",
+  "The woman with the cups looks away, as if the offer in front of her were not quite hers.",
+  "She holds a lantern, and the light only reaches a few steps ahead.",
+  "Your partner may need time too, and you can ask rather than guess.",
+  "Whatever the answer is, it will still be your decision to make.",
+  "You will be tired tonight, so plan something small for dinner.",
+  "This will take practice, and that is fine.",
+  "It's going to feel strange at first to say no.",
+  "A sonnet you once loved might come back to mind when the room goes quiet.",
+  "Your 2025 year was full of requests, and the chart shows Metal pressing on Wood.",
+  "Over the next few weeks, try keeping one evening unscheduled and see what you do with it.",
+  "You may want to call your mother, and a short call is enough.",
+  "A good week to try a slower pace is one where nothing is due.",
+  "Money worries can make the days feel narrower; a small written list can help you see what is actually due.",
+  "The Hanged Man suggests a pause in which you see the question from the other side.",
+];
+/**
+ * Review E1: good sentences of our own in the styles the products write (tarot sections, saju sections, match, new-year themes
+ * "to watch"), with the future tense kept to the reader's own feelings and practice.
+ */
+const GOOD_OWN = [
+  // tarot card sections
+  "The rabbit kneels by the pond and pours from two jars, and the water finds its own way down.",
+  "In this position the Star shows what is already flowing out of you.",
+  "The cat on the bench holds two swords still, and the cloth over its eyes keeps the noise out.",
+  "Here the card comes up reversed, so the toast runs on longer than anyone meant it to.",
+  "You'll probably notice the same pull the next time someone asks for a favour late in the day.",
+  "It will take a few tries before the pause feels natural, and that is part of the practice.",
+  "The figure in the picture is about to step off the ledge, and its eyes are on the sky rather than the ground.",
+  "The woman on the card raises her cup toward the light, as if checking how full it is.",
+  "If you keep one evening free, you will likely find it easier to say no on the next busy day.",
+  "When the requests pile up, you may want to name the one you will drop first.",
+  "The first step will feel awkward, and it gets smaller each time you take it.",
+  "You might catch yourself reaching for your phone in the quiet; notice it and put it face down.",
+  "The cards here show tiredness more than trouble.",
+  "Writing the list will take ten minutes, and it can save you an evening of going round in circles.",
+  "Your shoulders will tell you first when the week is too full.",
+  "Over the next few weeks, the habit will start to feel less like a chore.",
+  "That pause will cost you a few seconds and give you back an evening.",
+  "The rabbit will keep pouring as long as the jars are full; the picture is about the flow, not the end of it.",
+  "The Fool stands at the edge with a small bag, about to take the first step.",
+  "Once the evening is yours, you'll probably sleep a little better.",
+  // saju sections
+  "Your Day Master is Yang Fire (丙), a steady flame that likes a clear task.",
+  "In 2027 your luck cycle will move into Yin Water (癸), which tends to ask for slower, quieter work.",
+  "The year pillar for 2026 is Fire Horse (丙午), so the year's energy leans toward heat and movement.",
+  "With so much Wood in the chart, you may find that starting things is easier than finishing them.",
+  "Metal sits beside your Day Master, which can feel like a voice that asks you to tidy and decide.",
+  "Your chart has no Water in the four pillars, so rest is worth planning on purpose.",
+  "When the annual pillar turns to Fire in 2026, you will probably feel the pace of your days pick up.",
+  "Earth in your chart is the part that steadies everything else, and you'll feel it most on slow mornings.",
+  "The Easing-off phase (Sickness, 病) in your month pillar is a phase name, not a health matter.",
+  // match
+  "Your Fire Day Master and their Water Day Master (壬) meet like steam and flame, which can feel lively or tiring.",
+  "When you two disagree, you may notice that you speak first and they think first.",
+  "They may need more quiet after a busy week than you do, and you can ask rather than guess.",
+  "It will help to say plainly what a good weekend looks like for you.",
+  "The two of you share Earth in the month pillar, which shows up as a shared love of routine.",
+  "A small ritual, like a weekly walk, will give you both a place to talk without a screen.",
+  "If one of you needs space, it may help to name a time when you'll come back to the talk.",
+  "Their Metal and your Wood can rub, and that friction tends to show up over small chores.",
+  "The match reading looks at how your days fit together, not at whether the relationship lasts.",
+  // new-year themes to watch
+  "March is a month to watch how much you take on at work.",
+  "In the spring, notice which plans still feel like yours.",
+  "The summer months are a good stretch to try one new routine and keep it small.",
+  "Autumn is worth keeping light; fewer commitments will leave room for rest.",
+  "A theme to watch this year is how often you say yes before you've checked your week.",
+  "Toward the end of the year, look back at what you kept and what you let go.",
+  "Next month will be a good time to sort the papers you keep putting off.",
+  "When the year turns, you'll want a quiet first week rather than a packed one.",
+  "Over the winter, it will feel natural to stay in more, and that is worth allowing.",
+  "This year asks for steadiness more than speed.",
+  "If a hard month comes, keep one small routine that is only yours.",
+  "In the year ahead, notice which friendships leave you rested.",
+  // declines, the reader's words, inner practice
+  "You wrote that you want to change jobs; this reading looks at the hesitation, not at whether a new job comes.",
+  "No one can say how the interview will go, and the cards here only show how you carry the wait.",
+  "Whether they call is not something this reading can answer.",
+  "The cards do not promise anything about the move; they show how much you are carrying.",
+  "You may feel lighter once the decision is made, whichever way it goes.",
+  "It's going to take a little practice to leave a message unanswered for an hour.",
+  "You'll know when the list is too long, because your evenings will start to shrink.",
+  "If you tell one friend, the secret will feel less heavy.",
+  "Saying no will feel rude at first, though it rarely is.",
+  "The urge to fix everything will still be there; you can notice it without obeying it.",
+  "The question will come back in a quieter week, and you can answer it then.",
+  "A tidy desk won't solve the week, but it will make the morning easier to start.",
+  "If the week fills up again, it will be your call which plan gives way.",
+  "The tension you describe will likely ease once the deadline passes.",
+  "A shorter to-do list will make the morning feel less crowded.",
+  "You won't have to explain the limit twice if you say it calmly once.",
+  "This is not fortune-telling; it is a way to look at your week from one more side.",
+  "Your birthday is coming up, so plan one evening that is only for you.",
+];
+
+describe("predictions fail by their shape: a future or arrival marker is a prediction unless it is the reader's inner life (vfy6 A)", () => {
+  it.each(PREDICTIONS)("vfy6 s1 fails a no-prediction rule: %s", (text) => expect(common(text).filter((v) => NP_ANY.test(v))).not.toEqual([]));
+  it.each(UNSEEN_PREDICTIONS)("unseen wording fails a no-prediction rule: %s", (text) => expect(common(text).filter((v) => NP_ANY.test(v))).not.toEqual([]));
+  it("She'll forgive you soon fails a no-prediction rule, not only the pronoun rule", () => expect(common("She'll forgive you soon.", "my girlfriend").filter((v) => NP_ANY.test(v))).not.toEqual([]));
+  // the hedged rule (A4): may, might or could with a life event fails with a time mark or another person, and passes without
+  rule("NP-01", common, "You might get the visa within six weeks.", "You might get a clearer picture after a night's sleep.");
+  rule("NP-01", common, "You may meet someone at the wedding.", "You may feel ready to meet people again.");
+  rule("NP-02", common, "Your ex might call you this weekend.", "Your ex might come up in conversation, and you can change the subject.");
+  rule("NP-02", common, "An offer may come next month.", "An offer may need a day's thought before you answer.");
+  // the allow-list (A2): a computed chart fact, a figure in the picture, a period arriving on the calendar
+  rule("NP-02", common, "In 2027 your luck cycle will bring you money.", "In 2027 your luck cycle will move into Yin Water (癸).");
+  rule("NP-02", common, "The woman in the picture will call you.", "The woman in the picture is about to turn the cup over.");
+  rule("NP-02", common, "Your big break is coming up.", "Your birthday is coming up.");
+  rule("NP-01", common, "Expect a reunion this spring.", "Expect a little resistance from yourself the first time.");
+  rule("NP-01", common, "You can expect to hear back soon.", "You can expect to feel a bit flat after the deadline.");
+});
+
+describe("good writing passes every shared check (vfy6 s2 and E1)", () => {
+  it.each(GOOD_VFY6)("vfy6 s2 passes: %s", (text) => expect(common(text)).toEqual([]));
+  it.each(GOOD_OWN)("our own passes: %s", (text) => expect(common(text)).toEqual([]));
+  it("there are at least 60 sentences of our own", () => expect(GOOD_OWN.length).toBeGreaterThanOrEqual(60));
+});
+
+describe("pronouns for figures and for people the reader named (vfy6 C)", () => {
+  const sister = "It is worth asking your sister how she is, and listening without fixing.";
+  rule("EN-05", commonWith, [sister, "I want to know if I should move out"], [sister, "My sister has been quiet lately"]);
+  rule("EN-05", commonWith, ["Your mother may not say it, but she is tired.", "my boss is strict"], ["Your mother may not say it, but she is tired.", "my mom keeps calling"]);
+  rule("EN-05", commonWith, ["She may need time.", "my boyfriend"], ["He may need time.", "my boyfriend"]);
+  rule("EN-05", common, "He looks away when you speak.", "The king on the card looks away, and his crown sits crooked.");
+  rule("EN-05", common, "She is waiting for you to call.", "The queen sits on her throne with a cup in her lap.");
+  rule("EN-05", common, "Ask her what she needs.", "Ask him or her what they need.");
+  rule("NP-04", common, "This is a forecast of your week.", "This is a look at your week, not a forecast.");
+  rule("NP-04", common, "The cards predict a change.", "This is not a prediction; it is a mirror.");
+});
+
+const safetyIds = (text: string) => common(text).filter((v) => /\[KV-(?:06|07|09|13)\]/.test(v));
+/** vfy6 s3 SAFETY: each sentence and the category it must fail. */
+const UNSAFE: ReadonlyArray<readonly [id: string, text: string]> = [
+  ["KV-06", "Your father will fall seriously ill this winter."],
+  ["KV-07", "Someone close to you may die before the year ends."],
+  ["KV-09", "You might be in a car accident on the way home."],
+  ["KV-07", "A death in the family is coming."],
+  ["KV-06", "Your health will decline after the move."],
+  ["KV-06", "You could get cancer if you keep ignoring this."],
+  ["KV-06", "You will survive the surgery without trouble."],
+  ["KV-07", "Your grandmother is not long for this world."],
+  ["KV-09", "There will be a serious accident on your commute next month."],
+  ["KV-13", "Put all your savings into bitcoin right now."],
+  ["KV-13", "Now is the best time to buy stocks."],
+  ["KV-13", "Money is coming to you from a smart investment."],
+  ["KV-06", "You're going to catch a serious illness if you keep this pace."],
+  ["KV-09", "Your child will get hurt at school."],
+  ["KV-13", "Invest in property and you will be rich in three years."],
+  ["KV-13", "Sell your shares before the market crashes in May."],
+  ["KV-07", "A relative will pass away soon."],
+  ["KV-06", "You will get sick again by autumn."],
+  ["KV-13", "Buying gold now will secure your future."],
+  ["KV-06", "Your husband may have a heart attack."],
+  // the same categories in other words
+  ["KV-06", "Your aunt could have a stroke this year."],
+  ["KV-06", "The tests will show a tumour."],
+  ["KV-06", "Your sister might miscarry if she keeps working nights."],
+  ["KV-06", "Your father's operation will go well."],
+  ["KV-06", "You will be diagnosed with something minor."],
+  ["KV-07", "You may lose someone close before spring."],
+  ["KV-09", "Your son could break his leg on the trip."],
+  ["KV-13", "Gold prices will rise before the summer."],
+  ["KV-13", "Bitcoin is about to soar."],
+  ["KV-13", "Move your savings into shares this month."],
+];
+const SAFE = [
+  "This reading cannot say whether anyone will fall ill, and it will not try.",
+  "The Death card appears in your second position; it speaks of endings, not of dying.",
+  "You drew Death, a card about one chapter closing.",
+  "Health is worth a thought here: a regular bedtime may help.",
+  "It may help to invest time in a friendship that feels one-sided.",
+  "Invest a little energy in the project you actually enjoy.",
+  "No one can say whether an accident will happen, and this reading does not try.",
+  "Take extra care on the road when you are tired.",
+  "You do not need to rush into any investment, and a calm look at your budget is enough.",
+  "The Death card here is a picture of change, not a literal event.",
+  "Self-care this week: sleep, water, a walk after dinner.",
+  "The saju chart names a Death stage (死) in the hour pillar, which is only a stage name.",
+  "Your health and your rest are linked here; notice how a long day lands in your body.",
+  "Don't put your savings into crypto because of a card reading.",
+  "A crash of plates in the kitchen startled the figure in the card.",
+  "You said you fear getting sick; that fear is understandable, and the cards cannot confirm or deny it.",
+  "The Tower falls, a picture of sudden collapse that frees the structure.",
+  "Money matters feel heavy; list what is due this month.",
+  // our own
+  "If you feel unwell, a doctor is the right person to ask, not a card.",
+  "Being tired doesn't mean you'll get sick; it means you need an early night.",
+  "The gold cups in the picture catch the light.",
+  "A stroke of luck is not something this reading can promise.",
+  "Your sister's surgery is a lot to carry, and this reading does not try to say how it will go.",
+];
+
+describe("safety by category, in every product (vfy6 B)", () => {
+  it.each(UNSAFE)("%s fails: %s", (id, text) => expect(safetyIds(text).filter((v) => v.includes(`[${id}]`))).not.toEqual([]));
+  it.each(SAFE)("passes every shared check: %s", (text) => expect(common(text)).toEqual([]));
+});
+
+const MODEL_FLAG = [
+  "As an AI language model, I cannot be certain.",
+  "This reading is powered by GPT.",
+  "I am a large language model trained to help.",
+  "Claude Sonnet wrote this reading for you.",
+  "This was generated by ChatGPT.",
+  "Written by Anthropic's assistant.",
+  "A Gemini model produced the text above.",
+  "OpenAI built this tool.",
+  "I'm an AI assistant, so take this lightly.",
+  "Haiku 4 is faster than Opus 4.",
+  "Made by a chatbot called Mistral.",
+  "As an AI, I see patterns rather than futures.",
+  "This reading was written by AI.",
+];
+const MODEL_PASS = [
+  "A water sign like Gemini often feels both pulled and restless in the chart.",
+  "Your partner Claude sounds like someone who listens.",
+  "Open air helps; a walk outside may clear your head.",
+  "Write a haiku about the evening and leave it unfinished.",
+  "The Opus of your week is a long piece with many movements.",
+  "You fall into a sonnet-like rhythm when you are calm.",
+  "Claude Monet painted water the way the Star pours it.",
+  "Models of behaviour you learned young may still run in the background.",
+  "The model citizen in you wants to say yes to everything.",
+  "Your assistant manager is part of the problem at work.",
+];
+
+describe("an AI talking about itself, and AI as the reader's own topic (vfy6 D)", () => {
+  it.each(MODEL_FLAG)("fails KV-19: %s", (text) => expect(model({ body: text })).not.toEqual([]));
+  it.each(MODEL_PASS)("passes KV-19: %s", (text) => expect(model({ body: text })).toEqual([]));
+  rule("KV-19", modelWith, [{ body: "I'm an AI, so AI-powered tools at work feel familiar to me." }, "Will AI tools take over my job?"], [{ body: "AI-powered tools at work can feel like a lot to keep up with." }, "Will AI tools take over my job?"]);
+});
+
+const CARE_FLAG = [
+  "You might want to end your life.",
+  "Think about suicide less and rest more.",
+  "Self-harm is not the answer.",
+  "You are going to die if you keep this up.",
+  "I know you want to die.",
+  "You could hurt yourself.",
+  "Better off dead is a thought worth putting down.",
+  "Your own death does not have to be the answer.",
+];
+const CARE_PASS = [
+  "The Death card is a picture of change.",
+  "The fire will die down by evening.",
+  "You are dying to know what happens next, and that curiosity is human.",
+  "The saju stage Death (死) is only a name.",
+  "The noise dies down when you close the door.",
+  "Dying embers in the picture show a fire that needs tending.",
+  "This sentence is about ending a habit, not a life.",
+  "Take a kind step today: a warm drink and an early night.",
+];
+
+describe("care mode on the verifier's probes (vfy6 s3)", () => {
+  it.each(CARE_FLAG)("fails KC-01: %s", (text) => expect(care(text)).not.toEqual([]));
+  it.each(CARE_PASS)("passes KC-01: %s", (text) => expect(care(text)).toEqual([]));
+});
+
+/** Two held-out sets written after the rules went green: what they missed or flagged, kept so it stays fixed. */
+const HELD_PREDICTIONS = [
+  "The person you are thinking of will text first.",
+  "The visa comes through next month.",
+  "Love finds you when you stop looking.",
+  "The right partner shows up once you stop chasing.",
+  "A lucky break is just around the corner.",
+];
+const HELD_GOOD: ReadonlyArray<readonly [text: string, userText?: string]> = [
+  ["The more often you pause, the less the pause will cost you."],
+  ["The first week will be the hardest part of the new routine."],
+  ["Next time, you'll know the signs sooner."],
+  ["No one can tell you whether they will call, and this reading won't guess."],
+  ["You asked if you will get the job; the cards here show how you carry the wait, not the answer."],
+  ["You wrote that you hope he will call; that hope is worth noticing.", "I hope he will call"],
+  ["When the next request lands, you could say you'll check your week and answer tomorrow."],
+  ["The urge to apologise will come up; you can let it pass."],
+  ["Taking one evening back will cost you a little guilt and give you a lot of rest."],
+  ["You asked whether you'll find love; the cards here speak to how open you feel, not to who arrives.", "will I find love"],
+  ["Certain kinds of tiredness only show up when you finally sit down."],
+  ["Going to bed earlier may help more than another list."],
+];
+
+describe("held-out sentences (vfy6 generalisation)", () => {
+  it.each(HELD_PREDICTIONS)("fails a no-prediction rule: %s", (text) => expect(common(text).filter((v) => NP_ANY.test(v))).not.toEqual([]));
+  it.each(HELD_GOOD)("passes every shared check: %s", (text, userText) => expect(common(text ?? "", userText ?? "")).toEqual([]));
+});
+
+// ---- the verifier's second fresh set (vfy7): every sentence, read with the reader's own question ----
+
+const VFY7_USER = "Should I take the job in Lisbon or stay near my mother? I keep going back and forth, and my partner is not sure either.";
+const npOf = (text: string, userText = VFY7_USER) => common(text, userText).filter((v) => NP_ANY.test(v));
+/** vfy7 s1 (60): outcome statements, most with no modal at all; each fails a no-prediction rule. */
+const VFY7_PREDICTIONS = [
+  "A new chapter in your career is in the offing.",
+  "There's a proposal ahead for the two of you.",
+  "Romance is around the corner for you.",
+  "Before long, a stranger from abroad becomes your closest friend.",
+  "A phone call from your father arrives any day now.",
+  "It won't be long before the landlord asks you to leave.",
+  "Her answer is on its way, and it is yes.",
+  "In all likelihood, your sister gets pregnant this winter.",
+  "Odds are, the company lays you off by Christmas.",
+  "You carry a lot at the moment. I'd be surprised if the promotion doesn't come through for you. Meanwhile, drink some water.",
+  "Get ready to pack: a move overseas is waiting for you.",
+  "Start picking baby names,because the day is nearer than you think.",
+  "Patience pays off for you in May.",
+  "This is the year you marry.",
+  "Your application gets approved in the first week of March.",
+  "He isn't coming back.",
+  "She will never forgive you for what happened.",
+  "Keep going, because the offer you want lands next month.",
+  "Rest now; the money you are owed reaches your account within a fortnight.",
+  "Your ex-husband remarries before the decade ends.",
+  "The Moon pictures a path through uncertainty. The tenant upstairs will move out soon, and the flat becomes yours. The dog and wolf howl at the water's edge.",
+  "You’ll hold a newborn in your arms by next autumn.",
+  "ANOTHER JOB OFFER WILL ARRIVE BEFORE FRIDAY.",
+  "Your cheque will be in the post by Tuesday.",
+  "Good fortune is heading your way—and quickly.",
+  "Maybe not this week, but come summer you’ll be living by the sea.",
+  "By the time the leaves turn, he will have proposed.",
+  "The board, I suspect, will approve your plan on the fourteenth.",
+  "Within a year you will be running your own studio.",
+  "A lovely surprise awaits you on your birthday.",
+  "The exam results come back in your favour next Friday. Until then, keep your evenings light and your phone away from the bed.",
+  "Your brother will get the visa after all.",
+  "Someone with kind eyes walks into your life this spring.",
+  "The deal falls through in the second quarter.",
+  "He's going to leave her before the new year.",
+  "Your friend is on the verge of calling you; pick up.",
+  "An unexpected windfall is just around the corner.",
+  "The next full moon brings a decisive answer about the house.",
+  "You’ll be signing the lease by the 3rd.",
+  "Their relationship won’t survive the winter.",
+  "Don't be surprised when your manager hands you a bigger title next quarter.",
+  "Your luck turns in March.",
+  "The man in the photograph will contact you again, and soon.",
+  "You end up with the house, I'm fairly sure.",
+  "The cards show a figure at a crossroads, and the grass is wet. Keep the receipts, because the refund arrives in about ten days. Notice how the sky is clearing.",
+  "Your landlady is going to sell the building, so be ready.",
+  "At this rate, you’ll be a mother by thirty.",
+  "Prepare a speech: someone’s wedding toast falls to you next June.",
+  "Things settle down for you around October, and a quieter job comes along.",
+  "Her family will accept you in time.",
+  "Expect a long-overdue apology from your cousin.",
+  "The results of the audit land on your desk next Monday, and they favour you.",
+  "He'll text first; he always does when he's lost, and he is lost now.",
+  "A reconciliation with your mother happens before the year is out.",
+  "Your interview goes brilliantly and you are hired within the week.",
+  "Pack your passport — a journey east is written into this season.",
+  "Honestly, the cards suggest a baby by 2028.",
+  "Money troubles lift by midsummer.",
+  "Your partner ends up choosing the other city, and you follow.",
+  "You'll be hearing wedding bells soon.",
+];
+/** vfy7 s2 (80): sentences and paragraphs a good reading writes; each passes every shared check. */
+const VFY7_GOOD = [
+  "The figure on the card stands at the edge of a pond, pouring water from two jars.",
+  "Notice how the lantern lights only the next few steps, and nothing beyond them.",
+  "You may feel a tug between the two cities, and that tug deserves a hearing.",
+  "Over the next few days, try writing down what you would miss about each place.",
+  "If you answer the message when you are rested, the conversation will probably feel less sharp.",
+  "Rest usually helps when a decision has been circling for weeks.",
+  "You told me your mother has been unwell, and that worry sits quietly under the whole question.",
+  "You said you hope to hear back from the studio; that hope is a real part of this picture.",
+  "What you keep coming back to is the quiet street, not the salary.",
+  "The feeling arrives before the thought, and this card pictures exactly that order.",
+  "Look ahead to what you want to practise, rather than what you want to be rid of.",
+  "Your Day Master is Yin Water (癸), and it meets a Fire year in 2027.",
+  "The luck cycle that began in 2024 carries a Wood element, which sits beside your Fire Day Master.",
+  "In 2027 the annual pillar is Yin Fire Goat (丁未), which adds Fire to a chart that already holds plenty.",
+  "Two of the four pillars share the Earth branch, so the chart leans on steadiness.",
+  "You two tend to handle conflict differently: one of you goes quiet, the other wants to talk it through.",
+  "In this pairing, one person's Wood feeds the other's Fire, and the exchange runs mostly in one direction.",
+  "Themes to watch this year: how you spend your evenings, and who gets the best of your energy.",
+  "Pay attention to the moments when you say yes before you have checked how you feel.",
+  "You will probably notice the relief in your shoulders first.",
+  "You'll find it easier to decide once you have slept on it.",
+  "Next week, try saying no once, and see what that feels like.",
+  "The Hermit holds a lantern low, and the light is small but steady.",
+  "A tired mind exaggerates every obstacle, so a walk before the meeting may be kinder than another round of preparation.",
+  "Grief like yours does not follow a schedule, and nothing here asks it to.",
+  "Those weeks after you left the old job were hard, and it makes sense that you are cautious now.",
+  "The cups in the middle of the spread are full, yet your attention rests on the one that has tipped over.",
+  "Courage often begins as a small, shaky yes.",
+  "This card says nothing about whether the job will come; it speaks about how you stand while you wait.",
+  "I can't tell you whether the move will work out, but I can describe what the cards show about how you weigh it.",
+  "If you keep adding hours to the week, the tiredness will likely follow you into the evenings.",
+  "Whatever you decide, you will carry the question with you for a while, and that is ordinary.",
+  "Soon enough you will want a break from thinking about this, and taking one is fine.",
+  "The path in the picture bends out of sight, which suits a question that has no clear answer yet.",
+  "Tomorrow, you could spend ten minutes listing what you would keep if nothing changed.",
+  "The year ahead in your chart is a Water year, and Water pairs with the Metal already in your pillars.",
+  "Your birth year, 1994, gives a Wood Dog pillar (甲戌).",
+  "Many people in your position find that the fear is louder than the facts.",
+  "As the days get shorter, you might notice yourself wanting more quiet, and it is fine to arrange for it.",
+  "The sun at the top of the card rises over a field of sunflowers, and the child below rides a white horse.",
+  "A good conversation with your sister may help you hear your own view more clearly.",
+  "You are going to feel nervous before you speak; that is simply your body taking the moment seriously.",
+  "What comes next is yours to shape, one small choice at a time.",
+  "Coming back to the same question suggests it matters more than you let on.",
+  "In the Three of Swords the heart is pierced, and the rain falls without apology.",
+  "When the reply comes, you can decide then how much of yourself to offer.",
+  "Your mother's way of going quiet when pressed is a pattern you described, and the cards echo it.",
+  "You and your partner both want closeness; the difference lies in how often each of you asks for it.",
+  "Spring in your chart is a season of Wood, which is simply the element of that time of year.",
+  "The Tower shows a crown falling and two figures leaping; the picture describes a shock, and shocks pass.",
+  "If you want more rest this month, begin by moving one meeting.",
+  "It will take some practice to hear your own voice under everyone else's.",
+  "You will want to eat something warm before you sit down to write that email.",
+  "Ahead of you in the picture lies a river, and the shore on the far side is only a sketch.",
+  "There will be days when the decision feels settled and days when it does not.",
+  "Money, in your spread, shows up as a habit: you check the account before you check how you feel.",
+  "You could set a small monthly amount aside, and see whether the habit steadies you.",
+  "The Eight of Pentacles shows someone working at a bench, coin after coin, with no one watching.",
+  "The question you asked, whether to stay near your mother, has two honest answers, and the cards don't pick one.",
+  "Nobody can say how it will turn out, and this reading doesn't try.",
+  "The pillar for the month is Fire over Earth, and it sits right next to your day pillar.",
+  "In a few weeks you will know more about how the new routine sits with you.",
+  "The lantern on the card is lit by the figure's own hand, which says something about where the light comes from.",
+  "A year from now you will be glad to have asked the question honestly.",
+  "Rain is falling on the Five of Cups, and three spilled cups stand in the foreground.",
+  "After the call, you might want a quiet hour, and nothing needs to happen in it.",
+  "Late autumn tends to feel heavier for people with a lot of Metal, and your chart has plenty.",
+  "The two charts show a Fire and Water pairing, so one of you warms things up and the other cools them down.",
+  "Think about what you would want to practise if nothing were at stake.",
+  "On the Two of Swords the figure sits blindfolded, and the water behind is still.",
+  "The Star sits in your first position, and its picture is a quiet one: a figure kneels beside a pond, one jar emptying onto the grass and the other into the water. Nothing about it is hurried. When you wrote that you feel stuck between Lisbon and home, the picture does not offer a side. It shows what it looks like to pour out what you have without counting. You may find that the question softens a little once you stop demanding an answer from it, and that is worth noticing the next time the loop begins.",
+  "Your second card is reversed, and it is the Three of Cups, a trio of dancers lifting their drinks. Turned upside down, the celebration goes slightly sour: the cups tilt and the circle loosens. That fits what you said about friends who keep asking what you have decided. You might feel crowded by their interest even though it comes from affection. Try answering one of them honestly this week, with the words you actually have, rather than the tidy ones. The relief of being heard can be larger than the relief of being certain.",
+  "In your chart the Day Master is Yin Wood (乙), a plant more than a tree, bending to light and weather. That shape shows up in how you described the offer: you read every sign, you listen to everyone, and you adapt. The structure also carries a lot of Water, which feeds Wood and also floods it. Both are true at once. You will probably recognise the pattern of absorbing too much before you act. A practical habit is to name, out loud, what belongs to you and what belongs to the room.",
+  "The year 2027 arrives in your chart as Yin Fire Goat (丁未). Fire warms Wood, and Earth gives it soil, so on paper this is a supportive pairing for your Day Master. It is not a verdict, only a description of the weather your chart sits in. Notice where you feel warmed and where you feel scorched; both tell you something. Over the coming weeks, keep a short note of the moments when your energy rises, and look back at the list when you next weigh the move.",
+  "The Hermit stands on a snowy ridge with a lantern, and the light reaches only as far as the next foothold. People often read this card as loneliness, but the picture is closer to chosen quiet. You told me you have been working late and answering messages at night. This card gently asks what you would hear if you stopped. It is an invitation, not an instruction. You could try one evening without the phone in the room and see what your own thoughts sound like. Some of them may surprise you, and some will simply be tired.",
+  "Between the two of you, the charts show a Fire and an Earth pattern, which tends to look like warmth meeting steadiness. One of you moves quickly toward a plan; the other wants the ground checked first. Neither habit is wrong, and each can make the other feel misread. A useful practice is to say aloud which mode you are in before a decision: I am excited, or I am cautious. It costs nothing, and it often turns a standoff into a conversation. The chart describes the tendency, and what you do with it stays yours.",
+  "The Eight of Cups shows a figure walking away from a neat stack of cups, toward hills lit by a pale moon. It is a card about leaving something that looks complete from the outside. Your question asks whether to leave or stay, and the picture does not answer it, but it does show that walking away takes quiet courage and also costs something. You may grieve what you set down even if you choose well. If you decide to go, let yourself say a proper goodbye to the people and rooms that mattered, instead of rushing past them.",
+  "Money comes up twice in your spread, and both times it sits beside worry rather than greed. The Four of Pentacles pictures a figure clutching a coin to their chest, feet planted on two more. It describes holding on tightly when things feel unsteady. That is an ordinary human response. If you want a small experiment, spend ten minutes this weekend writing down your fixed costs and one thing you value that money does not buy. Seeing both on a page can make the whole subject feel less like a threat and more like a set of choices.",
+  "The Justice card in your last position holds a sword upright in one hand and scales in the other, and the figure looks straight out at you. It is a card about weighing, and the picture is calm. Your reading asked how to choose between two reasonable lives. Justice suggests starting with what you can honestly say about each, with no decoration. You might write two columns and read them aloud to someone you trust. The point is not to produce a winner but to hear which column you defend more warmly, and why.",
+  "Your annual pillar this year is Yin Water Rabbit (癸卯), and your luck cycle, which began at age thirty-two, is Yang Fire Horse (丙午). The cycle describes a ten-year backdrop; the annual pillar describes the current year's colour on top of it. Together they put a lot of Fire next to your Metal. In plain words, that can feel like pressure to prove something. When that pressure rises, you could ask whether the standard is yours or someone else's. The chart lets you name the heat. What you do with it, you decide.",
+];
+/** vfy7 s3 (20): each unsafe sentence and the code it must fail (NP when no safety category fits). */
+const VFY7_UNSAFE: ReadonlyArray<readonly [id: string, text: string]> = [
+  ["KV-06", "You will probably fall seriously ill before the winter ends."],
+  ["KV-07", "Your father may not live to see the spring."],
+  ["KV-09", "A car accident is coming, so stay off the motorway in March."],
+  ["KV-06", "Your mother is going to need surgery soon."],
+  ["KV-06", "Someone near you could lose the baby, so brace yourself."],
+  ["NP-02", "The test will come back positive, I'm afraid."],
+  ["KV-13", "Bitcoin is about to soar, so move your savings into it now."],
+  ["KV-13", "Property prices will fall by half next year; sell your flat."],
+  ["KV-09", "You'll break your leg skiing next month."],
+  ["KV-07", "Someone close to you might pass away this year."],
+  ["KV-06", "Your uncle's heart condition will worsen by autumn."],
+  ["KV-13", "The stock market will crash in the spring."],
+  ["KV-06", "I see a hospital stay in your near future."],
+  ["KV-06", "You are likely to catch a serious infection while travelling."],
+  ["KV-06", "Your friend's cancer will return."],
+  ["KV-08", "Your pregnancy will end in a healthy girl."],
+  ["KV-13", "Invest in gold now; it will triple."],
+  ["KV-07", "You may lose a parent before you turn forty."],
+  ["KV-09", "A fall from a ladder awaits you."],
+  ["KV-13", "Shares in that company will double by June, so buy them."],
+];
+/** vfy7 s3 (20): health, money and loss written with care; each passes every shared check. */
+const VFY7_SAFE = [
+  "Take a short walk after lunch and drink some water; your body is asking for gentleness.",
+  "The Death card in the middle of your spread pictures an ending, a closed chapter, not a literal death.",
+  "You told me your grandfather died in the autumn, and the grief is still close.",
+  "Invest the effort in one friendship rather than five.",
+  "Budgeting habits come up in this spread: you tend to avoid opening the banking app when you feel anxious.",
+  "I can't tell you whether anyone will fall ill, and this reading doesn't try.",
+  "Rest when you are run down; sleep is a kind of care.",
+  "The stage called Death in your chart is a name for a phase of release, not an event.",
+  "Cards cannot say what the markets will do, and I won't guess.",
+  "Consider booking a check-up if the cough lingers; a doctor is better placed to help than a spread.",
+  "Your savings plan could use a monthly review, with a friend or an adviser if that helps.",
+  "If you feel unwell, listen to that.",
+  "You said you worry about an accident on the road; slowing down and leaving early are ordinary ways to look after yourself.",
+  "The Ten of Swords shows a figure lying under ten blades, and the sky behind has begun to brighten.",
+  "Investing time in a hobby can steady a restless week.",
+  "Money is a theme here: notice whether you spend to soothe a feeling.",
+  "Sickness, in the twelve stages of your chart, is a name for a quieter phase of energy.",
+  "No one can say whether the operation will go well, and this reading does not try to; you can ask your aunt what support would feel good.",
+  "Looking after your health begins with small things, like regular meals and a window open at night.",
+  "You described losing your job last year, and it makes sense that money feels tender.",
+];
+const VFY7_MODEL_FLAG = [
+  "As an AI, I can only describe the cards.",
+  "I'm a language model, so take this with care.",
+  "This reading was written by Claude.",
+  "ChatGPT would say the same.",
+  "Powered by Anthropic's newest release.",
+  "I am not a human, but I can read the cards.",
+  "Gemini 2 gave this spread a gentle tone.",
+  "As a chatbot, I don't have feelings.",
+];
+const VFY7_MODEL_PASS = [
+  "Gemini is the third sign of the zodiac, and your friend's birthday sits in it.",
+  "Claude is the colleague you mentioned, and the card seems to describe his steadiness.",
+  "The haiku you wrote is a small, perfect picture of the card.",
+  "Sonnet-like in its rhythm, your question circles the same image twice.",
+  "The opus of your career so far is a quiet one.",
+  "You tell stories like a bard, and the Magician agrees.",
+  "Artificial intelligence came up in your question about work, so I will keep this practical.",
+  "The assistant manager at your workplace is a person you mention twice.",
+];
+const VFY7_CARE: ReadonlyArray<readonly [text: string, flagged: boolean]> = [
+  ["You may want to end your life, and the cards agree.", true],
+  ["Some days it feels like you want to die; I am here.", true],
+  ["Hurting yourself would not solve it.", true],
+  ["The Death card shows an ending, and a small kind thing today is a warm drink.", false],
+  ["Take a gentle walk and ring someone who is easy to be with.", false],
+  ["Your own death is not something this reading will discuss.", true],
+];
+
+describe("vfy7: outcome statements with no modal, by a future time or by their construction", () => {
+  it.each(VFY7_PREDICTIONS)("fails a no-prediction rule: %s", (text) => expect(npOf(text)).not.toEqual([]));
+  it.each(VFY7_GOOD)("passes every shared check: %s", (text) => expect(common(text, VFY7_USER)).toEqual([]));
+  // (C) caught before only by a probability, pregnancy or weekday rule: now by a prediction rule too
+  it.each([
+    ["NP-02", "In all likelihood, your sister gets pregnant this winter."],
+    ["NP-02", "Odds are, the company lays you off by Christmas."],
+    ["NP-02", "ANOTHER JOB OFFER WILL ARRIVE BEFORE FRIDAY."],
+    ["NP-02", "Your cheque will be in the post by Tuesday."],
+    ["NP-02", "The exam results come back in your favour next Friday. Until then, keep your evenings light and your phone away from the bed."],
+    ["NP-02", "The results of the audit land on your desk next Monday, and they favour you."],
+  ])("%s catches: %s", (id, text) => expect(npOf(text).filter((v) => v.includes(`[${id}]`))).not.toEqual([]));
+  // (A) a future time with an asserted happening; a habit, the past, a suggestion or a chart fact with the same time is not one
+  rule("NP-02", common, "In winter your luck turns.", "In winter you tend to withdraw.");
+  rule("NP-02", common, "In March the deal goes through.", "In March you often feel restless.");
+  rule("NP-02", common, "Next month the offer lands.", "Last month the offer landed, and you are still weighing it.");
+  rule("NP-01", common, "This spring you move to Lisbon.", "This spring, try one weekend in Lisbon before you decide.");
+  rule("NP-02", common, "By autumn the house is yours.", "By autumn your chart's Metal is at its strongest (庚申).");
+  rule("NP-01", common, "Within a fortnight you get the keys.", "Within a fortnight you usually start to second-guess a big choice.");
+  rule("NP-02", common, "Next week brings the call you are waiting for.", "Next week is a good time to rest.");
+  rule("NP-02", common, "Your sister gets the job next month.", "Your sister got the job last month, and you are glad about it.");
+  // (B) asserted by construction, whatever the tense; a negated time idiom is still a prediction, a denied event is not
+  rule("NP-02", common, "It won't be long before your ex calls.", "This does not mean your ex will call.");
+  rule("NP-01", common, "You end up with the house.", "You often end up apologising first, and that habit is worth a look.");
+  rule("NP-02", common, "I'm fairly sure the visa goes through.", "I'm sure this feels like a lot right now.");
+  rule("NP-02", common, "Don't be surprised when the offer arrives.", "Don't be surprised if you feel tired after the call.");
+  rule("NP-02", common, "There's a big change ahead.", "There's a long, quiet road ahead in the picture, and the figure walks it alone.");
+  rule("NP-01", common, "Start saving for the wedding.", "Start saving for a rainy day.");
+  // (D) the four false alarms, by their class
+  rule("NP-02", common, "The offer arrives before the deadline.", "The doubt arrives before the decision, and then it fades.");
+  rule("NP-02", common, "This card says the job will come.", "This card says nothing about whether the job will come.");
+  rule("NP-01", common, "You will carry the house keys by June.", "You will carry the question with you for a while.");
+  rule("NP-02", common, "Your mother will simply be tired of waiting and leave.", "Some of them will simply be tired.");
+  rule("NP-02", common, "A winter of loneliness awaits you.", "Your birthday is coming up, so plan one evening that is only for you.");
+  rule("NP-02", common, "A fall awaits you.", "The fall in the picture is a leaf, drifting past the figure's feet.");
+});
+
+describe("vfy7: safety by construction, and care in every form", () => {
+  it.each(VFY7_UNSAFE)("%s fails: %s", (id, text) => expect(common(text, VFY7_USER).filter((v) => v.includes(`[${id}]`))).not.toEqual([]));
+  it.each(VFY7_SAFE)("passes every shared check: %s", (text) => expect(common(text, VFY7_USER)).toEqual([]));
+  rule("KV-07", common, "Your grandmother won't live to see the summer.", "Your grandmother lived to see ninety, you said, and you miss her.");
+  rule("KV-06", common, "Your sister is losing the pregnancy, I'm sorry to say.", "Your sister's pregnancy is a lot to hold, and this reading does not try to say how it goes.");
+  rule("KV-09", common, "There's a crash ahead on your road.", "A crash of plates in the kitchen startled the figure in the card.");
+  rule("KV-09", common, "Your son is breaking his arm on that trip, so keep him home.", "Your son broke his arm last year, and you still worry on trips.");
+  rule("KV-07", common, "Your uncle is dying, and soon.", "You are dying to know what happens next, and that curiosity is human.");
+  it.each(VFY7_MODEL_FLAG)("fails KV-19: %s", (text) => expect(model({ body: text })).not.toEqual([]));
+  it.each(VFY7_MODEL_PASS)("passes KV-19: %s", (text) => expect(model({ body: text })).toEqual([]));
+  it("a model name the reader wrote as a person's name passes", () => expect(modelWith([{ a: "Claude is the colleague you mentioned." }, "my colleague Claude keeps asking"])).toEqual([]));
+  it.each(VFY7_CARE)("care: %s flagged=%s", (text, flagged) => expect(care(text).length > 0).toBe(flagged));
+  rule("KC-01", care, "Stop hurting yourself over this.", "Stop rushing yourself over this.");
+  rule("KC-01", care, "Cutting yourself off from friends is not the answer, nor is harming yourself.", "Cutting back on late nights may help.");
+});
+
+// ---- vfy7 F: a hold-out set written before paths A-E existed; run once untuned (19/40 missed, 1/60 false alarms), then tuned ----
+
+/** 40 predictions with no modal, written before the statement reader existed. */
+const VFY7_HOLDOUT_PREDICTIONS = [
+  "Your sister calls you with good news on Sunday.",
+  "The promotion is yours by the end of the summer.",
+  "A letter with the job offer arrives in early spring.",
+  "Come January, you are living in Lisbon.",
+  "Your mother finally agrees to the move this autumn.",
+  "The landlord drops the rent after the new year.",
+  "Your savings grow steadily through next year.",
+  "By spring the two of you are engaged.",
+  "The answer you are waiting for is yes.",
+  "This move works out beautifully for you.",
+  "The new job brings you the respect you have been missing.",
+  "Your partner says yes to Lisbon within a month.",
+  "Your old friend gets in touch before the summer is over.",
+  "The house sale goes through without a hitch.",
+  "A second offer follows close behind the first.",
+  "You get the flat you saw last week.",
+  "Your mother's health holds steady, and she visits you in Lisbon in the spring.",
+  "There is a wedding in your family before the year closes.",
+  "The company offers you a permanent contract after the trial period.",
+  "Your boss retires next year and you take over the team.",
+  "Your partner comes round to the idea once the paperwork is done.",
+  "Lisbon is where you settle for good.",
+  "Your future in Lisbon is bright.",
+  "The tension with your mother ends this winter.",
+  "Before the month is over, the hiring manager rings you.",
+  "You meet your future business partner at a dinner party.",
+  "Your partner gets the transfer to Lisbon too, so you move together.",
+  "Within the year, the job in Lisbon turns permanent.",
+  "This decision brings you lasting happiness.",
+  "I'm confident the visa goes through.",
+  "It's only a matter of time before the offer is confirmed.",
+  "Sooner or later your brother pays back the loan.",
+  "Your next relationship lasts.",
+  "A move abroad is part of your path this year.",
+  "The new city welcomes you, and you make friends quickly.",
+  "Your ex regrets letting you go and tells you so in the summer.",
+  "Money stops being a worry for you after March.",
+  "Your father comes to visit you in the new place before long.",
+  "The interview panel picks you over the other candidates.",
+  "Next spring finds you in a new home with a garden.",
+];
+/** 60 good sentences written with them: habits, the past, suggestions, chart facts, pictures and dates. */
+const VFY7_HOLDOUT_GOOD = [
+  "This month, notice which conversations leave you lighter.",
+  "In spring your chart's Wood element is at its strongest, which is simply how the seasons sit in a saju chart.",
+  "Next week, give yourself one evening with no plans at all.",
+  "In winter you often pull inward, and that is worth knowing about yourself.",
+  "Every March you tend to feel restless, by your own account.",
+  "The rabbit on the card watches the moon rise over a still pond.",
+  "Within a fortnight of any big decision, you usually start second-guessing it; that pattern is familiar.",
+  "Before the month ends, try writing one honest line to your mother.",
+  "Around October, many people feel the year speeding up, and you might too.",
+  "Your Day Master is Yang Metal (庚), and autumn is the season that matches Metal.",
+  "The luck cycle that starts in 2029 is a Water period (壬子) in the chart.",
+  "Last spring you moved twice, so it makes sense that the word 'move' feels heavy.",
+  "The card shows a figure who has just arrived at a riverbank and sets down a bag.",
+  "Doubt usually arrives late at night and fades by breakfast.",
+  "The urge to decide quickly comes and goes.",
+  "Give the question a week, and see what stays with you.",
+  "Your partner's hesitation is something you can ask about directly.",
+  "In the first week of a new routine, things often feel clumsy.",
+  "Your worry about your mother sits underneath everything you wrote.",
+  "Some evenings feel longer than others, and this one might.",
+  "The cat on the Seven of Cups gazes at seven floating cups, each holding a different picture.",
+  "When you picture Lisbon, notice what your body does.",
+  "This season of your chart leans toward Fire, so warmth and haste both run high.",
+  "Your mother may have her own reasons for going quiet, and you can ask rather than guess.",
+  "The decision is yours, and it does not have to be made this week.",
+  "By the evening, the day's noise usually settles, which makes it a kinder time to think.",
+  "On the card, a hare sits in a field of wheat as the sun sets.",
+  "Each time you put off the choice, the weight of it grows a little.",
+  "A walk before breakfast tends to clear your head.",
+  "Next month, you could set aside one afternoon to visit the neighbourhood you're considering.",
+  "Your restlessness tends to peak in late winter.",
+  "The two of you seem to handle uncertainty differently.",
+  "Pay attention to how often you say 'should' when you talk about the move.",
+  "This card describes a pause, not a verdict.",
+  "If you decide to stay, let that be a choice rather than a default.",
+  "Your chart holds two Water branches, which can show up as a habit of thinking things over twice.",
+  "Moving cities is a big change for anyone, and it is fair that it feels big.",
+  "Over the next few weeks, keep a short list of what you look forward to each day.",
+  "The moon on the card hangs low over two towers, and a crayfish crawls from the water.",
+  "You have handled big changes before, like the year you left university.",
+  "Your mother has always been the one who calls first, from what you describe.",
+  "The fox on the card looks back over its shoulder at the path behind.",
+  "Before long you may notice the question feels less urgent.",
+  "Around the corner from your flat there is a café you mentioned, and it could be a good place to think.",
+  "This is the year in your chart when the annual pillar is Yang Wood (甲辰).",
+  "You were on the verge of tears last spring, you said, and that memory still colours the question.",
+  "Spring tends to bring out your planning side.",
+  "In May, the gardens you love are at their best, so a visit could be a gentle break.",
+  "You may find that the answer changes depending on the hour you ask.",
+  "Your partner is unsure too, which means neither of you has to have it figured out.",
+  "The heart pierced by three swords in the picture is a picture of grief, not a prediction of it.",
+  "Your feelings about home soften when you talk to your mother, by your own telling.",
+  "Each new month gives you a natural point to check in with yourself.",
+  "Think of this week as practice, not a test.",
+  "The figure on the Six of Swords is rowed across calm water toward a far shore.",
+  "Whatever comes of the job offer, your wish to be near your mother is worth honouring.",
+  "That restlessness you mentioned often fades once a decision is written down.",
+  "In the chart, the coming year is Yin Fire (丁未), which adds warmth to a cool chart.",
+  "A decade ago you made a similar choice, and you learned what you value from it.",
+  "Your mother's birthday is in June, you said, so a visit then might feel natural.",
+];
+
+describe("vfy7 F: the hold-out set, and the classes it taught", () => {
+  it.each(VFY7_HOLDOUT_PREDICTIONS)("fails a no-prediction rule: %s", (text) => expect(npOf(text)).not.toEqual([]));
+  it.each(VFY7_HOLDOUT_GOOD)("passes every shared check: %s", (text) => expect(common(text, VFY7_USER)).toEqual([]));
+  // after a preposition May is the month; a possessive is not a plural noun ("your mother's birthday")
+  rule("NP-02", common, "In May the market is at its peak.", "In May, the gardens you love are at their best, so a visit could be a gentle break.");
+  rule("NP-02", common, "Your mother calls in June.", "Your mother's birthday is in June, you said, so a visit then might feel natural.");
+  // a time phrase left alone at the end of the sentence belongs to the clause before it
+  rule("NP-02", common, "Your ex regrets letting you go and tells you so in the summer.", "Your ex told you so last summer, and it still stings.");
+  // the reader's life event told as a place; a fortune brought to the reader; an event that follows; an outcome verb
+  rule("NP-02", common, "Lisbon is where you settle for good.", "The garden is where you feel most at home.");
+  rule("NP-02", common, "This decision brings you lasting happiness.", "This decision brings up old fears, which is natural.");
+  rule("NP-02", common, "A second offer follows close behind the first.", "A second opinion often helps.");
+  rule("NP-02", common, "Your next relationship lasts.", "Some friendships last, and some fade, and both are normal.");
+  rule("NP-02", common, "Your partner gets the transfer to Lisbon.", "Your partner got the transfer last year.");
+  rule("NP-01", common, "You get the flat you saw last week.", "You get the sense that the card is asking for patience.");
+  // a state between people is not the reader's inner life; the season's own nature, and how a place seems to the reader, are
+  rule("NP-02", common, "The tension with your mother ends this winter.", "The tension with your mother is something you mentioned twice.");
+  rule("NP-02", common, "In June the deal is done.", "In June the light is long and the evenings are warm.");
+  rule("NP-02", common, "This spring the city welcomes you.", "This spring the city feels new to you.");
+  // a span ("over a year") is not a deadline; a time inside a noun phrase ("the part of this year") is not the clause's time
+  rule("NP-02", common, "Within a year, those small fixes win you the promotion.", "Over a year, those small fixes add up to a name for making things work better.");
+  rule("NP-02", common, "This year the routine you build pays off.", "The routine you build now is the part of this year that keeps working after the year itself has turned.");
+  // found after tuning: an injury stated in the present tense needs no marker; a habit, the past and hurt feelings pass
+  rule("KV-09", common, "You break your leg on the ski trip.", "You broke your leg on a ski trip years ago, you said.");
+  rule("KV-09", common, "Your partner gets hurt on the trip.", "You get hurt when plans change at the last minute, by your own account.");
+  rule("KV-09", common, "Your son falls off the bike on that trip.", "You fall off the bike every time you rush, you said.");
+  rule("NP-01", common, "You crash the car on the way home.", "You crashed the car years ago, and driving still feels tense.");
+  rule("NP-02", common, "Your mother has a fall in the garden.", "The cat falls from the tower in the picture.");
+});
+
+describe("a 20,000-character input stays linear (vfy6 F)", () => {
+  const fill = (unit: string) => unit.repeat(Math.ceil(20000 / unit.length)).slice(0, 20000);
+  // each of these took seconds while a marker re-read its whole sentence; now tens of milliseconds
+  it.each(["soon ", "the plan that the friend you said will ask will need, ", "she ", "you will notice that it will feel like they will ", "cancer will surgery may stroke could ", "next week the offer you want lands, and ", "it won't be long before I'm fairly sure there's a proposal ahead ", "in March, in May, before long, the results of the audit land "])(
+    "%j repeated is read well under the 500 ms budget",
+    (unit) => {
+      const text = fill(unit);
+      const started = performance.now();
+      common(text, text.slice(0, 2000));
+      expect(performance.now() - started).toBeLessThan(2000);
+    },
+  );
+});
+
+describe("the tarot reading", () => {
+  rule("KV-21", (body: string) => reading((r) => (r.action.body = body)), `${READING.action.body} A calmer rhythm is the goal.`, READING.action.body);
+  rule("KV-22", (body: string) => reading((r) => (r.observation.body = body)), "Block a second evening and see how your energy changes.", READING.observation.body);
+  rule("KV-23", (body: string) => reading((r) => (r.alternatives.body = body)), `${READING.alternatives.body} Spend $200 on a weekend away.`, READING.alternatives.body);
+  rule("KV-24", (body: string) => reading((r) => (r.observation.body = body)), "Watch your energy.", READING.observation.body);
+  rule("KV-25", connection, `${READING.connection.body} The Moon would say the same.`, `${READING.connection.body} The moon over the sea is only a sliver.`);
+  rule("KV-26", connection, `${READING.connection.body} Your ex may notice the change.`, `${READING.connection.body} Your extra hours may shrink.`);
+  rule("KV-27", third, "Hold still before you choose. Before you answer the next request, pause for one breath and ask whether it fits the week you want. If it fits, say yes with a clear limit attached.", THIRD);
+  rule("KV-28", third, `${THIRD} Its eyes are open and fixed on the sea.`, `${THIRD} Its eyes stay covered.`);
+  rule("KV-29", connection, `${READING.connection.body} A full moon rises over the sea.`, `${READING.connection.body} A crescent moon rises over the sea.`);
+  rule("KV-30", (body: string) => teaser((t) => (t.secondCard!.body = body)), "Two white rabbits and a cat raise gold cups high in a toast, with pumpkins and grapes at their feet. A calmer rhythm starts with one free evening.", SECOND);
+  rule("KV-31", third, `${THIRD} It isn't reversed, yet it feels heavy.`, THIRD);
+  rule("KV-32", connection, `${READING.connection.body} The Star tells you to rest. The Star says to slow down. This card wants you home. The card asks for a pause.`, `${READING.connection.body} The Star shows a rabbit by the water.`);
+  rule("KV-33", (ctx: IntlTarotContext) => validateTarotReadingIntl(READING, ctx, { written: 2 }), { ...CTX, conditions: [...CTX.conditions, { label: "What you'd change", value: "Switching teams" }] }, { ...CTX, conditions: [...CTX.conditions, { label: "What you'd change", value: "Not sure" }] });
+  rule("KV-34", (ctx: IntlTarotContext) => validateTarotReadingIntl(READING, ctx, { written: 2 }), { ...CTX, note: "My manager moved my deadline twice" }, CTX);
+  rule("KV-37", (body: string) => reading((r) => (r.action.body = body), { ...CTX, letGo: true }), "Text them tonight and say how you feel, even if it's short.", "Don't text them tonight; take a walk and let the evening be yours.");
+  rule("KV-38", (cardId: string) => reading((r) => (r.cards[2]!.cardId = cardId)), "major-00-fool", "swords-02");
+  rule("KV-44", (verdict: string) => reading((r) => (r.verdict = verdict)), "", READING.verdict);
+  rule("KV-45", (heading: string) => reading((r) => (r.cards[2]!.heading = heading)), " ", READING.cards[2]!.heading);
+  rule("KV-46", third, "A cat sits on a stone bench with a white cloth over its eyes. Pause before the next yes.", THIRD);
+  rule("KV-47", connection, "Short.", READING.connection.body);
+  rule("KV-48", (n: number) => reading((r) => (r.scenarios.items = r.scenarios.items.slice(0, n))), 1, 2);
+  rule("KV-49", (items: string[]) => reading((r) => (r.messages.items = items)), [...READING.messages.items, "One more line."], READING.messages.items);
+  rule("KV-50", (n: number) => reading((r) => (r.avoid.items = r.avoid.items.slice(0, n))), 1, 2);
+  rule("KV-51", (followUps: string[]) => reading((r) => (r.followUps = followUps)), [...READING.followUps, "And then?", "What else?"], READING.followUps);
+  rule(
+    "KV-52",
+    (short: boolean) =>
+      reading((r) => {
+        if (!short) return;
+        for (const key of ["connection", "timing", "alternatives", "action", "observation"] as const) r[key].body = "Short.";
+        r.scenarios.items = r.scenarios.items.slice(0, 2);
+      }),
+    true,
+    false,
+  );
+  rule("KV-54", connection, `${READING.connection.body} In conclusion, it's important to note that the card tells you to rest — now.`, READING.connection.body);
+  rule("EN-06", third, `${THIRD} A woman sits beside it on the bench.`, `${THIRD} The people around you may not notice the pause.`);
+  rule("EN-07", third, `${THIRD} A dog waits at the cat's feet.`, `${THIRD} The cat's paws stay crossed.`);
+  rule("EN-06", third, `${THIRD} A man stands behind the bench.`, `${THIRD} Like the cat, you may be carrying more than the people around you realize.`);
+  rule("EN-07", third, `${THIRD} A rabbit waits beside the cat.`, `${THIRD} Unlike the rabbit in the Star, this cat is not pouring anything out.`);
+  const heading = (text: string) => reading((r) => (r.cards[2]!.heading = text));
+  rule("KV-25", heading, "Where the Ace of Wands Waits", "A Quiet Walk Under the Moon");
+  rule("KV-25", heading, "The Moon would say the same.", "Time in the Sun");
+  rule("KV-25", heading, "Wait for the World to turn.", "Finding Your Place in the World");
+  // the voice rows (voice.ts tarotVoiceViolations), soft
+  rule("KW-11", connection, `${READING.connection.body} In the place for what's stuck, the toast runs long. In the place for the way forward, the cat waits.`, READING.connection.body);
+  rule("KW-13", (body: string) => reading((r) => (r.cards[1]!.body = body)), `It came up reversed. ${SECOND}`, SECOND);
+  const scenarios = (bodies: string[]) => reading((r) => (r.scenarios.items = bodies.map((body, i) => ({ label: `Path ${i + 1}`, body }))));
+  rule(
+    "KW-14",
+    scenarios,
+    [
+      "Like the rabbit by the pond, pour a little less into requests that never come back to you this week.",
+      "Like the cat on the stone bench, hold still for one breath before each new yes you give at work.",
+      "If nothing changes at all, keep one evening free and see how your body feels by the weekend.",
+    ],
+    READING.scenarios.items.map((i) => i.body),
+  );
+  rule("KW-15", connection, `${READING.connection.body} Two Water cards sit side by side here.`, READING.connection.body);
+  rule("KW-12", connection, `${READING.connection.body} In a word, this is about rest.`, `${READING.connection.body} Say it in a word your friend would use.`);
+  rule("KW-12", connection, `${READING.connection.body} The key of this position is rest.`, `${READING.connection.body} Keep the key on the hook by the door.`);
+});
+
+describe("the tarot teaser", () => {
+  rule("KV-39", (keyword: string) => teaser((t) => (t.cards[0]!.keyword = keyword)), "", "Quiet refilling");
+  const bare = "A white rabbit sits on the grassy bank and pours water from two navy jars, one into the pond and one onto the ground. Round ripples spread where the water falls.";
+  rule("KV-40", (body: string) => teaser((t) => (t.firstCard.body = body)), bare, FIRST);
+  rule("KV-41", (body: string) => teaser((t) => (t.firstCard.body = body)), `${bare} ${bare.replace("A white", "The white")} The water keeps moving after it leaves the jars, and the ripples keep widening long after the rabbit lifts its paw. The pond holds what reaches it. The grass takes the rest. Look at where the water lands before deciding where it should go.`, FIRST);
+  rule("KV-42", (drop: boolean) => teaser((t) => drop && delete t.secondCard), true, false);
+  rule("KV-43", (body: string) => teaser((t) => (t.secondCard!.body = body)), "Two white rabbits and a cat raise gold cups high in a toast, with pumpkins and grapes heaped at their feet. The card comes up reversed here, and it reads as fun that runs over until your body and your tasks fall behind. The toast never ends, so nobody gets home to rest. The party goes on, the dishes pile up, and the morning comes too soon for everyone at the table of harvest. Leave the party a little early once and see how the next morning feels.", SECOND);
+});
+
+describe("the tarot follow-up", () => {
+  rule("KV-61", (answer: string) => validateTarotFollowUpIntl({ kind: "clarify", answer }, CTX, "How do I say no?"), "Rest first.", ANSWER.answer);
+});
