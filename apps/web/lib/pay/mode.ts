@@ -56,10 +56,10 @@ export function payKeyMode(env: NodeJS.ProcessEnv = process.env): PayKeyMode | n
  * Security M1/M2, the one rule (B05): a payment made with test keys on a production deploy charged nobody,
  * so it earned nothing: sales open to the owner only (salesOpen), and such a purchase is held and counted
  * like a free reading, its follow-ups booked like free ones. `mode`: whose keys, this deploy's by default,
- * or a payment's recorded payments.mode.
+ * or a payment's recorded payments.mode. A Dodo test-mode payment (`dodo_test`) is the same case (design 5.3).
  */
 export function paymentsUnbacked(env: NodeJS.ProcessEnv = process.env, mode: string | null = payKeyMode(env)): boolean {
-  return env.NODE_ENV === "production" && mode === "test";
+  return env.NODE_ENV === "production" && (mode === "test" || mode === "dodo_test");
 }
 
 /**
@@ -81,4 +81,49 @@ export function payConfigProblems(env: NodeJS.ProcessEnv = process.env): string[
   if (!/^(test|live)_gsk_\S+$/.test(secret)) problems.push("TOSS_SECRET_KEY");
   if (problems.length === 0 && client.split("_")[0] !== secret.split("_")[0]) problems.push("TOSS keys mix test and live");
   return problems;
+}
+
+/**
+ * English sales (design 5.3, 10), all secrets so no committed file opens them. English pages never import this module: they
+ * ask an API route. `STARLOG_INTL_PAY`: `off` (default, and any other value), `owner` (the owner device and the review
+ * account), `on` (everyone, once the Dodo keys are live).
+ */
+export type IntlPayMode = "off" | "owner" | "on";
+
+export function intlPayMode(env: NodeJS.ProcessEnv = process.env): IntlPayMode {
+  const value = env.STARLOG_INTL_PAY?.trim().toLowerCase();
+  return value === "owner" || value === "on" ? value : "off";
+}
+
+/** Who takes English payments (`STARLOG_INTL_PROVIDER`): Dodo, Toss (the alternate), or nobody yet. */
+export type IntlProvider = "dodo" | "toss";
+
+export function intlProvider(env: NodeJS.ProcessEnv = process.env): IntlProvider | null {
+  const value = env.STARLOG_INTL_PROVIDER?.trim().toLowerCase();
+  return value === "dodo" || value === "toss" ? value : null;
+}
+
+/** The Dodo keys this deploy runs with, as payments.mode records them: by DODO_ENV, and null without a key. */
+export type DodoMode = "dodo_test" | "dodo_live";
+
+export function dodoMode(env: NodeJS.ProcessEnv = process.env): DodoMode | null {
+  if (!env.DODO_PAYMENTS_API_KEY?.trim()) return null;
+  const value = env.DODO_ENV?.trim().toLowerCase();
+  return value === "test_mode" ? "dodo_test" : value === "live_mode" ? "dodo_live" : null;
+}
+
+/**
+ * A new English order may be created (design 5.3's table). `owner`: the caller's owner pass or review account, the same
+ * `ctx.owner || isReviewer(...)` as the Korean order route. Everyone only while `on`, and on a production deploy only with
+ * the live keys of the provider that takes the payment (STARLOG_INTL_PROVIDER), never another's: test keys charge nobody
+ * (M1, as salesOpen), and without a provider or its key there is nothing to sell yet.
+ */
+export function intlSalesOpen(env: NodeJS.ProcessEnv, owner: boolean): boolean {
+  const mode = intlPayMode(env);
+  if (mode === "off") return false;
+  if (owner) return true;
+  if (mode !== "on") return false;
+  if (env.NODE_ENV !== "production") return true;
+  const provider = intlProvider(env);
+  return provider === "dodo" ? dodoMode(env) === "dodo_live" : provider === "toss" && payKeyMode(env) === "live";
 }

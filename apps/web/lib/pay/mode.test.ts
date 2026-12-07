@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loginOpen, payConfigProblems, payKeyMode, payProvider, paymentsMode, paymentsUnbacked, salesOpen, tossClientKey } from "./mode";
+import { dodoMode, intlPayMode, intlProvider, intlSalesOpen, loginOpen, payConfigProblems, payKeyMode, payProvider, paymentsMode, paymentsUnbacked, salesOpen, tossClientKey } from "./mode";
 
 const env = (vars: Record<string, string>) => vars as unknown as NodeJS.ProcessEnv;
 const KEYS = { NEXT_PUBLIC_TOSS_CLIENT_KEY: "test_gck_docs_Ovk5rk1EwkEbP0W43n07xlzm", TOSS_SECRET_KEY: "test_gsk_docs_OaPz8L5KdmQXkzRz3y47BMw6" };
@@ -64,5 +64,70 @@ describe("payment modes", () => {
     expect(payProvider(env({ STARLOG_PAY: "mock" }))).toBe("mock");
     expect(payConfigProblems(env({ STARLOG_PAY: "mock", NODE_ENV: "development" }))).toEqual([]);
     expect(payConfigProblems(env({ STARLOG_PAY: "mock", NODE_ENV: "production" }))).toEqual(["STARLOG_PAY=mock in production"]);
+  });
+});
+
+describe("English sales (design 5.3, 10)", () => {
+  /** A made-up key: only its presence is read. */
+  const DODO_TEST = { DODO_PAYMENTS_API_KEY: "made-up-dodo-key", DODO_ENV: "test_mode" };
+  const DODO_LIVE = { DODO_PAYMENTS_API_KEY: "made-up-dodo-key", DODO_ENV: "live_mode" };
+  const prod = (vars: Record<string, string>) => env({ NODE_ENV: "production", ...vars });
+  /** [an ordinary account, the owner device or the review account] */
+  const buyers = (e: NodeJS.ProcessEnv) => [intlSalesOpen(e, false), intlSalesOpen(e, true)];
+
+  it("reads the sales switch STARLOG_INTL_PAY: off unless owner or on", () => {
+    expect(intlPayMode(env({}))).toBe("off");
+    expect(intlPayMode(env({ STARLOG_INTL_PAY: " ON " }))).toBe("on");
+    expect(intlPayMode(env({ STARLOG_INTL_PAY: "owner" }))).toBe("owner");
+    for (const value of ["off", "", "yes", "paused", "1"]) expect(intlPayMode(env({ STARLOG_INTL_PAY: value })), value).toBe("off");
+  });
+
+  it("reads the provider STARLOG_INTL_PROVIDER: dodo, toss or none", () => {
+    expect(intlProvider(env({ STARLOG_INTL_PROVIDER: "dodo" }))).toBe("dodo");
+    expect(intlProvider(env({ STARLOG_INTL_PROVIDER: " Toss " }))).toBe("toss");
+    expect([intlProvider(env({})), intlProvider(env({ STARLOG_INTL_PROVIDER: "stripe" }))]).toEqual([null, null]);
+  });
+
+  it("names the Dodo keys a deploy runs with by DODO_ENV, and none without a key", () => {
+    expect(dodoMode(env(DODO_TEST))).toBe("dodo_test");
+    expect(dodoMode(env({ ...DODO_LIVE, DODO_ENV: " LIVE_MODE " }))).toBe("dodo_live");
+    const none = [env({ DODO_ENV: "live_mode" }), env({ DODO_PAYMENTS_API_KEY: " ", DODO_ENV: "live_mode" }), env({ DODO_PAYMENTS_API_KEY: "made-up-dodo-key" }), env({ ...DODO_LIVE, DODO_ENV: "live" })];
+    expect(none.map(dodoMode)).toEqual([null, null, null, null]);
+  });
+
+  it("sells to nobody while the switch is unset or off, whatever the keys", () => {
+    for (const vars of [{}, DODO_TEST, DODO_LIVE]) {
+      expect(buyers(prod(vars))).toEqual([false, false]);
+      expect(buyers(prod({ ...vars, STARLOG_INTL_PAY: "off" }))).toEqual([false, false]);
+      expect(buyers(env({ NODE_ENV: "development", ...vars }))).toEqual([false, false]);
+    }
+  });
+
+  it("sells to the owner device and the review account only while the switch is owner, on test or live keys", () => {
+    for (const vars of [DODO_TEST, DODO_LIVE]) expect(buyers(prod({ ...vars, STARLOG_INTL_PAY: "owner" }))).toEqual([false, true]);
+  });
+
+  it("sells to everyone when on with the named provider's live keys", () => {
+    expect(buyers(prod({ ...DODO_LIVE, STARLOG_INTL_PAY: "on", STARLOG_INTL_PROVIDER: "dodo" }))).toEqual([true, true]);
+    expect(buyers(prod({ STARLOG_INTL_PAY: "on", STARLOG_INTL_PROVIDER: "toss", NEXT_PUBLIC_TOSS_CLIENT_KEY: "live_gck_a", TOSS_SECRET_KEY: "live_gsk_b" }))).toEqual([true, true]);
+  });
+
+  it("reads the live keys of the provider that takes the payment, not another's: Toss test keys beside live Dodo keys, or no provider, sell to the owner only", () => {
+    expect(buyers(prod({ ...DODO_LIVE, ...KEYS, STARLOG_INTL_PAY: "on", STARLOG_INTL_PROVIDER: "toss" }))).toEqual([false, true]);
+    expect(buyers(prod({ ...DODO_LIVE, STARLOG_INTL_PAY: "on" }))).toEqual([false, true]);
+    expect(buyers(prod({ ...DODO_TEST, STARLOG_INTL_PAY: "on", STARLOG_INTL_PROVIDER: "dodo", NEXT_PUBLIC_TOSS_CLIENT_KEY: "live_gck_a", TOSS_SECRET_KEY: "live_gsk_b" }))).toEqual([false, true]);
+  });
+
+  it("sells to the owner only when on with test keys, or with no Dodo key, on a production deploy (M1); outside production to everyone, as salesOpen", () => {
+    expect(buyers(prod({ ...DODO_TEST, STARLOG_INTL_PAY: "on" }))).toEqual([false, true]);
+    expect(buyers(prod({ STARLOG_INTL_PAY: "on" }))).toEqual([false, true]);
+    expect(buyers(env({ NODE_ENV: "development", ...DODO_TEST, STARLOG_INTL_PAY: "on" }))).toEqual([true, true]);
+  });
+
+  it("voids a dodo_test payment on a production deploy too, and not a dodo_live one", () => {
+    const prodTossLive = prod({ NEXT_PUBLIC_TOSS_CLIENT_KEY: "live_gck_a", TOSS_SECRET_KEY: "live_gsk_b" });
+    expect([paymentsUnbacked(prodTossLive, "dodo_test"), paymentsUnbacked(prod({}), "dodo_test")]).toEqual([true, true]);
+    expect(paymentsUnbacked(env({ NODE_ENV: "development", ...KEYS }), "dodo_test")).toBe(false);
+    expect([paymentsUnbacked(prodTossLive, "dodo_live"), paymentsUnbacked(prod(KEYS), "dodo_live")]).toEqual([false, false]);
   });
 });

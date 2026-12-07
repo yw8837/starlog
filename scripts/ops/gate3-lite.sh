@@ -4,7 +4,7 @@ SP="${DEPLOY_SP:-/c/starlog-ops}"   # folder holding the isolated clone ./deploy
 D="$SP/deploy"; LOG="${OPS_LOG:-$HOME/starlog-ops}/gate3"; mkdir -p "$LOG"; rm -f "$LOG"/*.log
 step() { echo "[$(date +%H:%M:%S)] $*" | tee -a "$LOG/summary.log"; }
 # Locale flags come from LOCALES_PREVIEW below only, never from a shell export (as deploy.sh:28 does).
-unset NEXT_PUBLIC_LOCALES NEXT_PUBLIC_LOCALES_PREVIEW NEXT_PUBLIC_SAJU_ABROAD
+unset NEXT_PUBLIC_LOCALES NEXT_PUBLIC_LOCALES_PREVIEW NEXT_PUBLIC_SAJU_ABROAD NEXT_PUBLIC_EN_COMMERCE_PAGES NEXT_PUBLIC_EN_NOTIFY NEXT_PUBLIC_EN_SALES
 BRANCH="${BRANCH:-feat/p1-foundation}"   # the branch the clone moves to (the English work, plan 2026-12-02, is on feat/en-routes)
 source "$(dirname "$0")/preclean.sh"; preclean
 # stale previews/dev servers from earlier gates would answer on ${PREVIEW_PORT:-8787}/3100 with an old build

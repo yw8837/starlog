@@ -26,11 +26,25 @@ step "remote D1 pending migrations: $(grep -cE '^[│| ]*[0-9]{4}_' "$LOG/migrat
 grep -qi "no migrations" "$LOG/migrations.log" || { step "STOP: pending migrations or unknown state — apply them first"; exit 2; }
 
 rm -rf .open-next .next/dev; [ -e .open-next ] && { step "STOP: .open-next still locked"; exit 9; }
-unset STARLOG_AI STARLOG_PAY NEXT_PUBLIC_SAJU_TOPICS NEXT_PUBLIC_LOCALES NEXT_PUBLIC_LOCALES_PREVIEW NEXT_PUBLIC_SAJU_ABROAD
+unset STARLOG_AI STARLOG_PAY NEXT_PUBLIC_SAJU_TOPICS NEXT_PUBLIC_LOCALES NEXT_PUBLIC_LOCALES_PREVIEW NEXT_PUBLIC_SAJU_ABROAD NEXT_PUBLIC_EN_COMMERCE_PAGES NEXT_PUBLIC_EN_NOTIFY NEXT_PUBLIC_EN_SALES
 # LOCALES_PREVIEW=en routes the English preview (noindex, out of the sitemap) with the birthplaces abroad, as gate3-lite.sh
 # does (plan 2026-12-02); without it English stays closed. Never from a shell export: only from this variable.
 if [ -n "${LOCALES_PREVIEW:-}" ]; then export NEXT_PUBLIC_LOCALES_PREVIEW="$LOCALES_PREVIEW" NEXT_PUBLIC_SAJU_ABROAD=1; fi
 step "locales preview: ${LOCALES_PREVIEW:-none}"
+# The English launch's build flags (lib/enFlags.ts; on when "1"), the same way: EN_COMMERCE_PAGES=1 (/en/pricing, /en/refund,
+# /en/contact), EN_NOTIFY=1 (the launch-notify form), EN_SALES=1 (buy buttons; who may buy is the STARLOG_INTL_PAY secret).
+# A sales build always carries the birthplaces abroad, and stops when it routes no English (plan 2026-12-07 0.3, design 7.1).
+# The app reads "1" only, so any other value stops here instead of building a flag that looks on and is off; and the buy
+# buttons lead to pages the commerce flag routes, so sales without it stops too.
+for flag in "${EN_COMMERCE_PAGES:-}" "${EN_NOTIFY:-}" "${EN_SALES:-}"; do case "$flag" in ""|1) ;; *) step "STOP: EN_COMMERCE_PAGES, EN_NOTIFY and EN_SALES take 1 or nothing (got '$flag')"; exit 7;; esac; done
+if [ -n "${EN_SALES:-}" ] && [ -z "${EN_COMMERCE_PAGES:-}" ]; then step "STOP: EN_SALES needs EN_COMMERCE_PAGES=1 (the checkout pages)"; exit 7; fi
+if [ -n "${EN_COMMERCE_PAGES:-}" ]; then export NEXT_PUBLIC_EN_COMMERCE_PAGES="$EN_COMMERCE_PAGES"; fi
+if [ -n "${EN_NOTIFY:-}" ]; then export NEXT_PUBLIC_EN_NOTIFY="$EN_NOTIFY"; fi
+if [ -n "${EN_SALES:-}" ]; then
+  case ",$(printf %s "${LOCALES_PREVIEW:-}" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')," in *,en,*) ;; *) step "STOP: EN_SALES on a build that routes no English (LOCALES_PREVIEW must name en)"; exit 7;; esac
+  export NEXT_PUBLIC_EN_SALES="$EN_SALES" NEXT_PUBLIC_SAJU_ABROAD=1
+fi
+step "english flags: commerce pages=${EN_COMMERCE_PAGES:-off} notify=${EN_NOTIFY:-off} sales=${EN_SALES:-off} births abroad=${NEXT_PUBLIC_SAJU_ABROAD:-off}"
 export NEXT_PUBLIC_SPLIT_HOSTS=1 NEXT_PUBLIC_FEATURE_BONDS=1 NEXT_PUBLIC_BUILD_ID="$BUILD_ID"
 # 주제별 사주 is live (saju starts with the topic list): on unless TOPICS says otherwise. A build without it
 # falls back to lib/config.ts's production default (off), which redirects /saju/start and refuses topic requests.
