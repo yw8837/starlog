@@ -72,7 +72,7 @@
       },
       {
         "wrong": "Six people rise from the coffins.",
-        "regex": "\\bsix (?:people|persons|of them|cats|rabbits|animals|souls|bodies)\\b|\\ball six\\b"
+        "regex": "\\bsix (?:people|persons|of them|cats|rabbits|animals|souls|bodies|figures)\\b|\\ball six\\b"
       },
       {
         "wrong": "The angel has red wings.",

@@ -60,7 +60,7 @@
       },
       {
         "wrong": "The king is sunk in the water.",
-        "regex": "\\bsubmerged\\b|\\bsunk(?:en)?\\b|\\bsink(?:s|ing)?\\b|\\bunder ?water\\b|\\bdrown(?:s|ing|ed)?\\b"
+        "regex": "\\bsubmerged\\b|\\bsunk(?:en)?\\b|\\bsink(?:s|ing)?\\b|\\bunder ?water\\b|\\bdrown(?:s|ing|ed)?\\b|\\bsubmerged\\b|\\bsunk(?:en)? (?:in|into|under|beneath|below) (?:the )?(?:water|sea|waves)\\b|\\bsink(?:s|ing)? (?:in|into|under|beneath|below) (?:the )?(?:water|sea|waves)\\b|\\bunder ?water\\b|\\bdrown(?:s|ing|ed)? in (?:the )?(?:water|sea|waves)\\b|\\b(?:waist|knee|neck|chest)[- ]deep\\b"
       },
       {
         "wrong": "It holds a short scepter.",

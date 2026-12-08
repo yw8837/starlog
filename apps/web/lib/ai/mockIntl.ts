@@ -397,7 +397,7 @@ export function mockTarotFollowUpIntl(ctx: TarotContextIntl, question: string): 
       first.orientation === "reversed" ? `It is reversed, so it reads as this: ${first.reversedGloss || "what it offers is held back for now"}.` : `Upright, it points to ${kw[0]}.`,
       "A reading cannot promise how anyone else responds, so it helps to look at what you can control: whether you can hold one small line without explaining it three times.",
       last !== first && `${cardAt(last)} in "${last.position}" adds the other half, since ${clause(factOf(last, 1))}.`,
-      "Try it once in a low-stakes moment, notice how you feel afterwards, and keep what you learn for the next time.",
+      "Try it once in a low-stakes moment, notice how you feel afterward, and keep what you learn for the next time.",
     ),
   };
 }
@@ -480,6 +480,8 @@ interface SajuParts {
   mostNames: string[];
   mostCount: string;
   missing: string[];
+  /** a missing element, else the one with the fewest glyphs: never one that leads the count (review vf2 M7) */
+  scarce: string;
   drive: string;
   driveAt: string;
   second: string;
@@ -492,13 +494,17 @@ function partsOf(facts: SajuFactsEn): SajuParts {
   const drive = month.stem.tenGod;
   const candidates = [f.pillars[2]?.branch.tenGod, f.pillars[0]?.stem.tenGod, f.pillars[0]?.branch.tenGod].filter((t): t is string => Boolean(t));
   const second = candidates.find((t) => termName(t) !== termName(drive)) ?? candidates[0] ?? drive;
+  const mostNames = f.elements.most.map(elementName);
+  const counts = f.elements.counts;
+  const fewest = Object.keys(counts).filter((e) => !mostNames.includes(e)).sort((a, b) => counts[a]! - counts[b]!)[0];
   return {
     dm: f.dayMaster,
     dayElement: elementWord(f.dayMaster.element),
     seasonElement: SEASON_ELEMENT[monthBranch] ?? elementWord(f.dayMaster.element),
-    mostNames: f.elements.most.map(elementName),
+    mostNames,
     mostCount: /\d+$/.exec(f.elements.most[0] ?? "")?.[0] ?? "",
     missing: f.elements.missing,
+    scarce: f.elements.missing[0] ?? fewest ?? mostNames[mostNames.length - 1]!,
     drive,
     driveAt: month.stem.name,
     second,
@@ -534,7 +540,7 @@ function elementsSection(facts: SajuFactsEn, p: SajuParts): string {
   const missingLine = p.missing.length
     ? `${p.missing.join(" and ")} ${p.missing.length > 1 ? "do" : "does"} not show on the surface at all${hidden[0] ? `, though ${hidden[0]}` : ""}.`
     : "Every element shows at least once, so the question in your chart is balance rather than absence.";
-  const scarce = p.missing[0] ?? p.mostNames[p.mostNames.length - 1]!;
+  const scarce = p.scarce;
   return sentences(
     `Counted on the stems and on each branch's main glyph, ${lead}.`,
     missingLine,
@@ -659,7 +665,7 @@ function observationSajuEn(facts: SajuFactsEn): string {
 
 function glanceEn(facts: SajuFactsEn, p: SajuParts): SajuReadingIntl["glance"] {
   const a = facts.prompt.annual;
-  const scarce = p.missing[0] ?? p.mostNames[p.mostNames.length - 1]!;
+  const scarce = p.scarce;
   const year = a.beforeStartOfSpring ? `Until the Start of Spring (立春), the ${a.name} year` : `The ${a.name} year`;
   return {
     goesWell: `Things go easily when you lean on ${leanOf(p.mostNames[0]!)}, the side of you the chart shows most clearly.`,
@@ -670,9 +676,15 @@ function glanceEn(facts: SajuFactsEn, p: SajuParts): SajuReadingIntl["glance"] {
   };
 }
 
-/** A birth season for a title: "the month spring begins" → "early spring", "the middle of winter" → "mid-winter" (review M6). */
+/**
+ * A birth season for a title: "the month spring begins" → "early spring", "the middle of winter" → "midwinter" (review M6). The
+ * American dictionaries close midwinter and midsummer; the other two keep the hyphen (review vf2 M7).
+ */
 const seasonShort = (text: string) =>
-  text.replace(/^the month (\w+) begins$/, "early $1").replace(/^the middle of (\w+)$/, "mid-$1").replace(/^the month (\w+) ends$/, "late $1");
+  text
+    .replace(/^the month (\w+) begins$/, "early $1")
+    .replace(/^the middle of (\w+)$/, (_, season: string) => (season === "winter" || season === "summer" ? `mid${season}` : `mid-${season}`))
+    .replace(/^the month (\w+) ends$/, "late $1");
 
 export function mockSajuTeaserIntl(facts: SajuFactsEn): SajuTeaserDraftIntl {
   const p = partsOf(facts);

@@ -60,7 +60,7 @@
       },
       {
         "wrong": "The shield is on the right.",
-        "regex": "\\bshield\\b[^.\\n]{0,15}\\bright\\b|\\bright\\b[^.\\n]{0,20}\\bshield\\b"
+        "regex": "\\bshield\\b[^.\\n]{0,15}\\bright\\b|\\bright\\b[^.\\n]{0,20}\\bshield\\b|\\bshield\\b[^.\\n]{0,15}\\b(?:on|to|at) the right\\b|\\b(?:on|to|at) the right\\b[^.\\n]{0,20}\\bshield\\b|\\bright(?:-hand)? side\\b[^.\\n]{0,15}\\bshield\\b"
       },
       {
         "wrong": "It wears a crown of stars.",

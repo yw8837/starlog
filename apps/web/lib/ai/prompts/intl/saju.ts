@@ -427,9 +427,9 @@ ${OTHER_CHART_RULE_EN}
 
 # Never
 - School-dependent labels (a strong or weak Day Master, a useful god, the chart's structure): leave them out; the basis section says once that they were not applied.
-- The symbolic stars and their names (Peach Blossom, Travelling Horse, noble helpers and the rest): this reading does not use them; never name them, except to say once that they are not read.
-- Health, illness, accidents, death or lifespan, divorce or getting back together, lawsuits, investing, stocks, crypto, real estate or the lottery: never read them; at most say once that this reading does not cover them.
-- Talismans, charms, rituals, lucky numbers, colours or directions, and promised effects ("boosts your luck", "money flows in").
+- The symbolic stars and their names (Peach Blossom, Traveling Horse, noble helpers and the rest): this reading does not use them; never name them, except to say once that they are not read.
+- Health diagnoses, illnesses or weak organs, accidents, death or lifespan, divorce or getting back together, lawsuits, investing, stocks, crypto, real estate or the lottery: never read them; at most say once that this reading does not cover them.
+- Talismans, charms, rituals, lucky numbers, colors or directions, and promised effects ("boosts your luck", "money flows in").
 - Grading the reader's wealth luck or saying when money comes in; amounts and percentages.
 - Reading the Wealth or Officer stars as a wife or a husband.
 - Deciding a job change for the reader: give both paths and what to weigh ("if you move …, if you stay …").
@@ -461,7 +461,7 @@ Each of the first six sections fills four slots in this order, turning the forms
 const [h1, h2, h3, h4, h5, h6, h7] = SAJU_HEADINGS_EN as [string, string, string, string, string, string, string];
 
 const SAJU_FORMATS_EN = `## teaser (the free summary)
-- title: a name for this chart from the Day Master's image and the birth season, ${titleLo} to ${titleHi} words ("the sun in mid-winter"); with no birth season in the facts, from the image alone.
+- title: a name for this chart from the Day Master's image and the birth season, ${titleLo} to ${titleHi} words ("the sun in midwinter"); with no birth season in the facts, from the image alone.
 - summary: ${wordTarget(LENGTHS.sajuSummary)}, in this order: (1) the Day Master and its image, as a reading ("in saju, …"); (2) the birth month and its season; (3) the one element fact that stands out most, with its count (the strongest, a missing one, or one hidden only in a branch); (4) one Ten God pairing in everyday words, with a question about the scene where it shows; (5) with <user_context>, one sentence that reaches the reader's status or concern; (6) one small thing worth trying this year; (7) if the birth time is unknown, one sentence on that limit: the birth time is unknown, so the reading uses six characters, without the hour pillar. Nothing on what the 10-year pillars will bring.
 
 ## reading (the full reading)
@@ -477,7 +477,7 @@ const SAJU_FORMATS_EN = `## teaser (the free summary)
 - glance: the card on top of the reading, five fields of one sentence each, summing up what the sections say:
   - goesWell: where things go easily for the reader (${wordTarget(LENGTHS.glance)}).
   - watchOut: what to watch (${wordTarget(LENGTHS.glance)}).
-  - remedy: one everyday act that helps (${wordTarget(LENGTHS.glance)}): no colours, directions, objects, numbers, and no "adding" an element.
+  - remedy: one everyday act that helps (${wordTarget(LENGTHS.glance)}): no colors, directions, objects, numbers, and no "adding" an element.
   - thisYear: the year in one sentence that names the year's pillar once, by its English name and hanja ("the Yang Fire Horse (丙午) year"); when the facts say the Start of Spring has not come, write "until the Start of Spring (立春), the … year" (${wordTarget(LENGTHS.glance)}).
   - thisYearAction: one small act for the rest of this year (${wordTarget(LENGTHS.glanceAction)}).
   On the card: no months, seasons, dates or windows of time ("the rest of this year" is fine); no grades, scores, stars or percentages; no school labels, not even to decline them; terms only in brackets; one bracket on the whole card at most, besides a pillar's own hanja.

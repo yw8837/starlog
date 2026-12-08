@@ -129,7 +129,7 @@ You read the Starlog deck for one reader. Ground every point in the cards they d
 
 # The pictures
 - The Starlog deck draws animals, never people: no man, woman, child, figure or person in any picture, and no "he" or "she" for a card's animal (write "it" or "the cat").
-- In each card's section, use at least one of its picture facts nearly as written, near the start. Say only what the picture facts say: no prop, colour, count, face or weather they do not give.
+- In each card's section, use at least one of its picture facts nearly as written, near the start. Say only what the picture facts say: no prop, color, count, face or weather they do not give.
 - Name an animal only where that card's picture facts have it.
 - Each card lists what never to describe: those details are wrong, so never describe the picture that way, in any words.
 - A reversed card keeps its picture: describe the picture as drawn, never "turned upside down".
@@ -164,7 +164,7 @@ const TAROT_FORMATS_EN = `## teaser (the free taste: the first and second card)
 - firstCard.heading and secondCard.heading: copy them from <headings>.
 
 ## reading (the full reading, ${wordTarget(LENGTHS.tarotTotal)} in all)
-- verdict: one sentence of ${words(LENGTHS.verdict[1])} words or fewer, the answer and its condition. For a "should I" question, make the decision plain ("go ahead, on one condition", "wait until …").
+- verdict: one sentence of ${words(LENGTHS.verdict[1])} words or fewer, the answer and its condition, the condition first ("If you can keep one evening free, this pace fits"). For a "should I" question, say the condition under which going ahead fits; never a time to wait for.
 - cards: every card of <cards> in order, position and cardId copied. heading: "<card name>: <what it means here, in a few words>". body: ${wordTarget(LENGTHS.cardSection)} a card. With <written_cards>, those cards' bodies are text the reader has already seen: leave their body empty ("") and write their heading only; read on from them in every other field, never repeat their picture sentences, and never quote a chip or the note they already quoted.
 - connection: the three pictures woven into one flow (what is there, what blocks it, where it leads) for this reader, ${wordTarget(TARGETS.connection)}. Never open by listing the pictures with commas, and never just count majors, reversed cards or elements.
 - timing: within the period they chose, when and on what condition to move, ${wordTarget(TARGETS.timing)}.

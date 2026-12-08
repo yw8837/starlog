@@ -245,7 +245,7 @@ export function mockNewYearPartAIntl(n: NewYearFactsEn): NewYearPartAIntl {
         n.year.luckChange && "The earlier pillar asked for a different kind of effort, and the first months of 2027 are a fair place to notice which old habits no longer fit the new ten years.",
         !n.check.facts.timeKnown && "Your birth time is unknown, so the start of each 10-year Luck Pillar can sit some months earlier or later than given here.",
         "In daily terms, watch the moments when the year and the ten-year stretch ask for the same thing, since those are the easiest places to overdo it.",
-        "Keep a short note of those moments, one line each, and read them back when the season turns warm.",
+        "Keep a short note of those moments, one line each, and read them back after a few months.",
       )
     : sentences(
         "Your 10-year Luck Pillars are listed in the chart, and this reading stays with the year's own pillar.",
@@ -384,8 +384,9 @@ const MATCH_SCENES: Record<MatchFactsEn["relation"], { shared: string; scene: st
     standing: "a ten-minute check at the start of each shared task that neither of you has to ask for",
   },
   family: {
-    shared: "holidays and phone calls",
-    scene: "a holiday where one of you arranges the day and the other wants room to drift",
+    // match.ts: "for family a meal together or a phone call" (review vf4 E2)
+    shared: "meals together and phone calls",
+    scene: "a meal together where one of you plans how it goes and the other wants room to drift",
     close: "a family arrangement changed without asking, a call that goes unreturned, or an old remark that still stings",
     standing: "a regular call at a fixed hour that neither of you has to arrange",
   },
@@ -651,7 +652,7 @@ export function mockMatchPartAIntl(m: MatchFactsEn): MatchPartAIntl {
     cur && "One view reads it in two five-year halves, the stem leading first and the branch after, though that is a view and not a rule.",
     cur && "In daily terms, that shows less in big moments than in what you agree to, what you put off and what you protect.",
     !cur && "Your 10-year Luck Pillars are listed in your chart, and this section stays with what the two charts share.",
-    ...p.luck.changes.map((c) => c.replace(/^Around [A-Za-z]+ (\d{4}), your chart moves into the 10-year Luck Pillar /, "In $1, your chart moves into the next 10-year Luck Pillar, ")),
+    ...p.luck.changes.map((c) => c.replace(/^In (\d{4}), your chart moves into the 10-year Luck Pillar /, "In $1, your chart moves into the next 10-year Luck Pillar, ")),
     p.luck.changes.length
       ? "So part of this stretch is a handover from one ten-year background to the next, and old habits that no longer fit tend to show first."
       : cur && "Your chart stays in this 10-year Luck Pillar for at least three more years, so the patterns in this reading have room to settle on your side.",
@@ -751,7 +752,7 @@ export function mockMatchPartBIntl(m: MatchFactsEn): MatchPartBIntl {
       "Where you tend to clash on this theme is timing: one of you can be settling into a long stretch while the other is between two, and the same request can land at an easy moment for one of you and a crowded moment for the other.",
       "Check it against the next stretch when both of you are busy at once, and whether you each say so or simply go quiet.",
     ),
-    care: "Set one short check-in a month, at the same hour each time, to say what each of you is carrying. Keep it to ten minutes, end it by agreeing one small thing you can do for each other, and leave the rest for the next one.",
+    care: "Set one short check-in a month, at the same hour each time, to say what each of you is carrying. Keep it to ten minutes, end it by agreeing on one small thing you can do for each other, and leave the rest for the next one.",
   };
 
   const together = sentences(
@@ -776,7 +777,7 @@ export function mockMatchPartBIntl(m: MatchFactsEn): MatchPartBIntl {
     "Ask first instead, in one short message, even when the change seems minor.",
     "Going quiet when something stings tends to read as distance.",
     "Say it the same day instead, briefly, and leave room for a reply.",
-    "Correcting the details of what the other one already did tends to land as a judgement on them.",
+    "Correcting the details of what the other one already did tends to land as a judgment on them.",
     "Thank them for the part that is done instead, and suggest one change for next time.",
     "Bringing up an old grievance in the middle of a new disagreement tends to turn one problem into two.",
     "Stay with the matter at hand instead, and set a separate time for the older one if it still matters.",
@@ -870,7 +871,7 @@ const DEEP_APPLY: ReadonlyArray<(noun: string, kw: readonly string[]) => string>
 const DEEP_QUOTE: ReadonlyArray<(q: string) => string> = [
   (q) => `You wrote "${q}", and this is the place those words fit best.`,
   (q) => `Your own words, "${q}", belong here.`,
-  (q) => `Set beside what you told us, "${q}", the picture meets it head on.`,
+  (q) => `Set beside what you told us, "${q}", the picture meets it head-on.`,
 ];
 const DEEP_SCENES = [
   "You might notice it on an ordinary evening, when you replay the day and stop at the same moment each time.",

@@ -54,7 +54,7 @@
     "misdescriptions": [
       {
         "wrong": "It rides a horse.",
-        "regex": "\\b(?:horses?|steeds?|ponies)\\b|\\b(?:rides|riding|mounted)\\b"
+        "regex": "\\b(?:horses?|steeds?|ponies)\\b|\\b(?:rides|riding|mounted)\\b|\\b(?:rides?|riding|rode|mounted on|astride) (?:a |the |its )?(?:\\w+ )?(?:horses?|steeds?|pon(?:y|ies))\\b|\\bon horseback\\b"
       },
       {
         "wrong": "It rests with the sword's tip on the ground.",

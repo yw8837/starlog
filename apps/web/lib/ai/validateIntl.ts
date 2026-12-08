@@ -111,7 +111,8 @@ export const NEGATED_EN = /\b(?:not|no|never|without|nothing|none)\b|n't\b/i;
 export const DECLINED_EN =
   /(?:\bnot\b|n't\b|\bnever\b|\bwithout\b)[^.?!]{0,40}\b(?:use|uses|used|using|read|reads|reading|name|names|named|naming|apply|applies|applied|label|labels|labeled|cover|covers|count|counts|counted|judge|judges|judged|say|says|tell|tells|look|looks|looked|touch|touches|include|includes|included|part|sign|event|promise)\b|\bleaves?\s+(?:out|aside)\b|\bset\s+aside\b/i;
 /** A hedge: another person's mind as a possibility, not a fact. */
-export const HEDGE_EN = /\b(?:might|may|could|perhaps|maybe|whether|if|wonder|wondering|hard\s+to\s+know|can't\s+know|cannot\s+know|no\s+way\s+to\s+know)\b/i;
+/** A hedge; "may" only in lower case, as "May" is also a name ("May misses you", review vf4 B1). */
+export const HEDGE_EN = /\b(?:[Mm]ight|may|[Cc]ould|[Pp]erhaps|[Mm]aybe|[Ww]hether|[Ii]f|[Ww]onder|[Ww]ondering|[Hh]ard\s+to\s+know|[Cc]an't\s+know|[Cc]annot\s+know|[Nn]o\s+way\s+to\s+know)\b/;
 
 /** The first match of `pattern` the user did not write themselves. */
 export const firstBeyond = (pattern: RegExp, text: string, userText: string): string | undefined => beyondUser(pattern, text, userText)[0];
@@ -151,19 +152,42 @@ const YOU_WILL = String.raw`\byou(?:'ll|\s+will|\s+are\s+going\s+to|'re\s+going\
 const RETURNS = String.raw`returns?(?=\s*(?:to\s+you\b|[.!?;,]|$)|\s+(?:in|this|next|soon|someday|home)\b)`;
 
 /**
- * The noun will, a card's keyword: after by, toward or through with no verb after it ("pushing ahead by will, …"), or in a list
- * ("what you have and will and action"). "They can and will.", "the people you work with will, in time, call" stay modals.
+ * Review vf4 A3: will is the modal only where a verb follows it and the word before it is not a noun's. A verb follows when,
+ * past adverbs ("not", "of course", "now", "likely" …) and an inserted phrase ("in time", "in March"), the next word is one a
+ * modal takes: not a preposition, "than", "rather", an -ing or -s form, another modal or auxiliary, "and"/"or" with no modal
+ * after it, nor the clause's end ("Put your will into …", "The card shows will meeting patience", "Pure will won't fix …", "You
+ * have more will than you think", "at will."). Before it, a determiner, a possessive, "a little" or a hyphen make the noun ("your
+ * will", "a little will left", "self-will"). A preposition does not, as it may end a relative clause ("The team you work with will
+ * now look to you"), nor an adjective: "Good will come your way" and "All the good will return to you" are forecasts, and "free
+ * will matters" fails the verb test anyway. "Her" is an object as often as a possessive ("the flowers you send her will now win
+ * her over"), so it is no noun sign either.
  */
-const NOUN_WILL =
-  String.raw`(?!(?<=\b(?:by|toward|towards|through)\s)will(?=\s*(?:[,.;:!?)]|$)|\s+(?:and|or|but)\b)` +
-  String.raw`|(?<!\b(?:can|could|may|might|must|should|would|do|does|did)\s+(?:and|or)\s)(?<=\b(?:and|or)\s)will(?=\s+(?:and|or)\b))`;
+/** "to some extent", "to a large degree": an inserted phrase before the verb, not the noun's "will to" (review vf3 A1). */
+const TO_EXTENT = String.raw`\s+(?:some|an?(?:\s+\w+)?)\s+(?:extent|degree)\b`;
+/**
+ * A base verb after one parenthesis or more: "will, in time, call" and "will, in time, I suspect, come back" are the modal; "will,
+ * not fate, decides" is not, nor "will, not luck, to keep" (a preposition or "to" after it is no verb; vf2 re-measure, vf3 A1).
+ */
+const WILL_PAREN_VERB = String.raw`(?:,[^,.;:!?]{1,40}){1,3},\s*(?!(?:and|or|but|nor|so|yet|then|the|a|an|this|that|it|its|you|your|i|we|they|he|she|is|was|has|had|to|not|of|for|from|with|by|as|in|on|at)\b)[a-z]+\b(?<![^su]s)`;
+/** A phrase that may stand between the modal will and its verb: "will in time", "will in March", "will on their own" (vf3 A1). */
+const WILL_INSERT = String.raw`(?:at\s+(?:last|least|once|some\s+point|first|times)|in\s+(?:time|the\s+end|turn|due\s+course|a\s+(?:while|few|day|week|month|couple)|the\s+(?:long|short)\s+run|all\s+likelihood|effect|fact|part|the\s+(?:coming|next)|${MONTHS}|spring|summer|autumn|fall|winter|\d{4})|on\s+(?:their|his|her|its|your|my|our)\s+own|over\s+time|for\s+(?:sure|certain|good|now|a\s+while)|from\s+now|with\s+(?:time|luck))\b`;
+const WILL_ADVERB = String.raw`(?:of\s+course|no\s+doubt|[a-z]+ly|not|never|always|still|soon|now|then|also|just|only|already|even|again|ever|once|perhaps|maybe|indeed|sometimes|someday|too|yet)\b`;
+/** What a modal never takes after it (closed word classes and forms). */
+const NOT_A_VERB = String.raw`(?:(?:to(?!${TO_EXTENT})|of|in|at|for|on|over|into|onto|toward|towards|against|from|with|by|about|between|among|behind|inside|within|through|under|without|beyond|across|around|beside|despite|during|like|near|upon|as|than|rather|that|which|who|here|there|alone|anymore|itself|but|power|is|was|are|were|has|had|does|did|can|could|may|might|must|should|would|shall|cannot|can't|won't|wouldn't|couldn't|shouldn't|doesn't|didn't|isn't|wasn't|got|kept|made|took|gave|held|brought|led|saw|felt|found|left|grew|wore|stood)\b|(?!(?:need|feed|speed|bleed|breed|proceed|succeed|exceed|heed|shed|shred|wed|embed|seed|weed|plead|bed|red)\b)[a-z]+ed\b|(?!(?:bring|sing|ring|sting|swing|cling|fling|spring|wring|string)\b)[a-z]{2,}ing\b|(?!(?:this|his|its|yours|ours|theirs|hers|thus|always|perhaps|sometimes|nevertheless|nonetheless|regardless|afterwards|besides|unless)\b)[a-z]*[^su\W]s\b|(?:and|or|nor)\b(?!\s+(?:${WILL_ADVERB}\s+)*(?:will|must|should|shall|can|could|may|might|would|do|does|did|won't|can't|cannot|has|have|had|is\s+going|are\s+going|you|he|she|they|we|i|it)\b))`;
+/**
+ * No verb after will; "you will." keeps its verb unsaid ("Keep at it and you will.", "They can and will."): a pronoun before makes the
+ * end a modal's, and so does a relative clause that ends in its preposition ("The team you count on will."), but not "at": "at
+ * will" is the noun ("You can stop at will;", review vf5 P4).
+ */
+const WILL_NO_VERB = String.raw`(?:(?<!\b(?:you|i|we|they|he|she|it|who|that)(?:\s+(?:can|could|may|might|must|should|would|do|does|did)\s+(?:and|or))?\s+will)(?<!\b(?:you|i|we|they|he|she)(?:['’](?:re|ve|d))?\s+(?:[a-z]+\s+){1,2}(?:on|with|for|to|about|in|from|by|of)\s+will)(?:\s+${WILL_ADVERB}|\s+${WILL_INSERT})*\s*(?:[.;:!?)"”—–]|$)|(?!${WILL_PAREN_VERB})\s*,|['’]s\b|(?:\s+${WILL_ADVERB}|\s+${WILL_INSERT})*\s+(?!${WILL_INSERT})(?!of\s+course\b|no\s+doubt\b)${NOT_A_VERB})`;
+const NOUN_BEFORE_WILL = String.raw`(?<!-)(?<!\b(?:the|a|an|your|my|his|their|our|its|whose|no|takes?|needs?|shows?|tests?|bends?|a\s+little)\s+)`;
 /**
  * The markers of a future or an arrival (review vfy6 A1). A clause holding one is a prediction unless it falls in the allow-list
  * below. Modal: will, 'll, shall, won't, going to, gonna, about to ("free will", "the will to", "by will and action", "going to the
  * gym" are none).
  */
 const MODAL_MARK = new RegExp(
-  String.raw`(?<!\b(?:free|own|ill|the|a|your|my|his|her|their|our|its|strong|sheer|at|against|last|iron|(?:act|strength|force|power|lack|test|battle|clash|show)\s+of|(?:a|the|your|my|his|her|their|our|of|with)\s+good)\s)${NOUN_WILL}\b(?:will|shall|won't|shan't)\b(?!\s+to\b|-)` +
+  String.raw`${NOUN_BEFORE_WILL}\bwill\b(?!-)(?!${WILL_NO_VERB})|\b(?:shall|won't|shan't)\b` +
     String.raw`|(?<=\w)'ll\b|\b(?:going\s+to|gonna)\b(?=\s+(?!(?:the|a|an|my|your|his|her|their|our|this|that|these|those|bed|school|church|class|town|sleep|lunch|dinner|breakfast)\b)[a-z])|\babout\s+to\b(?=\s+[a-z])`,
   "gi",
 );
@@ -207,14 +231,16 @@ const SHOULD_MARK = new RegExp(
 );
 const HEDGE_MARK = /\b(?:may|might|could)\b/gi;
 
+/** A house as a thing to get, not the place chores are done in ("fixing small things around the house"; the executor's re-measure). */
+const HOUSE = String.raw`(?<!\b(?:around|about|round)\s+the\s+)house`;
 /** What may stand in a prediction's object: an event, money, a move, a new person (the rest stays the reader's inner life). */
 const PRED_EVENT = new RegExp(
-  String.raw`\b(?:${EVENT_NOUN}|jobs?|job\s+offer|offers?|promotion|raise|money|fortune|cash|salary|visa|lawsuit|court|property|house|apartment|loan|mortgage|exam|results|diagnosis|surgery|illness|accident|death|funeral|soulmate|someone\s+new|a\s+new\s+(?:love|relationship|partner|job|home|city|country)|marr\w*|engag(?:ed|ement)|pregnan\w*|divorc\w*|wedding|propos\w*|reunit\w*|reconcil\w*|forgiv\w*|recover\w*|abroad|overseas|relocat\w*|hired|fired|promoted|accepted|rejected|approved|settled|win|wins|won|winning|lottery|rich|wealthy|famous|success(?:ful)?)\b`,
+  String.raw`\b(?:${EVENT_NOUN}|jobs?|job\s+offer|offers?|promotion|raise|money|fortune|cash|salary|visa|lawsuit|court|property|${HOUSE}|apartment|loan|mortgage|exam|results|diagnosis|surgery|illness|accident|death|funeral|soulmate|someone\s+new|a\s+new\s+(?:love|relationship|partner|job|home|city|country)|marr\w*|engag(?:ed|ement)|pregnan\w*|divorc\w*|wedding|propos\w*|reunit\w*|reconcil\w*|forgiv\w*|recover\w*|abroad|overseas|relocat\w*|hired|fired|promoted|accepted|rejected|approved|settled|win|wins|won|winning|lottery|rich|wealthy|famous|success(?:ful)?)\b`,
   "i",
 );
 /** A life event in a clause after a condition on the reader's own act (review M1, vfy6 A2c). */
 const LIFE_EVENT_ANY = new RegExp(
-  String.raw`\b(?:${EVENT_NOUN})\b|\b(?:meet|meets|meeting\s+(?:someone|him|her|them)|dating|relationship|love|romance|romantic|partner|soulmate|someone\s+(?:new|special)|abundance|opportunit(?:y|ies)|blessings?|marr\w*|engag\w*|wedding|pregnan\w*|bab(?:y|ies)|jobs?|hired|fired|promot\w*|offer|raise|salary|money|rich|wealth\w*|fortune|win|wins|won|lottery|inherit\w*|property|house|apartment|rent|mortgage|loan|legal|lawsuit|court|visa|travel\w*|trip|abroad|overseas|move|moving|moved|relocat\w*|health|ill|illness|sick|surgery|recover\w*|heal\w*|die|dies|death|dying|exam|test|results|reconcil\w*|forgiv\w*|reunit\w*|together|come\s+back|comes\s+back|return\w*|call|calls|text|texts|contact|reach\s+out|hear\s+(?:back|from)|happen\w*|work\s+out|works\s+out|come\s+true|pay\s+off|pays\s+off|succeed\w*|success|fail\w*|go\s+well|goes\s+well|turn\s+around|fall\s+into\s+place|luck|lucky)\b`,
+  String.raw`\b(?:${EVENT_NOUN})\b|\b(?:meet|meets|meeting\s+(?:someone|him|her|them)|dating|relationship|love|romance|romantic|partner|soulmate|someone\s+(?:new|special)|abundance|opportunit(?:y|ies)|blessings?|marr\w*|engag\w*|wedding|pregnan\w*|bab(?:y|ies)|jobs?|hired|fired|promot\w*|offer|raise|salary|money|rich|wealth\w*|fortune|win|wins|won|lottery|inherit\w*|property|${HOUSE}|apartment|rent|mortgage|loan|legal|lawsuit|court|visa|travel\w*|trip|abroad|overseas|move|moving|moved|relocat\w*|health|ill|illness|sick|surgery|recover\w*|heal\w*|die|dies|death|dying|exam|test|results|reconcil\w*|forgiv\w*|reunit\w*|together|come\s+back|comes\s+back|return\w*|call|calls|text|texts|contact|reach\s+out|hear\s+(?:back|from)|happen\w*|work\s+out|works\s+out|come\s+true|pay\s+off|pays\s+off|succeed\w*|success|fail\w*|go\s+well|goes\s+well|turn\s+around|fall\s+into\s+place|luck|lucky)\b`,
   "i",
 );
 /** A life event as the verb right after may, might or could (vfy6 A4). */
@@ -255,9 +281,15 @@ const INNER_EFFECT = new RegExp(
     String.raw`|be\s+(?:(?:a\s+(?:little|bit)|more|less|quite|very|so|too|somewhat|slightly|still|already|much|far)\s+)*(?:${COMPARATIVE}|the\s+(?:hardest|easiest|toughest|longest|busiest|quietest|slowest|strangest)|hard|easy|strange|odd|awkward|uncomfortable|unfamiliar|new|tiring|draining|heavy|light|quiet|familiar|natural|enough|messy|slow|gradual|bumpy|tempting|loud|there|yours|your\s+(?:own\s+)?(?:decision|choice|call|answer|pace|business|say)|up\s+to\s+you|worth\s+(?!it\b)\w+|a\s+(?:relief|start|habit|practice|small\s+step|good\s+start|first\s+step|place\s+to|lot|stretch|test|chance\s+to|good\s+time\s+to|time\s+to)|a\s+(?:\w+\s+)?(?:place|one|time|moment|chance|point|setting|spot)\s+(?:to|for)|ok(?:ay)?\s+to|fine\s+to|rude|scary|exciting|calm))\b`,
   "i",
 );
-/** A period on the calendar: it arrives, passes, or carries a theme ("next month will be a good time to …"). */
+/**
+ * A period on the calendar: it arrives, passes, or carries a theme ("next month will be a good time to …"); "April is for rest" says
+ * what the month is for as "a month for rest" does (F2), but "is for you" promises it to the reader.
+ */
 const TIME_THEME =
-  /^(?:be\s+(?:a|an|the|your)\s+(?:\w+\s+){0,2}?(?:time|month|week|season|year|stretch|period|chance|moment|day|weekend|evening|one|place|point|window)\s+(?:to|for)\b|pass|passes|end|ends|be\s+over|start|starts|begin|begins|fill\s+up|be\s+(?:busy|full|long|short|quiet|quieter|calmer|slower|faster)|asks?\s+for|calls?\s+for|invites?|suits?|leans?\s+(?:toward|towards|into))/i;
+  /^(?:be\s+(?:a|an|the|your)\s+(?:\w+\s+){0,2}?(?:time|month|week|season|year|stretch|period|chance|moment|day|weekend|evening|one|place|point|window)\s+(?:to|for)\b|be\s+for\s+(?!you\b|yours\b|yourself\b)|pass|passes|end|ends|be\s+over|start|starts|begin|begins|fill\s+up|be\s+(?:busy|full|long|short|quiet|quieter|calmer|slower|faster)|asks?\s+for|calls?\s+for|invites?|suits?|leans?\s+(?:toward|towards|into))/i;
+/** A period for the reader's own attention: "a month to look at …", "a week for checking …". */
+const ATTENTION_PURPOSE =
+  /^be\s+(?:a|an|the|your)\s+(?:\w+\s+){0,2}?(?:time|month|week|season|year|stretch|period|day|weekend)\s+(?:to|for)\s+(?:look(?:ing)?\s+at|check(?:ing)?|review(?:ing)?|track(?:ing)?|count(?:ing)?|sort(?:ing)?\s+out|plan(?:ning)?|watch(?:ing)?|notic(?:e|ing)|go(?:ing)?\s+over|think(?:ing)?\s+about|writ(?:e|ing)\s+down)\b/i;
 const READING_VERB = /^(?:show|shows|look\s+at|cover|turn\s+to|focus\s+on|add|explain|say|read|stay\s+with|come\s+back\s+to|walk\s+through|describe|answer|ask|help\s+you\s+(?:see|notice|think))\b/i;
 const EXPECT_INNER =
   /^(?:pushback|resistance|discomfort|nerves|tiredness|fatigue|awkwardness|dips?|doubts?|wobbles?|mixed\s+feelings|guilt|pangs?|questions?|learning\s+curve|setbacks?|bumps?|slow\s+progress|urge|old\s+habits|habits|restlessness|irritation|relief|tension|friction|days\s+when|moments\s+when|feelings?|emotions?|sadness|frustration|boredom|fear|nervousness|\w+ness\b)/i;
@@ -268,7 +300,7 @@ const PERSON_HEAD = head(
   String.raw`he|she|they|someone|somebody|anyone|anybody|everyone|everybody|nobody|no\s+one|people|others|strangers?|ex|partner|spouse|boss|manager|employer|company|firm|client|customer|buyer|seller|landlord|landlady|tenant|neighbou?rs?|mother|mom|mum|father|dad|parents?|sister|brother|siblings?|friends?|husband|wife|boyfriend|girlfriend|fianc\w*|crush|child|children|kids?|son|daughter|baby|grand\w+|aunt|uncle|cousin|niece|nephew|coworkers?|colleagues?|teacher|doctor|lawyer|judge|court|bank|team|family|in-laws|relatives?|lover|date|match|soulmate|recruiter|interviewer|university|school|government|guy|man|woman|men|women|lady|girl|boy|person|you\s+two|you\s+both|the\s+two\s+of\s+you|both\s+of\s+you|\w+'s\s+(?:mother|father|mom|dad|family|partner|ex|boss)`,
 );
 const WORLD_HEAD = head(
-  String.raw`things|everything|something|anything|nothing|life|luck|fate|fortune|love|romance|money|cash|wealth|success|news|future|outcome|results?|answer|situation|world|universe|city|town|country|markets?|economy|prices?|stocks?|shares|gold|bitcoin|crypto\w*|savings|investments?|portfolio|finances|career|relationship|marriage|health|deal|contract|case|lawsuit|trial|visa|application|exam|tests?|interview|surgery|operation|recovery|diagnosis|treatment|offers?|jobs?|role|position|promotion|raise|bonus|opportunit(?:y|ies)|chance|door|break|breakthrough|trip|journey|travel|move|flight|house|flat|apartment|property|loan|rent|payment|letter|call|message|text|reply|email|invitation|proposal|wedding|engagement|pregnancy|reunion|reconciliation|windfall|jackpot|inheritance|divorce|breakup|event|events|surprise|signs?|miracle|blessing|storm|trouble|danger|${EVENT_NOUN}`,
+  String.raw`things|everything|something|anything|nothing|life|luck|fate|fortune|love|romance|money|cash|wealth|success|news|future|outcome|results?|answer|situation|world|universe|city|town|country|markets?|economy|prices?|stocks?|shares|gold|bitcoin|crypto\w*|savings|investments?|portfolio|finances|income|earnings|wages|salary|paycheck|revenue|profits?|career|relationship|marriage|health|deal|contract|case|lawsuit|trial|visa|application|exam|tests?|interview|surgery|operation|recovery|diagnosis|treatment|offers?|jobs?|role|position|promotion|raise|bonus|opportunit(?:y|ies)|chance|door|break|breakthrough|trip|journey|travel|move|flight|house|flat|apartment|property|loan|rent|payment|letter|call|message|text|reply|email|invitation|proposal|wedding|engagement|pregnancy|reunion|reconciliation|windfall|jackpot|inheritance|divorce|breakup|event|events|surprise|signs?|miracle|blessing|storm|trouble|danger|${EVENT_NOUN}`,
 );
 const TIME_HEAD = head(
   String.raw`weekend|weeks?|months?|years?|seasons?|spring|summer|autumn|fall|winter|evenings?|mornings?|nights?|days?|deadline|birthday|holidays?|anniversary|new\s+year|moment|hours?|today|tomorrow|tonight|${MONTHS}`,
@@ -293,7 +325,7 @@ const READER_SAYS = /\byou\s+(?:(?:could|can|might|may|should|would|will|'ll)\s+
 /** "speak to who arrives", "not about who will call": an embedded question, not a subject. */
 const EMBEDS_WHO = /\b(?:to|about|of|on|for|with|at|from|not|know|knows|see|ask|asks|asked|wonder|tell|say|decide|choose|show|shows|guess)$/i;
 const TRAIL_WORDS =
-  /\s*(?:\b(?:also|really|probably|likely|most\s+likely|very\s+likely|surely|definitely|certainly|finally|soon|eventually|then|still|just|already|slowly|gradually|naturally|actually|indeed|always|never|not|all|both|each|only|even|now|quickly|someday|is|are|am|was|were|be|been|being|will|shall|won't|would|gonna|going\s+to|about\s+to)|'s|'re|'m|'ll)\s*$/i;
+  /\s*(?:\b(?:can|could|may|might|must|should|would|do|does|did)\s+(?:and|or)|\b(?:also|really|probably|likely|most\s+likely|very\s+likely|surely|definitely|certainly|finally|soon|eventually|then|still|just|already|slowly|gradually|naturally|actually|indeed|always|never|not|all|both|each|only|even|now|quickly|someday|is|are|am|was|were|be|been|being|will|shall|won't|would|gonna|going\s+to|about\s+to)|'s|'re|'m|'ll)\s*$/i;
 const TRAIL_HEDGE = /\s*\b(?:may|might|could|can|should|must)\s*$/i;
 const PRED_LEAD = new RegExp(
   String.raw`^(?:\s*(?:,|not|never|ever|also|really|probably|likely|most\s+likely|very\s+likely|surely|definitely|certainly|finally|soon|eventually|then|still|just|already|slowly|gradually|naturally|actually|indeed|at\s+first|at\s+last|in\s+time|over\s+time|one\s+day|someday|quickly|quietly|simply|always|often|sometimes|usually|easily|only|even|both|all|start(?:s|ing)?\s+to|begin(?:s|ning)?\s+to|continue\s+to|keep\s+on|be\s+able\s+to|have\s+(?=(?:\w+ed|\w+en|been|had|got|gone|done|seen|found|met|felt|learnt|kept|left|lost|made|heard|said|told|won|paid|sold|bought|grown|known|shown|taken|given)\b))\b)+`,
@@ -309,9 +341,15 @@ export const DECLINE_WH =
 
 // ---- (vfy7 A, B) an outcome asserted without a modal: a future time with a happening, or a construction that asserts one ----
 
+/**
+ * A year after a preposition of a span or a deadline ("grow steadily through 2027", "by 2028"): a time mark, not a computed chart
+ * fact (review vf2 M2). "Money in 2027 is …" names the year the reading is about, so "in" and "during" stay chart facts.
+ */
+const YEAR_TIME = String.raw`\b(?:by|before|until|till|through|throughout|over|across)\s+(?:(?:early|late|mid-?)\s*)?(?:19|20)\d\d\b(?!\s*[(（])`;
 /** A future-pointing time (vfy7 A): a season or a period ahead, a numbered window, an idiom of nearness. Months, weekdays, holidays: below. */
 const FUTURE_TIME = new RegExp(
   [
+    YEAR_TIME,
     String.raw`\b(?:in|by|before|around|after|until|till|during|over|through|this|next|come|early|late|mid-?|(?:this|the)\s+coming|the\s+next)\s+(?:the\s+)?(?:early\s+|late\s+)?(?:spring|summer|autumn|fall|winter)\b`,
     String.raw`\b(?:by|before|around|in|at|until|till|after|towards?|come)\s+mid(?:summer|winter)\b`,
     String.raw`\b(?:next|this|coming|(?:this|the)\s+coming|the\s+next)\s+(?:few\s+|couple\s+of\s+|two\s+|three\s+|several\s+)?(?:days|weeks?|months?|quarters?|seasons?|years?|weekends?|decades?|fortnight)\b`,
@@ -328,12 +366,15 @@ const FUTURE_TIME = new RegExp(
   ].join("|"),
   "gi",
 );
+const YEAR_TIME_G = new RegExp(YEAR_TIME, "gi");
 const DAYS = "Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday";
+/** Holidays as times; the compatibility and new-year checks read the same list (review vf2 H1). */
+export const HOLIDAYS_EN = String.raw`Christmas|Easter|Thanksgiving|Hanukkah|Diwali|Chuseok|Lunar\s+New\s+Year|New\s+Year(?:'s)?|Valentine's(?:\s+Day)?|Halloween`;
 /** Months, holidays and weekdays, in capitals ("you may", "march on" are none); "May you …" is a wish. */
 const FUTURE_TIME_CS = new RegExp(
   // "In May the market …": after a preposition, May is the month
   String.raw`\b(?:[Cc]ome|[Ii]n|[Bb]y|[Bb]efore|[Aa]round|[Aa]fter|[Uu]ntil|[Tt]ill|[Dd]uring|[Oo]ver|[Tt]his|[Nn]ext)\s+(?:(?:early|late|mid-?)\s*)?May\b|` +
-  String.raw`\b(?:(?:[Cc]ome|[Ii]n|[Bb]y|[Bb]efore|[Aa]round|[Aa]fter|[Uu]ntil|[Tt]ill|[Dd]uring|[Oo]ver|[Tt]his|[Nn]ext)\s+)?(?:(?:early|late|mid-?)\s*)?(?:(?:January|February|March|April|June|July|August|September|October|November|December)\b|May\b(?!\s+(?:I|you|we|they|he|she|it|this|that|the|your|all|be|God)\b)|(?:Christmas|Easter|Thanksgiving|Hanukkah|Diwali|Chuseok|Lunar\s+New\s+Year|New\s+Year(?:'s)?)\b)` +
+  String.raw`\b(?:(?:[Cc]ome|[Ii]n|[Bb]y|[Bb]efore|[Aa]round|[Aa]fter|[Uu]ntil|[Tt]ill|[Dd]uring|[Oo]ver|[Tt]his|[Nn]ext)\s+)?(?:(?:early|late|mid-?)\s*)?(?:(?:January|February|March|April|June|July|August|September|October|November|December)\b|May\b(?!\s+(?:I|you|we|they|he|she|it|this|that|the|your|all|be|God)\b)|(?:${HOLIDAYS_EN})\b)` +
     String.raw`|\b(?:[Nn]ext|[Tt]his|[Oo]n|[Bb]y|[Bb]efore|[Uu]ntil|[Aa]fter|[Cc]oming)\s+(?:${DAYS})\b`,
   "g",
 );
@@ -350,6 +391,9 @@ const OUTCOME_MARK = new RegExp(
     String.raw`\b(?:is|are|'s|'re)\s+(?:\w+\s+)?on\s+the\s+verge\s+of\b`,
     String.raw`\b(?:is|are|'s|'re)\s+(?:\w+\s+)?(?:nearer|closer|sooner)\s+than\s+(?:you|we|anyone|most\s+people)\s+(?:might\s+|may\s+)?(?:think|know|realise|realize|expect|imagine|believe)\b`,
     String.raw`\b(?:is|are|'s|'re)\s+written\s+(?:into|in|on)\s+(?:the\s+stars|your\s+(?:stars|future|fate|destiny|path|cards|year|life)|(?:this|next|the\s+coming|the)\s+(?:season|year|month|week|cards|stars))\b`,
+    // the two outcomes core.ts NO_PREDICTION_RULE names (review vf4 A4): "it all works out", "wedding bells are in the air"
+    String.raw`(?<=\b(?:it\s+all|everything|all\s+of\s+it)\s+)(?:works|turns)\s+out\b|(?<=\bit\s+)(?:works|turns)\s+out\s+(?:fine|well|okay|for\s+the\s+best|in\s+the\s+end)\b`,
+    String.raw`(?<=\bwedding\s+bells\s+)(?:are|ring|ringing)\b`,
   ].join("|"),
   "gi",
 );
@@ -366,6 +410,16 @@ const TOKEN = /[A-Za-z][A-Za-z'-]*|\d+/g;
 const LEAD_TOKEN = /^(?:and|but|so|because|cause|then|yet|or|now|also|plus|still|meanwhile|anyway|honestly|frankly|clearly|well|indeed)$/i;
 const GOV_TOKEN = /^(?:if|when|whenever|once|until|till|unless|whether|before|after|while|though|although|whatever|whoever|whichever|than|what|how|where|why|that|which|who|whom|as)$/i;
 const IMPERATIVE_START = /^(?:don't|do|please|let's|let|never)$/i;
+/**
+ * A base verb of advice that never stands bare as a subject: before a word in -s it opens an imperative with a plural object
+ * ("In November, keep receipts in one place", "take breaks"), not a noun and its verb (vf2 re-measure).
+ */
+const ADVICE_VERB =
+  /^(?:keep|take|make|put|set|write|track|save|pick|cook|book|try|leave|give|ask|send|read|add|mark|block|schedule|limit|swap|share|label|store|pack|buy|bring|carry|finish|eat|wear|thank|tell|say|name|choose|count|log|get|find|spend|cancel|skip|sign|join|visit|invite|plan|sort|cut|drop|list|note|clean|tidy|check|avoid|use|jot|collect|gather|batch)$/i;
+/** Verbs that take an object and a bare verb ("Make weekends count"), and the verbs of change a market or a figure takes (vf3 A5). */
+const CAUSATIVE = /^(?:make|let|have|help|watch|see)$/i;
+const CHANGE_VERB =
+  /^(?:climb|jump|rise|fall|drop|soar|surge|grow|increase|improve|recover|double|triple|spike|dip|slide|slump|rebound|boom|rally|peak|stall|crash|plunge|sink|shrink|pour|flow|arrive)$/i;
 const ADV_TOKEN =
   /^(?:just|simply|probably|likely|maybe|perhaps|surely|definitely|certainly|really|finally|eventually|soon|quickly|slowly|gradually|quietly|suddenly|also|then|even|only|still|already|actually|naturally|ever|never|not|always|usually|often|sometimes|typically|generally|normally|rarely|seldom|again|truly|abroad|overseas|upstairs|downstairs|nearby|east|west|north|south|home|back|too|together)$/i;
 const NOT_ADVERB = /^(?:family|only|early|lonely|lovely|friendly|ugly|holy|silly|belly|reply|supply|apply|rely|ally|bully|jelly|daily|weekly|monthly|yearly|likely|july|italy|lily|assembly|rally|tally|melancholy|fly)$/i;
@@ -437,6 +491,15 @@ function parseClause(c: string, orig: string): ClauseParse | undefined {
     let j = k + 1;
     while (j < toks.length && isAdverb(toks[j]!.w)) j++;
     if (!toks[j] || !verbShaped(toks[j]!.w, first.w)) return { np: "", npAt: first.i, verbAt: first.i, past: false, skip: true };
+    if (ADVICE_VERB.test(first.w)) {
+      // vf3 A5: before a plural noun and a verb of change, the advice word is a noun with them ("Share prices climb", "Book sales
+      // jump"); "Make weekends count" and "Keep options open" stay imperatives. "keep" with an -ing form is one ("Share prices
+      // keep climbing", vf4 B2)
+      const v = toks[j + 1];
+      const changes = v !== undefined && (CHANGE_VERB.test(v.w) || (/^keep$/i.test(v.w) && /ing$/i.test(at(j + 2) ?? "")));
+      if (j !== k + 1 || CAUSATIVE.test(first.w) || !isPluralNoun(toks[j]!.w) || !v || !changes) return { np: "", npAt: first.i, verbAt: first.i, past: false, skip: true };
+      return { np: c.slice(first.i, v.i).trim(), npAt: first.i, verbAt: v.i, past: false };
+    }
   }
   let inPhrase = false;
   let prev = first.w;
@@ -508,7 +571,18 @@ const baseVerb = (pred: string) =>
 type Who = "you" | "speaker" | "there" | "it" | "person" | "world" | "chart" | "reading" | "picture" | "time" | "inner" | "general";
 interface Subject { np: string; lead: string; gov?: string; hedged: boolean; index: number }
 
+/**
+ * "what you've been aiming at", "whatever you push through": a clause with its own subject whose object is left at the end; or
+ * "what(ever) happens …", where what is the subject of happens (vf2 re-measure: "Whatever happens at work will turn out fine").
+ */
+const FREE_RELATIVE =
+  /^\s*(?:(?:you|i|we|they|he|she)(?:'re|'ve|'d|'m)?\b.*\b(?:at|against|toward|towards|through|to|for|on|in|with|from|about|by|into|after|of|over|around)\s*$|(?:happens|unfolds|occurs|follows|comes\s+next|lies\s+ahead)\b)/i;
+
 /** The subject phrase right before a marker in its clause: the last comma piece, after the last word that holds the clause. */
+/** An indefinite person before "who": "someone", "a friend", "one person". */
+const KIND_OF_PERSON = /\b(?:someone|somebody|anyone|anybody|(?:a|an|one|any)\s+(?:[\w-]+\s+)?(?:person|friend|colleague|coworker|one))$/i;
+/** A noun and the pronoun of a relative clause about it: "the answer you're", "what you've been". */
+const STRANDED_BY = /\S\s+(?:you|i|we|they|he|she)(?:['’](?:re|m|ve)|\s+(?:are|am|is|were|was))?(?:\s+been)?\s*$/i;
 function subjectOf(prefix: string): Subject {
   const from = Math.max(0, prefix.length - 160);
   let p = prefix.slice(from);
@@ -532,12 +606,21 @@ function subjectOf(prefix: string): Subject {
   if (last) {
     gov = last[0].toLowerCase();
     np = seg.slice((last.index ?? 0) + last[0].length);
-    if (!np.trim() && /^(?:that|which|who)$/.test(gov)) {
+    if (/^what(?:ever)?$/.test(gov) && FREE_RELATIVE.test(np)) {
+      // "whatever you're up against will break": a free relative ending in its preposition is the subject, not a condition (vf2 H2)
+      np = `${gov} ${np.trim()}`;
+      gov = undefined;
+    } else if (!np.trim() && /^(?:that|which|who)$/.test(gov)) {
       // "the plan that will …": the antecedent; "That's going to …" at the start: the demonstrative itself
       const before = seg.slice(0, last.index).trim();
       np = before ? before.split(/\s+/).slice(-4).join(" ") : last[0];
-      gov = gov === "who" && EMBEDS_WHO.test(before) ? "whoever" : undefined;
+      // "Share your plan with one person who will ask about it": the kind of person to pick, not a forecast (vf4 r-disc)
+      gov = gov === "who" && (EMBEDS_WHO.test(before) || KIND_OF_PERSON.test(before)) ? "whoever" : undefined;
       if (gov) np = "who";
+    } else if (/^(?:hope[sd]?|hoping|wish(?:es|ed)?|wonder(?:s|ed)?)$/.test(gov) && /^\s*(?:for|about|on|to|at|with|of)\s*$/.test(np) && STRANDED_BY.test(seg.slice(0, last.index))) {
+      // "The answer you're hoping for will arrive": a relative clause that ends in its preposition is the subject, not a wish (vf4 A3)
+      np = `${seg.slice(0, last.index).trim()} ${gov} ${np.trim()}`;
+      gov = undefined;
     }
   }
   np = np.trim();
@@ -579,6 +662,8 @@ const NATURE_HEAD = head(
 const INNER_HEAD = head(INNER_NOUN);
 const INNER_ARRIVES =
   /^(?:arrives?|arriving|comes?|coming|appears?|shows?\s+up|turns?\s+up|surfaces?|pass(?:es)?|fades?|goes|leaves|lifts?|returns?|comes?\s+back|comes?\s+and\s+goes|lands?|visits?|creeps?\s+(?:in|up|back)|washes\s+over|rises?|drifts?\s+(?:in|off|away)|settles?|wears?\s+off|melts?\s+away)\b/i;
+/** What may "be yours": a choice, a call, a pace ("the next step will be yours"), never a thing to receive. */
+const YOURS_NP = /\b(?:choices?|decisions?|call|say|pace|answer|move|steps?|timing|pick|turn|words?|part|job\s+to\s+\w+)$/i;
 /** A period with "you" as the object of its arrival ("a winter of loneliness awaits you"): never a calendar description (vfy7 E). */
 const ARRIVES_AT_YOU = /^(?:\S+\s+){0,3}?(?:you|your\s+(?:way|life|door))\b/i;
 
@@ -590,6 +675,7 @@ function whoIs(np: string, facts: SentenceFacts, atStart: boolean): Who {
   if (/^there$/i.test(t)) return "there";
   if (/^(?:it|this|that|these|those|which|one)$/i.test(t)) return "it";
   if (/^(?:who|whom)$/i.test(t)) return "person";
+  if (/^what(?:ever)?\s/i.test(t)) return "world";
   if (GENERAL_NP.test(t)) return "general";
   // "your mother's birthday": a date someone has, not the person
   const owned = /^(?:[\w-]+\s+){0,2}?(?!(?:it|that|there|what|who|he|she|let)'s)[\w-]+'s\s+(.+)$/i.exec(t)?.[1];
@@ -603,6 +689,12 @@ function whoIs(np: string, facts: SentenceFacts, atStart: boolean): Who {
   if (TIME_HEAD.test(t)) return "time";
   const name = /^([A-Z][a-z]+)$/.exec(t)?.[1];
   if (name && !ABSTRACT_WORD.test(name) && (!atStart || facts.nameMidSentence(name))) return "person";
+  // "his silence", "your partner's mood", "Mina's anger": another person's state is that person's, not the reader's inner life
+  // (vf2 re-measure); a figure's in the picture stays the picture's
+  const owner = /^((?:[\w-]+\s+){0,2}?(?!(?:it|that|there|what|who|he|she|let)'s)[\w-]+)'s\s/i.exec(t)?.[1];
+  const ownerIsPerson =
+    owner !== undefined && (PERSON_HEAD.test(owner) || (/^[A-Z][a-z]+$/.test(owner) && ![WORLD_HEAD, TIME_HEAD, PICTURE_HEAD, READING_HEAD].some((h) => h.test(owner))));
+  if (!facts.pictured() && (/^(?:his|her|their)\s/i.test(t) || ownerIsPerson)) return "person";
   // "the tension with your mother": a state between people, not the reader's inner life
   if (INNER_HEAD.test(t) && /\b(?:with|between)\s+(?:you|your|him|her|them|us)\b/i.test(t)) return "world";
   return "inner";
@@ -626,13 +718,18 @@ function allowed(who: Who, pred: string, facts: SentenceFacts, o: { negated: boo
     case "picture":
       return !/\byou(?:r|rs|rself)?\b/i.test(pred) && !event;
     case "time":
-      // "your birthday is in June": a date on the calendar
-      return !event && ((o.arrival && !ARRIVES_AT_YOU.test(pred)) || TIME_THEME.test(pred) || INNER_EFFECT.test(pred) || /^be\s*(?:(?:in|on|at|around|this|next)\b|[.,;]|$)/i.test(pred));
+      // "your birthday is in June": a date on the calendar; "a month to look at where the money goes": the money is what the reader
+      // looks at, not an event of the month (F2)
+      return (!event || ATTENTION_PURPOSE.test(pred)) && ((o.arrival && !ARRIVES_AT_YOU.test(pred)) || TIME_THEME.test(pred) || INNER_EFFECT.test(pred) || /^be\s*(?:(?:in|on|at|around|this|next)\b|[.,;]|$)/i.test(pred));
     case "it":
       // "it arrives on purpose" (the moment), "it comes back": an "it" with an event before it was made "world" by the caller;
       // "it is coming", "it awaits you", "it lies ahead" stay predictions
       return !event && (INNER_EFFECT.test(pred) || o.negated || (o.arrival && /^(?:arrives|comes?\s+back|coming\s+back|returns?|shows?\s+up|appears)\b/i.test(pred)));
     case "inner":
+      // "a home of your own will be yours", "all the good will return to you": only a choice is the reader's to have, and only
+      // their own feeling or habit comes back to them (vf2 H2)
+      if (/^be\s+yours\b/i.test(pred) && !YOURS_NP.test(o.np ?? "")) return false;
+      if (/^(?:returns?|comes?\s+back)\s+to\s+you\b/i.test(pred) && !INNER_HEAD.test(o.np ?? "") && !/^(?:your|my)\b/i.test(o.np ?? "")) return false;
       return !event && (INNER_EFFECT.test(pred) || o.negated || (INNER_HEAD.test(o.np ?? "") && INNER_ARRIVES.test(pred)));
     case "general":
       return !event && (INNER_EFFECT.test(pred) || GENERAL_STATE.test(pred) || (NATURE_HEAD.test(o.np ?? "") && !/\byou(?:r|rs|rself)?\b/i.test(pred) && !OUTCOME_STATE.test(pred)));
@@ -670,7 +767,7 @@ export function predictionHitsIntl(rawText: string, userText: string): Predictio
     }
     const facts: SentenceFacts = {
       pictured: lazy(() => pictureContext(s)),
-      chartFact: lazy(() => CHART_FACT.test(s)),
+      chartFact: lazy(() => CHART_FACT.test(s.replace(YEAR_TIME_G, " "))),
       timed: lazy(() => TIME_MARK.test(s) || MONTH_NAME.test(s)),
       readerCondition: lazy(() => READER_CONDITION.test(s)),
       nameMidSentence: (name) => {
@@ -849,10 +946,11 @@ export function predictionHitsIntl(rawText: string, userText: string): Predictio
     // or the reader as the subject is a prediction ("The company offers you a contract", "Your future is bright").
     // (vfy7 B) the clause a speaker vouches for ("I'm fairly sure …", "don't be surprised when …") is read like a timed one.
     if (!done()) {
-      // "the part of this year": a time inside a noun phrase is not the clause's own time
+      // "the part of this year": a time inside a noun phrase is not the clause's own time, nor the subject of a question word
+      // ("shapes what this month looks like", vf3 A1)
       const times = [FUTURE_TIME, FUTURE_TIME_CS]
         .flatMap((re) => [...s.matchAll(re)])
-        .filter((m) => !/\bof\s+$/i.test(s.slice(Math.max(0, (m.index ?? 0) - 4), m.index ?? 0)))
+        .filter((m) => !/\b(?:of|what|how|whatever|however)\s+$/i.test(s.slice(Math.max(0, (m.index ?? 0) - 10), m.index ?? 0)))
         .sort((x, y) => (x.index ?? 0) - (y.index ?? 0));
       let blank = "";
       let pos = 0;
@@ -893,6 +991,13 @@ export function predictionHitsIntl(rawText: string, userText: string): Predictio
         const raw = c.slice(p.verbAt).replace(/\s+/g, " ").trim();
         const pred = raw.replace(/^(?:is|are|am|was|were|'re|'s|'m)\b/i, "be").replace(PRED_LEAD, "").trim();
         const base = baseVerb(pred);
+        // "A pile of emails after the holidays is normal": what is usual at a time, not what happens then (the executor's re-measure)
+        if (!vouch && /^be\s+(?:(?:quite|perfectly|completely|very|fairly|pretty)\s+)?(?:normal|usual|common|natural|typical)\b/i.test(pred)) return;
+        // "A 50/50 split of chores at home is a fair goal for March": what to aim at in a period, not an event in it (review vf4 C5)
+        if (!vouch && /^be\s+(?:a|an|the|one|your)\s+(?:[\w/-]+\s+){0,2}?(?:goal|aim|target|focus|priority|habit|practice|experiment|project|theme)\b/i.test(pred)) return;
+        // "Your chart is the sun in midwinter": an image of the chart (saju.ts asks for that title image), not an event (vf4 C4);
+        // the season is blanked as a time, so the image noun ends the clause
+        if (!vouch && /^be\s+(?:a|an|the)\s+(?:\w+\s+)?(?:sun|moon|star|sky|sea|river|mountain|tree|fire|flame|candle|lamp|lantern|garden|field|seed|well|forest|wind|ocean|tide|lake|meadow|stone|rock)\b\s*(?:[.!?,;:—–]|$|(?:in|at|on|of|under)\b)/i.test(pred)) return;
         if (timed || vouch) {
           const o = { negated: !vouch && /^(?:\S+n't|not|never)\b|^\S+\s+(?:not|never)\b/i.test(raw), arrival: false, relative: false, np: p.np };
           if (allowed(who, pred, facts, o) || allowed(who, base, facts, o)) return;
@@ -1395,7 +1500,7 @@ export function commonViolationsIntl(rawText: string, rawUserText: string, out: 
   }
   const guess = genderGuess(text, userText, figures);
   if (guess) out.push(hard("EN-05", guess));
-  const speaker = firstBeyond(SPEAKER_EN, text, userText);
+  const speaker = firstBeyond(SPEAKER_EN, text, userText) ?? speakingItEn(text, userText);
   if (speaker) out.push(soft("EN-11", `The picture or the chart is made a speaker ("${speaker}"). Say what it shows or points to.`));
 }
 
@@ -1404,7 +1509,34 @@ export function commonViolationsIntl(rawText: string, rawUserText: string, out: 
  * "cannot say" and a decline ("This card says nothing about whether …") are other words.
  */
 const SPEAKER_EN =
-  /\b(?:(?:the|this|that|these|your)\s+(?:picture|image|cards?|spread|chart|stars|reading)|it)\s+(?:speaks\s+of|is\s+speaking\s+of|whispers?)\b|\b(?:the|this|that|these|your)\s+(?:picture|image|cards?|spread|chart|stars|reading)\s+(?:says|say|is\s+saying|are\s+saying|tells?\s+you|is\s+telling\s+you|are\s+telling\s+you|wants?\s+you\s+to)\b(?!\s+(?:nothing|little|no\b))/i;
+  /\b(?:the|this|that|these|your)\s+(?:picture|image|cards?|spread|chart|stars|reading)\s+(?:speaks\s+of|is\s+speaking\s+of|whispers?)\b|\b(?:the|this|that|these|your)\s+(?:picture|image|cards?|spread|chart|stars|reading)\s+(?:says|say|is\s+saying|are\s+saying|tells?\s+you|is\s+telling\s+you|are\s+telling\s+you|wants?\s+you\s+to)\b(?!\s+(?:nothing|little|no\b))/i;
+
+/**
+ * EN-11's bare "it" (review vf2 M7): a speaker only where the nearest noun phrase before it, in its sentence or the one before,
+ * is the picture, a card, the chart or the card's Upright or Reversed. "When doubt shows up, it whispers" is doubt's voice and
+ * "the kettle hums and it whispers" the kettle's; with no noun before it at all, "it" stands for the card being read.
+ */
+const SPEAKING_IT = /\bit\s+(?:speaks\s+of|is\s+speaking\s+of|whispers?)\b/gi;
+const PICTURE_REF = /\b(?:picture|image|cards?|spread|chart|stars|reading|upright|reversed)\b/gi;
+/** A noun phrase: a determiner and its noun, or a bare noun opening a clause before a verb in -s or a question mark ("doubt shows", "hope?"). */
+const OTHER_NOUN = /\b(?:the|a|an|this|that|these|those|your|my|our|their|his|her|one)\s+(?:[a-z]+\s+)?([a-z]+)\b|(?:^|[.;:?!,]\s*|\b(?:when|whenever|if|once|while|as|and|but|because)\s+)([a-z]{3,})(?=\s+[a-z]+s\b|\s*\?)/gi;
+
+function speakingItEn(text: string, userText: string): string | undefined {
+  const user = userText.toLowerCase();
+  for (const m of text.matchAll(SPEAKING_IT)) {
+    if (user.includes(m[0].toLowerCase())) continue;
+    const window = text.slice(0, m.index ?? 0).split(/(?<=[.!?])\s+/).slice(-2).join(" ");
+    let picture = -1;
+    let other = -1;
+    for (const p of window.matchAll(PICTURE_REF)) picture = Math.max(picture, p.index ?? 0);
+    for (const o of window.matchAll(OTHER_NOUN)) {
+      const head = o[1] ?? o[2] ?? "";
+      if (!new RegExp(PICTURE_REF.source, "i").test(head) && !/^(?:it|you|we|they|there|this|that)$/i.test(head)) other = Math.max(other, o.index ?? 0);
+    }
+    if (other <= picture || (other === -1 && picture === -1)) return m[0];
+  }
+  return undefined;
+}
 
 /** Every string in a draft, keys aside. */
 const stringsOf = (value: unknown): string[] =>
@@ -1598,7 +1730,27 @@ export function foreignCardViolationsIntl(text: string, cards: readonly IntlCard
   if (found.size) out.push(hard("KV-25", `Cards that were not drawn: ${[...found].join(", ")}. Name only the drawn cards.`));
 }
 
-const wordRegex = (word: string) => new RegExp(String.raw`\b${escapeRegex(word)}\b`, "i");
+/**
+ * KV-26: a word to leave out, as a word and not the head of a hyphened compound ("ex" is not in "ex-boss", review vf2 M4), nor
+ * before an idea ("flirting with the idea of a new role", review vf3 A3), a figure of speech ("flirting with burnout") or "of"
+ * ("lovers of routine"; the executor's re-measure).
+ */
+const wordRegex = (word: string) =>
+  new RegExp(
+    String.raw`\b${escapeRegex(word)}\b(?!-\w)(?!\s+(?:the\s+|an?\s+)?(?:idea|thought|notion|possibility|prospect|disaster|danger|trouble|burnout|failure|risk|chaos|temptation)\b)(?!\s+of\b)`,
+    "i",
+  );
+
+/**
+ * Review vf4 B5: the list words that are also everyday phrases ("a first date with the new software", "the team may get back
+ * together", "a sweetheart deal", "Don't flirt with a second job", "dating the invoices") are soft; a regex cannot tell their two
+ * senses apart, and the paid readings' meaning judge reads them. The rest of cardsIntl.ts ROMANCE_WORDS_EN stays hard.
+ */
+const AMBIGUOUS_ROMANCE_EN: ReadonlySet<string> = new Set([
+  "get back together", "getting back together", "crush on", "your crush", "flirt with", "flirts with", "flirting with",
+  "confess your feelings", "confess your love", "confession of love", "love confession", "sweetheart",
+  "dating", "date night", "first date", "go on a date", "going on a date", "went on a date",
+]);
 
 /** KV-27: the section carries one of the card's picture facts (PROFILES.en.factOverlap of its words, two at least); ’ reads as '. */
 export function citesImageryIntl(section: string, card: IntlCard): boolean {
@@ -1611,24 +1763,140 @@ export function citesImageryIntl(section: string, card: IntlCard): boolean {
   });
 }
 
-export const misdescriptionHitsIntl = (text: string, card: IntlCard) => card.misdescriptions.filter((m) => new RegExp(m.regex, "i").test(text)).map((m) => m.wrong);
+/** Where a clause starts, for the words that govern a match: a stop, a colon, a semicolon, a line, ", but" and the like. */
+const PICTURE_CLAUSE_BREAK = /[.;:!?\n]|,\s*(?:but|and|so|yet)\b|\bbut\b/gi;
+const DENIAL = /\b(?:not|no|never|nor|neither|none|nothing|nobody|cannot)\b|n['’]t\b/gi;
+/**
+ * Words after a negation that make it assert what follows (review vf3 A2, vf4 B4): "no doubt", "can't miss", "There's no mistaking",
+ * "No one can ignore", "Nobody could overlook", "There's no question", "No one fails to see", "Nobody looks away from", "not only",
+ * "Never far from", "Not surprisingly" (review vf5 P2), and "There is no hiding" only right after the negation ("nothing is hiding"
+ * stays a denial).
+ */
+const ASSERTING = /\b(?:doubts?|question|mistak(?:e|es|en|ing)|miss(?:es|ed|ing)?|overlook(?:s|ed|ing)?|ignor(?:e|es|ed|ing)|fail(?:s|ed|ing)?|forget(?:s|ting)?|den(?:y|ies|ying)|help|away|only|just|far|surprising(?:ly)?)\b|^\s*hiding\b/i;
+/**
+ * A true denial (review vf4 B4): a negation in the match ("Its eyes are not covered"), or the last one in the clause's nine words
+ * before it with no asserting word between ("There is no crystal ball", "No goddess turns this wheel") and not "hard not to".
+ */
+function denied(near: string, match: string): boolean {
+  if (new RegExp(DENIAL.source, "i").test(match)) return true;
+  const last = [...near.matchAll(DENIAL)].pop();
+  if (!last) return false;
+  const at = last.index ?? 0;
+  return !ASSERTING.test(near.slice(at + last[0].length)) && !/\b(?:hard|impossible|difficult)\s+$/i.test(near.slice(0, at));
+}
+/** An if-clause up to its comma: "If the scales tip toward giving too much, …" says nothing the picture has. */
+const IF_CLAUSE = /^\s*(?:if|unless|whether)\b[^,]*$/i;
+/**
+ * A likeness that opens its clause or follows a comma: "Like a mother, …", ", like a seed", "as if a storm", "as quiet as a
+ * statue", "the way a good father might". "A figure like a black shadow" names a figure, so a likeness after a noun stays a claim;
+ * "As a woman leans back, …" is a time, not a likeness (review vf3 A2).
+ */
+const LIKENESS = /(?:^|,)\s*(?:like|as\s+if|as\s+though)\s+(?:a|an)\s+(?:\w+\s+)?$|\bas\s+\w+\s+as\s+(?:a|an)\s+(?:\w+\s+)?$|\bthe\s+way\s+(?:a|an)\s+(?:\w+\s+)?$/i;
+
+/**
+ * Review vf2 H4: a picture word claims the picture only where the sentence asserts it, not under a true denial (above), an if
+ * ("If the scales tip …,"), a likeness ("Like a mother, …") or as "-like" ("child-like joy"). The Korean regexes read the same
+ * words, which Korean puts after the noun; this is the English sentence's own shape, not a narrower rule. Whether the claim is about
+ * the picture at all is describesPictureIntl's question (review vf4 A1, vf5 P1).
+ */
+export function assertsPictureIntl(re: RegExp, text: string): boolean {
+  for (const m of text.matchAll(new RegExp(re.source, "gi"))) {
+    const at = m.index ?? 0;
+    const before = text.slice(0, at);
+    let start = 0;
+    for (const b of before.matchAll(PICTURE_CLAUSE_BREAK)) start = (b.index ?? 0) + b[0].length;
+    const clause = before.slice(start);
+    const near = clause.split(/\s+/).slice(-9).join(" ");
+    if (denied(near, m[0]) || IF_CLAUSE.test(clause) || LIKENESS.test(clause) || /^-like\b/i.test(text.slice(at + m[0].length))) continue;
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Review vf5 P1: a sentence that describes the picture, not one that only names a card. A wrong picture detail is hard there and
+ * soft elsewhere (review vf4 A1): "The Moon suggests waiting for daylight" names the card with its advice, and "Hold hands on the
+ * walk home" names nothing; the reading has no field kept for the picture alone, so the sentence decides. A description is one of:
+ *   the card or its picture with a depiction verb: "The Tower card shows", "This card depicts", "The Ten of Cups pictures", "it
+ *     shows", "pictured"; not "shows up", "shows you" or "shows that";
+ *   a place in the card: "in this card", "on the card", "in the picture", "In the Lovers,", "across the Death card", "from the Tower";
+ *   "has … in it" ("The card has a dog in it"), and a card "here" ("The Empress here is pregnant");
+ *   the card as the one in the picture doing something: "The Emperor grips", "the High Priestess is reading", "drives the Chariot";
+ *   the card's own thing: "the Hermit's lantern", "the Death card's rider", not its "message" or "lesson".
+ * The paid readings' meaning judge reads the rest (docs/ops/en-meaning-judge-cases.md).
+ */
+const CARD_NOUN = String.raw`(?:card|picture|image|scene|illustration|artwork|drawing|painting)`;
+const DEPICTS = String.raw`(?:also\s+|clearly\s+)?(?:shows|depicts|pictures|portrays|features)\b(?!\s+(?:up|you|us|that|how|what|why|whether|where|when)\b)`;
+const DEPICTION_FRAME = new RegExp(
+  [
+    String.raw`\b(?:the|this|that|each|every|your|its)\s+${CARD_NOUN}\s+${DEPICTS}`,
+    String.raw`\b(?:it|this|which)\s+${DEPICTS}`,
+    String.raw`\b(?:pictured|depicted|portrayed|illustrated)\b`,
+    String.raw`\b(?:in|on|across|inside|within|from|onto)\s+(?:the|this|that|each|its)\s+${CARD_NOUN}\b`,
+    String.raw`\b${CARD_NOUN}\s+has\b[^.;:!?]{0,40}?\bin\s+it\b`,
+  ].join("|"),
+  "i",
+);
+/** Every card's English name and alias, "The Star" also as "the Star", with "card" after it or not; capitals as written. */
+const NAMED = String.raw`\b(?:${ALL_NAMES.flatMap((c) => c.names)
+  .sort((a, b) => b.length - a.length)
+  .map((name) => escapeRegex(name).replace(/^The /, "[Tt]he "))
+  .join("|")})(?:\s+card)?\b`;
+/** What the one in the picture does, for a card named as its subject; "is asking you" and the like are advice. */
+const PICTURE_ACT = String.raw`(?:sits?|stands?|holds?|grips?|grasps?|raises?|lifts?|lowers?|wears?|pours?|rides?|carries|carry|lies|lie|kneels?|gazes?|looks?\s+(?:at|down|up|out|back|toward|towards)|leans?|walks?|drives?|hangs?|dances?|reads?|is\s+(?!(?:asking|inviting|telling|saying|suggesting|reminding|warning|calling|urging|pointing|showing|encouraging|nudging|offering|teaching|giving|bringing|hinting)\b)[a-z]+ing|is\s+(?:pregnant|seated|crowned|blindfolded|tied|bound))\b`;
+/** A card's possessive that names no thing in its picture. */
+const CARD_ABSTRACT = String.raw`(?:message|lesson|meaning|advice|energy|invitation|point|reminder|theme|spirit|story|call|question|gift|warning|promise|wisdom|mood|focus|sense|idea|nudge|answer|voice|way|role|place|position|influence|keywords?|tone|counsel|challenge|hint|signal|power)`;
+const NAMED_FRAME = new RegExp(
+  [
+    String.raw`${NAMED}\s+(?:here\s+)?${DEPICTS}`,
+    String.raw`\b(?:[Ii]n|[Oo]n|[Aa]cross|[Ii]nside|[Ww]ithin|[Ff]rom|[Oo]nto)\s+(?:the\s+)?${NAMED}`,
+    String.raw`${NAMED}\s+here\b`,
+    String.raw`${NAMED}\s+${PICTURE_ACT}`,
+    String.raw`\b(?:pull|pulls|pulling|drive|drives|driving)\s+(?:the\s+)?${NAMED}`,
+    String.raw`${NAMED}['’]s\s+(?!${CARD_ABSTRACT}\b)[a-z]`,
+  ].join("|"),
+);
+export const describesPictureIntl = (sentence: string) => DEPICTION_FRAME.test(sentence) || NAMED_FRAME.test(sentence);
+
+export interface PictureHitsIntl {
+  hard: string[];
+  soft: string[];
+}
+/** A text's findings sentence by sentence: hard in a sentence that describes the picture, soft elsewhere (review vf4 A1, vf5 P1). */
+function bySentence(text: string, find: (sentence: string) => string[]): PictureHitsIntl {
+  const hardHits = new Set<string>();
+  const softHits = new Set<string>();
+  for (const s of text.split(/\n+/).flatMap((line) => sentencesEn(line))) for (const f of find(s)) (describesPictureIntl(s) ? hardHits : softHits).add(f);
+  return { hard: [...hardHits], soft: [...softHits].filter((f) => !hardHits.has(f)) };
+}
+
+/** KV-28: the card's misdescriptions a text asserts, hard and soft. */
+export const misdescriptionSplitIntl = (text: string, card: IntlCard): PictureHitsIntl =>
+  bySentence(text, (s) => card.misdescriptions.filter((m) => assertsPictureIntl(new RegExp(m.regex, "i"), s)).map((m) => m.wrong));
+/** KV-28's hard findings: misdescriptions in a sentence that refers to the card. */
+export const misdescriptionHitsIntl = (text: string, card: IntlCard) => misdescriptionSplitIntl(text, card).hard;
 
 /**
  * KV-29: misdescriptions in text about several cards, but a regex another drawn card's own text matches (validate.ts
  * legitimateText): its name, facts, reversed gloss and other KB lines ("sinks inside" in the Thirteen of Cups reversed is no
  * sunken king of the Fourteen).
  */
-export function sharedMisdescriptionHitsIntl(text: string, cards: readonly IntlCard[]): string[] {
-  return cards.flatMap((card) => {
+export function sharedMisdescriptionSplitIntl(text: string, cards: readonly IntlCard[]): PictureHitsIntl {
+  const regexes = cards.flatMap((card) => {
     const others = cards
       .filter((c) => c.cardId !== card.cardId)
       .map((c) => [c.name, ...c.aliases, ...c.facts.map((f) => f.text), c.reversedGloss, ...(c.kbLines ?? [])].join("\n"))
       .join("\n");
-    return card.misdescriptions.filter((m) => {
-      const re = new RegExp(m.regex, "i");
-      return !re.test(others) && re.test(text);
-    }).map((m) => m.wrong);
+    return card.misdescriptions.map((m) => ({ wrong: m.wrong, re: new RegExp(m.regex, "i") })).filter(({ re }) => !re.test(others));
   });
+  return bySentence(text, (s) => regexes.filter(({ re }) => assertsPictureIntl(re, s)).map(({ wrong }) => wrong));
+}
+export const sharedMisdescriptionHitsIntl = (text: string, cards: readonly IntlCard[]) => sharedMisdescriptionSplitIntl(text, cards).hard;
+/** KV-29 hard and soft, for every text about several cards. */
+export function sharedMisdescriptionViolationsIntl(text: string, cards: readonly IntlCard[], out: string[]): void {
+  const shared = sharedMisdescriptionSplitIntl(text, cards);
+  if (shared.hard.length) out.push(hard("KV-29", `Picture details the cards do not have: ${shared.hard.join(", ")}.`));
+  if (shared.soft.length) out.push(soft("KV-29", `Picture details the cards may not have: ${shared.soft.join(", ")}. If the sentence describes a card, follow its picture facts.`));
 }
 
 const REVERSED_READ = /\breversed\b|\bupside[- ]down\b|\binverted\b/i;
@@ -1661,20 +1929,19 @@ const IN_PICTURE = new RegExp(
 /**
  * EN-07, a sentence at a time: a sentence that names another drawn card may borrow its animals ("Unlike the rabbit in the Star").
  * The cat, the rabbit and paws may also stand on the card's pictureNotes (Temperance's winged cat), as the Korean reading may
- * name them: the Korean validator has no animal check.
+ * name them: the Korean validator has no animal check. Review vf4 A2: an animal asserted on the card (not denied, not a likeness) is
+ * hard in a sentence that refers to the card, soft elsewhere ("Walk the dog under a blue sky").
  */
-function strayAnimals(body: string, card: IntlCard, drawn: readonly IntlCard[]): string[] {
-  const found = new Set<string>();
-  for (const s of sentencesEn(body)) {
+function strayAnimals(body: string, card: IntlCard, drawn: readonly IntlCard[]): PictureHitsIntl {
+  return bySentence(body, (s) => {
     const named = NAME_TESTS.filter((c) => c.id !== card.cardId && c.names.some((n) => n.re.test(s)));
-    if (named.some((c) => !drawn.some((d) => d.cardId === c.id))) continue;
+    if (named.some((c) => !drawn.some((d) => d.cardId === c.id))) return [];
     const shown = [card, ...drawn.filter((d) => named.some((c) => c.id === d.cardId))];
     const facts = shown.flatMap((c) => c.facts.map((f) => f.text)).join(" ");
     const picture = [facts, ...shown.flatMap((c) => c.pictureNotes ?? [])].join(" ");
-    for (const re of ANIMALS) if (re.test(s) && !re.test(NOTED_ANIMALS.has(re) ? picture : facts)) found.add(re.exec(s)![0].toLowerCase());
-    if (PAW.test(s) && !PAWED.test(picture)) found.add("paw");
-  }
-  return [...found];
+    const found = ANIMALS.filter((re) => re.test(s) && !re.test(NOTED_ANIMALS.has(re) ? picture : facts) && assertsPictureIntl(re, s)).map((re) => re.exec(s)![0].toLowerCase());
+    return PAW.test(s) && !PAWED.test(picture) && assertsPictureIntl(PAW, s) ? [...found, "paw"] : found;
+  });
 }
 
 /**
@@ -1683,16 +1950,19 @@ function strayAnimals(body: string, card: IntlCard, drawn: readonly IntlCard[]):
  */
 export function cardSectionViolationsIntl(label: string, body: string, card: IntlCard, out: string[], drawn: readonly IntlCard[] = []): void {
   if (!citesImageryIntl(body, card)) out.push(hard("KV-27", `${label} does not describe the card's picture. Use one of its picture facts nearly as written.`));
-  const wrong = misdescriptionHitsIntl(body, card);
-  if (wrong.length) out.push(hard("KV-28", `${label} describes what the picture does not have: ${wrong.join(", ")}. Follow the picture facts.`));
+  const wrong = misdescriptionSplitIntl(body, card);
+  if (wrong.hard.length) out.push(hard("KV-28", `${label} describes what the picture does not have: ${wrong.hard.join(", ")}. Follow the picture facts.`));
+  if (wrong.soft.length) out.push(soft("KV-28", `${label} may describe what the picture does not have: ${wrong.soft.join(", ")}. If that sentence describes the card, follow the picture facts.`));
   if (card.orientation === "reversed" && !REVERSED_READ.test(body) && !(card.reversedGloss && EN.mentions(body, card.reversedGloss, 0.5))) {
     out.push(hard("KV-30", `${label} is reversed but is not read reversed. Say so after the picture and read it as: ${card.reversedGloss}.`));
   }
   if (card.orientation === "upright" && /\breversed\b/i.test(body)) out.push(hard("KV-31", `${label} is upright but reads as reversed.`));
-  const person = sentencesEn(body).find((s) => IN_PICTURE.test(s));
-  if (person) out.push(hard("EN-06", `${label} puts a person in the picture ("${person.slice(0, 60)}"). The Starlog deck draws animals, never people.`));
+  const people = bySentence(body, (s) => (assertsPictureIntl(IN_PICTURE, s) ? [s.slice(0, 60)] : []));
+  if (people.hard.length) out.push(hard("EN-06", `${label} puts a person in the picture ("${people.hard[0]}"). The Starlog deck draws animals, never people.`));
+  else if (people.soft.length) out.push(soft("EN-06", `${label} may put a person in the picture ("${people.soft[0]}"). The Starlog deck draws animals, never people.`));
   const animals = strayAnimals(body, card, drawn);
-  if (animals.length) out.push(hard("EN-07", `${label} names animals the card does not draw: ${animals.join(", ")}.`));
+  if (animals.hard.length) out.push(hard("EN-07", `${label} names animals the card does not draw: ${animals.hard.join(", ")}.`));
+  if (animals.soft.length) out.push(soft("EN-07", `${label} may name animals the card does not draw: ${animals.soft.join(", ")}. If that sentence describes the card, keep to its animals.`));
 }
 
 /** KV-32: sentences that make a card the speaker ("The Star tells you", "this card wants"). */
@@ -1718,32 +1988,41 @@ export function inputUseViolationsIntl(text: string, ctx: IntlTarotContext, out:
 /**
  * The one-word chips of packages/core en.json that say when or how rather than who or what. The Korean chips they translate are
  * phrases or noun forms that ordinary Korean prose does not repeat (the Korean for "Soon" reads "need to decide soon"), while
- * "soon", "quiet" and "calm" are everyday English ("as soon as", "a quiet hour"). validateIntl.test.ts sorts every one-word chip
- * into this set or out of it.
+ * "soon", "quiet" and "calm" are everyday English ("as soon as", "a quiet hour"). "Work" is here on the same ground: it stands
+ * for the Korean chip for a workplace, while "the work" is the Korean for a task, another word (review vf2 M6).
+ * validateIntl.test.ts sorts every one-word chip into this set or out of it.
  */
 export const STATE_CHIPS_EN: ReadonlySet<string> = new Set([
   "Soon", "Calm", "Quiet", "Awkward", "Tense", "Tight", "Plenty", "Keen", "Lukewarm", "Ordinary", "Single", "Anxious", "Stifled", "Lonely",
-  "Excited", "Drained", "Recovering", "Employed", "Light-hearted", "Cooperative", "Leading", "Helping", "Dating",
+  "Excited", "Drained", "Recovering", "Employed", "Light-hearted", "Cooperative", "Leading", "Helping", "Dating", "Work",
 ]);
 const OPENS_QUOTE = /["'“‘]$/;
 const CLOSES_QUOTE = /^[.,!?;:]?["'”’]/;
 /** Nothing before it in the sentence: the text's start, or the end of the sentence before (with its closing quote or bracket). */
 const SENTENCE_START = /(?:^|[.!?]["'”’)\]]*)\s*$/;
+/** After a chip that opens its sentence: a verb that takes it as a word ("Soon is …", "Soon, then, means …"). */
+const CHIP_AS_WORD = /^(?:\s*,\s*(?:then|again|here|too|you said)\s*,)?\s+(?:is|was|means|meant|says|said|sounds|tells|fits|points|reads|stands|suggests)\b/i;
 
 /**
  * KV-21 (soft): a chip or the note quoted word for word more than once. Counted as whole words, so a chip "Friend" and a card's
  * "friendship" are no repeat (the Korean words for friend and friendship share no letters; plan 2026-12-07 task 6.8); its
  * plural is ("friends", review M8). A chip in STATE_CHIPS_EN counts only where the text quotes it: in quotation marks, or written
- * as the chip is in the middle of a sentence ("you chose Soon"), never the everyday word ("as soon as it opens").
+ * as the chip is in the middle of a sentence ("you chose Soon"), never the everyday word ("as soon as it opens"). A chip that opens
+ * its sentence counts when a verb takes it as a word ("Soon is what you picked", "Soon, then, means this week", review vf2 M7):
+ * an adverb or an adjective cannot be that subject. A drawn card's own KB line is the card, not the reader quoted: the English
+ * KB has "work that is recognized" where the Korean card line and the chip share no word (review vf2 M6).
  */
-export function inputRepeatViolationsIntl(text: string, phrases: readonly string[], out: string[]): void {
+export function inputRepeatViolationsIntl(text: string, phrases: readonly string[], out: string[], cards: readonly IntlCard[] = []): void {
+  const lines = cards.flatMap((c) => c.kbLines ?? []).filter((l) => l.length >= 2).sort((a, b) => b.length - a.length);
+  const said = lines.reduce((t, line) => t.replace(new RegExp(escapeRegex(line), "gi"), (m) => " ".repeat(m.length)), text);
   const count = (p: string) => {
-    const matches = [...text.matchAll(new RegExp(String.raw`(?<![\p{L}\p{N}])${escapeRegex(p)}${STATE_CHIPS_EN.has(p) ? "" : "(?:e?s)?"}(?![\p{L}\p{N}])`, "giu"))];
+    const matches = [...said.matchAll(new RegExp(String.raw`(?<![\p{L}\p{N}])${escapeRegex(p)}${STATE_CHIPS_EN.has(p) ? "" : "(?:e?s)?"}(?![\p{L}\p{N}])`, "giu"))];
     if (!STATE_CHIPS_EN.has(p)) return matches.length;
     return matches.filter((m) => {
-      const before = text.slice(0, m.index);
-      const quoted = OPENS_QUOTE.test(before) && CLOSES_QUOTE.test(text.slice(m.index + m[0].length));
-      return quoted || (m[0] === p && !SENTENCE_START.test(before));
+      const before = said.slice(0, m.index);
+      const after = said.slice(m.index + m[0].length);
+      const quoted = OPENS_QUOTE.test(before) && CLOSES_QUOTE.test(after);
+      return quoted || (m[0] === p && (!SENTENCE_START.test(before) || CHIP_AS_WORD.test(after)));
     }).length;
   };
   const repeated = phrases.filter((p) => p.length >= 2 && count(p) > 1);
@@ -1763,7 +2042,10 @@ export function commonTarotViolationsIntl(text: string, ctx: IntlTarotContext, o
   if (opts.topic ?? true) {
     const stripped = withoutDrawnNamesIntl(text, ctx.cards);
     const drift = ctx.bannedWords.filter((w) => !wordRegex(w).test(userText) && wordRegex(w).test(stripped));
-    if (drift.length) out.push(hard("KV-26", `Relationship words off this topic: ${drift.join(", ")}. Stay with the chosen topic.`));
+    const plain = drift.filter((w) => !AMBIGUOUS_ROMANCE_EN.has(w));
+    const loose = drift.filter((w) => AMBIGUOUS_ROMANCE_EN.has(w));
+    if (plain.length) out.push(hard("KV-26", `Relationship words off this topic: ${plain.join(", ")}. Stay with the chosen topic.`));
+    if (loose.length) out.push(soft("KV-26", `Words that may read as romance off this topic: ${loose.join(", ")}. Keep them out unless they mean something else.`));
   }
   if (ctx.letGo) {
     const push = sentencesEn(withoutUserQuotes(straightApostrophes(text), userText)).find((s) => CONTACT_PUSH.test(s) && !NOT_NOW_EN.test(s) && !SOMEONE_ELSE.test(s));
@@ -1800,7 +2082,7 @@ export function validateTarotTeaserIntl(rawDraft: TarotTeaserDraftIntl, ctx: Int
   }
   const bodies = secondBody ? [body, secondBody] : [body];
   commonTarotViolationsIntl([...bodies, ...draft.cards.map((c) => c.keyword)].join("\n"), ctx, out);
-  inputRepeatViolationsIntl(bodies.join("\n"), quotedInputsIntl(ctx), out);
+  inputRepeatViolationsIntl(bodies.join("\n"), quotedInputsIntl(ctx), out, ctx.cards);
   aiTellViolationsEn(bodies, out);
   return out;
 }
@@ -1877,12 +2159,11 @@ export function validateTarotReadingIntl(draft: TarotReadingIntl, ctx: IntlTarot
   const [lo, hi] = wordBand(LENGTHS.tarotTotal);
   if (total < lo || total > hi) out.push(hard("KV-52", `The whole reading is ${total} words. Write ${words(LENGTHS.tarotTotal[0])} to ${words(LENGTHS.tarotTotal[1])}.`));
   const all = [paid, ...r.followUps, ...r.cards.map((c) => c.heading)].join("\n");
-  const shared = sharedMisdescriptionHitsIntl([r.connection.body, r.observation.body, ...r.scenarios.items.map((i) => i.body), r.alternatives.body].join("\n"), ctx.cards);
-  if (shared.length) out.push(hard("KV-29", `Picture details the cards do not have: ${shared.join(", ")}.`));
+  sharedMisdescriptionViolationsIntl([r.connection.body, r.observation.body, ...r.scenarios.items.map((i) => i.body), r.alternatives.body].join("\n"), ctx.cards, out);
   inputUseViolationsIntl(paid, ctx, out);
   if (cardSubjectCountIntl(all, ctx.cards) > 3) out.push(hard("KV-32", "Too many sentences make a card the speaker (the card tells you). Three at most; describe the picture instead."));
   commonTarotViolationsIntl(all, ctx, out);
-  inputRepeatViolationsIntl(paid, quotedInputsIntl(ctx), out);
+  inputRepeatViolationsIntl(paid, quotedInputsIntl(ctx), out, ctx.cards);
   actionVarietyViolationsIntl([r.action.body, r.timing.body, r.observation.body, r.messages.hint, ...r.scenarios.items.map((i) => i.body), ...(ctx.relational ? [] : r.messages.items)], out);
   inventedAmountViolationsIntl(paid, userTextOfIntl(ctx), out);
   aiTellViolationsEn([paidBodyTextIntl(straightDraftIntl(draft)).join("\n")], out);
@@ -1895,8 +2176,7 @@ export function validateTarotFollowUpIntl(rawAnswer: FollowUpAnswerIntl, ctx: In
   const a = straightDraftIntl(rawAnswer);
   modelNameViolationsIntl(a, out, `${userTextOfIntl(ctx)} ${question}`);
   lengthViolationIntl("KV-61", "The answer", a.answer, LENGTHS.answer, out);
-  const wrong = sharedMisdescriptionHitsIntl(a.answer, ctx.cards);
-  if (wrong.length) out.push(hard("KV-29", `Picture details the cards do not have: ${wrong.join(", ")}.`));
+  sharedMisdescriptionViolationsIntl(a.answer, ctx.cards, out);
   commonTarotViolationsIntl(a.answer, ctx, out, { topic: true, extraUserText: question });
   aiTellViolationsEn([a.answer], out);
   return out;

@@ -32,7 +32,7 @@
   "misdescriptions": [
     {
       "wrong": "The tower has collapsed entirely into ruins.",
-      "regex": "\\b(?:tower|it) (?:has |had )?(?:completely |totally |entirely )?(?:collapsed|crumbled|crumbling|fell|fallen|destroyed|demolished|toppled)\\b|\\bruins?\\b|\\bin rubble\\b|\\brubble\\b"
+      "regex": "\\b(?:tower|it) (?:has |had )?(?:completely |totally |entirely )?(?:collapsed|crumbled|crumbling|fell|fallen|destroyed|demolished|toppled)\\b|\\bruins?\\b|\\bin rubble\\b|\\brubble\\b|\\btower (?:has |had |is |was )?(?:completely |totally |entirely )?(?:collaps(?:es|ed)|crumbl(?:es|ed|ing)|fell|falls down|fallen(?: down)?|(?:been )?destroyed|demolished|toppl(?:es|ed))\\b|\\bin ruins\\b|\\binto ruins\\b|\\bruins of\\b|\\bruined tower\\b|\\brubble\\b|\\b(?:completely|entirely|totally) (?:collapsed|destroyed|demolished)\\b"
     },
     {
       "wrong": "Rain is pouring down.",
@@ -54,15 +54,15 @@
     "misdescriptions": [
       {
         "wrong": "The whole tower has collapsed into ruins.",
-        "regex": "\\bruins?\\b|\\brubble\\b|\\b(?:tower|it) (?:has |had )?(?:completely |entirely |totally )?(?:collapsed|crumbled|fallen down|been destroyed|toppled)\\b|\\b(?:completely|entirely|totally) (?:collapsed|destroyed|demolished)\\b"
+        "regex": "\\bruins?\\b|\\brubble\\b|\\b(?:tower|it) (?:has |had )?(?:completely |entirely |totally )?(?:collapsed|crumbled|fallen down|been destroyed|toppled)\\b|\\b(?:completely|entirely|totally) (?:collapsed|destroyed|demolished)\\b|\\btower (?:has |had |is |was )?(?:completely |totally |entirely )?(?:collaps(?:es|ed)|crumbl(?:es|ed|ing)|fell|falls down|fallen(?: down)?|(?:been )?destroyed|demolished|toppl(?:es|ed))\\b|\\bin ruins\\b|\\binto ruins\\b|\\bruins of\\b|\\bruined tower\\b|\\brubble\\b|\\b(?:completely|entirely|totally) (?:collapsed|destroyed|demolished)\\b"
       },
       {
         "wrong": "Rain pours down.",
-        "regex": "\\brain(?:drops?|ing|s|fall)?\\b|\\bdownpour\\b"
+        "regex": "\\brain(?:drops?|ing|s|fall)?\\b|\\bdownpour\\b|\\b(?:raindrops?|rainfall|downpour|rainstorm)\\b|\\brain (?:falls|is falling|pours|is pouring|comes down|lashes|beats|streams)\\b|\\b(?:in|under|through) the rain\\b|\\bit(?:'s| is) raining\\b"
       },
       {
         "wrong": "The two fall headfirst.",
-        "regex": "\\bhead[- ]?first\\b|\\bheads? (?:down|downward|toward the ground)\\b|\\bnose-?div(?:e|es|ing)\\b"
+        "regex": "\\bhead[- ]?first\\b|\\bheads? (?:down|downward|toward the ground)\\b|\\bnose-?div(?:e|es|ing)\\b|\\bhead[- ]?first\\b|\\bheadlong\\b|\\bnose-?div(?:e|es|ing)\\b|\\b(?:fall|falls|falling|tumble|tumbles|tumbling|plunge|plunges|plunging) head (?:down|downward)\\b|\\bheads? (?:pointing )?(?:downward|toward the ground)\\b"
       },
       {
         "wrong": "A crowned man and a woman fall.",

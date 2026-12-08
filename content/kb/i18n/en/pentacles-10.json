@@ -68,7 +68,7 @@
       },
       {
         "wrong": "There are an old man, a couple and a child.",
-        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b|\\belderly\\b|\\bold (?:people|folks?)\\b|\\bgrand(?:father|mother|parent)s?\\b|\\bcouple\\b|\\bhusband\\b|\\bwife\\b|\\bchild(?:ren)?\\b"
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b|\\belderly\\b|\\bold (?:people|folks?)\\b|\\bgrand(?:father|mother|parent)s?\\b|\\bcouple\\b(?! of\\b)|\\bhusband\\b|\\bwife\\b|\\bchild(?:ren)?\\b"
       }
     ]
   }

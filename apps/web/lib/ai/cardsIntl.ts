@@ -76,8 +76,20 @@ export const LET_GO_GOALS_EN: readonly string[] = ["Let my feelings go", "Let it
 /**
  * Relationship words a catalog topic off love must not drift into (Korean ROMANCE_WORDS, KV-26), unless the reader used them.
  * The Korean contact words (reaching out, a reply) have no English twin that is not an everyday work word, so none is listed.
+ * Each Korean word has its English forms (review vf2 M4), in their love sense only (review vf3 A3): getting back together, a
+ * crush on someone ("crush on", "your crush"), flirting with someone ("flirt with", not "flirting with the idea", validateIntl.ts
+ * KV-26), confessing one's feelings or love, a lover, a boyfriend or girlfriend, a breakup, breaking up with someone, dating and a
+ * love life, going on a date, a first date and a date night. A form that is also an everyday work phrase stays out ("a date" or
+ * "on a date" for the handover, "the year-end crush of deadlines", "confess to your manager", "break up" the report, a "reunion"
+ * of the team, a "partner"), and so do "romance" and "romantic", which the English KB uses for the Korean "nangman" (Knight of
+ * Cups: "a romantic attitude") that the Korean list leaves in; "ex" does not take an ex- compound ("ex-boss", KV-26).
  */
-export const ROMANCE_WORDS_EN: readonly string[] = ["ex", "crush", "breakup", "dating"];
+export const ROMANCE_WORDS_EN: readonly string[] = [
+  "ex", "get back together", "getting back together", "crush on", "your crush", "flirt with", "flirts with", "flirting with",
+  "confess your feelings", "confess your love", "confession of love", "love confession", "lover", "lovers",
+  "boyfriend", "girlfriend", "sweetheart", "breakup", "breakups", "break up with", "broke up with", "breaking up with",
+  "dating", "love life", "date night", "first date", "go on a date", "going on a date", "went on a date",
+];
 
 /** The catalog topic of a request (Korean resolveTopic): the template disambiguates a topic id that repeats across `who`. */
 function resolveTopicEn(templateId: TemplateId, topicId: string, whoId?: Who): { topic: TopicDef; who: Who } | null {
@@ -96,7 +108,8 @@ function reversedModeEn(kb: KbCard, position: string): ReversedMode {
   return kb.reversedModes.default;
 }
 
-const mentionsWordEn = (text: string, word: string) => new RegExp(String.raw`\b${escapeRegex(word)}\b`, "i").test(text);
+/** A word as a word, not the head of a hyphened compound ("ex" is not in "ex-boss"), as KV-26 reads it. */
+const mentionsWordEn = (text: string, word: string) => new RegExp(String.raw`\b${escapeRegex(word)}\b(?!-\w)`, "i").test(text);
 
 /**
  * The English tarot context of a request, built as Korean buildTarotContext builds its own: the catalog question when the topic,

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { TEMPLATES, computeChart, type DrawnCard, type TemplateId } from "@starlog/core";
 import golden from "@content/eval/intl/golden.en.json";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -17,11 +18,12 @@ import {
   mockDeepPartAIntl, mockDeepPartBIntl, mockDeepTeaserIntl, mockMatchFollowUpIntl, mockMatchPartAIntl, mockMatchPartBIntl, mockMatchTeaserIntl,
   mockNewYearPartAIntl, mockNewYearPartBIntl, mockNewYearPartCIntl, mockNewYearTeaserIntl,
 } from "./mockPremiumIntl";
-import { buildMatchFactsIntl } from "./prompts/intl/match";
-import { buildNewYearFactsIntl } from "./prompts/intl/newyear";
-import { SAJU_HEADINGS_EN, buildSajuFactsIntl } from "./prompts/intl/saju";
+import { DEEP_TAROT_SYSTEM_EN } from "./prompts/intl/deepTarot";
+import { MATCH_SYSTEM_EN, buildMatchFactsIntl } from "./prompts/intl/match";
+import { NEWYEAR_SYSTEM_EN, buildNewYearFactsIntl } from "./prompts/intl/newyear";
+import { SAJU_HEADINGS_EN, SAJU_SYSTEM_EN, buildSajuFactsIntl } from "./prompts/intl/saju";
 import { cleanUserTextEn } from "./prompts/intl/followup";
-import { tarotReadingPromptEn, type TarotContextIntl } from "./prompts/intl/tarot";
+import { TAROT_SYSTEM_EN, tarotReadingPromptEn, type TarotContextIntl } from "./prompts/intl/tarot";
 import {
   DeepPartAIntlSchema, DeepPartBIntlSchema, DeepTeaserDraftIntlSchema, FollowUpAnswerIntlSchema, MatchPartAIntlSchema, MatchPartBIntlSchema,
   MatchTeaserDraftIntlSchema, NewYearPartAIntlSchema, NewYearPartBIntlSchema, NewYearPartCIntlSchema, NewYearTeaserDraftIntlSchema, SajuReadingIntlSchema,
@@ -146,6 +148,12 @@ describe("the English golden inputs", () => {
     const pairs = G.products.match.map((entry) => entry.body as { relation: string; me: { birth: Birth }; partner: { birth: Birth } });
     expect(pairs.filter((p) => p.relation === "lover" && p.me.birth.gender === p.partner.birth.gender).length, "a same-sex couple").toBeGreaterThan(0);
     expect(pairs.filter((p) => p.relation === "friend").length, "friends").toBeGreaterThan(0);
+    // review vf2 M6: a crush and a spouse, the relationship and group spreads, a reversed card where the reader would move first
+    for (const relation of ["crush", "spouse"]) expect(pairs.filter((p) => p.relation === relation).length, relation).toBeGreaterThan(0);
+    const spreads = new Set(G.products.tarot.map((entry) => entry.context.templateId));
+    for (const spread of ["relationship", "group"] as const) expect(spreads.has(spread), `a ${spread} spread`).toBe(true);
+    const moveFirst = G.products.tarot.flatMap((entry) => tarotCtx(entry, false).cards).filter((c) => c.position === "If you move first" && c.orientation === "reversed");
+    expect(moveFirst.length, "a reversed card where the reader would move first").toBeGreaterThan(0);
     expect(G.products["newyear-2027"].filter((entry) => newYearFacts(entry).year.luckChange !== null).length, "a 10-year change within 2027").toBeGreaterThan(0);
     const notes = [...G.products.tarot, ...G.products["tarot-deep"]].map((entry) => (entry.input as { note?: string }).note ?? "");
     expect(notes.filter((note) => crisisTierIntl(note) !== null).length, "a note that calls for care").toBeGreaterThan(0);
@@ -326,5 +334,52 @@ describe("every card of the Starlog deck, upright and reversed, reads through th
     expect(beyondPins(validateDeepTeaserIntl(mockDeepTeaserIntl(ctx), ctx), ctx)).toEqual([]);
     expect(beyondPins(validateDeepPartAIntl(mockDeepPartAIntl(ctx), ctx), ctx)).toEqual([]);
     expect(beyondPins(validateDeepPartBIntl(mockDeepPartBIntl(ctx), ctx), ctx)).toEqual([]);
+  });
+});
+
+// ---- American spelling and no season as a time (review vf2 M7) ----
+
+/** British spellings the review found or searched for; "Judgement" stays as the card's name, so only the lowercase noun counts. */
+const BRITISH = /\b(?:colours?|behaviours?|favour\w*|honour\w*|neighbour\w*|humour|labour|centres?|travell(?:ing|ed|er|ers)|cancelled|afterwards|towards|whilst|amongst|learnt|realis(?:e|ed|es|ing)|organis(?:e|ed|es|ing)|recognis(?:e|ed|es|ing)|apologis(?:e|ed|es|ing)|practis(?:e|ed|es|ing)|mid-(?:winter|summer))\b|\bjudgement\b|\bagreeing one\b|\bhead on\b/i;
+const britishIn = (text: string) => (BRITISH.exec(text.replace(/\bJudgement\b/g, "")) ?? [])[0];
+
+describe("the English prompts, the validators' messages and every golden mock use American spelling (review vf2 M7)", () => {
+  it("in the five products' system prompts", () => {
+    for (const [name, prompt] of Object.entries({ TAROT_SYSTEM_EN, DEEP_TAROT_SYSTEM_EN, SAJU_SYSTEM_EN, NEWYEAR_SYSTEM_EN, MATCH_SYSTEM_EN })) expect(britishIn(prompt), name).toBeUndefined();
+  });
+
+  it("in every message a validator sends back to the model", () => {
+    for (const file of ["validateIntl.ts", "validatePremiumIntl.ts", "validateSajuIntl.ts"]) {
+      const lines = readFileSync(new URL(`./${file}`, import.meta.url), "utf8").split("\n").filter((line) => /\b(?:hard|soft)\(\s*"/.test(line) || /^\s*(?:false|true), "/.test(line));
+      expect(lines.length, file).toBeGreaterThan(10);
+      for (const line of lines) expect(britishIn(line), `${file}: ${line.trim()}`).toBeUndefined();
+    }
+  });
+
+  it("in every mock output for a golden input, and no new-year mock times a step by a season", () => {
+    const texts: string[] = [];
+    for (const entry of G.products.tarot) {
+      const ctx = tarotCtx(entry, false);
+      texts.push(JSON.stringify([mockTarotTeaserIntl(ctx), mockTarotReadingIntl(ctx), mockTarotFollowUpIntl(ctx, question(entry))]));
+    }
+    for (const entry of G.products["tarot-deep"]) {
+      const ctx = tarotCtx(entry, true);
+      texts.push(JSON.stringify([mockDeepTeaserIntl(ctx), mockDeepPartAIntl(ctx), mockDeepPartBIntl(ctx)]));
+    }
+    for (const entry of G.products.saju) {
+      const facts = sajuFacts(entry);
+      texts.push(JSON.stringify([mockSajuTeaserIntl(facts), mockSajuReadingIntl(facts), mockSajuFollowUpIntl(facts, question(entry))]));
+    }
+    for (const entry of G.products.match) {
+      const m = matchFacts(entry);
+      texts.push(JSON.stringify([mockMatchTeaserIntl(m), mockMatchPartAIntl(m), mockMatchPartBIntl(m), mockMatchFollowUpIntl(m, question(entry))]));
+    }
+    const newYear: string[] = [];
+    for (const entry of G.products["newyear-2027"]) {
+      const n = newYearFacts(entry);
+      newYear.push(JSON.stringify([mockNewYearTeaserIntl(n), mockNewYearPartAIntl(n), mockNewYearPartBIntl(n), mockNewYearPartCIntl(n)]));
+    }
+    for (const text of [...texts, ...newYear]) expect(britishIn(text)).toBeUndefined();
+    for (const text of newYear) expect(text).not.toMatch(/\bwhen the (?:season|weather) (?:turns|changes|warms|cools)\b|\bseason turns\b/i);
   });
 });

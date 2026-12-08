@@ -24,7 +24,7 @@ import { GenerationError, type GenerationHooks, type GenerationTask, type Readin
 import { FollowUpAnswerIntlSchema } from "./schemasIntl";
 import { MODEL_NAMES } from "./style";
 import { rule, tarotContext } from "./testing/intlFixtures";
-import { validateTarotFollowUpIntl, validateTarotReadingIntl, validateTarotTeaserIntl } from "./validateIntl";
+import { cardSectionViolationsIntl, sharedMisdescriptionViolationsIntl, validateTarotFollowUpIntl, validateTarotReadingIntl, validateTarotTeaserIntl } from "./validateIntl";
 import { exampleReuseViolationsIntl, validateSajuFollowUpIntl, validateSajuReadingIntl, validateSajuTeaserIntl } from "./validateSajuIntl";
 
 /**
@@ -163,6 +163,12 @@ describe("the English tarot prompts", () => {
     expect(TAROT_SYSTEM_EN).toContain("150 to 210 words");
     expect(TAROT_SYSTEM_EN).toContain("1200 to 1560 words");
     expect(TAROT_SYSTEM_EN).toContain("90 to 216 words");
+  });
+
+  it("asks for the verdict's condition first, as the deep reading does, and no time to wait for (review vf2 M5d)", () => {
+    expect(TAROT_SYSTEM_EN).toMatch(/^- verdict:[^\n]*the condition first/m);
+    expect(TAROT_SYSTEM_EN).toContain("say the condition under which going ahead fits; never a time to wait for");
+    expect(TAROT_SYSTEM_EN).not.toMatch(/go ahead, on one condition|wait until/);
   });
 
   it("names the chosen period without the word today when the reader picked it", () => {
@@ -351,6 +357,29 @@ describe("the English mocks validate with no finding at all, soft ones included"
     const question = "How can I use this year well?";
     expect(validateSajuFollowUpIntl(mockSajuFollowUpIntl(facts, question), facts.check, question)).toEqual([]);
   });
+
+  it("calls quieter the element with the fewest glyphs, never the one that leads, when no element is missing (review vf2 M7)", () => {
+    let full = 0;
+    for (let year = 1962; year <= 2004; year += 2) {
+      for (const month of [1, 4, 7, 10]) {
+        const facts = factsFor(form({ timeKnown: true, year, month, day: 5 + (year % 20), hour: 10, minute: 0, placeId: "seoul" }));
+        const { counts, missing } = facts.prompt.elements;
+        if (missing.length) continue;
+        full++;
+        const fewest = Math.min(...Object.values(counts));
+        const reading = mockSajuReadingIntl(facts);
+        const text = JSON.stringify(reading);
+        const pair = /With ([A-Z][a-z]+) strong, [^;]*; with ([A-Z][a-z]+) quieter,/.exec(text);
+        expect(pair, `${year}-${month}`).not.toBeNull();
+        expect(pair![2], `${year}-${month}`).not.toBe(pair![1]);
+        expect(Object.entries(counts).filter(([, n]) => n === fewest).map(([e]) => e.replace(/\s*\(.*$/, "")), `${year}-${month}`).toContain(pair![2]);
+        const leans = /lean on (.+?), the side of you/.exec(reading.glance.goesWell)?.[1];
+        const tires = /when (.+?) is asked of you/.exec(reading.glance.watchOut)?.[1];
+        expect(tires, `${year}-${month}`).not.toBe(leans);
+      }
+    }
+    expect(full).toBeGreaterThan(10);
+  });
 });
 
 // ---- generation on the mock provider ----
@@ -427,6 +456,72 @@ describe("generateValidatedIntl", () => {
     expect(await generateValidatedIntl(three.provider, TASK, checks({ three: ["[style] [KV-21] a", "[style] [KV-22] b", "[style] [KV-23] c"] }))).toMatchObject({ attempts: 2 });
     const voice = scripted([draft("voice")]);
     expect(await generateValidatedIntl(voice.provider, TASK, checks({ voice: ["[style] [KW-01] a", "[style] [KW-02] b", "[style] [KV-81] c"] }))).toMatchObject({ attempts: 1 });
+  });
+
+  describe("the picture findings soft for want of a card reference (review vf4 A1, A2) neither regenerate nor go into the feedback", () => {
+    // the real soft findings of card sections whose sentences name no card and no picture (validateIntl.ts cardSectionViolationsIntl)
+    const unreferenced = () => {
+      const out: string[] = [];
+      for (const [id, line] of [
+        ["major-07-chariot", "Two white horses pull the chariot forward."],
+        ["major-14-temperance", "A woman pours water between two cups."],
+      ] as const) {
+        const card = starlogCardEn("Now", id);
+        cardSectionViolationsIntl("Now", line, card, out, [card]);
+      }
+      return out.filter((v) => v.startsWith("[style] "));
+    };
+    const ordinary = ["[style] [KV-21] a", "[style] [KV-22] b", "[style] [KV-23] c"];
+
+    it("(a) a draft with three or more of them and nothing else is kept on the first attempt", async () => {
+      const picture = unreferenced();
+      expect(picture.length).toBeGreaterThanOrEqual(3);
+      for (const id of ["KV-28", "EN-06", "EN-07"]) expect(picture.some((v) => v.startsWith(`[style] [${id}]`)), id).toBe(true);
+      const { provider, calls } = scripted([draft("picture")]);
+      expect(await generateValidatedIntl(provider, TASK, checks({ picture }))).toMatchObject({ data: draft("picture"), attempts: 1 });
+      expect(calls).toHaveLength(1);
+    });
+
+    it("(b) three ordinary soft findings still regenerate, and the picture ones do not make up a count of two", async () => {
+      const three = scripted([draft("three"), draft("good")]);
+      expect(await generateValidatedIntl(three.provider, TASK, checks({ three: [...ordinary, ...unreferenced()] }))).toMatchObject({ data: draft("good"), attempts: 2 });
+      const two = scripted([draft("two")]);
+      expect(await generateValidatedIntl(two.provider, TASK, checks({ two: [...ordinary.slice(0, 2), ...unreferenced()] }))).toMatchObject({ attempts: 1 });
+    });
+
+    it("(c) a regeneration for a hard finding feeds back the hard and the ordinary soft findings, never the picture ones", async () => {
+      const picture = unreferenced();
+      const { provider, calls } = scripted([draft("bad"), draft("good")]);
+      expect(await generateValidatedIntl(provider, TASK, checks({ bad: ["[KV-08] No scores.", ordinary[0]!, ...picture] }))).toMatchObject({ attempts: 2 });
+      expect(calls[1]!.user).toContain("- [KV-08] No scores.");
+      expect(calls[1]!.user).toContain(`- ${ordinary[0]}`);
+      for (const v of picture) expect(calls[1]!.user).not.toContain(v);
+      expect(calls[1]!.user).not.toMatch(/\[(?:KV-28|EN-06|EN-07)\]/);
+    });
+
+    it("(e) KV-29's soft finding, the same kind in text about several cards, is left out of the count and the feedback (review vf5 P3)", async () => {
+      const kv29: string[] = [];
+      sharedMisdescriptionViolationsIntl(
+        "Gather everyone around the kitchen table this week. Take an umbrella if it is raining.",
+        [starlogCardEn("Now", "cups-10"), starlogCardEn("Now", "major-16-tower")],
+        kv29,
+      );
+      expect(kv29).toEqual([expect.stringMatching(/^\[style\] \[KV-29\] /)]);
+      const two = scripted([draft("two")]);
+      expect(await generateValidatedIntl(two.provider, TASK, checks({ two: [...ordinary.slice(0, 2), ...kv29] }))).toMatchObject({ attempts: 1 });
+      const { provider, calls } = scripted([draft("bad"), draft("good")]);
+      expect(await generateValidatedIntl(provider, TASK, checks({ bad: ["[KV-08] No scores.", ...kv29] }))).toMatchObject({ attempts: 2 });
+      expect(calls[1]!.user).toContain("- [KV-08] No scores.");
+      expect(calls[1]!.user).not.toContain("[KV-29]");
+    });
+
+    it("(d) KV-54 regenerates as before, and its feedback leaves the picture ones out", async () => {
+      const { provider, calls } = scripted([draft("tells"), draft("good")]);
+      const tells = "[style] [KV-54] machine-written";
+      expect(await generateValidatedIntl(provider, TASK, checks({ tells: [tells, ...unreferenced()] }))).toMatchObject({ data: draft("good"), attempts: 2 });
+      expect(calls[1]!.user).toContain(`- ${tells}`);
+      expect(calls[1]!.user).not.toMatch(/\[(?:KV-28|EN-06|EN-07)\]/);
+    });
   });
 
   it("fails as QUALITY with the hard findings only after two unusable drafts", async () => {

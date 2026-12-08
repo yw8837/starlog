@@ -36,7 +36,7 @@
     },
     {
       "wrong": "The merchant is taking their money.",
-      "regex": "\\b(?:snatch(?:es|ing)?|steal(?:s|ing)?|stole|rob(?:s|bing)?|seiz(?:es|ing)|grab(?:s|bing)?)\\b[^.\\n]{0,15}\\b(?:money|coins?|pentacles?|purse)\\b|\\btakes? (?:their|the) (?:money|coins?)\\b|\\btaking (?:their|the) (?:money|coins?)\\b"
+      "regex": "\\b(?:snatch(?:es|ing)?|steal(?:s|ing)?|stole|rob(?:s|bing)?|seiz(?:es|ing)|grab(?:s|bing)?)\\b[^.\\n]{0,15}\\b(?:money|coins?|pentacles?|purse)\\b|\\btakes? (?:their|the) (?:money|coins?)\\b|\\btaking (?:their|the) (?:money|coins?)\\b|\\b(?:snatch(?:es|ing)?|steal(?:s|ing)?|stole|rob(?:s|bing)?|seiz(?:es|ing)|grab(?:s|bing)?)\\b[^.\\n]{0,15}\\b(?:money|coins?|pentacles?|purse)\\b|\\b(?:takes?|taking|took) (?:their|the beggars'|the poor's) (?:money|coins?)\\b|\\b(?:takes?|taking|took) (?:the |their )?(?:money|coins?) (?:away|back)\\b"
     }
   ],
   "starlog": {
@@ -57,7 +57,7 @@
       },
       {
         "wrong": "The merchant takes the money away.",
-        "regex": "\\b(?:takes?|taking|took|snatch(?:es|ing)?|grab(?:s|bing)?|steal(?:s|ing)?|seiz(?:es|ing)|rob(?:s|bing)?)\\b[^.\\n]{0,20}\\b(?:money|coins?|pentacles?)\\b"
+        "regex": "\\b(?:takes?|taking|took|snatch(?:es|ing)?|grab(?:s|bing)?|steal(?:s|ing)?|seiz(?:es|ing)|rob(?:s|bing)?)\\b[^.\\n]{0,20}\\b(?:money|coins?|pentacles?)\\b|\\b(?:snatch(?:es|ing)?|grab(?:s|bing)?|steal(?:s|ing)?|stole|seiz(?:es|ing)|rob(?:s|bing)?)\\b[^.\\n]{0,20}\\b(?:money|coins?|pentacles?)\\b|\\b(?:takes?|taking|took) (?:the |their |its )?(?:money|coins?|pentacles?) (?:away|back)\\b|\\b(?:takes?|taking|took) (?:their|the beggars'|the poor's) (?:money|coins?)\\b"
       },
       {
         "wrong": "Six pentacles float in the air.",

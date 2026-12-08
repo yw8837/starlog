@@ -58,7 +58,7 @@
       },
       {
         "wrong": "It rides a horse.",
-        "regex": "\\b(?:rides?|riding|rode|mounted|on horseback)\\b|\\bhorses?\\b"
+        "regex": "\\b(?:rides?|riding|rode|mounted|on horseback)\\b|\\bhorses?\\b|\\b(?:rides?|riding|rode|mounted on|astride) (?:a |the |its )?(?:\\w+ )?(?:horses?|steeds?|pon(?:y|ies))\\b|\\bon horseback\\b"
       },
       {
         "wrong": "It gazes quietly at the pentacle.",

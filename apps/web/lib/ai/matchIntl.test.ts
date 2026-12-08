@@ -4,7 +4,7 @@ import { toSajuInputIntl } from "@/lib/birthPlacesIntl";
 import { DEFAULT_SAJU_FORM, type SajuForm } from "@/lib/sajuForm";
 import { HANGUL } from "./locale/script";
 import { mockMatchPartAIntl, mockMatchPartBIntl, mockMatchTeaserIntl } from "./mockPremiumIntl";
-import { SERVICE_RULE } from "./prompts/intl/core";
+import { PERIOD_THEME_RULE, SERVICE_RULE } from "./prompts/intl/core";
 import {
   MATCH_SYSTEM_EN, MATCH_THEME_HEADINGS_EN, buildMatchFactsIntl, matchLockedTocEn, matchPartPromptEn, matchPreviewFactsEn, matchSharedEn,
   matchTeaserPromptEn, type MatchFactsEn,
@@ -56,12 +56,21 @@ const FIXTURES: Record<string, () => MatchFactsEn> = {
       { relation: "coworker", label: "Jordan", concern: "We argue about deadlines", meProfile: { workStatus: "student" } },
       NOW,
     ),
+  // review vf4 E2: the family scene is the one match.ts asks for, a meal together or a phone call
+  family: () =>
+    buildMatchFactsIntl(
+      birth({ timeKnown: true, year: 1962, month: 4, day: 3, hour: 7, minute: 0, placeId: "seoul" }),
+      birth({ timeKnown: true, year: 1991, month: 11, day: 14, hour: 21, minute: 0, placeId: "seoul" }),
+      { relation: "family", label: "Mom", concern: "We talk past each other on the phone" },
+      NOW,
+    ),
 };
 const KEYS = Object.keys(FIXTURES);
 
 const TODAY_WORD = /\btoday\b/i;
 const PRICE = /[$€£₩¥]\s?\d|\b\d+\.\d\d\b|\b(?:USD|EUR|GBP|KRW)\b/;
 const hangulIn = (text: string) => Array.from(text).filter((ch) => HANGUL.test(ch));
+const MONTH_NAME = /\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\b/;
 const BRANCH_GLYPH = /[子丑寅卯辰巳午未申酉戌亥]/;
 const ANIMAL = new RegExp(String.raw`\b(?:${Object.values(sajuGlossary("en").branches).join("|")})\b`);
 
@@ -80,6 +89,8 @@ describe("the English compatibility facts and prompts", () => {
     const year = m.check.partner.birthYear;
     if (!m.check.facts.allowed.years.includes(year)) expect(shared).not.toMatch(new RegExp(String.raw`\b${year}\b`));
     expect(JSON.stringify(m.pair.yearAhead)).not.toMatch(/January|February|March|April|May|June|July|August|September|October|November|December/);
+    // review vf2 M5(c): the reading names no months, so the reader's own 10-year Luck Pillars reach it by year only
+    expect(shared.match(MONTH_NAME)?.[0]).toBeUndefined();
   });
 
   it.each(KEYS)("%s: every prompt carries the pair's facts and never says today", (key) => {
@@ -114,7 +125,10 @@ describe("the English compatibility facts and prompts", () => {
       ["no outcomes", /no outcome statements/i],
       ["no marriage or breakup", /never tell or hint at marriage, divorce, a breakup or getting back together/i],
       ["no feelings as fact", /never stated as fact/i],
-      ["no months or dates", /no months and no dates/i],
+      ["no months, seasons or dates", /no months, no seasons and no dates/i],
+      ["a season only as a birth season (review vf2 M5b)", /a season comes up only as the season someone was born in/i],
+      ["the 10-year Luck Pillars by year (review vf2 M5c)", /10-year Luck Pillars go by year or age only/i],
+      ["the core's period line in the reading's own words (review vf2 H3)", /the year ahead may carry a theme and a step to try together/i],
       ["the other person by Day Master only", /never their pillars/i],
       ["no romance words", /no romance words/i],
       ["both Day Masters", /name both Day Masters/i],
@@ -123,6 +137,7 @@ describe("the English compatibility facts and prompts", () => {
       ["the concern", /concern is answered/i],
     ] as const) expect(MATCH_SYSTEM_EN, what).toMatch(re);
     expect(MATCH_SYSTEM_EN).not.toContain(OTHER_CHART_RULE_EN);
+    expect(MATCH_SYSTEM_EN).not.toContain(PERIOD_THEME_RULE);
   });
 
   it("the headings are code-owned and English, with no dates", () => {
@@ -147,6 +162,13 @@ describe("the English compatibility mocks", () => {
     expect(validateMatchTeaserIntl(teaser, m.check)).toEqual([]);
     expect(validateMatchPartAIntl(a, m.check)).toEqual([]);
     expect(validateMatchPartBIntl(b, m.check)).toEqual([]);
+  });
+
+  it("family: the everyday scene is a meal together or a phone call, as match.ts asks, never a holiday (review vf4 E2)", () => {
+    const m = FIXTURES.family!();
+    const text = JSON.stringify([mockMatchTeaserIntl(m), mockMatchPartAIntl(m), mockMatchPartBIntl(m)]);
+    expect(text).toMatch(/\b(?:a meal together|a phone call)\b/);
+    expect(text).not.toMatch(/\bholiday/i);
   });
 });
 
@@ -242,7 +264,9 @@ describe("compatibility: what the widened checks let pass (review H3, M4)", () =
     expect(partB(inClash(1, "Mina may feel rushed when a plan is fixed before there has been time to look at the week."))).toEqual([]));
   it("a bond that grows under a condition passes every check", () =>
     expect(partB(inTogether("Once plans are set down early, your bond grows stronger through the busy weeks."))).toEqual([]));
-  rule("EN-09", partA, inLuck("In April, talk about how you each like to plan."), inLuck(`Around March 2028, your chart moves into the next 10-year Luck Pillar.`));
+  rule("EN-09", partA, inLuck("In April, talk about how you each like to plan."), inLuck("In 2028, your chart moves into the next 10-year Luck Pillar."));
+  // review vf2 M5(c): the 10-year Luck Pillar gets no month either, only its year (the safer default, reported to the owner)
+  rule("EN-09", partA, inLuck("Around March 2028, your chart moves into the next 10-year Luck Pillar."), inLuck("Your 10-year Luck Pillar runs from 2021 to 2031."));
   it("EN-09 leaves the season of a birth and the Start of Spring alone", () => {
     const enNine = (text: string) => partA(inLuck(text)).filter((v) => v.includes("[EN-09]"));
     expect(enNine("Your Day Master was born in the middle of winter, and that shows in how you pace a week.")).toEqual([]);

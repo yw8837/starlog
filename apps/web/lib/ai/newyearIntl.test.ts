@@ -96,6 +96,9 @@ describe("the English new-year facts and prompts", () => {
       ["no month singled out (review M9)", /single out no month and grade none/],
     ] as const) expect(NEWYEAR_SYSTEM_EN, what).toMatch(re);
     expect(NEWYEAR_SYSTEM_EN).not.toMatch(/months worth remembering/);
+    // review vf2 M5a: the shared saju ban is the Korean one (a diagnosis, an illness, a weak organ), so it leaves the health area its habits
+    expect(NEWYEAR_SYSTEM_EN).toMatch(/health diagnoses, illnesses or weak organs/i);
+    expect(NEWYEAR_SYSTEM_EN).not.toMatch(/^- Health, /m);
   });
 
   it("the headings are code-owned and English: no dates, the month's pillar, January before the Start of Spring", () => {
@@ -211,6 +214,77 @@ describe("EN-08: what counts as a step (review M4)", () => {
     "Setting aside an evening helps.",
     "Patience is the thread here.",
   ])("not a step: %s", (s) => expect(isStepEn(s, ["Mina"])).toBe(false));
+});
+
+describe("EN-08: a noun with its verb in agreement is a description, not a step (review vf2 M3)", () => {
+  it.each([
+    "Write down three things you will not take on this month.",
+    "Say yes to one invitation and no to one.",
+    "Before replying, wait ten minutes.",
+    "Once a week, cook something simple at home.",
+    "Text a friend you have not seen in a while.",
+    "Gently remind yourself that rest counts as work.",
+    "Ask Jordan what a good deadline looks like for them.",
+    "Express thanks for one thing each day.",
+    "Focus on one project at a time.",
+    "Put the hard talk on the calendar.",
+    "Clear one shelf at home.",
+    "Walk home the long way once a week.",
+    "Take breaks.",
+    "Keep evenings free.",
+    "Set limits you can keep.",
+    "Make plans that fit your week.",
+    "Plan date nights together.",
+    "Share meals with Jordan.",
+    "Pick two evenings this week for nothing at all.",
+    "Take three breaks a day.",
+    "Clear deadlines with your manager first.",
+  ])("a step: %s", (s) => expect(isStepEn(s, ["Jordan"])).toBe(true));
+  it.each([
+    "Stress builds up when you say yes to everything.",
+    "Small talk eases the tension.",
+    "Quiet weekends suit you.",
+    "Shared meals help.",
+    "Good sleep makes everything easier.",
+    "Clear deadlines help you both.",
+    "Kindness goes a long way with Jordan.",
+    "Jordan prefers clear deadlines.",
+    "Work feels heavier when you skip breaks.",
+    "Late nights drain you.",
+    "Honest talk clears the air.",
+    "Short breaks keep you steady.",
+    "Good sleep helps.",
+    "Long walks clear your head.",
+    "Regular meals steady the week.",
+  ])("not a step: %s", (s) => expect(isStepEn(s, ["Jordan"])).toBe(false));
+});
+
+describe("EN-08: an imperative verb opens a step whatever follows it; an adjective, its noun and a verb open a description (review vf3 A4)", () => {
+  it.each([
+    "Text Mina a short thank-you after a good day.",
+    "Plan one quiet Sunday a month with no errands.",
+    "Walk together after dinner when talks feel heavy.",
+    "Budget a little each month for shared treats.",
+    "Make weekends count.",
+    "Keep costs down this month.",
+    "Try what works and drop the rest.",
+    "Let friends help you carry the busy weeks.",
+    "Free up one evening a week for the two of you.",
+    "Clear plates together after dinner.",
+  ])("a step: %s", (s) => expect(isStepEn(s, ["Mina"])).toBe(true));
+  it.each([
+    "Mina tends to wait before she answers.",
+    "Stress builds up when plans slip.",
+    "Shared meals help.",
+    "Short notice unsettles Mina.",
+    "Small gifts mean a lot to Mina.",
+    "Big decisions rattle Sam.",
+    "Sudden changes unsettle you both.",
+    "Clear plans calm Mina down.",
+    // the executor's re-measure: an adjective, a plural noun and a linking verb
+    "Short weeks feel longer than they are.",
+    "Free weekends feel rare this year.",
+  ])("not a step: %s", (s) => expect(isStepEn(s, ["Mina", "Sam"])).toBe(false));
 });
 
 describe("new year: the teaser and the parts", () => {

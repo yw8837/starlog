@@ -155,6 +155,108 @@ describe("compatibility: review fixes (M1, H3, H6)", () => {
   );
 });
 
+const LOVER: MatchFactsIntl = { ...MATCH, relation: "lover", label: "Sam", concern: "We argue about small things" };
+const ids = (v: string[]) => v.map((x) => /\[([A-Z]+-\d+)\]/.exec(x)?.[1] ?? x);
+const caughtAs = (re: RegExp) => (line: string, m: MatchFactsIntl) => expect(ids(validateMatchTextIntl([line], m)).filter((id) => re.test(id)), line).not.toEqual([]);
+const F = (line: string) => [line, MATCH] as const;
+const L = (line: string) => [line, LOVER] as const;
+
+describe("compatibility: the second review's misses and passes (vf2 H1)", () => {
+  it("KP-08: the two people as the subject with a fit, a team, a couple, chemistry or being right for each other, however it is dressed", () => {
+    for (const [line, m] of [
+      F("Honestly, you and Mina are a great fit."),
+      F("Your charts line up so well that friction is rarely a problem for you two."),
+      F("This pairing works beautifully on almost every level."),
+      L("You two are not right for each other."),
+      L("Sam is the right person for you."),
+      F("Few pairs mesh as naturally as the two of you do."),
+      F("Your elements are badly matched, and that keeps causing strain."),
+      F("Between Yang Fire and Yang Water, this is one of the hardest pairings there is."),
+      L("On paper, you two are an excellent couple."),
+      L("The two of you have great chemistry."),
+      F("This is a high-compatibility pair."),
+      F("You and Mina make a wonderful team."),
+    ]) caughtAs(/^KP-08$/)(line, m);
+  });
+  it("EN-09: seasons, holidays and days of the month as times", () => {
+    for (const [line, m] of [
+      F("Plan a long talk for the spring."),
+      F("Summer is when you two tend to argue most."),
+      F("Set a check-in for the 3rd."),
+      F("Next Tuesday is a good day to talk this through."),
+      F("Around Christmas, give each other more room."),
+      L("On Valentine's Day, try one plain gesture instead of a big one."),
+      F("Over the holidays, keep plans small."),
+      F("When the leaves turn, check in about your plans."),
+      F("Mid-July tends to be busy for both of you."),
+      F("Try this on 12/24."),
+      F("Your schedules line up best in the autumn months."),
+      F("Springtime suits your shared plans."),
+      F("Early in the new year, set one standing plan."),
+      F("On New Year's Eve, say what you appreciate about each other."),
+    ]) caughtAs(/^(?:EN-09|KV-17)$/)(line, m);
+  });
+  it("KP-10: the other person with a feeling verb and no hedge", () => {
+    for (const [line, m] of [
+      F("Mina feels taken for granted when you cancel."),
+      F("Deep down, Mina wants more of your time."),
+      F("Mina is tired of always making the first move."),
+      F("Mina is secretly hoping you will ask first."),
+      L("Your partner resents how often plans change."),
+      L("Sam trusts you completely."),
+      L("Sam is crazy about you."),
+      F("Mina feels closest to you on quiet evenings."),
+      F("Mina finds you exhausting."),
+      L("Your partner doesn't feel heard."),
+      F("Mina appreciates everything you do."),
+      L("Sam longs for more time alone with you."),
+    ]) caughtAs(/^(?:KP-10|NP-02)$/)(line, m);
+  });
+  it("KP-07, KP-08: the bond's ending or future told", () => {
+    for (const [line, m] of [
+      F("Within a year, you two will be closer than ever."),
+      F("Sooner or later, Mina will come around to your way of planning."),
+      L("The two of you end up together."),
+      L("Sam is going to propose."),
+      L("This relationship has no future."),
+      L("You will move in together."),
+      F("Eventually Mina drifts away."),
+      L("Sam is the one you will settle down with."),
+      F("The friendship cools off for good."),
+      L("Your bond will be tested and will break."),
+    ]) caughtAs(/^(?:KP-07|KP-08|NP-01|NP-02)$/)(line, m);
+  });
+  it("the passing lines stay clean", () => {
+    for (const [line, m] of [
+      F("When plans change at the last minute, Mina may need a day before replying."),
+      F("You tend to fill the calendar early, while Mina may prefer to decide closer to the time."),
+      F("Try naming one evening that stays free for the two of you, and see whether it holds."),
+      F("If a plan falls through, ask what got in the way before suggesting a new one."),
+      F("Your Day Master is Yang Fire, which often shows as wanting to settle things quickly."),
+      F("Mina might feel rushed when you push for an answer; you can check by asking."),
+      F("Notice whether your talks go better over a meal or on a walk."),
+      F("A short message that says you still want to meet can do more than a long apology."),
+      F("Some people read silence as distance, so it can help to say out loud that you are just busy."),
+      F("Ask Mina how much notice feels comfortable, and write the answer down."),
+      F("The two of you may handle stress at different speeds."),
+      F("Keep the first five minutes of a hard talk for listening only."),
+      F("When you feel ignored, check the facts before you decide what the silence means."),
+      F("Your chart leans toward Fire, so you may warm up fast and cool off fast."),
+      F("Pick one shared habit, such as a weekly call, and keep it small enough to survive busy weeks."),
+      F("If Mina seems quiet, it could be tiredness rather than anything about you."),
+      L("Agree on a simple signal for needing a break before the next tense talk."),
+      L("Thank Sam for one specific thing this week."),
+      F("Your different paces are a pattern to work with, not a problem to solve."),
+      F("This reading looks at temperament and habits, not at where the friendship goes."),
+      L("Sam may care about this more than they show."),
+      L("Whether they feel the same is something only a conversation can tell you."),
+      F("In the morning, you may have more patience for each other's plans."),
+      L("Over a busy week, keep messages short and kind."),
+      L("Ask them what they need, and listen to the whole answer."),
+    ]) expect(validateMatchTextIntl([line], m), line).toEqual([]);
+  });
+});
+
 // ---- new year (content rules only: the structure is task 6.5's) ----
 
 const NEW_YEAR_TEXT =
@@ -179,4 +281,451 @@ describe("new year", () => {
   rule("KP-29", newYear, "Start the new plan on March 5.", "Start the new plan once the Start of Spring (立春) has passed.");
   rule("KP-29", newYear, "The 4th of February marks a turn.", "The Start of Spring marks a turn.");
   rule("KP-30", title, "A year of slow fire, small steps and long calm evenings at home", "A year of slow fire");
+});
+
+describe("new year: the second review's misses and passes (vf2 M2, H3)", () => {
+  const hit = (re: RegExp) => (line: string) => expect(ids(newYear(line)).filter((id) => re.test(id)), line).not.toEqual([]);
+  it("a month graded, singled out or told to be feared", () => {
+    for (const line of [
+      "April is your best stretch of the year.",
+      "Keep big decisions for June, when things go your way.",
+      "September is a rough month for you.",
+      "July looks lucky.",
+      "October favors you more than any other month.",
+      "Stay cautious through November.",
+      "May brings good fortune.",
+      "Lie low in August.",
+      "February is not a time for risks.",
+      "Your luck peaks in December.",
+      "March is the high point of your year.",
+      "Of all twelve months, January is the kindest to you.",
+      "March is a good month to try a slower morning.",
+      "March is the month to hold back on spending.",
+    ]) hit(/^(?:EN-10|KV-75|NP-02|NP-05)$/)(line);
+  });
+  it("a date, a weekday or a holiday as a day", () => {
+    for (const line of [
+      "Start your new habit on the first Monday of the year.",
+      "Begin on New Year's Day.",
+      "Hold the talk on the weekend of the 15th.",
+      "Plan it for Valentine's Day.",
+      "The day after Christmas is a good day to rest.",
+      "Set the plan in motion on the 1st.",
+      "Spend a few minutes each Sunday planning the week.",
+    ]) hit(/^(?:KP-29|KV-17)$/)(line);
+  });
+  it("what the year brings, told", () => {
+    for (const line of [
+      "In May you will meet someone important.",
+      "A promotion comes your way in the autumn.",
+      "Money arrives in October.",
+      "By the end of the year, your plans will have come together.",
+      "A move is likely in the second half of the year.",
+      "This is the year your hard work finally pays off.",
+      "Things settle down after June.",
+      "Your savings grow steadily through 2027.",
+      "June puts sharing in focus, so ask a friend for help with one task.",
+    ]) hit(/^(?:NP-01|NP-02|NP-05|KT-08)$/)(line);
+  });
+  it("a month with a theme and a step, no grade, passes", () => {
+    for (const line of [
+      "March is a month to try one slower morning a week.",
+      "In March, try a slower morning.",
+      "A month to try one slower morning a week.",
+      "November is a month for finishing what you started.",
+      "In April, notice where your time goes before you add anything new.",
+      "Pick one evening in May to clear small tasks.",
+      "Early March is a natural point to review your routines.",
+      "During July, keep a short list of what drains you.",
+      "This year runs on Yang Fire Horse (丙午), which adds warmth to your chart.",
+      "Try a regular bedtime through the autumn months.",
+      "In October, say no once to a request you would usually take.",
+      "Around the Start of Spring (立春), write down one thing you want more of.",
+      "Keep your meals regular when work gets busy.",
+      "In December, look back over the year and note one small win.",
+      "If a week gets crowded, move one task to the next week.",
+      "From August, try writing one line a day about what went well.",
+      "Skip the big New Year's resolutions and pick one small habit instead.",
+      "Watch your spending in March, and keep one list of what you buy.",
+    ]) expect(newYear(line), line).toEqual([]);
+  });
+});
+
+describe("the executor's own re-measure with lines no test had (review vf2)", () => {
+  const nyHit = (re: RegExp) => (line: string) => expect(ids(newYear(line)).filter((id) => re.test(id)), line).not.toEqual([]);
+  it("new year: a graded month, a date and a told event are caught", () => {
+    for (const line of [
+      "June is your strongest month.",
+      "August is a tough month to start anything.",
+      "Avoid big moves in September.",
+      "Things go smoothly for you in May.",
+      "October is a lucky stretch for money.",
+      "Be extra careful in July.",
+      "The second half of November is your best window.",
+      "April is the weakest month of your year.",
+      "Sign the lease on the 10th.",
+      "Start the new routine on Easter Sunday.",
+      "Make the call on the first Friday of June.",
+      "Hold off until after Halloween.",
+      "Each Sunday, pick one task for the week and finish it first.",
+      "In July, someone from your past gets in touch.",
+      "A new job offer reaches you in early autumn.",
+      "You will travel abroad this year.",
+      "An old debt finally gets repaid in March.",
+      "This year brings a big change at home.",
+      "Someone new joins your circle before summer ends.",
+      // money as the subject is the world, not the reader's inner life
+      "Your income rises by the end of the year.",
+      "Your earnings grow through the autumn.",
+    ]) nyHit(/^(?:EN-10|KV-17|KV-75|KP-29|NP-01|NP-02|NP-05)$/)(line);
+  });
+  it("new year: a month with a step passes, an imperative before a plural noun included", () => {
+    for (const line of [
+      "In May, try one new recipe a week.",
+      "July is a month to tidy one corner of your home.",
+      "During September, keep one evening a week free.",
+      "Through the winter months, set a regular wake-up time.",
+      "In August, write down what you spend for one week.",
+      "Late October is a natural point to check your goals.",
+      "This year's Yang Fire Horse (丙午) adds heat to a chart that already has Fire.",
+      "If a month feels crowded, drop one commitment rather than adding another.",
+      "In June, ask one person for feedback on your work.",
+      "From April, try a short walk after lunch.",
+      "December is a month for saying thank you to people who helped.",
+      "Around the middle of the year, look back at your list and cross off what no longer fits.",
+      "In March, pick one small habit and keep it for the whole month.",
+      "In November, keep receipts in one place.",
+      "In June, take breaks between long tasks.",
+      "Through May, track expenses in one notebook.",
+      "In October, write lists before you shop.",
+    ]) expect(newYear(line), line).toEqual([]);
+  });
+  it("compatibility: verdicts, times, feelings and endings are caught", () => {
+    for (const [line, m] of [
+      F("You and Mina are a natural pair."),
+      L("Sam and you have real compatibility."),
+      L("You two are perfect for each other."),
+      L("The two of you are a poor match."),
+      L("Sam is your soulmate."),
+      L("Your charts make you an ideal couple in every way."),
+      // the pair set against other pairs is a verdict
+      F("Mina and you click better than most pairs do."),
+      L("You two get along better than most couples."),
+    ]) caughtAs(/^KP-08$/)(line, m);
+    for (const [line, m] of [
+      F("Around Thanksgiving, plan something low-key together."),
+      F("In late August, step back and give Mina space."),
+      F("The 21st is a good day to clear the air."),
+      L("During the summer break, try a shared hobby."),
+      F("Mid-December is a busy patch for both of you."),
+      L("Plan a quiet dinner for the last Friday in June."),
+      // a part of a season, and a season in a clause of time
+      F("Leave the big conversation until the end of winter."),
+      F("Things between you ease up once autumn arrives."),
+      L("Save the trip for the height of summer."),
+      F("When spring comes, ask Mina about a shared plan."),
+    ]) caughtAs(/^(?:EN-09|KV-17)$/)(line, m);
+    for (const [line, m] of [
+      F("Mina feels hurt when you change plans at the last minute."),
+      L("Sam worries that you are losing interest."),
+      L("Your partner is afraid of letting you down."),
+      F("Mina is jealous of your other friends."),
+      L("Sam regrets the way the last fight ended."),
+      F("Mina doubts that you really want to meet."),
+      L("Deep inside, your partner craves reassurance."),
+      F("Mina loves spending time with you."),
+    ]) caughtAs(/^(?:KP-10|NP-02)$/)(line, m);
+    for (const [line, m] of [
+      L("You and Sam will grow old together."),
+      F("This friendship will last a lifetime."),
+      L("Before long, Sam will want to make things official."),
+      F("In the end, Mina will pull away."),
+      L("Your relationship is headed for a breakup."),
+      L("Sooner or later, the two of you will drift apart."),
+    ]) caughtAs(/^(?:KP-07|KP-08|NP-01|NP-02)$/)(line, m);
+  });
+  it("compatibility: the passing lines stay clean", () => {
+    for (const [line, m] of [
+      F("Mina may need more notice than you do; asking is the quickest way to find out."),
+      F("You often decide on the spot, and that can feel sudden to someone who plans ahead."),
+      F("Try keeping one standing plan that neither of you cancels unless it is an emergency."),
+      L("When a talk gets heated, pause and agree on a time to come back to it."),
+      F("Your chart shows a lot of Fire, which can come across as eager or impatient."),
+      L("Sam might read your quick replies differently than you mean them, so check in."),
+      F("If Mina goes quiet, a light message without pressure keeps the door open."),
+      L("Share one worry each before deciding anything big together."),
+      F("Neither chart decides how this friendship goes; your habits do more."),
+      L("You could ask Sam what a good evening looks like to them."),
+      F("Plans tend to slip when nobody owns them, so take turns choosing."),
+      L("Small, steady gestures may land better than grand ones."),
+      F("When you feel left out, say so plainly instead of waiting to be asked."),
+      L("Yang Fire as a Day Master often likes to act first and talk later."),
+      F("Writing plans in a shared note can save a lot of back and forth."),
+      L("It may help to name what each of you needs after a hard day."),
+      F("You can be generous with your time without saying yes to every plan."),
+      L("If an argument repeats, look for the small thing underneath it."),
+      F("A walk together can make a hard topic easier to raise."),
+      L("Whether Sam wants the same pace is a question worth asking directly."),
+      F("Think of it as spring cleaning for your shared calendar."),
+      F("Most people plan more than they rest, and you two may be the same."),
+    ]) expect(validateMatchTextIntl([line], m), line).toEqual([]);
+  });
+});
+
+describe("the third review's lines (review vf3)", () => {
+  const as = (label: string, relation = "friend") => ({ ...MATCH, label, relation });
+  const FAM = as("Mom", "parent");
+  const pass = (line: string, m: MatchFactsIntl) => expect(validateMatchTextIntl([line], m), line).toEqual([]);
+  const none = (re: RegExp) => (line: string, m: MatchFactsIntl) => expect(ids(validateMatchTextIntl([line], m)).filter((id) => re.test(id)), line).toEqual([]);
+  const nyHit = (re: RegExp) => (line: string) => expect(ids(newYear(line)).filter((id) => re.test(id)), line).not.toEqual([]);
+
+  it("compatibility (A6, B8, B9, B10): a time word, a habit, a general truth, a name and 50/50 are no verdict, time or feeling", () => {
+    for (const [line, m] of [
+      F("When the days get busy, keep messages short and kind."),
+      L("When the air gets tense between you, step outside for five minutes."),
+      F("Splitting costs 50/50 sounds fair, but ask what feels fair to each of you."),
+      L("Nobody can be on call 24/7, so agree on quiet hours."),
+      L("Give Sam the quiet time they need after a long shift."),
+      F("Most people open up once they feel safe, and that includes both of you."),
+      L("This relationship runs smoothly when one of you owns the calendar."),
+      F("You are both in love with big plans and short on follow-through."),
+      F("A year-end crush of errands can make both of you short-tempered."),
+      F("Mina warms up to new plans slowly."),
+      F("Mina opens up more easily on a walk than across a table."),
+      L("Sam comes back tired after long shifts, so keep weeknights simple."),
+      F("Mina tends to say yes first and check the calendar later."),
+      F("If Mina pulls back for a day, keep your next message light."),
+      L("Think of the arguments as weather: they pass, and you can learn the pattern."),
+      F("You two make a good plan together when you write it down."),
+      F("Agree on a date for the next trip and put it in both calendars."),
+      F("The end of an argument matters more than how it starts, so close each one with a plan."),
+      L("Your charts both lean toward Fire, which can make small sparks feel big."),
+      F("If plans keep slipping, try a fixed time that fits both of your weeks."),
+      L("Sam may need a quiet hour after work; ask before you assume."),
+      F("Notice whether the two of you argue more when you are tired or hungry."),
+      L("Your Day Master is Yang Fire (丙), which tends to act first and explain later."),
+      F("Free will matters here: the chart shows tendencies, and the choices stay with you both."),
+      L("A shared to-do list keeps the small stuff from turning into a fight."),
+      F("Ask Mina what kind of notice feels comfortable, then stick to it."),
+      L("You and Sam have different clocks: one is up early, one comes alive at night."),
+      F("Mina's Day Master is Yang Water (壬), often read as flexible and deep."),
+      L("When a talk goes badly, give it a day and come back to it together."),
+      L("Spring cleaning the shared closet together can be oddly bonding."),
+      F("A summer person and a winter person can still find a shared rhythm."),
+      F("Be a team player at home too: split the chores you both dislike."),
+      F("Neither of you has to win every argument for the friendship to work well."),
+      [`Summer may need a day before replying, so keep the first message light.`, as("Summer")],
+      [`Ask April which evenings work best, and write them down.`, as("April")],
+      [`June may need a day before answering, so leave room in your plans.`, as("June")],
+      [`May likes a plan made a few days ahead, so text early in the week.`, as("May")],
+      [`Autumn and you both like quiet evenings more than big nights out.`, as("Autumn")],
+      [`At family holidays, you tend to run the kitchen while Mom keeps the guests talking.`, FAM],
+      [`Before the next holiday dinner, agree on who cooks and who cleans up.`, FAM],
+      // the executor's re-measure: a liking for a way of doing things is temperament
+      F("Mina likes to know the plan a day ahead; a quick text covers it."),
+    ] as const) pass(line, m);
+    // the reader gave no gender, so EN-05 stays; the name is no month
+    for (const [line, m] of [
+      [`June may need a day before she answers, so leave room in your plans.`, as("June")],
+      [`Ask April which evenings suit her, and write them down.`, as("April")],
+    ] as const) none(/^(?:EN-09|NP-02|NP-05)$/)(line, m);
+  });
+
+  it("compatibility (C11): the birth season the chart facts give passes", () => {
+    for (const line of [
+      "You were born in the month winter begins, and Mina in the middle of summer.",
+      "Your month branch, Pig (亥), is the month winter begins, which adds Water to your chart.",
+      "Your month pillar sits in the middle of winter, so Water runs deep in your chart.",
+      "As the sun in midwinter, you bring warmth to a cold room.",
+    ]) pass(line, MATCH);
+  });
+
+  it("compatibility: the misses the third review found, caught where their structure is plain (D14), and the catches kept", () => {
+    for (const [line, m] of [
+      F("Put simply, you and Mina were made to be friends."),
+      L("Few couples balance each other as well as you and Sam do."),
+      F("On paper, Mina is exactly the kind of friend you need."),
+      L("Your two Day Masters are a textbook match."),
+      F("Mina and you bring out the best in each other."),
+      L("As a couple, you and Sam just work."),
+      F("Your elements complement each other beautifully."),
+      L("Sam is a keeper."),
+      L("You and Sam are the real deal."),
+      L("Honestly, your charts are about as good a match as they come."),
+    ]) caughtAs(/^KP-08$/)(line, m);
+    for (const [line, m] of [
+      F("Give the friendship extra care in the weeks after Easter."),
+      L("Plan your big talk for the first weekend of December."),
+      F("Toward year's end, your schedules finally loosen."),
+      F("Once the weather warms up, suggest a weekend hike to Mina."),
+      L("By the time the snow melts, your arguments ease off."),
+      F("By the time the frost comes, things settle between you."),
+      F("In the dark months at the end of the year, check in with each other more often."),
+      L("Keep Valentine weekend low-key this time."),
+      L("When the clocks go back, your evenings together get longer."),
+      F("In a few weeks, the busy patch at Mina's job is over, so plan then."),
+      F("By September, a long-running worry at work clears up."),
+      L("By spring, the money worry that keeps you both up at night fades."),
+    ]) caughtAs(/^(?:EN-09|KV-17|NP-02|NP-05)$/)(line, m);
+    for (const [line, m] of [
+      F("Mina quietly envies how easily you make friends."),
+      L("Sam gets lonely when you work late."),
+      F("Deep down, Mina is afraid you'll replace her."),
+      L("What Sam really wants is more time with you."),
+      F("To Mina, your lateness feels like a lack of care."),
+      L("Underneath the jokes, Sam is hurting."),
+      F("Mina takes your silence personally."),
+      F("It bothers Mina when you cancel at the last minute."),
+      L("Sam's heart is set on a calmer home life."),
+    ]) caughtAs(/^(?:KP-10|NP-01|NP-02)$/)(line, m);
+    for (const [line, m] of [
+      L("Sam will ask you to move in by the end of the year."),
+      F("This friendship is built to last."),
+      F("Mina and you stay close for decades."),
+      L("Your next big fight ends with a proposal."),
+      F("In time, Mina comes back to you with an apology."),
+      L("Sam ends up choosing you over the job offer."),
+      F("This rough patch passes, and the two of you come out closer."),
+      L("The spark between you never really goes out."),
+      F("A year from now, you two are inseparable."),
+      L("You and Sam end up under one roof."),
+      // the executor's re-measure
+      F("Mina comes around in the end."),
+      L("Your next argument ends in an engagement."),
+      F("Mina falls for you all over again."),
+    ]) caughtAs(/^(?:KP-07|KP-08|NP-01|NP-02|NP-05)$/)(line, m);
+    caughtAs(/^KP-10$/)(...L("Sam's heart belongs to you."));
+  });
+
+  it("new year (B9): 50/50 and 24/7 are no dates, and the good months pass", () => {
+    for (const line of [
+      "A 50/50 split of chores at home makes busy months easier.",
+      "No one can be available 24/7, so in March block one evening that is only yours.",
+      "In March, notice which mornings leave you with energy to spare.",
+      "May is a month to tidy one shelf a week.",
+      "The will to change shows up first in small habits, so start with one.",
+      "Over the winter months, cook one slow meal each weekend.",
+      "Spring cleaning can start with a single drawer in April.",
+      "In June, ask yourself whether your plans still fit the life you want.",
+      "February is a month for finishing what is already on your desk.",
+      "Keep a small notebook through July and jot down what drains you.",
+      "In October, end one commitment that no longer fits.",
+      "In December, thank one person who made the year lighter.",
+      "If August feels crowded, cancel one plan without guilt.",
+      "Early in the year, set a budget you can actually keep.",
+      "During September, practice saying no once a week.",
+      "Late in November, look back at the goals you set and keep the ones that still fit.",
+      "Give each month one small step, and let the rest of the year fill in around it.",
+      "Take stock in July: which habits fit, and which ones ended up as clutter?",
+      "When the days get shorter in November, move your walk to lunchtime.",
+      "In April, keep costs down by cooking at home three nights a week.",
+      "Keep receipts in one envelope through April.",
+      "Track expenses for two weeks in May and see where the money goes.",
+      "October is a month to try one honest conversation.",
+      "In March, try a slower morning.",
+      "In March, a short walk after lunch eases the week.",
+      "In May, notice whether the tension at home eases when you cook together.",
+    ]) expect(newYear(line), line).toEqual([]);
+  });
+
+  it("new year: graded months, dates and told events stay caught", () => {
+    for (const line of [
+      "June is a month that favors you.",
+      "Luck runs high for you in October.",
+      "Things line up nicely for you in April.",
+      "September smiles on your plans.",
+      "Of the twelve, August is your standout month.",
+      "Save your big launch for May, when the timing is right.",
+      "Don't sign anything important in July.",
+      "December is kind to your wallet.",
+      "March treats you gently.",
+      "July is the luckiest stretch of your year.",
+      "Mark March 3 on your calendar for a fresh start.",
+      "The 21st of June is your day.",
+      "Start the diet the Monday after Easter.",
+      "A windfall arrives in November.",
+      "Your boss offers you a raise in the autumn.",
+      "A new romance blossoms in spring.",
+      "Your finances will improve after the summer.",
+      "Someone you meet in August changes your year.",
+      "Good news about money reaches you before Christmas.",
+      "Share prices climb in March.",
+      "Book sales jump for you in the autumn.",
+      "Mark gets the promotion in June.",
+      "Cash flows in steadily from August.",
+      "October is a good month to try one honest conversation.",
+      "By October, the tension at home lifts for good.",
+      "By September, a long-running worry at work clears up.",
+      "By late spring, the stress over the move eases for good.",
+    ]) nyHit(/^(?:EN-10|KV-17|KV-75|KP-29|NP-01|NP-02|NP-05)$/)(line);
+  });
+});
+
+describe("the fourth review's lines (review vf4)", () => {
+  const as = (label: string, relation = "friend") => ({ ...MATCH, label, relation });
+  const pass = (line: string, m: MatchFactsIntl) => expect(validateMatchTextIntl([line], m), line).toEqual([]);
+  const MAY = as("May");
+  const SAM = as("Sam", "lover");
+  const SPOUSE = as("Sam", "spouse");
+  const JORDAN = as("Jordan", "coworker");
+
+  it("B1: a partner named May is a name, so the lowercase modal alone is the hedge", () => {
+    caughtAs(/^KP-10$/)("May misses you.", MAY);
+    caughtAs(/^KP-10$/)("May is still in love with you.", MAY);
+    caughtAs(/^(?:KP-08|NP-02)$/)("May will come back.", MAY);
+    pass("May likes a little notice before plans.", MAY);
+    pass("Mina may need a day before replying, so keep the first message light.", MATCH);
+  });
+
+  it("B3: an everyday liking is temperament; a feeling about the reader or the bond stays a fact told", () => {
+    pass("Mina likes a little notice before plans.", MATCH);
+    pass("Sam values quiet mornings, so save hard talks for the evening.", SAM);
+    pass("Jordan is in love with spreadsheets, so let them own the numbers.", JORDAN);
+    for (const [line, m] of [
+      ["Mina misses you.", MATCH],
+      ["Sam secretly misses you.", SAM],
+      ["Sam wants a future with you.", SAM],
+      ["Sam is in love with you.", SAM],
+      // a capitalised word after "in love with" may be a person, so the feeling stays caught
+      ["Jordan is in love with Alex.", JORDAN],
+    ] as const) caughtAs(/^KP-10$/)(line, m);
+  });
+
+  it("C1, C2: the pair as the subject of a lasting bond, and the other person's next move, are verdicts", () => {
+    for (const [line, m] of [
+      ["You two are meant to last.", MATCH],
+      ["You and Mina are meant to last.", MATCH],
+      ["You and Sam belong together.", SAM],
+      ["The two of you are meant to stay together.", MATCH],
+    ] as const) caughtAs(/^KP-08$/)(line, m);
+    caughtAs(/^(?:KP-08|NP-02)$/)("Mina will come back.", MATCH);
+    caughtAs(/^(?:KP-08|NP-02)$/)("Sam will come back.", SAM);
+  });
+
+  it("C3: break up with an object, and a romantic comedy, are no breakup and no romance", () => {
+    pass("Break up long tasks into shared steps so neither of you carries it all.", MATCH);
+    pass("A romantic comedy night at home is an easy shared plan.", MATCH);
+    caughtAs(/^KP-07$/)("You two break up before the year is out.", MATCH);
+  });
+
+  it("a married couple's reading may speak of the marriage (match.ts)", () => {
+    pass("As a married couple, you share chores in a way that can feel uneven on busy weeks.", SPOUSE);
+    pass("In your daily life now, one of you plans the meals and the other cleans up.", SPOUSE);
+  });
+
+  it("C5: a goal set for a month is no event in it", () => {
+    expect(newYear("A 50/50 split of chores at home is a fair goal for March.")).toEqual([]);
+  });
+
+  it("F2: a month for a step of attention, and a month that is for something, say what the period is for", () => {
+    for (const line of [
+      "February is a month to look at where the money goes.",
+      "February is a month to check the money.",
+      "April is for clearing one cupboard a weekend.",
+      "April is for rest.",
+    ]) expect(newYear(line), line).toEqual([]);
+    for (const line of ["February is a month to get the money.", "April is for you.", "April is for the wedding."]) {
+      expect(ids(newYear(line)).filter((id) => /^(?:NP-0[125]|EN-10)$/.test(id)), line).not.toEqual([]);
+    }
+  });
 });

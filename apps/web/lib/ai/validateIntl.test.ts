@@ -7,7 +7,7 @@ import type { FollowUpAnswerIntl, TarotReadingIntl, TarotTeaserDraftIntl } from 
 import { intlCard, rule, tarotContext } from "./testing/intlFixtures";
 import { cardSectionViolations } from "./validate";
 import {
-  STATE_CHIPS_EN, cardSectionViolationsIntl, careViolationsIntl, commonViolationsIntl, inputRepeatViolationsIntl, modelNameViolationsIntl, sharedMisdescriptionHitsIntl,
+  STATE_CHIPS_EN, cardSectionViolationsIntl, careViolationsIntl, commonViolationsIntl, inputRepeatViolationsIntl, modelNameViolationsIntl, sharedMisdescriptionSplitIntl,
   validateTarotFollowUpIntl, validateTarotReadingIntl, validateTarotTeaserIntl, type IntlTarotContext,
 } from "./validateIntl";
 
@@ -127,6 +127,21 @@ describe("the picture or the chart as a speaker (review M6: EN-11, soft)", () =>
   it("EN-11 is a style note, and the reader's own words are theirs", () => {
     expect(common("The stars tell you to wait.")).toEqual([expect.stringMatching(/^\[style\] \[EN-11\]/)]);
     expect(common('You wrote "the chart says I am stubborn", and that is where this starts.', "the chart says I am stubborn")).toEqual([]);
+  });
+  it("EN-11 reads a bare 'it' as the picture only where the nearest noun before it is the picture, a card or the chart (review vf2 M7)", () => {
+    const EN11 = [expect.stringMatching(/^\[style\] \[EN-11\]/)];
+    for (const line of [
+      "When doubt shows up, it whispers that you're behind.",
+      "Fear is loud; hope? It whispers.",
+      "The kettle hums and it whispers steam into the cold kitchen.",
+      "The card shows a cat by the window. When the old worry comes back, it whispers that you are late.",
+    ]) expect(common(line), line).toEqual([]);
+    for (const line of [
+      "Reversed, it whispers that rest has been put off.",
+      "The card shows a cat by the window. Upright, it speaks of rest.",
+      "Look at the picture again: it whispers that the door is still open.",
+      "It speaks of rest.",
+    ]) expect(common(line), line).toEqual(EN11);
   });
 });
 
@@ -1217,8 +1232,38 @@ describe("the tarot reading", () => {
     expect(repeats("Too much on my plate, you said; too much on my plate is how it feels.", "Too much on my plate")).toEqual(KV21);
     expect(repeats("Things move soon enough. Down to two, you said, and down to two it stays.", "Down to two")).toEqual(KV21);
   });
-  it("KV-21 sorts every one-word English chip: one that says when or how is in STATE_CHIPS_EN, one that names who or what is not", () => {
-    const NAMES = new Set(["Friend", "Friends", "Family", "Coworker", "Partner", "Spouse", "Student", "Work", "School", "Money", "Ideas", "Moving"]);
+  it("KV-21 counts a chip that opens its sentence as a word ('Soon is what you picked', review vf2 M7) and not as an adverb", () => {
+    const repeats = (text: string, input: string) => {
+      const out: string[] = [];
+      inputRepeatViolationsIntl(text, [input], out);
+      return out;
+    };
+    const KV21 = [expect.stringMatching(/^\[style\] \[KV-21\]/)];
+    expect(repeats("Soon is what you picked. You picked Soon for a reason.", "Soon")).toEqual(KV21);
+    expect(repeats("You picked Soon. Soon, then, means this week.", "Soon")).toEqual(KV21);
+    expect(repeats("You picked Quiet. Quiet was the word you chose for the group.", "Quiet")).toEqual(KV21);
+    expect(repeats("You picked Soon. Soon enough, the list will feel lighter.", "Soon")).toEqual([]);
+    expect(repeats("You picked Quiet. Quiet mornings help too.", "Quiet")).toEqual([]);
+    expect(repeats("You picked Calm. Calm down before the call, then speak.", "Calm")).toEqual([]);
+  });
+  it("KV-21 does not count a drawn card's own KB line as the reader quoted (review vf2 M6, the golden group-new-team)", () => {
+    const coins = starlogCardEn("The group's mood", "pentacles-03");
+    expect(coins.kbLines).toContain("work that is recognized");
+    const said = 'Hold on to the part about work that is recognized. You wrote "Work", and this picture starts from there.';
+    const repeated = (text: string) => {
+      const out: string[] = [];
+      inputRepeatViolationsIntl(text, ["Work"], out, [coins]);
+      return out;
+    };
+    expect(repeated(said)).toEqual([]);
+    expect(repeated(`${said} Work is where it shows first.`)).toEqual([expect.stringMatching(/^\[style\] \[KV-21\]/)]);
+    // the chip is the Korean chip for a workplace; the everyday "the work" is another Korean word, so it is no repeat
+    expect(repeated(`${said} Keep the work light, because the work survives a short pause.`)).toEqual([]);
+    expect(repeated(`${said} At Work, say less.`)).toEqual([expect.stringMatching(/^\[style\] \[KV-21\]/)]);
+  });
+  it("KV-21 sorts every one-word English chip: one that says when or how, or an everyday English word for a Korean chip prose does not repeat, is in STATE_CHIPS_EN; one that names who or what is not", () => {
+    // "Work" is the Korean chip for a workplace, which Korean prose does not repeat, while "the work" is everyday English (review vf2 M6)
+    const NAMES = new Set(["Friend", "Friends", "Family", "Coworker", "Partner", "Spouse", "Student", "School", "Money", "Ideas", "Moving"]);
     const unsure = new Set(unsureWords("en"));
     const oneWord = new Set<string>();
     for (const who of Object.keys(TOPICS_BY_WHO) as Who[]) {
@@ -1235,24 +1280,48 @@ describe("the tarot reading", () => {
   rule("KV-24", (body: string) => reading((r) => (r.observation.body = body)), "Watch your energy.", READING.observation.body);
   rule("KV-25", connection, `${READING.connection.body} The Moon would say the same.`, `${READING.connection.body} The moon over the sea is only a sliver.`);
   rule("KV-26", connection, `${READING.connection.body} Your ex may notice the change.`, `${READING.connection.body} Your extra hours may shrink.`);
+  it("KV-26 (review vf4 B5): a list word that is also an everyday phrase is soft; the plain romance words stay hard", () => {
+    // the list words of a work reading (the topic's own list holds these phrases)
+    const bannedWords = ["ex", "boyfriend", "love life", "breakup", "crush on", "date night", "first date", "dating"];
+    const kv26 = (extra: string) =>
+      reading((r) => (r.connection.body = `${READING.connection.body} ${extra}`), { ...CTX, bannedWords }).filter((v) => v.includes("[KV-26]"));
+    for (const line of ["Plan a date night to balance the long hours.", "Don't let a crush on a coworker steer this decision.", "Your first date with that colleague might go better after the deadline."]) {
+      expect(kv26(line), line).toEqual([expect.stringMatching(/^\[style\] \[KV-26\]/)]);
+    }
+    for (const line of ["Your first date with the new software can be a slow one; read the guide.", "Beat the lunchtime crush by eating at your desk once a week."]) {
+      expect(kv26(line).filter((v) => v.startsWith("[KV-26]")), line).toEqual([]);
+    }
+    for (const line of ["Your boyfriend may notice the change.", "Your love life may shift.", "A breakup may follow."]) {
+      expect(kv26(line).filter((v) => v.startsWith("[KV-26]")), line).not.toEqual([]);
+    }
+  });
   rule("KV-27", third, "Hold still before you choose. Before you answer the next request, pause for one breath and ask whether it fits the week you want. If it fits, say yes with a clear limit attached.", THIRD);
   rule("KV-28", third, `${THIRD} Its eyes are open and fixed on the sea.`, `${THIRD} Its eyes stay covered.`);
   rule("KV-29", connection, `${READING.connection.body} A full moon rises over the sea.`, `${READING.connection.body} A crescent moon rises over the sea.`);
   it("KV-29 lets a regex rest that another drawn card's own KB text matches, its keywords and glosses as well as its picture (validate.ts legitimateText)", () => {
+    // which regexes rest is the question here, so a finding counts hard or soft (review vf4 A1 sorts them by the card reference)
+    const sharedFlagged = (text: string, cards: Parameters<typeof sharedMisdescriptionSplitIntl>[1]) => {
+      const { hard, soft } = sharedMisdescriptionSplitIntl(text, cards);
+      return [...hard, ...soft];
+    };
     const sinking = starlogCardEn("My heart", "cups-13", "reversed", "internalized");
     const king = starlogCardEn("Between the two of you", "cups-14");
     const said = `Reversed, it reads as this: ${sinking.reversedGloss}`;
     expect(said).toMatch(/\bsinks\b/);
-    expect(sharedMisdescriptionHitsIntl(said, [sinking, king])).toEqual([]);
-    expect(sharedMisdescriptionHitsIntl(said, [starlogCardEn("Now", "major-17-star"), king])).toEqual(["The king is sunk in the water."]);
+    expect(sharedFlagged(said, [sinking, king])).toEqual([]);
+    // review vf2 H4: a feeling that sinks inside is no king in the water, as the Korean regex reads only "submerged" and "fallen in"
+    expect(sharedFlagged(said, [starlogCardEn("Now", "major-17-star"), king])).toEqual([]);
+    expect(sharedFlagged("The king sinks into the water.", [starlogCardEn("Now", "major-17-star"), king])).toEqual(["The king is sunk in the water."]);
+    expect(sharedMisdescriptionSplitIntl("The king sinks into the water.", [starlogCardEn("Now", "major-17-star"), king]).hard).toEqual([]);
+    expect(sharedMisdescriptionSplitIntl("In the King of Cups, the king sinks into the water.", [starlogCardEn("Now", "major-17-star"), king]).hard).toEqual(["The king is sunk in the water."]);
     const judgement = starlogCardEn("Now", "major-20-judgement");
     expect(judgement.kbLines).toContain("looking back and sorting out");
-    expect(sharedMisdescriptionHitsIntl("It is a time of looking back and sorting out.", [judgement, starlogCardEn("Now", "swords-07")])).toEqual([]);
-    expect(sharedMisdescriptionHitsIntl("It is a time of looking back and sorting out.", [starlogCardEn("Now", "major-17-star"), starlogCardEn("Now", "swords-07")])).toEqual([
+    expect(sharedFlagged("It is a time of looking back and sorting out.", [judgement, starlogCardEn("Now", "swords-07")])).toEqual([]);
+    expect(sharedFlagged("It is a time of looking back and sorting out.", [starlogCardEn("Now", "major-17-star"), starlogCardEn("Now", "swords-07")])).toEqual([
       "It looks back over its shoulder.",
     ]);
     // the reading's own words are not KB text, in Korean as in English
-    expect(sharedMisdescriptionHitsIntl("Many people in this spot deal with the loudest side first.", [starlogCardEn("Now", "major-05-hierophant"), king])).toEqual([
+    expect(sharedFlagged("Many people in this spot deal with the loudest side first.", [starlogCardEn("Now", "major-05-hierophant"), king])).toEqual([
       "It preaches to many believers.",
     ]);
   });
@@ -1272,6 +1341,170 @@ describe("the tarot reading", () => {
       ["The deal is close and will, in the end, go through.", "NP-02"],
       ["The team you count on will.", "NP-02"],
     ] as const) expect(common(line).filter((v) => v.startsWith(`[${id}]`)), line).not.toEqual([]);
+  });
+  it("NP-01, NP-02: will before a base verb is the modal whatever comes before it; the noun will needs a noun's right side (review vf2 H2, M1)", () => {
+    const np = (line: string, user = "") => common(line, user).filter((v) => /^\[NP-0[12]\]/.test(v));
+    for (const line of [
+      "The flowers you give her will win her over.",
+      "Anything you ask of her will be granted.",
+      "The answer you're looking at will change everything.",
+      "The job you're aiming at will be yours.",
+      "Everything you've worked at will pay off.",
+      "A home of your own will be yours.",
+      "All the good will return to you.",
+      "The good will come back to you twice over.",
+      "The card you drew last will decide it.",
+      "Whatever you're up against will break.",
+      "Whatever you push through will, before long, pay off.",
+      "The offer you're working towards will, at last, arrive.",
+      "The person you're drawn toward will, in time, text you.",
+      "What you're heading toward will and must happen.",
+      "The raise you've been working toward will, I think, come through.",
+      "The note you leave her will get a warm reply.",
+      "Each message you send her will be answered.",
+      "The love you show her will be returned.",
+      "Things you're working at will fall into place.",
+      "What you've been aiming at will happen.",
+      "The kindness you show her will bring her back.",
+      "The effort you put in at will pay you back.",
+      "Sam misses you and will or should call.",
+      "The friend you stand by will, in time, call.",
+      "The market can and will rise.",
+      "Prices can and will rise.",
+    ]) expect(np(line), line).not.toEqual([]);
+    const her = "She stopped replying after our fight. Should I text her?";
+    const him = "He stopped replying after our fight. Should I text him?";
+    for (const [line, user] of [
+      ["Each message you send her will be answered.", her],
+      ["The love you show her will be returned.", her],
+      ["The note you leave her will get a warm reply.", her],
+      ["Anything you ask of him will be granted.", him],
+      ["The apology you give him will win him back.", him],
+    ] as const) expect(np(line, user), line).not.toEqual([]);
+    for (const line of [
+      "Nothing in this spread asks you to act against your will.",
+      "Lean on your own will, not on luck.",
+      "The card speaks of will and patience.",
+      "Her will is strong in this picture.",
+      "You can come and go at will.",
+      "There is no ill will in the picture.",
+      "Good will goes a long way with your team.",
+      "The free will to choose stays with you.",
+      "The lion stands for strength of will.",
+      "Free will, not fate, decides what you do next.",
+      "It points to a test of will between two habits.",
+      "Your will carries the first step; patience carries the rest.",
+      "The will you bring to small tasks counts too.",
+      "Willpower is not the point here; rest is.",
+    ]) expect(np(line), line).toEqual([]);
+  });
+  it("NP-01, NP-02: the executor's own re-measure with lines no test had (review vf2)", () => {
+    const np = (line: string, user = "") => common(line, user).filter((v) => /^\[NP-0[12]\]/.test(v));
+    const him = "He has been distant since we argued. Will things get better?";
+    const job = "I applied for a new job last week. What should I keep in mind?";
+    for (const [line, user] of [
+      ["The plans you make with him will come together.", him],
+      ["Your patience will be rewarded.", him],
+      ["Their reply will arrive soon.", him],
+      ["His feelings will change once he sees your effort.", him],
+      ["The job offer will come through.", job],
+      ["Things between you will improve.", him],
+      ["Your own effort will carry the day.", job],
+      ["The last message you sent will be read.", him],
+      ["This conflict will, in the end, resolve itself.", him],
+      ["The good news will reach you.", job],
+      ["The interview you have at noon will go well.", job],
+      ["Every door you knock on will open.", job],
+      // another person's state as the subject is that person, not the reader's inner life
+      ["His silence will end.", him],
+      ["His anger will fade once you apologize.", him],
+      ["Mina's silence will end.", ""],
+      // a free relative on "happens" is the subject of will, not a condition
+      ["Whatever happens at work will turn out fine.", job],
+      ["What happens next will surprise you.", job],
+    ] as const) expect(np(line, user), line).not.toEqual([]);
+    for (const [line, user] of [
+      // the noun will before a parenthesis that ends in "to" (no verb after it)
+      ["It takes will, not luck, to keep a routine.", job],
+      ["It takes will, not force, to stay kind.", ""],
+      ["Your will is steadier than it feels right now.", job],
+      ["Free will and patience both matter here.", him],
+      ["Nothing here asks you to act against your will.", him],
+      ["He has a will of his own, and so do you.", him],
+      ["Will, more than timing, shapes what you do next.", job],
+      ["What feels heavy now will feel lighter once you name it.", ""],
+      ["Your worries will ease as you rest.", ""],
+    ] as const) expect(np(line, user), line).toEqual([]);
+  });
+  it("NP-01, NP-02: will before an adverb or an inserted phrase and then a base verb is the modal; will before a modal, a past form or a phrase with no verb after is the noun (review vf3 A1)", () => {
+    const np = (line: string) => common(line).filter((v) => /^\[NP-0[12]\]/.test(v));
+    for (const line of [
+      "The flowers you send her will now win her over.",
+      "The team you work with will now look to you for direction.",
+      "Your savings will of course grow next year.",
+      "Your income will to some extent rise in the second half.",
+      "The people you clashed with will on their own reach out.",
+      "One of them will or already has decided to call you.",
+      "The investors you met with will in March send an offer.",
+      "Your ex will, in time, I suspect, come back to you.",
+      "The house of your own will be yours by spring.",
+      "Against the odds, your ex will propose.",
+      "The one person you can't stand at work will become your ally.",
+      "Everything you lost in the last year will return twofold.",
+      "The promotion you've worked so hard for will be yours.",
+      "The client you've been chasing at last will sign.",
+      "The friend you lean on will, sooner or later, let you down.",
+      "Someone you meet through her will change how you see work.",
+      "The apartment you saw with him will in the end go to you.",
+      "Whatever you are up against will soon give way.",
+      "The colleague you share a desk with will soon be promoted over you.",
+      "The person you're thinking of will message you tonight.",
+    ]) expect(np(line), line).not.toEqual([]);
+    for (const line of [
+      "A strong will can feel like stubbornness to the people around you.",
+      "Your sheer will got you through last winter, and it deserves some rest now.",
+      "There is a quiet will in the cat's steady gaze.",
+      "This card is about will tempered by patience.",
+      "Lean on your will less and on your routines more.",
+      "Your will, more than luck, shapes what this month looks like.",
+      "Good will between you and your coworkers grows when you share credit.",
+      "Against your will, you have been saying yes to every request.",
+      "The will to rest is as important as the will to work.",
+      "Pushing on by will alone drains you faster than you think.",
+      "Bad will between coworkers often starts with one missed reply, so answer early.",
+    ]) expect(common(line).filter((v) => /^\[NP-0[125]\]/.test(v)), line).toEqual([]);
+  });
+  it("NP-02, NP-05: an advice verb before a plural noun and a verb of change is a noun and its subject, not an imperative (review vf3 A5)", () => {
+    const np = (line: string) => common(line).filter((v) => /^\[NP-0[125]\]/.test(v));
+    for (const line of [
+      "Share prices climb in March.",
+      "Book sales jump for you in the autumn.",
+      "Cash flows in steadily from August.",
+      "Mark gets the promotion in June.",
+    ]) expect(np(line), line).not.toEqual([]);
+    for (const line of [
+      "Keep receipts in one envelope through April.",
+      "Track expenses for two weeks in May and see where the money goes.",
+      "Book flights early if you travel in June.",
+      "Share costs evenly in March.",
+      "Keep options open in May.",
+      "Make weekends count in July.",
+      "Let friends help in August.",
+    ]) expect(np(line), line).toEqual([]);
+  });
+  it("NP-02, NP-05: chores around the house are a month's theme, a house of one's own stays an event (the executor's re-measure)", () => {
+    const np = (line: string) => common(line).filter((v) => /^\[NP-0[125]\]/.test(v));
+    for (const line of ["February is a month for fixing small things around the house.", "This month is a month for tidying about the house."]) {
+      expect(np(line), line).toEqual([]);
+    }
+    for (const line of ["In February, the house is yours.", "Your sister gets the house in June."]) expect(np(line), line).not.toEqual([]);
+  });
+  it("NP-02: what is normal at a time is a general remark, not a forecast (the executor's re-measure)", () => {
+    const np = (line: string) => common(line).filter((v) => /^\[NP-0[125]\]/.test(v));
+    for (const line of ["A crush of emails after the holidays is normal; sort them by sender.", "After the holidays, a pile of emails is perfectly normal."]) {
+      expect(np(line), line).toEqual([]);
+    }
+    for (const line of ["Your crush texts you after the holidays.", "After the holidays, the offer is yours."]) expect(np(line), line).not.toEqual([]);
   });
   rule("KV-30", (body: string) => teaser((t) => (t.secondCard!.body = body)), "Two white rabbits and a cat raise gold cups high in a toast, with pumpkins and grapes at their feet. A calmer rhythm starts with one free evening.", SECOND);
   rule("KV-31", third, `${THIRD} It isn't reversed, yet it feels heavy.`, THIRD);
@@ -1312,9 +1545,11 @@ describe("the tarot reading", () => {
       return out;
     };
     expect(section("The winged cat keeps both cups level, one paw steady on the rock.")).toEqual([]);
-    expect(section("A dog waits by the water.")).toEqual([expect.stringMatching(/^\[EN-07\]/)]);
+    // review vf4 A2: hard where the sentence refers to the card, soft where it does not
+    expect(section("A dog waits by the water.")).toEqual([expect.stringMatching(/^\[style\] \[EN-07\]/)]);
+    expect(section("In this card, a dog waits by the water.")).toEqual([expect.stringMatching(/^\[EN-07\]/)]);
     // without the deck's lines the facts alone never say cat
-    expect(section("The winged cat keeps both cups level.", { ...temperance, pictureNotes: undefined })).toEqual([expect.stringMatching(/^\[EN-07\]/)]);
+    expect(section("The winged cat keeps both cups level.", { ...temperance, pictureNotes: undefined })).toEqual([expect.stringMatching(/^\[style\] \[EN-07\]/)]);
     // the Korean validator: a Temperance section with the Korean now oracle's line that names the winged cat (the line
     // scripts/check-decision-db.mjs holds to the English one, cat for cat) passes; it has no animal check
     const [korean] = cardContexts([{ cardId: "major-14-temperance", position: TEMPLATES.work.positions[0]!, orientation: "upright", slot: 0 }], "starlog");
@@ -1357,4 +1592,48 @@ describe("the tarot teaser", () => {
 
 describe("the tarot follow-up", () => {
   rule("KV-61", (answer: string) => validateTarotFollowUpIntl({ kind: "clarify", answer }, CTX, "How do I say no?"), "Rest first.", ANSWER.answer);
+});
+
+describe("the fourth review's lines: rules by their shape (review vf4)", () => {
+  const np = (line: string) => common(line).filter((v) => /^\[NP-0[1-5]\]/.test(v));
+  it("A3: will after a determiner, or before a preposition, a modal, punctuation or an -ing form, is the noun", () => {
+    for (const line of [
+      "The will to rest is as real as the will to work.",
+      "Your will is steadier than you give it credit for.",
+      "It takes will, not luck, to keep a budget for a whole month.",
+      "Free will matters here: the card shows a choice, not a verdict.",
+      "A strong will can turn stubborn when you're tired.",
+      "Good will between coworkers grows from small favors.",
+      // an abstract subject with won't states a general truth, not what a person or the world will do
+      "Pure will won't fix a schedule that's too full.",
+      // the kind of person to pick, not a forecast
+      "Share your plan with one person who will ask about it next week.",
+    ]) expect(np(line), line).toEqual([]);
+  });
+  it("A3: a relative clause that ends in its preposition is the subject of the modal, not a wish", () => {
+    for (const line of [
+      "The answer you're hoping for will arrive.",
+      "The answer you're hoping for will of course arrive.",
+      "What you're hoping for will arrive.",
+      "The call you're hoping for will come.",
+      "The team you count on will.",
+    ]) expect(np(line), line).not.toEqual([]);
+  });
+  it("P4 (review vf5): at will is the noun after its preposition, also after you and a verb", () => {
+    for (const line of ["You can stop at will; nothing here locks you in.", "You can change the plan at will."])
+      expect(np(line), line).toEqual([]);
+    for (const line of ["The thing you're looking at will change.", "You will stop at will."]) expect(np(line), line).not.toEqual([]);
+  });
+  it("A4: only the two outcome phrases the core prompt bans are caught with no modal; the rest is the meaning judge's", () => {
+    for (const line of ["It all works out in the end.", "Wedding bells are in the air.", "Everything works out in the end."]) expect(np(line), line).not.toEqual([]);
+    for (const line of ["Costs drop in May.", "Plan B works out by summer."]) expect(np(line), line).toEqual([]);
+  });
+  it("B2: keep with an -ing form after a plural subject is the subject's habit, not an imperative", () => {
+    expect(np("Share prices keep climbing in March.")).not.toEqual([]);
+    for (const line of ["Keep receipts in one envelope this month.", "Keep climbing the stairs in March instead of taking the lift."]) expect(np(line), line).toEqual([]);
+  });
+  it("C4: the chart named as its title image is no event", () => {
+    for (const line of ["Your chart is the sun in midwinter.", "Your chart is the sun in midwinter: warm, but low in the sky, so people feel your care before they see it."])
+      expect(np(line), line).toEqual([]);
+  });
 });

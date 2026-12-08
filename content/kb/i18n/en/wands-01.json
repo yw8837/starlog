@@ -40,7 +40,7 @@
     },
     {
       "wrong": "A hand comes out of the cloud on the left.",
-      "regex": "\\bcloud\\b[^.\\n]{0,15}\\bleft\\b|\\bleft\\b[^.\\n]{0,15}\\bcloud\\b"
+      "regex": "\\bclouds?\\b[^.\\n]{0,15}\\bleft\\b|\\bleft\\b[^.\\n]{0,15}\\bclouds?\\b"
     }
   ],
   "starlog": {
@@ -62,11 +62,11 @@
       },
       {
         "wrong": "A hand comes out of a cloud on the left.",
-        "regex": "\\bcloud on the left\\b|\\bleft\\b[^.\\n]{0,6}\\bcloud\\b|\\bcloud\\b[^.\\n]{0,10}\\bleft\\b"
+        "regex": "\\bclouds? on the left\\b|\\bleft\\b[^.\\n]{0,6}\\bclouds?\\b|\\bclouds?\\b[^.\\n]{0,10}\\bleft\\b"
       },
       {
         "wrong": "A human hand comes out of the cloud.",
-        "regex": "\\bhuman hands?\\b|\\bhand\\b[^.\\n]{0,30}\\bcloud\\b|\\bcloud\\b[^.\\n]{0,30}\\bhand\\b|\\b(?:wom[ae]n|(?<!hanged )m[ae]n)\\b"
+        "regex": "\\bhuman hands?\\b|\\bhand\\b[^.\\n]{0,30}\\bclouds?\\b|\\bclouds?\\b[^.\\n]{0,30}\\bhand\\b|\\b(?:wom[ae]n|(?<!hanged )m[ae]n)\\b"
       }
     ]
   }

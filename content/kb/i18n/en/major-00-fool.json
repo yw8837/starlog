@@ -62,7 +62,7 @@
     "misdescriptions": [
       {
         "wrong": "It is falling off the cliff.",
-        "regex": "\\b(?:fall(?:s|ing|en)?|tumbl(?:es?|ing)|plung(?:es?|ing))\\s+(?:off|over|from|down)\\b"
+        "regex": "\\b(?:fall(?:s|ing|en)?|tumbl(?:es?|ing)|plung(?:es?|ing))\\s+(?:off|over|from|down)\\b|\\b(?:fall(?:s|ing|en)?|tumbl(?:es?|ing)|plung(?:es?|ing)|drop(?:s|ping)?)\\s+(?:off|over|from|down)\\s+(?:the\\s+|a\\s+)?(?:cliff|edge|ledge|precipice)\\b|\\bplummet(?:s|ing)?\\b"
       },
       {
         "wrong": "It walks with its eyes closed.",
@@ -74,7 +74,7 @@
       },
       {
         "wrong": "It looks up at the sky.",
-        "regex": "\\b(?:look(?:s|ing)?|gaz(?:es|ing)|star(?:es|ing)) up\\b|\\b(?:look(?:s|ing)?|gaz(?:es|ing)|star(?:es|ing)) (?:at|toward|towards|into) the sky\\b|\\bskyward\\b"
+        "regex": "\\b(?:look(?:s|ing)?|gaz(?:es|ing)|star(?:es|ing)) up\\b|\\b(?:look(?:s|ing)?|gaz(?:es|ing)|star(?:es|ing)) (?:at|toward|towards|into) the sky\\b|\\bskyward\\b|\\b(?:look(?:s|ing|ed)?|gaz(?:es|ing|ed)|star(?:es|ing|ed)|peer(?:s|ing|ed)?) up (?:at|toward|towards|into)\\b|\\b(?:look(?:s|ing)?|gaz(?:es|ing)|star(?:es|ing)) (?:at|toward|towards|into) the sky\\b|\\bskyward\\b"
       },
       {
         "wrong": "A young man walks along the cliff edge.",

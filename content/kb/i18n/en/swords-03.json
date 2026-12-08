@@ -38,7 +38,7 @@
     },
     {
       "wrong": "The heart is split in two.",
-      "regex": "\\b(?:split|broken|cracked|torn|cleaved|divided)\\b[^.\\n]{0,10}\\b(?:in two|in half|into two|into halves|apart)\\b|\\btwo halves\\b|\\bin two\\b|\\bin half\\b"
+      "regex": "\\b(?:split|broken|cracked|torn|cleaved|divided)\\b[^.\\n]{0,10}\\b(?:in two|in half|into two|into halves|apart)\\b|\\btwo halves\\b|\\bin two\\b|\\bin half\\b|\\bheart\\b[^.\\n]{0,25}\\b(?:split|splits|broken|breaks|cut|torn|cleaved|ripped|divided|cracked)\\b[^.\\n]{0,12}\\b(?:in two|in half|into two|into halves|apart)\\b|\\b(?:split|cut|cleaved|ripped|torn|divided) (?:in two|in half|into two|into halves)\\b[^.\\n]{0,12}\\bheart\\b|\\b(?:two|both) halves of (?:the|a|its) heart\\b|\\bhalves of the heart\\b"
     }
   ],
   "starlog": {
@@ -63,7 +63,7 @@
       },
       {
         "wrong": "The heart is split in two.",
-        "regex": "\\b(?:split|broken|cut|torn|cleaved|ripped) (?:in two|in half|into two|into halves|apart)\\b|\\btwo halves\\b|\\bin half\\b"
+        "regex": "\\b(?:split|broken|cut|torn|cleaved|ripped) (?:in two|in half|into two|into halves|apart)\\b|\\btwo halves\\b|\\bin half\\b|\\bheart\\b[^.\\n]{0,25}\\b(?:split|splits|broken|breaks|cut|torn|cleaved|ripped|divided|cracked)\\b[^.\\n]{0,12}\\b(?:in two|in half|into two|into halves|apart)\\b|\\b(?:split|cut|cleaved|ripped|torn|divided) (?:in two|in half|into two|into halves)\\b[^.\\n]{0,12}\\bheart\\b|\\b(?:two|both) halves of (?:the|a|its) heart\\b|\\bhalves of the heart\\b"
       },
       {
         "wrong": "A weeping woman is drawn.",

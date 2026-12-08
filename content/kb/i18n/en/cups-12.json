@@ -57,7 +57,7 @@
       },
       {
         "wrong": "The knight holds a sword.",
-        "regex": "\\bswords?\\b|\\bblades?\\b"
+        "regex": "(?<!\\bof )\\bswords?\\b|\\bblades?\\b"
       },
       {
         "wrong": "The knight wears a helmet.",

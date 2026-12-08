@@ -33,7 +33,7 @@
   "misdescriptions": [
     {
       "wrong": "Water overflows from the cup.",
-      "regex": "\\bwater\\b[^.\\n]{0,15}\\b(?:overflow\\w*|spill\\w*|pour\\w*)\\b|\\b(?:overflow\\w*|spill\\w*)\\b[^.\\n]{0,12}\\b(?:cup|water)\\b|\\bcup\\b[^.\\n]{0,12}\\b(?:overflow\\w*|spill\\w*)\\b"
+      "regex": "\\bwater\\b[^.\\n]{0,15}\\b(?:overflow\\w*|spill\\w*|pour\\w*)\\b|\\b(?:overflow\\w*|spill\\w*)\\b[^.\\n]{0,12}\\b(?:cup|water)\\b|\\bcup\\b[^.\\n]{0,12}\\b(?:overflow\\w*|spill\\w*)\\b|\\bwater\\b[^.\\n]{0,15}\\b(?:overflow\\w*|spill\\w*|pour\\w*)\\b|\\b(?:overflow\\w*|spill\\w*|pour\\w*)\\b[^.\\n]{0,12}\\bwater\\b|\\bcup (?:overflows|is overflowing|runs over|spills over)\\b"
     },
     {
       "wrong": "He has caught the fish with a fishing rod.",

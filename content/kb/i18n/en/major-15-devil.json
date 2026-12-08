@@ -71,7 +71,7 @@
       },
       {
         "wrong": "The two have small horns.",
-        "regex": "\\bsmall horns?\\b|\\bhorned (?:cat|rabbit|pair|couple)s?\\b|\\b(?:rabbit|pair|couple|two)s? (?:also )?(?:has|have|with|wear|wears|grow|grows) (?:small |little |tiny )?horns?\\b"
+        "regex": "\\bsmall horns?\\b|\\bhorned (?:rabbit|pair|couple)s?\\b|\\b(?:rabbit|pair|couple|two)s? (?:also )?(?:has|have|with|wear|wears|grow|grows) (?:small |little |tiny )?horns?\\b"
       },
       {
         "wrong": "A naked man and woman are chained.",

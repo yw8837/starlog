@@ -55,11 +55,11 @@
     "misdescriptions": [
       {
         "wrong": "It leaves carrying one cup.",
-        "regex": "\\b(?:holds?|holding|grips?|gripping|grasps?|grasping|clutch(?:es|ing)?|carr(?:ies|ying)|wields?|wielding|raises?|raising|lifts?|lifting|brandish(?:es|ing)?)\\b(?: \\w+){0,2} (?:cups?)\\b|\\b(?:takes?|taking|took) (?:a |one |the |one of the )?cups? (?:with|along)\\b"
+        "regex": "\\b(?:holds?|holding|grips?|gripping|grasps?|grasping|clutch(?:es|ing)?|carr(?:ies|ying)|wields?|wielding|raises?|raising|lifts?|lifting|brandish(?:es|ing)?)\\b(?: \\w+){0,2} (?:cups?)\\b|\\b(?:takes?|taking|took) (?:a |one |the |one of the )?cups? (?:with|along)\\b|\\b(?:holds|grips|grasps|clutches|carries|wields|raises|lifts)\\b(?: \\w+){0,2} cups?\\b|\\b(?:is|was|leaves|walks|goes|sets off|heads)\\b[^.\\n]{0,10}\\b(?:holding|carrying|gripping|clutching|with)\\b(?: \\w+){0,2} cups?\\b|\\b(?:takes|took) (?:a |one |the |one of the )?cups? (?:with|along)\\b"
       },
       {
         "wrong": "The sun is out.",
-        "regex": "\\bsun\\b|\\bsunlight\\b|\\bsunny\\b|\\bdaylight\\b"
+        "regex": "\\bsun\\b|\\bsunlight\\b|\\bsunny\\b|\\bdaylight\\b|\\bsun (?:is out|shines|is shining|shining|rises|is rising|hangs|in the sky|overhead|beats down)\\b|\\b(?:bright|blazing|midday|morning) sun\\b|\\bsunlight\\b|\\bsunlit\\b|\\bbroad daylight\\b"
       },
       {
         "wrong": "A full moon overlaps a crescent.",

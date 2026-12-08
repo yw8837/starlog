@@ -39,7 +39,9 @@ describe("the English prompt blocks", () => {
       expect(NO_PREDICTION_RULE).toMatch(phrase);
     }
     expect(NO_PREDICTION_RULE).toMatch(/condition/i);
-    expect(NO_PREDICTION_RULE).toMatch(/a good week to try/i);
+    // a period is named by what it is for, never graded, the example included (review vf4 E1)
+    expect(NO_PREDICTION_RULE).toMatch(/"a week to try one honest conversation"/);
+    expect(NO_PREDICTION_RULE).not.toMatch(/a good week/i);
     expect(NO_PREDICTION_RULE).toMatch(/you may feel/i);
     expect(NO_PREDICTION_RULE).toMatch(/Wheel of Fortune/);
   });

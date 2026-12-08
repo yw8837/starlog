@@ -67,7 +67,7 @@
       },
       {
         "wrong": "It bows its head and focuses only on the work.",
-        "regex": "\\b(?:head|eyes)\\b[^.\\n]{0,6}\\b(?:bowed|lowered|down)\\b|\\b(?:bows?|bowing|lowers?|lowering|hangs?|hanging)\\b (?:its|his|her|the) head\\b|\\blook(?:s|ing)? down\\b"
+        "regex": "\\b(?:head|eyes)\\b[^.\\n]{0,6}\\b(?:bowed|lowered|down)\\b|\\b(?:bows?|bowing|lowers?|lowering|hangs?|hanging)\\b (?:its|his|her|the) head\\b|\\blook(?:s|ing)? down\\b|\\b(?:bows?|bowing|bowed|lowers?|lowering|lowered|hangs?|hanging) (?:its|the) head\\b|\\bhead (?:is )?(?:bowed|lowered)\\b|\\blooks? down at (?:its|the) (?:work|pentacle|bench)\\b"
       },
       {
         "wrong": "A craftsman sits and carves the pentacle.",

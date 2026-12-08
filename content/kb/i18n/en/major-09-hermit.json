@@ -67,11 +67,11 @@
       },
       {
         "wrong": "The scene is under a night sky or moonlight.",
-        "regex": "\\bnight sky\\b|\\bmoon(?:light|lit)\\b|\\bunder the moon\\b|\\bstarry night\\b|\\bat night\\b"
+        "regex": "\\bnight sky\\b|\\bmoon(?:light|lit)\\b|\\bunder the moon\\b|\\bstarry night\\b|\\bat night\\b|\\bnight sky\\b|\\bmoon(?:light|lit)\\b|\\bunder the moon\\b|\\bstarry night\\b|\\bnight-time sky\\b"
       },
       {
         "wrong": "A candle burns inside the lantern.",
-        "regex": "\\bcandles?\\b|\\blantern\\b[^.\\n]{0,20}\\bflames?\\b|\\bflames?\\b[^.\\n]{0,20}\\blantern\\b"
+        "regex": "\\bcandles?\\b|\\blantern\\b[^.\\n]{0,25}\\bflames?\\b|\\bflames?\\b[^.\\n]{0,20}\\blantern\\b"
       },
       {
         "wrong": "An old man with a white beard stands in a gray hood.",

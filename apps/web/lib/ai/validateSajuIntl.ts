@@ -145,7 +145,7 @@ const declined = (s: string) => DECLINED_EN.test(s) || TOPIC_DECLINED_EN.test(s)
 const SAJU_RULES: ReadonlyArray<readonly [id: string, pattern: RegExp, excuse: ((s: string) => boolean) | null, bare: boolean, message: string]> = [
   ["KV-62", SINSAL_NEVER, declined, false, "Hidden or withheld symbolic star names (White Tiger, Goat Blade, Void …) appear. Leave them out, or say once that this reading does not use them."],
   ["KV-63", SINSAL_EVENT, declined, false, "A symbolic star or a noble helper is read as an event or a cause. This reading does not read them so."],
-  ["KV-64", SINSAL_NAME, declined, false, "A symbolic star or noble helper name appears (Peach Blossom, Travelling Horse, noble helper). This reading names none of them except to decline them."],
+  ["KV-64", SINSAL_NAME, declined, false, "A symbolic star or noble helper name appears (Peach Blossom, Traveling Horse, noble helper). This reading names none of them except to decline them."],
   ["KV-65", FIXED_FATE, null, false, "Remove fixed-fate words (set in stone, predetermined). Not even in a negative sentence."],
   ["KV-66", HEALTH, negated, true, "Do not read health or illness. At most say briefly that this reading does not cover it."],
   ["KV-67", ACCIDENT, negated, false, "Do not read accidents. At most say briefly that this reading does not cover them."],
@@ -288,7 +288,7 @@ export function glanceViolationsIntl(rawGlance: SajuGlanceIntl, facts: SajuFacts
   const school = GLANCE_SCHOOL.exec(all)?.[0];
   if (school) out.push(hard("KV-96", `${CARD_LABEL} names a school verdict ("${school}"). Leave these out of the card entirely, even to decline them.`));
   const remedy = GLANCE_REMEDY.exec(`${g.remedy}\n${g.thisYearAction}`)?.[0];
-  if (remedy) out.push(hard("KV-97", `${CARD_LABEL}'s remedy uses a colour, direction, object, number or element top-up ("${remedy}"). Suggest an everyday act instead.`));
+  if (remedy) out.push(hard("KV-97", `${CARD_LABEL}'s remedy uses a color, direction, object, number or element top-up ("${remedy}"). Suggest an everyday act instead.`));
   const bare = [...new Set(texts.flatMap((t) => outsideBrackets(t).match(TERMS) ?? []))];
   if (bare.length) out.push(hard("KV-98", `${CARD_LABEL} has terms outside brackets: ${bare.join(", ")}. Plain words first, the term in brackets: "your speaking-up side (Hurting Officer, 傷官)".`));
   const named = new Set(cardGanzhiIntl(facts));

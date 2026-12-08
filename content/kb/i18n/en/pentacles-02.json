@@ -36,7 +36,7 @@
     },
     {
       "wrong": "A calm sea.",
-      "regex": "\\bcalm (?:sea|ocean|water|waters)\\b|\\b(?:sea|ocean|water) (?:is |lies |stays )?(?:calm|still|flat|smooth)\\b|\\bglassy\\b"
+      "regex": "\\bcalm (?:sea|ocean|water|waters)\\b|\\b(?:sea|ocean|water) (?:is |lies |stays )?(?:calm|still|flat|smooth)\\b|\\bglassy\\b|\\bcalm (?:sea|ocean)s?\\b|\\b(?:sea|ocean)s? (?:is |lies |stays )?(?:calm|still|flat|smooth)\\b|\\bglassy (?:sea|ocean|water)\\b"
     }
   ],
   "starlog": {
@@ -58,7 +58,7 @@
       },
       {
         "wrong": "The sea is calm.",
-        "regex": "\\bcalm (?:sea|water)s?\\b|\\b(?:sea|water)s? (?:is |are |lies )?(?:calm|still|smooth|flat|placid)\\b"
+        "regex": "\\bcalm (?:sea|water)s?\\b|\\b(?:sea|water)s? (?:is |are |lies )?(?:calm|still|smooth|flat|placid)\\b|\\bcalm (?:sea|ocean)s?\\b|\\b(?:sea|ocean)s? (?:is |are |lies )?(?:calm|still|smooth|flat|placid)\\b"
       },
       {
         "wrong": "A young man in a red hat dances.",

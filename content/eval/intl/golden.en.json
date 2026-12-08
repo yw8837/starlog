@@ -1,5 +1,5 @@
 {
-  "about": "English golden inputs (plan 2026-12-07 task 6.8): three or more per product, invented births and invented first names, no real people; every saju-based product has a Singapore birth, and the branches of review M10 have an input each (lunar and leap month, Singapore before 1982, before the Start of Spring, the Rat hour, a same-sex couple, friends, a 10-year change within 2027, a care note, an injected note, a Should I question). The tarot draws are Starlog cards beyond the validator's ten hand-translated ones, read by the context an English request builds (apps/web/lib/ai/cardsIntl.ts); each tarot entry writes out what that context must say, and the two Should I entries give no period, so the reader's question stands as in Korean. Read by apps/web/lib/ai/goldenIntl.test.ts.",
+  "about": "English golden inputs (plan 2026-12-07 task 6.8): three or more per product, invented births and invented first names, no real people; every saju-based product has a Singapore birth, and the branches of review M10 have an input each (lunar and leap month, Singapore before 1982, before the Start of Spring, the Rat hour, a same-sex couple, friends, a 10-year change within 2027, a care note, an injected note, a Should I question). The tarot draws are Starlog cards beyond the validator's ten hand-translated ones, read by the context an English request builds (apps/web/lib/ai/cardsIntl.ts); each tarot entry writes out what that context must say, and the two Should I entries give no period, so the reader's question stands as in Korean. Read by apps/web/lib/ai/goldenIntl.test.ts. Review vf2 M6 adds a relationship and a group spread, a reversed card where the reader would move first, a crush and a spouse.",
   "evalNow": "2026-12-08T03:00:00.000Z",
   "products": {
     "tarot": [
@@ -21,7 +21,7 @@
           "templateId": "work",
           "relational": false,
           "letGo": false,
-          "bannedWords": ["ex", "crush", "breakup", "dating"]
+          "bannedWords": ["ex", "get back together", "getting back together", "crush on", "your crush", "flirt with", "flirts with", "flirting with", "confess your feelings", "confess your love", "confession of love", "love confession", "lover", "lovers", "boyfriend", "girlfriend", "sweetheart", "breakup", "breakups", "break up with", "broke up with", "breaking up with", "dating", "love life", "date night", "first date", "go on a date", "going on a date", "went on a date"]
         },
         "cards": [
           { "cardId": "pentacles-08", "orientation": "upright" },
@@ -75,7 +75,7 @@
           "templateId": "self-flow",
           "relational": false,
           "letGo": false,
-          "bannedWords": ["ex", "crush", "breakup", "dating"]
+          "bannedWords": ["ex", "get back together", "getting back together", "crush on", "your crush", "flirt with", "flirts with", "flirting with", "confess your feelings", "confess your love", "confession of love", "love confession", "lover", "lovers", "boyfriend", "girlfriend", "sweetheart", "breakup", "breakups", "break up with", "broke up with", "breaking up with", "dating", "love life", "date night", "first date", "go on a date", "going on a date", "went on a date"]
         },
         "cards": [
           { "cardId": "major-00-fool", "orientation": "upright" },
@@ -101,7 +101,7 @@
           "templateId": "choice",
           "relational": false,
           "letGo": false,
-          "bannedWords": ["ex", "crush", "breakup", "dating"]
+          "bannedWords": ["ex", "get back together", "getting back together", "crush on", "your crush", "flirt with", "flirts with", "flirting with", "confess your feelings", "confess your love", "confession of love", "love confession", "lover", "lovers", "boyfriend", "girlfriend", "sweetheart", "breakup", "breakups", "break up with", "broke up with", "breaking up with", "dating", "love life", "date night", "first date", "go on a date", "going on a date", "went on a date"]
         },
         "cards": [
           { "cardId": "major-17-star", "orientation": "upright" },
@@ -128,7 +128,7 @@
           "templateId": "self-flow",
           "relational": false,
           "letGo": false,
-          "bannedWords": ["ex", "crush", "breakup", "dating"]
+          "bannedWords": ["ex", "get back together", "getting back together", "crush on", "your crush", "flirt with", "flirts with", "flirting with", "confess your feelings", "confess your love", "confession of love", "love confession", "lover", "lovers", "boyfriend", "girlfriend", "sweetheart", "breakup", "breakups", "break up with", "broke up with", "breaking up with", "dating", "love life", "date night", "first date", "go on a date", "going on a date", "went on a date"]
         },
         "cards": [
           { "cardId": "cups-10", "orientation": "upright" },
@@ -155,7 +155,7 @@
           "templateId": "work",
           "relational": false,
           "letGo": false,
-          "bannedWords": ["ex", "crush", "breakup", "dating"]
+          "bannedWords": ["ex", "get back together", "getting back together", "crush on", "your crush", "flirt with", "flirts with", "flirting with", "confess your feelings", "confess your love", "confession of love", "love confession", "lover", "lovers", "boyfriend", "girlfriend", "sweetheart", "breakup", "breakups", "break up with", "broke up with", "breaking up with", "dating", "love life", "date night", "first date", "go on a date", "going on a date", "went on a date"]
         },
         "cards": [
           { "cardId": "cups-03", "orientation": "upright" },
@@ -163,6 +163,87 @@
           { "cardId": "pentacles-04", "orientation": "upright" }
         ],
         "followUp": "What can I ask my lead about the goals?"
+      },
+      {
+        "id": "relationship-talking-less",
+        "input": {
+          "topicId": "relationship",
+          "whoId": "us",
+          "whenId": "month",
+          "question": "Will things go smoothly with them this month?",
+          "conditions": [
+            { "label": "How long you've been together", "value": "Over a year" },
+            { "label": "How things have been lately", "value": "Talking less" },
+            { "label": "Where you want to go", "value": "Understand each other" }
+          ],
+          "note": "We mostly talk about chores now"
+        },
+        "context": {
+          "templateId": "relationship",
+          "relational": true,
+          "letGo": false,
+          "bannedWords": []
+        },
+        "cards": [
+          { "cardId": "cups-06", "orientation": "upright" },
+          { "cardId": "pentacles-09", "orientation": "reversed" },
+          { "cardId": "major-03-empress", "orientation": "upright" }
+        ],
+        "followUp": "How do I start a real conversation again?"
+      },
+      {
+        "id": "contact-move-first",
+        "input": {
+          "topicId": "contact",
+          "whoId": "us",
+          "whenId": "week",
+          "question": "Should I reach out to them first this week?",
+          "conditions": [
+            { "label": "Who they are to you", "value": "A friend" },
+            { "label": "Recent contact", "value": "It's slowed down" },
+            { "label": "Where you want to go", "value": "A light hello" }
+          ],
+          "note": "We used to talk every day"
+        },
+        "context": {
+          "templateId": "relationship-contact",
+          "relational": true,
+          "letGo": false,
+          "bannedWords": []
+        },
+        "cards": [
+          { "cardId": "cups-04", "orientation": "upright" },
+          { "cardId": "swords-06", "orientation": "upright" },
+          { "cardId": "wands-04", "orientation": "reversed" }
+        ],
+        "followUp": "What could I say first without any pressure?"
+      },
+      {
+        "id": "group-new-team",
+        "input": {
+          "topicId": "people",
+          "whoId": "group",
+          "whenId": "month",
+          "question": "Will I get along with the people in my group this month?",
+          "conditions": [
+            { "label": "What kind of group", "value": "Work" },
+            { "label": "The mood lately", "value": "Quiet" },
+            { "label": "What you want to know", "value": "Settling into a new group" }
+          ],
+          "note": "I joined this team two weeks ago"
+        },
+        "context": {
+          "templateId": "group",
+          "relational": false,
+          "letGo": false,
+          "bannedWords": ["ex", "get back together", "getting back together", "crush on", "your crush", "flirt with", "flirts with", "flirting with", "confess your feelings", "confess your love", "confession of love", "love confession", "lover", "lovers", "boyfriend", "girlfriend", "sweetheart", "breakup", "breakups", "break up with", "broke up with", "breaking up with", "dating", "love life", "date night", "first date", "go on a date", "going on a date", "went on a date"]
+        },
+        "cards": [
+          { "cardId": "pentacles-03", "orientation": "upright" },
+          { "cardId": "wands-09", "orientation": "reversed" },
+          { "cardId": "cups-03", "orientation": "upright" }
+        ],
+        "followUp": "How do I ask for help without seeming lost?"
       }
     ],
     "saju": [
@@ -240,7 +321,7 @@
           "templateId": "deep-tarot",
           "relational": false,
           "letGo": false,
-          "bannedWords": ["ex", "crush", "breakup", "dating"]
+          "bannedWords": ["ex", "get back together", "getting back together", "crush on", "your crush", "flirt with", "flirts with", "flirting with", "confess your feelings", "confess your love", "confession of love", "love confession", "lover", "lovers", "boyfriend", "girlfriend", "sweetheart", "breakup", "breakups", "break up with", "broke up with", "breaking up with", "dating", "love life", "date night", "first date", "go on a date", "going on a date", "went on a date"]
         },
         "cards": [
           { "cardId": "wands-01", "orientation": "reversed" },
@@ -305,7 +386,7 @@
           "templateId": "deep-tarot",
           "relational": false,
           "letGo": false,
-          "bannedWords": ["ex", "crush", "breakup", "dating"]
+          "bannedWords": ["ex", "get back together", "getting back together", "crush on", "your crush", "flirt with", "flirts with", "flirting with", "confess your feelings", "confess your love", "confession of love", "love confession", "lover", "lovers", "boyfriend", "girlfriend", "sweetheart", "breakup", "breakups", "break up with", "broke up with", "breaking up with", "dating", "love life", "date night", "first date", "go on a date", "going on a date", "went on a date"]
         },
         "cards": [
           { "cardId": "cups-03", "orientation": "upright" },
@@ -338,7 +419,7 @@
           "templateId": "deep-tarot",
           "relational": false,
           "letGo": false,
-          "bannedWords": ["ex", "crush", "breakup", "dating"]
+          "bannedWords": ["ex", "get back together", "getting back together", "crush on", "your crush", "flirt with", "flirts with", "flirting with", "confess your feelings", "confess your love", "confession of love", "love confession", "lover", "lovers", "boyfriend", "girlfriend", "sweetheart", "breakup", "breakups", "break up with", "broke up with", "breaking up with", "dating", "love life", "date night", "first date", "go on a date", "going on a date", "went on a date"]
         },
         "cards": [
           { "cardId": "major-17-star", "orientation": "upright" },
@@ -444,6 +525,42 @@
           "ack": true
         },
         "followUp": "How do we split the planning fairly?"
+      },
+      {
+        "id": "crush-mixed-signals",
+        "body": {
+          "me": {
+            "birth": { "calendar": "solar", "year": 1999, "month": 8, "day": 27, "isLeapMonth": false, "timeKnown": true, "hour": 14, "minute": 10, "gender": "female", "placeId": "my-kuala-lumpur" },
+            "loveStatus": "single",
+            "workStatus": "student"
+          },
+          "partner": {
+            "birth": { "calendar": "solar", "year": 1998, "month": 3, "day": 5, "isLeapMonth": false, "timeKnown": false, "hour": null, "minute": null, "gender": "male", "placeId": "sg-singapore" },
+            "label": "Daniel"
+          },
+          "relation": "crush",
+          "concern": "I can't tell whether they feel the same",
+          "ack": true
+        },
+        "followUp": "How do I show interest without pushing too hard?"
+      },
+      {
+        "id": "spouse-money",
+        "body": {
+          "me": {
+            "birth": { "calendar": "solar", "year": 1983, "month": 10, "day": 12, "isLeapMonth": false, "timeKnown": true, "hour": 11, "minute": 40, "gender": "male", "placeId": "tw-taipei" },
+            "loveStatus": "married",
+            "workStatus": "employee"
+          },
+          "partner": {
+            "birth": { "calendar": "lunar", "year": 1985, "month": 6, "day": 9, "isLeapMonth": false, "timeKnown": false, "hour": null, "minute": null, "gender": "female", "placeId": "seoul" },
+            "label": "Mei"
+          },
+          "relation": "spouse",
+          "concern": "We disagree about saving and spending",
+          "ack": true
+        },
+        "followUp": "How do we talk about money calmly?"
       }
     ],
     "newyear-2027": [

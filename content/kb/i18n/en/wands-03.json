@@ -59,7 +59,7 @@
       },
       {
         "wrong": "It stands facing forward.",
-        "regex": "\\bfac(?:es|ing) (?:forward|front|straight ahead|the viewer|us|out)\\b|\\b(?:looks?|looking|gaz(?:es|ing)|star(?:es|ing)) (?:straight ahead|straight at|at the viewer|at us|forward|out of the card)\\b|\\bfront[- ]on\\b"
+        "regex": "\\bfac(?:es|ing) (?:forward|front|straight ahead|the viewer|us|out)\\b|\\b(?:looks?|looking|gaz(?:es|ing)|star(?:es|ing)) (?:straight ahead|straight at|at the viewer|at us|forward|out of the card)\\b|\\bfront[- ]on\\b|\\bfac(?:es|ing) (?:forward|the front|front|straight ahead|the viewer|us|out of the card)\\b|\\b(?:looks?|looking|gaz(?:es|ing)|star(?:es|ing)) (?:straight ahead|straight at|at the viewer|at us|out of the card)\\b|\\bfront[- ]on\\b"
       },
       {
         "wrong": "It grips the wand on the right.",

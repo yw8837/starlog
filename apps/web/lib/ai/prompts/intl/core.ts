@@ -7,19 +7,26 @@ import { MODEL_BLIND_RULE_EN, STYLE_RULES_EN, TERMS_RULE_EN } from "./style";
  * The rules here are the ones lib/ai/validateIntl.ts, validateSajuIntl.ts and validatePremiumIntl.ts check.
  */
 
+/**
+ * What a period may carry (review vf2 H3): the example leads with the month and gives the step, so it never grades the month
+ * ("March is a good month to …" is EN-10 in the new year reading). The compatibility prompt swaps this line for its own,
+ * since that reading names no months at all (EN-09).
+ */
+export const PERIOD_THEME_RULE = `A period may carry a theme and a step to try ("In March, try a slower morning"), never an event.`;
+
 /** Design §6.3 (owner 2026-12-07): no predictions, in words the model can follow. */
 export const NO_PREDICTION_RULE = `# No predictions
 This reading is for entertainment and self-reflection. It describes moods, tendencies and choices; it never tells the future.
-- Never state that an event will happen: no "you will meet", "you will get", "you will lose", "they will call", "it will happen", "it is going to work out". Write conditions and things to try instead: "if a message comes, keep it light", "you may feel pulled two ways", "a good week to try one honest conversation", "worth watching".
+- Never state that an event will happen: no "you will meet", "you will get", "you will lose", "they will call", "it will happen", "it is going to work out". Write conditions and things to try instead: "if a message comes, keep it light", "you may feel pulled two ways", "a week to try one honest conversation", "worth watching".
 - Tense: write in the present tense about what the cards or the chart show and what the reader can do. Use the future tense only for the reader's own feelings and practice ("you may notice", "it will take practice"). Never say what another person or the world will do ("he will forgive you", "the market will rise", "your boss is about to offer"), and no arrivals ("is coming", "awaits you", "on the horizon", "in your future").
 - The present tense is not a way round this: never state an outcome as a fact in any tense. No "your luck turns in March", "the offer lands next month", "you end up with the house", "it all works out", "wedding bells are in the air". Describe what is here now and what the reader can do with it.
 - Never promise: no "guaranteed", "destined", "certain to", "bound to", "sure to", "definitely", "100%".
 - No prophecy words: no "predict", "forecast", "prophecy", "foretell", "omen", and no "fortune" in the sense of fate or luck (the card name Wheel of Fortune is fine).
-- No dated events: no "in March you will", no "next month will bring", no calendar dates, weekdays or clock times. A period may carry a theme and a step to try ("March is a good month to try a slower morning"), never an event.`;
+- No dated events: no "in March you will", no "next month will bring", no calendar dates, weekdays or clock times. ${PERIOD_THEME_RULE}`;
 
 export const NO_SCORE_RULE = `# No scores
 - No scores, grades, ratings, stars, percentages or odds anywhere: not for the reader, a relationship, a card or a period.
-- No good month, bad month, lucky day or unlucky year. Say what a period is good for ("a good week to try …") and what to watch, never how good it is.`;
+- No good month, bad month, lucky day or unlucky year. Say what a period is for ("a month to try …") and what to watch, never how good it is.`;
 
 /** Review L4: the words the checks refuse outright (KV-01, KV-02, KV-04, KV-05, KV-11, KV-12), named so no draft spends a try on them. */
 export const BANNED_WORDS_RULE = `# Words never to write

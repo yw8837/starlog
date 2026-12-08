@@ -62,10 +62,17 @@ const qualityDetailEn = (detail: readonly string[]) => {
 /** The voice rows (KW-xx) and the relation-as-event row (KV-81): soft, fed back with another regeneration, never one of their own. */
 const VOICE_ONLY = /^\[style\] \[(?:KW-\d+|KV-81)\]/;
 const TELLS_EN = `${SOFT_PREFIX_INTL}[KV-54]`;
+/**
+ * The picture findings given soft because the sentence does not describe the picture (validateIntl.ts cardSectionViolationsIntl and,
+ * for text about several cards, sharedMisdescriptionViolationsIntl; review vf4 A1, A2, vf5 P1, P3; KV-28, KV-29, EN-06 and EN-07
+ * are soft nowhere else): mostly everyday idioms, so they neither count toward a regeneration nor go into its feedback.
+ * docs/ops/en-meaning-judge-cases.md lists them.
+ */
+const PICTURE_UNREFERENCED = /^\[style\] \[(?:KV-28|KV-29|EN-06|EN-07)\]/;
 
 /** provider.ts softWarrantsRegeneration in English: the tells score (KV-54), or three or more other soft findings. */
 export function softWarrantsRegenerationIntl(violations: readonly string[]): boolean {
-  const soft = violations.filter((v) => isSoftViolation(v) && !VOICE_ONLY.test(v));
+  const soft = violations.filter((v) => isSoftViolation(v) && !VOICE_ONLY.test(v) && !PICTURE_UNREFERENCED.test(v));
   return soft.some((v) => v.startsWith(TELLS_EN)) || soft.length >= AI_TELL_THRESHOLD;
 }
 
@@ -143,7 +150,7 @@ export async function generateValidatedIntl<T>(
       break;
     }
     if (usable) kept = data;
-    feedback = violations;
+    feedback = violations.filter((v) => !PICTURE_UNREFERENCED.test(v));
     if (hooks.deadline !== undefined && Date.now() + (Date.now() - started) > hooks.deadline) {
       if (kept !== undefined) return { data: kept, usage, attempts: attempt };
       break;

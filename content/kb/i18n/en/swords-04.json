@@ -60,11 +60,11 @@
       },
       {
         "wrong": "A statue lies in a prayer pose.",
-        "regex": "\\bstatues?\\b|\\beffig(?:y|ies)\\b|\\bprayer pose\\b|\\bpraying\\b|\\bin prayer\\b"
+        "regex": "\\bstatues?\\b|\\beffig(?:y|ies)\\b|\\bprayer pose\\b|\\bpraying\\b|\\bin prayer\\b|\\bstatues?\\b|\\beffig(?:y|ies)\\b|\\bprayer pose\\b|\\b(?:in|with) (?:a )?prayer(?:ful)? (?:pose|position)\\b|\\b(?:hands|paws) (?:folded|pressed together) in prayer\\b"
       },
       {
         "wrong": "A knight lies there.",
-        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b|\\bknights?\\b"
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b|\\bknights?\\b(?! of\\b)"
       }
     ]
   }

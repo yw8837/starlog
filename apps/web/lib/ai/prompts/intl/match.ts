@@ -4,11 +4,11 @@ import type { MatchPartAIntl } from "../../schemasIntl";
 import { MATCH_THEME_COUNT, type MatchReadingFactsIntl } from "../../validatePremiumIntl";
 import { buildMatchFacts, type MatchRelation } from "../match";
 import { ORDER, PRODUCES, SAME_GLYPH, SAME_PILLAR, branchRelations, elementOf, monthPillarAt, stemRelations, tenGod, yearGanzhi, type Placed } from "../saju";
-import { INTL_CORE } from "./core";
+import { INTL_CORE, PERIOD_THEME_RULE } from "./core";
 import { FOLLOW_UP_FORMAT_EN, cleanUserTextEn } from "./followup";
 import { LENGTHS, wordTarget, words } from "./lengths";
 import {
-  DAY_MASTER_IMAGE_EN, OTHER_CHART_RULE_EN, SAJU_RULES_EN, buildSajuFactsIntl, elementEn, factsBlockEn, glyphElementEn, glyphNameEn, monthYearEn, pillarNameEn,
+  DAY_MASTER_IMAGE_EN, OTHER_CHART_RULE_EN, SAJU_RULES_EN, buildSajuFactsIntl, elementEn, factsBlockEn, glyphElementEn, glyphNameEn, pillarNameEn,
   relationsEn, tenGodEn, type SajuFactsEn, type SajuProfileIntl,
 } from "./saju";
 
@@ -31,6 +31,13 @@ export const MATCH_RELATION_EN: Record<MatchRelation, string> = {
   coworker: "Coworkers",
   family: "Family",
 };
+
+/**
+ * Review vf2 M5(c): this reading names no months (EN-09, with no exception for the 10-year Luck Pillars), so the reader's chart
+ * reaches it with its month-and-year spans cut to the year ("March 2021" to "2021"): what the model never sees, it never copies.
+ */
+const MONTH_YEAR_EN = /\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})\b/g;
+const yearsOnlyEn = (text: string) => text.replace(MONTH_YEAR_EN, "$1");
 
 /** What the model hears of the other person: their Day Master and the tilt of their elements. */
 export interface PartnerViewEn {
@@ -213,9 +220,9 @@ export function buildMatchFactsIntl(
     },
     dayBranches: typesOnly(relationsEn(branchRelations({ glyph: myDay.branch, at: "your day branch" }, { glyph: theirDay.branch, at: "their day branch" }))),
     luck: {
-      me: cur ? `${cur.name}, from ${cur.from} to ${cur.to} · its stem: ${cur.stemTenGod} · its branch: ${cur.branchTenGod}` : null,
+      me: cur ? yearsOnlyEn(`${cur.name}, from ${cur.from} to ${cur.to} · its stem: ${cur.stemTenGod} · its branch: ${cur.branchTenGod}`) : null,
       partner: partnerLuck,
-      changes: changes.map((c) => `Around ${monthYearEn(c.from!)}, your chart moves into the 10-year Luck Pillar ${pillarNameEn(c.gz)}.`),
+      changes: changes.map((c) => `In ${c.from!.slice(0, 4)}, your chart moves into the 10-year Luck Pillar ${pillarNameEn(c.gz)}.`),
       sharedYears: shared,
     },
     yearAhead: {
@@ -312,8 +319,8 @@ This reading looks at two people as themes for the year: where the two of you te
 - The other person's feelings, intentions and private thoughts are never stated as fact: a chart shows a temperament, not a present mood. Say so once, briefly, in the whole reading.
 - No gender roles: gender set only the direction of the 10-year Luck Pillars.
 - For friends, coworkers or family, no romance words (romance, dating, crush, confession, breakup, kiss and the like).
-- No months and no dates: the year ahead is themes, not a calendar. Name a year only as <pair_facts> give it, and the months ahead only by how many of them meet each day branch, never which ones.
-- Each section moves from its ground in the charts to one everyday scene the two of them share (for coworkers a meeting or a shared task, for family a holiday or a phone call, for partners plans and messages), then to one small thing to try, opening on a verb.
+- No months, no seasons and no dates: the year ahead is themes, not a calendar. Name a year only as <pair_facts> give it, and the months ahead only by how many of them meet each day branch, never which ones. A season comes up only as the season someone was born in. The 10-year Luck Pillars go by year or age only ("from 2021 to 2031", "in 2028"), never by a month.
+- Each section moves from its ground in the charts to one everyday scene the two of them share (for coworkers a meeting or a shared task, for family a meal together or a phone call, for partners plans and messages), then to one small thing to try, opening on a verb.
 - A claim about temperament gets a check the reader can make ("if …, this fits; if …, it reads less well"): twice in the whole reading, worded differently each time.
 
 ## match-teaser (the free preview)
@@ -323,7 +330,7 @@ This reading looks at two people as themes for the year: where the two of you te
 - dayMasters: ${wordTarget(LENGTHS.matchSection)}: name both Day Masters by their English names with the hanja in brackets, how their elements meet, what each is to the other (both ways: plain words first, the term in brackets), a relation between the two stems if <pair_facts> give one, and one check the reader can make.
 - elements: ${wordTarget(LENGTHS.matchSection)}: the reader's element counts beside the other person's most and fewest, what one of you has that the other lacks (both ways), and the scene made by the elements you both have most and both lack.
 - pillars: ${wordTarget(LENGTHS.matchSection)}: the relations between the two day branches, by name ("Six Harmony (六合)", "Clash (沖)", "Same glyph"), and the closeness or distance they make day to day; if there are none, say so and what that plain distance is like. How the Day Masters meet belongs to dayMasters: do not repeat it.
-- luck: ${wordTarget(LENGTHS.matchSection)}: the reader's 10-year Luck Pillar now, by name with its span and its Ten Gods, the reader's change within three years if there is one, what <pair_facts> say of the other person's in those words, and the years that stir both day branches; as phases, never graded.
+- luck: ${wordTarget(LENGTHS.matchSection)}: the reader's 10-year Luck Pillar now, by name with its span in years and its Ten Gods, the reader's change within three years if there is one, by its year, what <pair_facts> say of the other person's in those words, and the years that stir both day branches; as phases, never graded.
 - The reader's concern is answered in this part, in the section it fits best.
 
 ## match-b (themes for the year and how to treat each other)
@@ -340,8 +347,15 @@ This reading looks at two people as themes for the year: where the two of you te
 ## followup on the compatibility reading
 - As the followup format below. A question about the other person's feelings is answered with signs the reader can check and ways to talk, never with their feelings. A question about a date is answered with phases and themes, never a date.`;
 
+/** The core's period line (a month with a step to try), in place of which this reading, naming no months, speaks of the year. */
+const MATCH_PERIOD_RULE_EN = `The year ahead may carry a theme and a step to try together ("this year, try one shared evening a week"), never an event, a month or a date.`;
+
 /** The English compatibility system prompt. Stable, so it caches. */
-export const MATCH_SYSTEM_EN = [INTL_CORE, SAJU_RULES_EN.replace(OTHER_CHART_RULE_EN, MATCH_OTHER_RULE_EN), `# Formats\n\n${MATCH_FORMATS_EN}\n\n${FOLLOW_UP_FORMAT_EN}`].join("\n\n");
+export const MATCH_SYSTEM_EN = [
+  INTL_CORE.replace(PERIOD_THEME_RULE, MATCH_PERIOD_RULE_EN),
+  SAJU_RULES_EN.replace(OTHER_CHART_RULE_EN, MATCH_OTHER_RULE_EN),
+  `# Formats\n\n${MATCH_FORMATS_EN}\n\n${FOLLOW_UP_FORMAT_EN}`,
+].join("\n\n");
 
 // ---- user messages ----
 
@@ -362,7 +376,7 @@ function matchUserContextEn(m: MatchFactsEn): string {
 /** The reader's chart, what is said of the other person, the pair's facts and the reader's context: shared by every call (cached). */
 export function matchSharedEn(m: MatchFactsEn): string {
   return [
-    factsBlockEn(m.me),
+    yearsOnlyEn(factsBlockEn(m.me)),
     `<partner>\n${JSON.stringify(m.partner)}\n</partner>`,
     `<pair_facts>\n${JSON.stringify(m.pair)}\n</pair_facts>`,
     `<relation>\n${MATCH_RELATION_EN[m.relation]}\n</relation>`,

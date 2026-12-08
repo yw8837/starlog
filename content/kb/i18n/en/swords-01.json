@@ -38,7 +38,7 @@
     },
     {
       "wrong": "The tip of the sword points downward.",
-      "regex": "\\b(?:tip|point|blade)\\b[^.\\n]{0,15}\\b(?:down|downward|downwards)\\b|\\bpoints? (?:down|downward|downwards)\\b"
+      "regex": "\\b(?:tip|point|blade)\\b[^.\\n]{0,15}\\b(?:down|downward|downwards)\\b|\\bpoints? (?:down|downward|downwards)\\b|\\b(?:tip|point|blade)\\b(?: of (?:the|its) (?:sword|blade))?(?: (?:is|are|faces?|facing|points?|pointing|pointed|turned|turns?|hangs?|hanging|aimed|aims?|aiming|angled|tilted|tilts?))+ (?:straight )?(?:down|downward|downwards)\\b|\\b(?:tip|point)[- ](?:down|downward|downwards)\\b|\\bpoints? (?:straight )?(?:down|downward|downwards)\\b"
     }
   ],
   "starlog": {
@@ -63,7 +63,7 @@
       },
       {
         "wrong": "The tip of the sword points down.",
-        "regex": "\\b(?:tip|point|blade)s?\\b[^.\\n]{0,15}\\bdown(?:ward)?\\b|\\bdownward[- ]pointing\\b"
+        "regex": "\\b(?:tip|point|blade)s?\\b[^.\\n]{0,15}\\bdown(?:ward)?\\b|\\bdownward[- ]pointing\\b|\\b(?:tip|point|blade)s?\\b(?: of (?:the|its) (?:sword|blade))?(?: (?:is|are|faces?|facing|points?|pointing|pointed|turned|turns?|hangs?|hanging|aimed|aims?|aiming|angled|tilted|tilts?))+ (?:straight )?down(?:ward)?\\b|\\b(?:tip|point)[- ]down(?:ward)?\\b|\\bpoints? (?:straight )?down(?:ward)?\\b|\\bdownward[- ]pointing\\b"
       },
       {
         "wrong": "Olive hangs on the left of the crown, palm leaves on the right.",

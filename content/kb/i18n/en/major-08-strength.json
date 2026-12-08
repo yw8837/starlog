@@ -61,11 +61,11 @@
     "misdescriptions": [
       {
         "wrong": "It forces the lion's mouth open.",
-        "regex": "\\b(?:forc(?:es|ing|ed)|pr(?:ies|ying|ied)|wrench(?:es|ing)?|pull(?:s|ing)?|hold(?:s|ing)?|tear(?:s|ing)?)\\b[^.\\n]{0,20}\\bmouth\\b[^.\\n]{0,10}\\bopen\\b|\\b(?:opens|opening|prying open|forcing open|pulls open|pulling open|holds open|holding open) (?:the )?lion['’]s (?:mouth|jaws?)\\b"
+        "regex": "\\b(?:forc(?:es|ing|ed)|pr(?:ies|ying|ied)|wrench(?:es|ing)?|pull(?:s|ing)?|hold(?:s|ing)?|tear(?:s|ing)?)\\b[^.\\n]{0,20}\\b(?:mouth|jaws?)\\b[^.\\n]{0,10}\\bopen\\b|\\b(?:opens|opening|prying open|forcing open|pulls open|pulling open|holds open|holding open) (?:the )?lion['’]s (?:mouth|jaws?)\\b"
       },
       {
         "wrong": "It fights and subdues the lion.",
-        "regex": "\\b(?:fight(?:s|ing)?|wrestl(?:es|ing)|battl(?:es|ing)|grappl(?:es|ing))(?: with)? (?:the |a )?lion\\b|\\bsubdu(?:es|ing|ed)\\b|\\boverpower(?:s|ing|ed)?\\b"
+        "regex": "\\b(?:fight(?:s|ing)?|wrestl(?:es|ing)|battl(?:es|ing)|grappl(?:es|ing))(?: with)? (?:the |a )?lion\\b|\\bsubdu(?:es|ing|ed)\\b|\\boverpower(?:s|ing|ed)?\\b|\\b(?:fight(?:s|ing)?|wrestl(?:es|ing)|battl(?:es|ing)|grappl(?:es|ing))(?: with)? (?:the |a )?lion\\b|\\b(?:subdu(?:es|ing|ed)|overpower(?:s|ing|ed)?)\\b[^.\\n]{0,20}\\blion\\b|\\blion\\b[^.\\n]{0,15}\\b(?:is |gets |has been )?(?:subdued|overpowered|beaten)\\b"
       },
       {
         "wrong": "Strength is card number 11.",
@@ -77,7 +77,7 @@
       },
       {
         "wrong": "It bows its head and looks down at the lion.",
-        "regex": "\\b(?:look(?:s|ing)?|gaz(?:es|ing)|star(?:es|ing)) down (?:at|on|toward) the lion\\b|\\bbow(?:s|ing|ed)? (?:its |her |his )?head\\b"
+        "regex": "\\b(?:look(?:s|ing)?|gaz(?:es|ing)|star(?:es|ing)) down (?:at|on|toward) the lion\\b|\\bbow(?:s|ing|ed)? (?:its |her |his )?head\\b|\\b(?:look(?:s|ing)?|gaz(?:es|ing)|star(?:es|ing)|peer(?:s|ing)?) down (?:at|on|upon|toward|towards) the lion\\b"
       },
       {
         "wrong": "The lion is red.",

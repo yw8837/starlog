@@ -134,7 +134,7 @@ This reading looks at 2027 as themes to watch and things to try. <facts> hold th
 - January: say once, in January's theme, that until the Start of Spring (立春) the year's pillar is still the one <year_facts> give for January.
 - Health: sleep, meals, moving the body and rest; never organs, illnesses or symptoms.
 - Money: flow, habits and what to check; never investing, buying, loans, amounts or sums to expect.
-- No lucky numbers, colours, directions or the lottery, and nothing that claims to bring luck.
+- No lucky numbers, colors, directions or the lottery, and nothing that claims to bring luck.
 - The reader's love and work status and their concern shape the scenes and steps; the concern is answered first, in the overview.
 
 ## newyear-teaser (the free preview)

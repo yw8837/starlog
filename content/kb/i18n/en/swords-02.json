@@ -31,7 +31,7 @@
   "misdescriptions": [
     {
       "wrong": "She looks ahead with her eyes open.",
-      "regex": "\\beyes (?:are |is )?(?:open|wide open|uncovered)\\b|\\bopen (?:her )?eyes\\b"
+      "regex": "\\beyes (?:are |is )?(?:open|wide open|uncovered)\\b|\\bopen (?:her )?eyes\\b|\\b(?:her|its|his|their|the woman's|the figure's) eyes (?:are |is |stay |remain )?(?:open|wide open|uncovered)\\b|\\bopen(?:s|ed)? (?:her|its|his|their) eyes\\b"
     },
     {
       "wrong": "She has stuck the swords into the ground.",
@@ -59,7 +59,7 @@
     "misdescriptions": [
       {
         "wrong": "Its eyes are open and it looks ahead.",
-        "regex": "\\beyes (?:are |wide )?open\\b|\\bopen(?:s|ed)? (?:its |their )?eyes\\b|\\bwide-eyed\\b"
+        "regex": "\\beyes (?:are |wide )?open\\b|\\bopen(?:s|ed)? (?:its |their )?eyes\\b|\\bwide-eyed\\b|\\b(?:its|their|the cat's) eyes (?:are |stay |remain |wide )?open\\b|\\bopen(?:s|ed)? (?:its|their) eyes\\b|\\bwide-eyed\\b"
       },
       {
         "wrong": "The swords are stuck in the ground.",
