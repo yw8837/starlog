@@ -6,8 +6,9 @@ import { DEFAULT_SAJU_FORM, type SajuForm } from "@/lib/sajuForm";
 import { buildTarotContextEn, starlogCardEn, starlogGlossesEn } from "./cardsIntl";
 import {
   FEEDBACK_LEAD_EN, OUTPUT_CUT_OFF_EN, generateSajuFollowUpIntl, generateSajuReadingIntl, generateSajuTeaserIntl, generateTarotFollowUpIntl,
-  generateTarotReadingIntl, generateTarotTeaserIntl, generateValidatedIntl,
+  generateTarotReadingIntl, generateTarotTeaserIntl, generateValidatedIntl, judgedHooksIntl, type GenerationHooksIntl,
 } from "./generateIntl";
+import { JUDGE_SYSTEM_EN } from "./judgeIntl";
 import { HANGUL } from "./locale/script";
 import { mockProvider } from "./mock";
 import { mockSajuFollowUpIntl, mockSajuReadingIntl, mockSajuTeaserIntl, mockTarotFollowUpIntl, mockTarotReadingIntl, mockTarotTeaserIntl } from "./mockIntl";
@@ -406,6 +407,65 @@ describe("generation on the mock provider", () => {
     expect(reading.data.sections.map((s) => s.heading)).toEqual([...SAJU_HEADINGS_EN]);
     const answer = await generateSajuFollowUpIntl(mockProvider, facts, reading.data, [], "How can I use this year well?");
     expect(answer.data.kind).toBe("clarify");
+  });
+});
+
+// ---- the meaning judge (judgeIntl.ts): a paid standard reading only ----
+
+/** The mock provider, with the judge's calls counted apart from the generation's. */
+function judgeCounting() {
+  const judged: string[] = [];
+  const judgedUsers: string[] = [];
+  const provider: ReadingProvider = {
+    name: "mock",
+    async generate<T>(task: GenerationTask<T>, attempt: number, feedback?: string[], hooks?: GenerationHooks) {
+      if (task.system === JUDGE_SYSTEM_EN) {
+        judged.push(task.name);
+        judgedUsers.push(task.user);
+      }
+      return mockProvider.generate(task, attempt, feedback, hooks);
+    },
+  };
+  return { provider, judged, judgedUsers };
+}
+
+describe("the meaning judge on the standard readings", () => {
+  it("(e) a free tarot or saju teaser, reading and follow-up never asks the judge", async () => {
+    const { provider, judged } = judgeCounting();
+    const teaser = await generateTarotTeaserIntl(provider, THREE);
+    const reading = await generateTarotReadingIntl(provider, THREE, {}, [teaser.data.firstCard, teaser.data.secondCard!]);
+    await generateTarotFollowUpIntl(provider, THREE, reading.data, [], "What if I say no once this week?");
+    const facts = SAJU.singapore!();
+    await generateSajuTeaserIntl(provider, facts);
+    const saju = await generateSajuReadingIntl(provider, facts);
+    await generateSajuFollowUpIntl(provider, facts, saju.data, [], "How can I use this year well?");
+    expect(judged).toEqual([]);
+  });
+
+  it("a paid tarot or saju reading asks the judge once and still takes one attempt", async () => {
+    const { provider, judged } = judgeCounting();
+    const seen: number[] = [];
+    const teaser = await generateTarotTeaserIntl(provider, THREE);
+    await generateTarotReadingIntl(provider, THREE, { paid: true, onAttempt: (n) => seen.push(n) }, [teaser.data.firstCard, teaser.data.secondCard!]);
+    await generateSajuReadingIntl(provider, SAJU.singapore!(), { paid: true, onAttempt: (n) => seen.push(n) });
+    expect(judged).toEqual(["tarot-reading", "saju-reading"]);
+    expect(seen).toEqual([1, 1]);
+  });
+
+  it("(N2) a free teaser handed hooks that carry a judge and paid still never asks the judge", async () => {
+    const { provider, judged } = judgeCounting();
+    const hooks: GenerationHooksIntl = { ...judgedHooksIntl(provider, "tarot-reading", { reading: "a tarot reading" }), paid: true };
+    await generateTarotTeaserIntl(provider, THREE, hooks);
+    expect(judged).toEqual([]);
+  });
+
+  it("(S3) a paid tarot reading's judge reads the teaser's written cards, the text the validator checked", async () => {
+    const { provider, judgedUsers } = judgeCounting();
+    const teaser = await generateTarotTeaserIntl(provider, THREE);
+    await generateTarotReadingIntl(provider, THREE, { paid: true }, [teaser.data.firstCard, teaser.data.secondCard!]);
+    expect(judgedUsers).toHaveLength(1);
+    expect(judgedUsers[0]).toContain(`cards.0.body: ${teaser.data.firstCard.body}`);
+    expect(judgedUsers[0]).toContain(`cards.1.body: ${teaser.data.secondCard!.body}`);
   });
 });
 

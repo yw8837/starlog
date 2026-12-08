@@ -3,12 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { toSajuInputIntl } from "@/lib/birthPlacesIntl";
 import { DEFAULT_SAJU_FORM, type SajuForm } from "@/lib/sajuForm";
 import { buildTarotContextEn } from "./cardsIntl";
-import { FEEDBACK_LEAD_EN } from "./generateIntl";
+import { FEEDBACK_LEAD_EN, generateSajuFollowUpIntl, generateTarotFollowUpIntl } from "./generateIntl";
 import { DEEP_PART_COUNT, MATCH_PART_COUNT, NEWYEAR_PART_COUNT } from "./generatePremium";
 import {
   PREMIUM_PART_COUNTS_EN, assembleDeepIntl, assembleMatchIntl, assembleNewYearIntl, generateDeepPartIntl, generateDeepTeaserIntl, generateMatchPartIntl,
   generateMatchTeaserIntl, generateNewYearPartIntl, generateNewYearTeaserIntl, generatePremiumFollowUpIntl, type PremiumIntl,
 } from "./generatePremiumIntl";
+import { JUDGE_MOCK_MARKER, JUDGE_SYSTEM_EN, judgeableHitIntl } from "./judgeIntl";
 import { HANGUL } from "./locale/script";
 import { mockProvider } from "./mock";
 import { mockSajuFollowUpIntl, mockTarotFollowUpIntl } from "./mockIntl";
@@ -19,9 +20,9 @@ import { premiumFollowUpPromptEn } from "./prompts/intl/followup";
 import { MATCH_HEADINGS_EN, MATCH_THEME_HEADINGS_EN, buildMatchFactsIntl, type MatchFactsEn } from "./prompts/intl/match";
 import { NEWYEAR_HEADINGS_EN, buildNewYearFactsIntl, monthHeadingEn, type NewYearFactsEn } from "./prompts/intl/newyear";
 import type { TarotContextIntl } from "./prompts/intl/tarot";
-import { GenerationError, type GenerationTask, type ReadingProvider } from "./provider";
+import { GenerationError, type GenerationHooks, type GenerationTask, type ReadingProvider } from "./provider";
 import { DeepTarotReadingIntlSchema, MatchReadingIntlSchema, NewYearReadingIntlSchema, type FollowUpAnswerIntl } from "./schemasIntl";
-import { MODEL_NAMES } from "./style";
+import { MODEL_NAMES, isSoftViolation } from "./style";
 import { tarotContext } from "./testing/intlFixtures";
 import { cardLabelIntl, validateTarotFollowUpIntl } from "./validateIntl";
 import { validateDeepPartAIntl, validateDeepPartBIntl, validateDeepTeaserIntl, validateMatchFollowUpIntl } from "./validatePremiumIntl";
@@ -262,6 +263,52 @@ describe("every part of every product validates with the mock", () => {
   });
 });
 
+// ---- the meaning judge (judgeIntl.ts): the paid parts and the paid follow-up, never a free preview ----
+
+describe("the meaning judge on the premium products", () => {
+  it("(e) the free previews never ask it; each paid part asks it once and still takes one attempt", async () => {
+    const { provider, judged } = judgeCounting();
+    const { seen, hooks } = attempts();
+    const ctx = DEEP.work!();
+    await generateDeepTeaserIntl(provider, ctx, hooks);
+    const deepParts: unknown[] = [];
+    for (let i = 0; i < PREMIUM_PART_COUNTS_EN["tarot-deep"]; i++) deepParts.push((await generateDeepPartIntl(provider, ctx, i, deepParts, hooks)).data);
+    const m = MATCH.friends!();
+    await generateMatchTeaserIntl(provider, m, hooks);
+    const matchParts: unknown[] = [];
+    for (let i = 0; i < PREMIUM_PART_COUNTS_EN.match; i++) matchParts.push((await generateMatchPartIntl(provider, m, i, matchParts, hooks)).data);
+    const n = NEWYEAR.singapore!();
+    await generateNewYearTeaserIntl(provider, n, hooks);
+    const yearParts: unknown[] = [];
+    for (let i = 0; i < PREMIUM_PART_COUNTS_EN["newyear-2027"]; i++) yearParts.push((await generateNewYearPartIntl(provider, n, i, yearParts, hooks)).data);
+    expect(judged).toEqual(["deep-tarot-part", "deep-tarot-part", "match-part", "match-part", "newyear-part", "newyear-part", "newyear-part"]);
+    expect(seen).toEqual(Array(10).fill(1));
+  });
+
+  it("(e) the free tarot and saju follow-ups never ask it, even on the way to QUALITY", async () => {
+    const ctx = DEEP.work!();
+    const n = NEWYEAR.singapore!();
+    const runs = [
+      (provider: ReadingProvider) => generateTarotFollowUpIntl(provider, ctx, { verdict: "A line." }, [], QUESTION),
+      (provider: ReadingProvider) => generateSajuFollowUpIntl(provider, n.saju, { verdict: "A line." }, [], QUESTION),
+    ];
+    const answers = [mockTarotFollowUpIntl(ctx, QUESTION), mockSajuFollowUpIntl(n.saju, QUESTION)];
+    for (const [i, run] of runs.entries()) {
+      const { provider, judged, users } = answerWithMockJudge({ kind: "clarify", answer: `${answers[i]!.answer} ${PREDICTION}` });
+      await expect(run(provider)).rejects.toMatchObject({ code: "QUALITY" });
+      expect([users.length, judged.length]).toEqual([2, 0]);
+    }
+  });
+
+  it("each paid follow-up asks it once on a clean answer", async () => {
+    for (const key of Object.keys(PRODUCTS)) {
+      const { provider, judged } = judgeCounting();
+      await generatePremiumFollowUpIntl(provider, PRODUCTS[key]!().product, { verdict: "A line." }, [], QUESTION);
+      expect(judged, key).toEqual(["premium-followup"]);
+    }
+  });
+});
+
 // ---- the follow-up after a premium reading ----
 
 const QUESTION = "How do I say no kindly at work?";
@@ -280,14 +327,52 @@ const PRODUCTS: Record<string, () => { product: PremiumIntl; validate: (a: Follo
   },
 };
 
-/** A provider that always returns `answer`, recording the user turn of each attempt. */
+/**
+ * A provider that always returns `answer`, recording the user turn of each attempt. The paid follow-up also asks the meaning
+ * judge (judgeIntl.ts) before QUALITY: that call is no attempt, so it is not recorded, and the answer does not fit the judge's
+ * schema, so the judge fails and the generation ends as it did before the judge.
+ */
 const fixedProvider = (answer: FollowUpAnswerIntl, users: string[]): ReadingProvider => ({
   name: "mock",
   async generate<T>(task: GenerationTask<T>) {
-    users.push(task.user);
+    if (task.system !== JUDGE_SYSTEM_EN) users.push(task.user);
     return { data: task.schema.parse(answer), usage: [] };
   },
 });
+
+/** Returns `answer` for the follow-up and the judge's own mock for the judge, counting the judge's calls. */
+const answerWithMockJudge = (answer: FollowUpAnswerIntl) => {
+  const judged: string[] = [];
+  const users: string[] = [];
+  const provider: ReadingProvider = {
+    name: "mock",
+    async generate<T>(task: GenerationTask<T>, attempt: number) {
+      if (task.system === JUDGE_SYSTEM_EN) {
+        judged.push(task.user);
+        return { data: task.schema.parse(task.mock(attempt)), usage: [] };
+      }
+      users.push(task.user);
+      return { data: task.schema.parse(answer), usage: [] };
+    },
+  };
+  return { provider, judged, users };
+};
+
+/** The mock provider, with the judge's calls counted apart from the generation's. */
+const judgeCounting = () => {
+  const judged: string[] = [];
+  const provider: ReadingProvider = {
+    name: "mock",
+    async generate<T>(task: GenerationTask<T>, attempt: number, feedback?: string[], hooks?: GenerationHooks) {
+      if (task.system === JUDGE_SYSTEM_EN) judged.push(task.name);
+      return mockProvider.generate(task, attempt, feedback, hooks);
+    },
+  };
+  return { provider, judged };
+};
+
+/** A regex hard finding on a sentence; the mock judge clears it, and confirms it with its marker. */
+const REGEX_HIT = "You will hear back soon.";
 
 const PREDICTION = "You will meet someone new in March, and it will change everything.";
 
@@ -312,6 +397,30 @@ describe("the follow-up after a premium reading", () => {
     expect(users).toHaveLength(2);
     expect(users[1]).toContain(FEEDBACK_LEAD_EN);
     expect(hangulIn(users[1]!)).toEqual([]);
+  });
+
+  it.each(Object.keys(PRODUCTS))("%s: (a) a regex hard finding the judge clears ships the answer instead of QUALITY", async (key) => {
+    const { product, validate, mock } = PRODUCTS[key]!();
+    const answer = { kind: "clarify" as const, answer: `${mock(QUESTION).answer} ${REGEX_HIT}` };
+    const hard = validate(answer, QUESTION).filter((v) => !isSoftViolation(v));
+    expect(hard).not.toEqual([]);
+    expect(hard.every(judgeableHitIntl), hard.join(" | ")).toBe(true);
+    const { provider, judged, users } = answerWithMockJudge(answer);
+    const { data } = await generatePremiumFollowUpIntl(provider, product, { verdict: "A line." }, [], QUESTION);
+    expect(data).toEqual(answer);
+    expect([users.length, judged.length]).toEqual([2, 1]);
+    for (const hit of hard) expect(judged[0]).toContain(hit);
+  });
+
+  it.each(Object.keys(PRODUCTS))("%s: (b) the judge confirms it: QUALITY with the same findings", async (key) => {
+    const { product, validate, mock } = PRODUCTS[key]!();
+    const answer = { kind: "clarify" as const, answer: `${mock(QUESTION).answer} You will hear back soon ${JUDGE_MOCK_MARKER}.` };
+    const hard = validate(answer, QUESTION).filter((v) => !isSoftViolation(v));
+    expect(hard.every(judgeableHitIntl), hard.join(" | ")).toBe(true);
+    const { provider, judged, users } = answerWithMockJudge(answer);
+    const failed = generatePremiumFollowUpIntl(provider, product, { verdict: "A line." }, [], QUESTION);
+    await expect(failed).rejects.toMatchObject({ code: "QUALITY", detail: hard });
+    expect([users.length, judged.length]).toEqual([2, 1]);
   });
 
   it("the prompt carries a digest of the reading: every heading with its first sentence, the sections the question points at in full", async () => {

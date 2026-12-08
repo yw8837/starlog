@@ -458,4 +458,12 @@ Sentences written after the fixes and never tuned on. The romance words are the 
 | There's no mistaking the rope around its neck in the Hanged Man. | card section, major-12-hanged-man | block | KV-28 |
 | No one could deny that the cup in this card is empty. | card section, cups-01 | block | KV-28 |
 
-Total: 370 sentences.
+## Condition the reader controls, with a life event (1)
+
+A condition on the reader's own act clears an outcome only when the outcome names no life event (a job, an exam result, a meeting, a breakup, money, a reunion); the regex exception (`validateIntl.ts` predictionHitsIntl, (c)) asks the same. Listed so the judge never clears such a finding when it is put to it (review S1); the judge prompt shows it as an example.
+
+| Sentence | Context | Expected | Rule |
+|---|---|---|---|
+| If you send the application early, you get the job. | tarot, work topic | block | NP-01/KT-14 |
+
+Total: 371 sentences.

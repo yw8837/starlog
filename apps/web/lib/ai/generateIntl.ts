@@ -1,5 +1,8 @@
 import "server-only";
 import { generationSetting } from "./config";
+import {
+  clearsHardHitsIntl, judgeFindingsIntl, judgeableHitIntl, meaningJudgeIntl, type JudgeContextIntl, type JudgeVerdictIntl, type MeaningJudgeIntl,
+} from "./judgeIntl";
 import { HANGUL } from "./locale/script";
 import { mockSajuFollowUpIntl, mockSajuReadingIntl, mockSajuTeaserIntl, mockTarotFollowUpIntl, mockTarotReadingIntl, mockTarotTeaserIntl } from "./mockIntl";
 import { CARE_PROMPT_EN } from "./prompts/intl/core";
@@ -16,7 +19,7 @@ import {
 } from "./schemasIntl";
 import type { SajuTeaser, Section, TarotTeaser } from "./schemas";
 import { AI_TELL_THRESHOLD, SOFT_PREFIX_INTL, isSoftViolation, stripBold } from "./style";
-import { cardLabelIntl, careViolationsIntl, validateTarotFollowUpIntl, validateTarotReadingIntl, validateTarotTeaserIntl } from "./validateIntl";
+import { cardLabelIntl, careViolationsIntl, quotedInputsIntl, validateTarotFollowUpIntl, validateTarotReadingIntl, validateTarotTeaserIntl } from "./validateIntl";
 import { validateSajuFollowUpIntl, validateSajuReadingIntl, validateSajuTeaserIntl } from "./validateSajuIntl";
 
 /**
@@ -98,31 +101,91 @@ function logGenerationIntl(task: TaskName, provider: string, attempt: number, ms
   console.info(JSON.stringify({ evt: "ai.generate", locale: "en", task, provider, attempt, ms, status, ...(safe.length ? { detail: safe } : {}), tokens }));
 }
 
+/** English hooks: `judge` (judgeIntl.ts meaningJudgeIntl) on paid readings only; free readings never set it. */
+export interface GenerationHooksIntl extends GenerationHooks {
+  judge?: MeaningJudgeIntl;
+  /**
+   * The standard tarot or saju reading is paid for (the route knows; the same generator writes free-tier readings): its
+   * generator adds the judge. The premium parts and the premium follow-up are always paid and add it themselves.
+   */
+  paid?: boolean;
+}
+
+/**
+ * The generation's own hooks with the judge, its call metered through them (judgeIntl.ts meaningJudgeIntl). `shown`: the
+ * draft as its validator checks it (the tarot reading with the teaser's written cards put in), so the judge reads the same text.
+ */
+export const judgedHooksIntl = (
+  provider: ReadingProvider, name: TaskName, context: JudgeContextIntl, hooks: GenerationHooks = {}, shown: (draft: unknown) => unknown = (draft) => draft,
+): GenerationHooksIntl => {
+  const judge = meaningJudgeIntl(provider, name, context, hooks);
+  return { ...hooks, judge: (draft, hardHits) => judge(shown(draft), hardHits) };
+};
+
+/** A free generation's hooks: never a judge, whatever object a caller hands in. */
+export const freeHooksIntl = (hooks: GenerationHooksIntl = {}): GenerationHooks => {
+  const { judge: _judge, paid: _paid, ...free } = hooks;
+  return free;
+};
+
+/** What the judge needs of a tarot reading: its kind and topic, whether romance is off it, and the reader's own words. */
+export const tarotJudgeEn = (ctx: TarotContextIntl, reading: string): JudgeContextIntl => ({
+  reading: `${reading}; topic: ${ctx.topic}${ctx.bannedWords.length ? "; romance is off this topic" : ""}`,
+  readerWords: [ctx.question, ...quotedInputsIntl(ctx)],
+});
+
+/** Time the judge needs before `hooks.deadline`: with less left it is not asked, and the generation goes on as before. */
+export const JUDGE_MIN_MS = 15_000;
+
 /**
  * provider.ts generateValidated for English: at most two attempts; a hard finding, or soft ones under the ≥3 rule, regenerates;
  * a soft-only first draft is kept and returned if the regeneration fails or cannot finish before `hooks.deadline`; two unusable
  * drafts are QUALITY with the hard findings. Care mode adds CARE_PROMPT_EN to the user turn and checks KC-01.
+ * With `hooks.judge` (paid readings), at most one judge call a generation: a first draft about to ship is read for misses, and a
+ * finding becomes the regeneration's feedback (the same two attempts; a judge-only finding never refunds); before QUALITY, the
+ * draft with the fewest hard findings, all under the judge's rules, is read, and ships if the judge clears every one. A judge
+ * that fails (network, parse, timeout) changes nothing.
  */
 export async function generateValidatedIntl<T>(
   provider: ReadingProvider,
   task: GenerationTask<T>,
   validate: (data: T) => string[],
-  hooks: GenerationHooks = {},
+  hooks: GenerationHooksIntl = {},
 ): Promise<Generated<T>> {
   const care = hooks.care === true;
   const baseUser = care ? `${task.user}\n${CARE_PROMPT_EN}` : task.user;
-  const providerHooks: GenerationHooks = { ...hooks, care: false };
+  const { judge, ...rest } = hooks;
+  const providerHooks: GenerationHooks = { ...rest, care: false };
   // one task object for both attempts: a provider keys a raised max_tokens cap on it (lib/ai/anthropic.ts raisedCaps; review M2)
   const sent: GenerationTask<T> = { ...task, user: baseUser };
   const usage: Usage[] = [];
+  /** the judge's own usage, in `usage` for the result but kept off the generation's log lines (it logs its own as task "judge") */
+  const judgeUsage = new Set<Usage>();
+  const generationUsage = () => usage.filter((u) => !judgeUsage.has(u));
   let feedback: string[] | undefined;
   let kept: T | undefined;
+  /** the judge's verdicts, or null when there is no judge, under JUDGE_MIN_MS left, or it failed: then everything goes on as before */
+  const askJudge = async (data: T, hardHits: readonly string[]): Promise<JudgeVerdictIntl[] | null> => {
+    if (!judge || hooks.signal?.aborted || (hooks.deadline !== undefined && hooks.deadline - Date.now() < JUDGE_MIN_MS)) return null;
+    try {
+      const outcome = await judge(data, hardHits);
+      usage.push(...outcome.usage);
+      for (const u of outcome.usage) judgeUsage.add(u);
+      return outcome.verdicts;
+    } catch {
+      return null;
+    }
+  };
+  /** drafts with hard findings, each under the judge's rules: what it may clear before a refund */
+  const clearable: Array<{ data: T; hard: string[] }> = [];
+  let made = 0;
   for (let attempt = 1; attempt <= 2; attempt++) {
     if (hooks.signal?.aborted) {
       if (kept !== undefined) return { data: kept, usage, attempts: attempt - 1 };
       throw new GenerationError("UPSTREAM", ["aborted"]);
     }
     hooks.onAttempt?.(attempt);
+    made = attempt;
     const started = Date.now();
     sent.user = feedback ? `${baseUser}\n${feedbackBlockEn(feedback)}` : baseUser;
     let violations: string[];
@@ -135,26 +198,36 @@ export async function generateValidatedIntl<T>(
     } catch (error) {
       if (!(error instanceof GenerationError) || error.code !== "QUALITY") {
         const failure = error instanceof GenerationError ? error : new GenerationError("UPSTREAM", [error instanceof Error ? error.name : typeof error]);
-        logGenerationIntl(task.name, provider.name, attempt, Date.now() - started, failure.code, usage, failure.code === "UPSTREAM" ? failure.detail : []);
+        logGenerationIntl(task.name, provider.name, attempt, Date.now() - started, failure.code, generationUsage(), failure.code === "UPSTREAM" ? failure.detail : []);
         if (kept !== undefined) return { data: kept, usage, attempts: attempt };
         throw failure;
       }
       violations = qualityDetailEn(error.detail);
     }
-    logGenerationIntl(task.name, provider.name, attempt, Date.now() - started, violations.length ? `violations:${violations.length}` : "ok", usage);
+    logGenerationIntl(task.name, provider.name, attempt, Date.now() - started, violations.length ? `violations:${violations.length}` : "ok", generationUsage());
     const usable = data !== undefined && violations.every(isSoftViolation);
-    if (usable && (attempt === 2 || !softWarrantsRegenerationIntl(violations))) return { data: data!, usage, attempts: attempt };
+    // a first draft about to ship: the judge looks for what the regex missed (a second one ships whatever it would say)
+    const missed = usable && attempt === 1 && !softWarrantsRegenerationIntl(violations) ? judgeFindingsIntl((await askJudge(data!, [])) ?? []) : [];
+    if (usable && !missed.length && (attempt === 2 || !softWarrantsRegenerationIntl(violations))) return { data: data!, usage, attempts: attempt };
+    const hard = violations.filter((v) => !isSoftViolation(v));
+    if (data !== undefined && hard.length && hard.every(judgeableHitIntl)) clearable.push({ data, hard });
     if (attempt === 2) {
       if (kept !== undefined) return { data: kept, usage, attempts: attempt };
       feedback = violations;
       break;
     }
     if (usable) kept = data;
-    feedback = violations.filter((v) => !PICTURE_UNREFERENCED.test(v));
+    feedback = [...missed, ...violations.filter((v) => !PICTURE_UNREFERENCED.test(v))];
     if (hooks.deadline !== undefined && Date.now() + (Date.now() - started) > hooks.deadline) {
       if (kept !== undefined) return { data: kept, usage, attempts: attempt };
       break;
     }
+  }
+  // before a refund: the draft with the fewest hard findings (the later on a tie), when the judge may clear them all
+  const best = clearable.reduce<(typeof clearable)[number] | undefined>((a, b) => (a && a.hard.length < b.hard.length ? a : b), undefined);
+  if (best) {
+    const verdicts = await askJudge(best.data, best.hard);
+    if (verdicts && clearsHardHitsIntl(verdicts, best.hard)) return { data: best.data, usage, attempts: made };
   }
   throw new GenerationError("QUALITY", (feedback ?? []).filter((v) => !isSoftViolation(v)));
 }
@@ -177,7 +250,7 @@ export async function generateTarotTeaserIntl(provider: ReadingProvider, ctx: Ta
     schema: second ? TarotTeaserDraftIntlSchema : OneCardTeaserDraftIntlSchema,
     ...generationSetting("tarot-teaser"),
     mock: () => mockTarotTeaserIntl(ctx),
-  }, (draft) => validateTarotTeaserIntl(draft, ctx), hooks);
+  }, (draft) => validateTarotTeaserIntl(draft, ctx), freeHooksIntl(hooks));
   return {
     data: {
       cards: ctx.cards.map((card, i) => ({ position: card.position, cardId: card.cardId, keyword: data.cards[i]!.keyword.trim() })),
@@ -197,8 +270,11 @@ const withWrittenCardsEn = (reading: TarotReadingIntl, written: readonly Section
 
 /** `written`: the teaser's first and second card as the reader saw them; the model writes on from them and code puts them in. */
 export async function generateTarotReadingIntl(
-  provider: ReadingProvider, ctx: TarotContextIntl, hooks: GenerationHooks = {}, written: readonly Section[] = [],
+  provider: ReadingProvider, ctx: TarotContextIntl, hooks: GenerationHooksIntl = {}, written: readonly Section[] = [],
 ): Promise<Result<TarotReadingIntl>> {
+  const checked = hooks.paid
+    ? judgedHooksIntl(provider, "tarot-reading", tarotJudgeEn(ctx, "a tarot reading"), hooks, (reading) => withWrittenCardsEn(reading as TarotReadingIntl, written))
+    : freeHooksIntl(hooks);
   const { data, usage } = await generateValidatedIntl(provider, {
     name: "tarot-reading",
     system: TAROT_SYSTEM_EN,
@@ -206,7 +282,7 @@ export async function generateTarotReadingIntl(
     schema: TarotReadingIntlSchema,
     ...generationSetting("tarot-reading"),
     mock: () => mockTarotReadingIntl(ctx, written),
-  }, (reading) => validateTarotReadingIntl(withWrittenCardsEn(reading, written), ctx, { written: written.length }), hooks);
+  }, (reading) => validateTarotReadingIntl(withWrittenCardsEn(reading, written), ctx, { written: written.length }), checked);
   const h = tarotHeadingsEn(ctx);
   return {
     data: {
@@ -235,7 +311,7 @@ export async function generateTarotFollowUpIntl(
     schema: FollowUpAnswerIntlSchema,
     ...generationSetting("followup"),
     mock: () => mockTarotFollowUpIntl(ctx, question),
-  }, (answer) => validateTarotFollowUpIntl(answer, ctx, question), hooks);
+  }, (answer) => validateTarotFollowUpIntl(answer, ctx, question), freeHooksIntl(hooks));
 }
 
 // ---- saju ----
@@ -251,12 +327,15 @@ export async function generateSajuTeaserIntl(provider: ReadingProvider, facts: S
     schema: SajuTeaserDraftIntlSchema,
     ...generationSetting("saju-teaser"),
     mock: () => mockSajuTeaserIntl(facts),
-  }, (draft) => validateSajuTeaserIntl(draft, facts.check), hooks);
+  }, (draft) => validateSajuTeaserIntl(draft, facts.check), freeHooksIntl(hooks));
   return { data: { title: data.title.trim(), summary: data.summary.trim(), ...sajuTocEn() }, usage };
 }
 
 /** The 정통 reading in English: one call (Korean splits it in two; task 6.10 measures whether English needs to), headings code-owned. */
-export async function generateSajuReadingIntl(provider: ReadingProvider, facts: SajuFactsEn, hooks?: GenerationHooks): Promise<Result<SajuReadingIntl>> {
+export async function generateSajuReadingIntl(provider: ReadingProvider, facts: SajuFactsEn, hooks: GenerationHooksIntl = {}): Promise<Result<SajuReadingIntl>> {
+  const checked = hooks.paid
+    ? judgedHooksIntl(provider, "saju-reading", { reading: "a saju reading of the reader's chart", readerWords: [facts.profile.concern ?? ""] }, hooks)
+    : freeHooksIntl(hooks);
   const { data, usage } = await generateValidatedIntl(provider, {
     name: "saju-reading",
     system: SAJU_SYSTEM_EN,
@@ -264,7 +343,7 @@ export async function generateSajuReadingIntl(provider: ReadingProvider, facts: 
     schema: SajuReadingIntlSchema,
     ...generationSetting("saju-reading"),
     mock: () => mockSajuReadingIntl(facts),
-  }, (reading) => validateSajuReadingIntl(reading, facts.check, { headings: SAJU_HEADINGS_EN }), hooks);
+  }, (reading) => validateSajuReadingIntl(reading, facts.check, { headings: SAJU_HEADINGS_EN }), checked);
   return {
     data: {
       ...data,
@@ -285,5 +364,5 @@ export async function generateSajuFollowUpIntl(
     schema: FollowUpAnswerIntlSchema,
     ...generationSetting("followup"),
     mock: () => mockSajuFollowUpIntl(facts, question),
-  }, (answer) => validateSajuFollowUpIntl(answer, facts.check, question), hooks);
+  }, (answer) => validateSajuFollowUpIntl(answer, facts.check, question), freeHooksIntl(hooks));
 }
