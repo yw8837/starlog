@@ -26,9 +26,9 @@
     "staff-left": "Even standing alone, he has something to lean on."
   },
   "reversedGloss": {
-    "excess": "Being alone goes too far, and he closes off.",
-    "waning": "The time he spent withdrawn is coming to an end.",
-    "blocked": "The thinking is done, but he cannot come out."
+    "excess": "Being alone goes too far, and you close off.",
+    "waning": "The time you spent withdrawn is coming to an end.",
+    "blocked": "The thinking is done, but you cannot come out."
   },
   "misdescriptions": [
     {
@@ -43,5 +43,40 @@
       "wrong": "A candle is burning inside the lantern.",
       "regex": "\\b(?:candles?|flames?)\\b[^.\\n]{0,12}\\b(?:inside|in|within) (?:the )?lantern\\b|\\blantern\\b[^.\\n]{0,15}\\b(?:candles?|flames?|fire)\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "abbbbfae875cdbb0",
+    "facts": {
+      "lantern-raised": "The cat raises a gold lantern to head height in its right front paw.",
+      "star-in-lantern": "Inside the lantern shines a star with six points.",
+      "gaze-down": "Its eyes are half closed, and its gaze goes downward.",
+      "staff-left": "In its left front paw it leans on a brown wooden staff with a curled tip.",
+      "grey-hood": "The cat wears a pointed navy hat and a star-patterned navy cloak that reaches down to its feet.",
+      "white-peak": "It stands alone on a snow-covered rocky peak.",
+      "pale-sky": "The sky is blue at the top and turns sunset-colored near the horizon.",
+      "lake-sun": "At the lower right, the sun sits on the horizon beyond a lake."
+    },
+    "glosses": {
+      "lantern-raised": "Checking the ground underfoot by a light of its own.",
+      "staff-left": "Even standing alone, there is something to lean on."
+    },
+    "misdescriptions": [
+      {
+        "wrong": "It holds the lantern low to light up its feet.",
+        "regex": "\\blantern\\b[^.\\n]{0,20}\\blow\\b|\\b(?:lowers|lowered|lowering) (?:the |its )?lantern\\b|\\blight(?:s|ing)? (?:up )?(?:the ground|its feet|the path at its feet)\\b"
+      },
+      {
+        "wrong": "The scene is under a night sky or moonlight.",
+        "regex": "\\bnight sky\\b|\\bmoon(?:light|lit)\\b|\\bunder the moon\\b|\\bstarry night\\b|\\bat night\\b"
+      },
+      {
+        "wrong": "A candle burns inside the lantern.",
+        "regex": "\\bcandles?\\b|\\blantern\\b[^.\\n]{0,20}\\bflames?\\b|\\bflames?\\b[^.\\n]{0,20}\\blantern\\b"
+      },
+      {
+        "wrong": "An old man with a white beard stands in a gray hood.",
+        "regex": "\\b(?:(?<!hanged )m[ae]n|grandfathers?|beard(?:ed|s)?|white-bearded|gr[ae]y (?:hood|cloak|robe)s?)\\b"
+      }
+    ]
+  }
 }

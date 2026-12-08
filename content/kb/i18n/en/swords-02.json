@@ -25,7 +25,7 @@
   },
   "reversedGloss": {
     "blocked": "Too much information causes confusion, and the decision stays blocked.",
-    "waning": "The stalemate she held through loosens, and the time to decide arrives.",
+    "waning": "The stalemate you held through is loosening, and the decision is in front of you.",
     "excess": "Holding out too long makes the pressure grow."
   },
   "misdescriptions": [
@@ -41,5 +41,38 @@
       "wrong": "A full moon hangs in the sky.",
       "regex": "\\bfull moon\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "00d852e01387b657",
+    "facts": {
+      "blindfold": "A cat sits on a stone base with its eyes covered by a white cloth.",
+      "crossed-arms": "Its two front paws cross in front of its chest, raising two swords over its shoulders.",
+      "back-to-sea": "The sea spreads behind it, with rocks rising out of the water.",
+      "crescent": "A crescent moon hangs in the upper right of the sky.",
+      "grey-ground": "Under its feet is a bumpy gray rock floor.",
+      "star-cape": "The cat wears a pointed navy hat and a star-patterned cloak.",
+      "night-sky": "The sky is an evening sky with stars, and moonlight shines on the sea."
+    },
+    "glosses": {
+      "blindfold": "Covering what is hard to look at and putting off the decision."
+    },
+    "misdescriptions": [
+      {
+        "wrong": "Its eyes are open and it looks ahead.",
+        "regex": "\\beyes (?:are |wide )?open\\b|\\bopen(?:s|ed)? (?:its |their )?eyes\\b|\\bwide-eyed\\b"
+      },
+      {
+        "wrong": "The swords are stuck in the ground.",
+        "regex": "\\bswords?\\b[^.\\n]{0,20}\\b(?:stuck|planted|driven|thrust|standing) (?:in|into) the (?:ground|floor|earth)\\b"
+      },
+      {
+        "wrong": "A full moon hangs in the sky.",
+        "regex": "\\bfull moon\\b|\\bround moon\\b"
+      },
+      {
+        "wrong": "A woman in white sits blindfolded.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?|females?)\\b|\\bwhite (?:dress|robe|gown|clothes)\\b"
+      }
+    ]
+  }
 }

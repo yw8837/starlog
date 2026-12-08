@@ -36,5 +36,35 @@
       "wrong": "He is bleeding from a cut by the blades.",
       "regex": "\\bbleed(?:s|ing)?\\b|\\bbloody\\b|\\bcut (?:by|on|with) (?:the |a )?(?:blades?|swords?)\\b|\\bgash(?:es|ed)?\\b|\\bblood (?:on|drips|flows)\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "aa34ed4ae5b8fda0",
+    "facts": {
+      "sneaking": "The cat hugs five sheathed swords to its chest and tiptoes stealthily along.",
+      "smile-front": "The cat turns its head to look ahead, smiling faintly.",
+      "two-left": "Two swords remain stuck in the ground at the back right.",
+      "camp": "On the right stand red and blue tents painted with a lily crest, and banners.",
+      "distant-figures": "Far off on the left, a few cats stand in front of a city wall, and flames and smoke rise.",
+      "yellow-bg": "The sky glows yellow with the setting sun."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "It takes all seven swords.",
+        "regex": "\\ball seven swords\\b|\\b(?:takes?|taking|carr(?:ies|ying)|steals?|stealing|holds?|holding) (?:all )?(?:seven|7) swords\\b"
+      },
+      {
+        "wrong": "It is cut by a blade and bleeding.",
+        "regex": "\\bblood(?:y|ied|stained)?\\b|\\bbleed(?:s|ing)?\\b"
+      },
+      {
+        "wrong": "It looks back over its shoulder.",
+        "regex": "\\blook(?:s|ing)? back\\b|\\bglanc(?:es|ing) back\\b|\\bover (?:its|his|her|the) shoulder\\b|\\blooks? behind\\b"
+      },
+      {
+        "wrong": "A man in a red hat steals the swords.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b|\\bred (?:cap|hat)\\b"
+      }
+    ]
+  }
 }

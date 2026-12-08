@@ -28,7 +28,7 @@
   },
   "reversedGloss": {
     "waning": "Starting to put the load down one piece at a time and share it.",
-    "excess": "The load has passed the limit and is about to collapse."
+    "excess": "The load is past the limit and too heavy to hold up."
   },
   "misdescriptions": [
     {
@@ -39,5 +39,34 @@
       "wrong": "He has arrived at the house.",
       "regex": "\\b(?:has |had )?(?:arrived|reached|got) (?:at |to )?(?:the |his )?(?:house|home|door)\\b|\\bat the door of (?:the|his) (?:house|home)\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "e509f5eec2c9062f",
+    "facts": {
+      "ten-bundle": "The cat hugs ten wands tied with rope in both front paws and walks toward the right.",
+      "face-hidden": "The cat's face is hidden behind the bundle of wands.",
+      "toward-house": "Far off on the right, red-roofed houses show at the end of a dirt road, and it heads that way.",
+      "bent-back": "It walks leaning forward a little, bearing the weight.",
+      "clothes": "The cat wears a pointed navy hat and a star-patterned cloak.",
+      "ground-sky": "The background is a yellow dirt road and a blue sky with white clouds.",
+      "tree-wall": "At the upper left a big tree spreads its branches, and a stone wall runs along the road."
+    },
+    "glosses": {
+      "face-hidden": "The load blocks the view, so the way ahead is hard to see."
+    },
+    "misdescriptions": [
+      {
+        "wrong": "It carries the wands on its back.",
+        "regex": "\\bon (?:its|his|her|the cat['’]s) (?:back|shoulders?)\\b|\\bshoulder(?:s|ing)? (?:the |its )?(?:wands|load|bundle)\\b|\\bslung over\\b"
+      },
+      {
+        "wrong": "It has arrived home.",
+        "regex": "\\b(?:arriv(?:es|ed|ing)|reach(?:es|ed)|got|gets) (?:at )?(?:home|the house|the houses)\\b|\\b(?:is|has) (?:already )?(?:home|arrived)\\b"
+      },
+      {
+        "wrong": "A man carries the load.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b"
+      }
+    ]
+  }
 }

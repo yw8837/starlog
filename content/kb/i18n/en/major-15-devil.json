@@ -25,7 +25,7 @@
     "loose-chains": "A bond you could take off yourself but do not."
   },
   "reversedGloss": {
-    "waning": "The bond loosens, and a gap to slip out through appears.",
+    "waning": "The bond is loosening, and there is a gap to slip out through.",
     "excess": "Attachment or dependence grows deeper.",
     "internalized": "Looks free on the outside, but is being pulled around inside."
   },
@@ -42,5 +42,41 @@
       "wrong": "The two of them are writhing in agony.",
       "regex": "\\bwrith\\w*|\\bagon(?:y|ies|ised|ized)\\b|\\bscream\\w*|\\bwail\\w*|\\banguish\\w*"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "55610c4230a268e6",
+    "facts": {
+      "horned-figure": "A black cat with curved ram's horns and red bat wings crouches on a black pedestal.",
+      "pentagram": "On its forehead between the two horns is an upside-down gold five-pointed star.",
+      "raised-hand": "The black cat raises its right front paw, showing the open pad.",
+      "torch-down": "In its left front paw it holds a lit torch pointing downward.",
+      "chained-pair": "Chains from a ring on the pedestal run down to gold collars on the cat on the left and the white rabbit on the right.",
+      "loose-chains": "The two chains are slack and hang loosely down to the floor.",
+      "tails": "The tip of the cat's tail burns with a flame, and behind the rabbit is a vine hung with bunches of grapes.",
+      "black-ground": "The background is a dark cave with candles lit here and there."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "They are chained tight and cannot get free.",
+        "regex": "\\b(?:tightly|firmly|securely) (?:chained|bound|tied|shackled)\\b|\\b(?:chained|bound|tied|shackled) (?:tight|tightly|fast|firmly)\\b|\\bcan(?:not|['’]t) (?:get free|escape|break free|get away)\\b|\\btaut\\b|\\bpulled tight\\b"
+      },
+      {
+        "wrong": "It holds a trident.",
+        "regex": "\\btridents?\\b|\\bpitchforks?\\b"
+      },
+      {
+        "wrong": "The two writhe in agony.",
+        "regex": "\\bwrith(?:es|ing|e)\\b|\\b(?:howl|scream)(?:s|ing)? in (?:pain|agony)\\b|\\bin (?:agony|torment)\\b|\\b(?:agoni[sz]ed|anguished)\\b"
+      },
+      {
+        "wrong": "The two have small horns.",
+        "regex": "\\bsmall horns?\\b|\\bhorned (?:cat|rabbit|pair|couple)s?\\b|\\b(?:rabbit|pair|couple|two)s? (?:also )?(?:has|have|with|wear|wears|grow|grows) (?:small |little |tiny )?horns?\\b"
+      },
+      {
+        "wrong": "A naked man and woman are chained.",
+        "regex": "\\b(?:naked|nude|unclothed)\\b|\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b"
+      }
+    ]
+  }
 }

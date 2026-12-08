@@ -40,5 +40,36 @@
       "wrong": "People are clinging to the wheel and going up and down.",
       "regex": "\\bcling(?:s|ing)? to the wheel\\b|\\bhang(?:s|ing)? (?:on|from) (?:to )?the wheel\\b|\\bpeople (?:are )?(?:on|riding)\\b[^.\\n]{0,10}\\bwheel\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "7990b8db2f6c6217",
+    "facts": {
+      "orange-wheel": "A large gold wheel in the middle carries the letters T, A, R, O alternating with Hebrew letters.",
+      "inner-symbols": "Inside the wheel are alchemy symbols and eight spokes.",
+      "sphinx-sword": "On top of the wheel sits a cat in an Egyptian headdress, holding a sword upright.",
+      "snake-left": "A gold snake goes downward along the left side of the wheel.",
+      "jackal-right": "On the right, a red beast in a star-patterned cloak grips the wheel and climbs up.",
+      "four-creatures": "On clouds in the four corners are a winged rabbit, an eagle, a bull and a lion, each holding an open book.",
+      "cloud-sky": "Small stars twinkle in the blue sky between the clouds."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "A goddess turns the wheel.",
+        "regex": "\\bgoddess\\b|\\bfortuna\\b|\\b(?:turns|turning|spins|spinning|rotates|rotating) the wheel\\b"
+      },
+      {
+        "wrong": "People hang on the wheel and ride it up and down.",
+        "regex": "\\b(?:people|humans|persons)\\b[^.\\n]{0,20}\\bwheel\\b|\\bhang(?:s|ing)? (?:on|from|onto) (?:to )?the wheel\\b"
+      },
+      {
+        "wrong": "The wheel is orange.",
+        "regex": "\\borange wheel\\b|\\bwheel (?:is |was )?orange\\b"
+      },
+      {
+        "wrong": "An angel, an eagle, a bull and a lion sit in the corners.",
+        "regex": "\\bangels?\\b|\\bhuman (?:heads?|faces?)\\b|\\bwinged (?:man|men|person|people|human)\\b|\\b(?:wom[ae]n|(?<!hanged )m[ae]n)\\b"
+      }
+    ]
+  }
 }

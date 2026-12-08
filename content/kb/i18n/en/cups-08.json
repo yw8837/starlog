@@ -39,5 +39,36 @@
       "wrong": "The sun is in the sky.",
       "regex": "\\bsun\\b[^.\\n]{0,15}\\b(?:in the sky|shin\\w+|rises?|rising|sets?|setting|above)\\b|\\b(?:sunrise|sunset|sunlit|sunshine)\\b|\\bshining sun\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "5a8b49e71ffa48d2",
+    "facts": {
+      "walking-away": "A cat in a star-patterned cloak leans on a staff and walks toward the rocky mountains with its back turned.",
+      "stacked-cups": "Eight cups are set in two rows in front (five below, three above).",
+      "gap": "In the upper row, there is an empty space between the left cup and the other two.",
+      "moon-face": "In the sky at the upper left floats a crescent moon with a face in profile, its eyes closed.",
+      "water-rocks": "Beyond the cat and the cups, a river flows and rocky hills stretch on.",
+      "star-staff": "A glowing star ornament sits at the tip of the wooden staff the cat leans on.",
+      "grey-sky": "The sky is a purple evening sky with small stars coming out."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "It leaves carrying one cup.",
+        "regex": "\\b(?:holds?|holding|grips?|gripping|grasps?|grasping|clutch(?:es|ing)?|carr(?:ies|ying)|wields?|wielding|raises?|raising|lifts?|lifting|brandish(?:es|ing)?)\\b(?: \\w+){0,2} (?:cups?)\\b|\\b(?:takes?|taking|took) (?:a |one |the |one of the )?cups? (?:with|along)\\b"
+      },
+      {
+        "wrong": "The sun is out.",
+        "regex": "\\bsun\\b|\\bsunlight\\b|\\bsunny\\b|\\bdaylight\\b"
+      },
+      {
+        "wrong": "A full moon overlaps a crescent.",
+        "regex": "\\bfull moon\\b|\\bround moon\\b|\\b(?:two|double|overlapping) moons?\\b"
+      },
+      {
+        "wrong": "A person in a red cloak walks away.",
+        "regex": "\\bred (?:cloak|cape|robe|mantle)s?\\b|\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b"
+      }
+    ]
+  }
 }

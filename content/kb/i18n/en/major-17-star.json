@@ -26,9 +26,9 @@
     "knee-foot": "A posture that leans on the ground while still resting a foot on the water (feelings)."
   },
   "reversedGloss": {
-    "waning": "Hope and energy fade, and it is hard to believe in herself.",
+    "waning": "Hope and energy fade, and it is hard to believe in yourself.",
     "blocked": "The flow of recovery is blocked for a while and feels slow.",
-    "excess": "Pouring everything out for others, her own pond dries up."
+    "excess": "You pour everything out for others until your own pond dries up."
   },
   "misdescriptions": [
     {
@@ -43,5 +43,37 @@
       "wrong": "There are six (or eight) small stars.",
       "regex": "\\b(?:six|eight|6|8) small(?:er)? stars\\b|\\bsmall(?:er)? stars\\b[^.\\n]{0,12}\\b(?:six|eight|6|8)\\b|\\b(?:six|eight)\\b[^.\\n]{0,15}\\bsmall(?:er)? stars\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "5921b292e415c501",
+    "facts": {
+      "big-star": "One large gold star with eight rays floats in the middle, with seven small gold stars around it.",
+      "knee-foot": "A white rabbit sits on the grassy bank with the tip of its right foot in the water.",
+      "two-jugs": "It pours water from two navy jars with star patterns: the jar in its right front paw into the pond, the one in its left front paw onto the ground.",
+      "streams": "The water poured on the ground splits into five streams that run down into the pond.",
+      "ripples": "Round ripples spread across the pond where the water falls.",
+      "bird-tree": "A bluebird sits on a branch on the right.",
+      "far-mountain": "A mountain shows far off on the left, and small white flowers bloom on the grassy bank.",
+      "night-sky": "The star-filled sky is a deep navy night."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "There are six or eight small stars.",
+        "regex": "\\b(?:six|eight|6|8) (?:small|smaller|little|tiny) (?:gold |golden |white )?stars\\b|\\bsmall stars?\\b[^.\\n]{0,10}\\b(?:six|eight|6|8)\\b"
+      },
+      {
+        "wrong": "There are seven small white stars.",
+        "regex": "\\bwhite stars?\\b|\\bstars? (?:are |is )?white\\b"
+      },
+      {
+        "wrong": "A cat pours the water.",
+        "regex": "\\b(?:cats?|kittens?)\\b"
+      },
+      {
+        "wrong": "A naked woman pours the water.",
+        "regex": "\\b(?:naked|nude|unclothed)\\b|\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b"
+      }
+    ]
+  }
 }

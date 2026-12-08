@@ -38,5 +38,32 @@
       "wrong": "The cups hold water.",
       "regex": "\\b(?:cups?|chalices?)\\b[^.\\n]{0,15}\\b(?:filled with|full of|holding|holds?|contain\\w*)\\b[^.\\n]{0,6}\\bwater\\b|\\bwater (?:in|inside) the cups?\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "5e306c4d7666a2d6",
+    "facts": {
+      "offering": "A big cat in a pointed hat hands a cup of white flowers to a small cat.",
+      "little-girl": "The small cat wears an orange headscarf and a white glove on one front paw.",
+      "six-flower-cups": "There are six cups holding white lilies (four in the front row, one on a stone pedestal and the one being handed over).",
+      "pedestal-x": "A shield with an X mark is carved on the stone pedestal on the left.",
+      "old-town": "Behind spreads a town with a tower and red-roofed stone houses.",
+      "walking-guard": "At the back left, a gray cat holding a spear walks away with its back turned.",
+      "red-hood": "The big cat wears a red hooded cloak over its star-patterned cloak."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "Lovers exchange flowers.",
+        "regex": "\\blovers? (?:exchang|giv|hand|shar|trad)\\w*\\b|\\btwo adults\\b"
+      },
+      {
+        "wrong": "The cups hold water.",
+        "regex": "\\bcups? (?:hold(?:s|ing)?|(?:are |is )?filled with|full of|of) water\\b|\\bwater in the cups?\\b"
+      },
+      {
+        "wrong": "Two children exchange flowers.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b|\\btwo (?:children|kids)\\b"
+      }
+    ]
+  }
 }

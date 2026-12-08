@@ -44,5 +44,37 @@
       "wrong": "He is seated between a black pillar and a white pillar.",
       "regex": "\\b(?:black|dark|white) (?:pillar|column)s?\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "6285b3556cf0c53a",
+    "facts": {
+      "triple-crown": "It wears a tall pointed navy hat decorated with three gold bands and a gold cross.",
+      "blessing-hand": "The cat raises its right front paw with two toes up in a gesture of blessing.",
+      "triple-cross": "In its left front paw it grips a gold cross staff with three crossbars.",
+      "grey-pillars": "It sits on a high seat between two gray stone pillars.",
+      "two-ministers": "In front, two white rabbits in star-patterned cloaks sit with their backs turned.",
+      "crossed-keys": "Between the two rabbits, two gold keys lie crossed on a red rug.",
+      "robe-stole": "Over its red vestment hangs a white stole marked with gold crosses, falling down both sides.",
+      "chapel-window": "The tall window behind is set with stained glass in a cross pattern."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "It holds a book and teaches.",
+        "regex": "\\bopen book\\b|\\b(?:holds?|holding|grips?|gripping|grasps?|grasping|clutch(?:es|ing)?|carr(?:ies|ying)|wields?|wielding|raises?|raising|lifts?|lifting|brandish(?:es|ing)?)\\b(?: \\w+){0,2} (?:books?)\\b|\\b(?:reads?|reading|opens?|opening) (?:an? |the |its )?books?\\b"
+      },
+      {
+        "wrong": "It preaches to many believers.",
+        "regex": "\\b(?:crowd|congregation|throng) of\\b|\\b(?:many|several|numerous|dozens of|rows of) (?:believers|followers|worshipp?ers|people|disciples|monks|priests)\\b|\\bpreach(?:es|ing)? to (?:a |the )?(?:crowd|congregation|people|believers|followers)\\b"
+      },
+      {
+        "wrong": "It sits between a black pillar and a white pillar.",
+        "regex": "\\b(?:black|white) (?:and (?:a |the )?(?:black|white) )?pillars?\\b"
+      },
+      {
+        "wrong": "Two tonsured priests kneel in front.",
+        "regex": "\\b(?:(?<!hanged )m[ae]n|tonsured?|shaved (?:crowns?|heads?)|two (?:people|persons|priests|monks|clergymen))\\b"
+      }
+    ]
+  }
 }

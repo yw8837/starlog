@@ -14,8 +14,9 @@ import * as SAJU_INTL from "./validateSajuIntl";
 
 /**
  * docs/ops/en-validator-parity.md against the English validator tests (plan 2026-12-07 task 6.3): every rule row says "ported as",
- * "not applicable because" or "deferred to 6.x because", every ported id has a case in validateIntl.test.ts,
- * validateSajuIntl.test.ts or validatePremiumIntl.test.ts (a `rule("<id>", …)` call, read from the syntax tree, whose cases
+ * "not applicable because" or "deferred to 6.x because", every ported id has a case in one of the English validator tests
+ * (TESTS below: validateIntl, validateSajuIntl, validatePremiumIntl, generateIntl, newyearIntl, matchIntl; a `rule("<id>", …)`
+ * call, read from the syntax tree, whose cases
  * lib/ai/testing/intlFixtures.ts names "<id> fails: …" and "<id> passes: …"), no case names an id the table lacks or does not
  * port, and the table's count line matches its rows. Then the review's guards: the deferred rows (M2), the Korean rule sites the
  * table was written from (M5), no stateful exported regex (L2) and no production path to the test fixtures (L6).
@@ -23,7 +24,7 @@ import * as SAJU_INTL from "./validateSajuIntl";
 
 const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
 const TABLE = read("../../../../docs/ops/en-validator-parity.md");
-const TESTS = ["./validateIntl.test.ts", "./validateSajuIntl.test.ts", "./validatePremiumIntl.test.ts"].map(read);
+const TESTS = ["./validateIntl.test.ts", "./validateSajuIntl.test.ts", "./validatePremiumIntl.test.ts", "./generateIntl.test.ts", "./newyearIntl.test.ts", "./matchIntl.test.ts"].map(read);
 
 type Status = "ported" | "not applicable" | "deferred";
 const ROW = /^\|\s*([A-Z]{2}-\d{2,3})\s*\|(.*)$/;
@@ -102,12 +103,11 @@ function parityProblems(table: string, sources: readonly string[]): string[] {
   return problems;
 }
 
-/** Review M2: the rows whose English rule waits for the task that writes its product part (6.4 prompts, 6.5 new year, 6.6 compatibility). */
-const DEFERRED: Readonly<Record<string, string>> = {
-  "KP-18": "6.6", "KP-19": "6.6", "KP-20": "6.6", "KP-21": "6.6", "KP-38": "6.6",
-  "KP-31": "6.5", "KP-32": "6.5", "KP-33": "6.5", "KP-35": "6.5", "KP-36": "6.5",
-  "KW-10": "6.4",
-};
+/**
+ * Review M2: the rows whose English rule waits for the task that writes its product part (6.4 prompts, 6.5 new year, 6.6
+ * compatibility). Tasks 6.5 and 6.6 ported the last of them, so none waits; a row deferred again fails here.
+ */
+const DEFERRED: Readonly<Record<string, string>> = {};
 
 type Sites = { pushes: number; tuples: number; ids: number; regexes: number };
 /**
@@ -162,9 +162,9 @@ const productionFiles = () =>
 describe("docs/ops/en-validator-parity.md", () => {
   it("has rows for every Korean and English-only rule", () => {
     const rows = tableRows(TABLE);
-    expect(rows.length).toBe(222);
-    expect(rows.filter((r) => r.status === "ported").length).toBe(148);
-    expect(rows.filter((r) => r.status === "deferred").length).toBe(11);
+    expect(rows.length).toBe(226);
+    expect(rows.filter((r) => r.status === "ported").length).toBe(169);
+    expect(rows.filter((r) => r.status === "deferred").length).toBe(0);
   });
 
   it("agrees with the English validator tests", () => expect(parityProblems(TABLE, TESTS)).toEqual([]));

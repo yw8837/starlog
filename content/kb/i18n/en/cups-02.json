@@ -39,5 +39,34 @@
       "wrong": "An angel blesses the two.",
       "regex": "\\bangels?\\b[^.\\n]{0,25}\\b(?:bless\\w*|hover\\w*|watch\\w*|float\\w*)\\b|\\b(?:bless\\w*|blessed) (?:by )?(?:an |the )?angel\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "25f165f3450157d8",
+    "facts": {
+      "pledging": "A cat (left) and a white rabbit (right) stand facing each other, touching their gold cups together.",
+      "caduceus-lion": "Above the two float a staff wound with a white snake and a gold snake, and a winged red lion's head.",
+      "wreaths": "The rabbit wears a wreath of red roses, and the cat a pointed navy hat.",
+      "clothes": "Both wear star-patterned navy cloaks, and the rabbit wears light purple clothes.",
+      "house-hill": "On a green hill by a lake behind them is a red-roofed house.",
+      "blue-sky": "The background is a blue sky with white clouds.",
+      "flower-arch": "Vines of white flowers and stone pillars frame both sides of the picture."
+    },
+    "glosses": {
+      "wreaths": "An equal place, each wearing a headpiece of its own."
+    },
+    "misdescriptions": [
+      {
+        "wrong": "The two hug or kiss.",
+        "regex": "\\bhug(?:s|ging|ged)?\\b|\\bembrac(?:e|es|ing|ed) each other\\b|\\bin (?:an|each other['’]s) embrace\\b|\\bkiss(?:es|ing|ed)?\\b"
+      },
+      {
+        "wrong": "An angel blesses the two.",
+        "regex": "\\bangels?\\b"
+      },
+      {
+        "wrong": "A young man and woman share their cups.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b"
+      }
+    ]
+  }
 }

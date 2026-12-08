@@ -27,7 +27,7 @@
     "rose-canopy": "Plenty, surrounded by a garden you have tended."
   },
   "reversedGloss": {
-    "waning": "The strength to care drops, and she has no room to look after herself.",
+    "waning": "The strength to care drops, and you have no room to look after yourself.",
     "excess": "Material caretaking goes too far and becomes interference."
   },
   "misdescriptions": [
@@ -39,5 +39,36 @@
       "wrong": "She holds the pentacle high up.",
       "regex": "\\b(?:holds?|holding|lifts?|lifting|raises?|raising)\\b[^.\\n]{0,12}\\b(?:pentacle|it|coin)\\b[^.\\n]{0,12}\\b(?:high|overhead|above her head|in the air|up high)\\b|\\bhigh above\\b[^.\\n]{0,12}\\bpentacle\\b|\\bpentacle (?:held )?(?:high|overhead)\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "365d7f90653cc0dd",
+    "facts": {
+      "lap-pentacle": "The cat holds a large pentacle in both front paws on its lap, in front of its chest.",
+      "gaze-front": "The cat does not bow its head; it looks toward the front and smiles.",
+      "rose-canopy": "A vine with red roses in bloom hangs above its head and to the left.",
+      "carved-throne": "The arms of the throne have horned goat heads, and a cat face and grapes are also carved on it.",
+      "rabbit": "In the grass at the lower right sits a white rabbit wearing a star-patterned cloak.",
+      "landscape": "Mountains, a river, fields and a village spread out behind, and the sky is yellow.",
+      "fruit-basket": "A basket at the lower left holds apples and grapes."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "The throne has lion heads.",
+        "regex": "\\blions?\\b|\\bleonine\\b"
+      },
+      {
+        "wrong": "It lifts the pentacle high.",
+        "regex": "\\b(?:lifts?|lifting|raises?|raising|holds?|holding|hoists?)\\b(?: \\w+){0,3} (?:high|aloft|overhead|above (?:its|his|her|the) head)\\b|\\bhigh (?:above|over|in the air)\\b"
+      },
+      {
+        "wrong": "It looks down at the pentacle.",
+        "regex": "\\b(?:looks?|looking|gaz(?:es|ing)|star(?:es|ing)|peer(?:s|ing))\\b (?:down )?(?:at|on|upon|into) (?:the |its )?(?:pentacles?|coins?|disks?|lap)\\b|\\blook(?:s|ing)? down\\b|\\bgaz(?:es|ing) down\\b"
+      },
+      {
+        "wrong": "A woman in a crown sits.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b|\\bfemales?\\b|\\bcrown(?:s|ed)?\\b|\\btiaras?\\b|\\bdiadems?\\b"
+      }
+    ]
+  }
 }

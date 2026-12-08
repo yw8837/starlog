@@ -26,9 +26,9 @@
     "venus-shield": "The strength of the side that protects love and beauty."
   },
   "reversedGloss": {
-    "excess": "Caring goes too far and smothers the other person, or empties out her own self.",
+    "excess": "Caring goes too far and smothers the other person, or empties out your own self.",
     "waning": "Ease and enjoyment are drying up.",
-    "blocked": "Something she was nurturing seems to have stalled and feels slow."
+    "blocked": "Something you were nurturing seems to have stalled and feels slow."
   },
   "misdescriptions": [
     {
@@ -39,5 +39,37 @@
       "wrong": "The shield is on the right.",
       "regex": "\\bshield\\b[^.\\n]{0,20}\\bright\\b|\\bright\\b[^.\\n]{0,20}\\bshield\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "4427100519a6729b",
+    "facts": {
+      "cushion-seat": "The cat sits leaning back comfortably on a seat spread with red cushions.",
+      "star-crown": "Twelve gold stars float in a half circle around its head.",
+      "scepter": "In its right front paw it holds a scepter tipped with a round gold orb.",
+      "pomegranate-gown": "Its white dress is covered in a red pomegranate pattern.",
+      "venus-shield": "At the lower left is a heart-shaped shield marked with the Venus sign (♀).",
+      "wheat-field": "A field of ripe golden wheat spreads in front.",
+      "forest-stream": "Behind is a cypress forest, and a waterfall pours down on the right.",
+      "rabbit-beside": "On the right, a white rabbit in a star-patterned cloak sits close beside the cat."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "It is a pregnant woman with a round belly.",
+        "regex": "\\bpregnan(?:t|cy)\\b|\\b(?:round|swollen|big|full) (?:belly|stomach)\\b"
+      },
+      {
+        "wrong": "The shield is on the right.",
+        "regex": "\\bshield\\b[^.\\n]{0,15}\\bright\\b|\\bright\\b[^.\\n]{0,20}\\bshield\\b"
+      },
+      {
+        "wrong": "It wears a crown of stars.",
+        "regex": "\\b(?:crown|tiara|diadem) (?:of|with|set with) (?:twelve |12 |white |gold )?stars?\\b|\\bstar(?:ry|red|-studded)? (?:crown|tiara|diadem)\\b"
+      },
+      {
+        "wrong": "A woman leans back on the cushions.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?|queens?|mothers?|females?)\\b"
+      }
+    ]
+  }
 }

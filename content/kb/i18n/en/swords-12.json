@@ -24,7 +24,7 @@
   },
   "reversedGloss": {
     "excess": "Speed and aggression go too far and invite a collision.",
-    "blocked": "Just when it is time to run, the strength drains and he stops."
+    "blocked": "Just when it is time to run, the strength drains and you stop."
   },
   "misdescriptions": [
     {
@@ -35,5 +35,36 @@
       "wrong": "He has put his sword back in its sheath.",
       "regex": "\\b(?:sheath\\w*|scabbard)\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "e4c66cc173ad09f4",
+    "facts": {
+      "charging": "With its sword raised high, the cat drives a white horse at full speed and charges toward the left.",
+      "red-cape": "Behind the star-patterned navy cloak, a red cloak streams in the wind.",
+      "harness": "The horse's navy chest strap has gold butterfly and bird patterns.",
+      "bent-trees": "A tree at the upper left bends in the wind, and its leaves scatter.",
+      "torn-clouds": "Clouds that look torn race across the sky.",
+      "flags-castle": "Star banners stand on the left, and a castle shows far off on the right.",
+      "dust": "Dirt and bits of stone fly up under the hooves."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "The horse walks slowly.",
+        "regex": "\\b(?:walk(?:s|ing)?|ambl(?:es|ing)|plod(?:s|ding)?|stroll(?:s|ing)?) (?:slowly|calmly|gently)\\b|\\bslow(?:ly)? (?:walk|pace|trot)\\b|\\bat a walk\\b"
+      },
+      {
+        "wrong": "The sword is in its sheath.",
+        "regex": "\\bsheath(?:ed|s)?\\b|\\bscabbards?\\b"
+      },
+      {
+        "wrong": "The knight wears a helmet.",
+        "regex": "\\bhelmets?\\b"
+      },
+      {
+        "wrong": "A man in armor charges.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b"
+      }
+    ]
+  }
 }

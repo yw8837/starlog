@@ -27,9 +27,9 @@
     "lemniscate": "Patience that does not break."
   },
   "reversedGloss": {
-    "waning": "The strength and confidence that carried her through drop, and she doubts herself.",
-    "internalized": "Instead of working with her feelings, she pushes them down inside.",
-    "excess": "The effort to endure and rule herself goes too far, and she drives herself hard."
+    "waning": "The strength and confidence that carried you through drop, and you doubt yourself.",
+    "internalized": "Instead of working with your feelings, you push them down inside.",
+    "excess": "The effort to endure and rule yourself goes too far, and you drive yourself hard."
   },
   "misdescriptions": [
     {
@@ -44,5 +44,49 @@
       "wrong": "Strength is card number 11.",
       "regex": "\\bstrength\\b[^.\\n]{0,20}\\b(?:11|eleven|xi)\\b|\\bnumber (?:11|eleven)\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "6e9c936f2972ca22",
+    "facts": {
+      "hands-jaws": "The cat cradles the lion's face, one front paw on its forehead and the other under its jaw.",
+      "cat-front": "The cat looks straight ahead, not at the lion, and smiles.",
+      "lemniscate": "A glowing gold sideways 8 (∞) floats above the cat's head.",
+      "flower-chain": "A vine of white flowers winds around the lion's mane and runs on to the cat's body.",
+      "lion-tongue": "The gold lion closes its eyes and leans its head toward the cat, with its tongue out.",
+      "white-dress": "The cat wears a pointed navy hat circled with a wreath of white flowers and a star-patterned cloak.",
+      "landscape": "Under a gold sky lies a grassy field of white flowers, and a single mountain shows at the back left.",
+      "lake-sun": "At the back right is a lake, and the sun hangs near the horizon."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "It forces the lion's mouth open.",
+        "regex": "\\b(?:forc(?:es|ing|ed)|pr(?:ies|ying|ied)|wrench(?:es|ing)?|pull(?:s|ing)?|hold(?:s|ing)?|tear(?:s|ing)?)\\b[^.\\n]{0,20}\\bmouth\\b[^.\\n]{0,10}\\bopen\\b|\\b(?:opens|opening|prying open|forcing open|pulls open|pulling open|holds open|holding open) (?:the )?lion['’]s (?:mouth|jaws?)\\b"
+      },
+      {
+        "wrong": "It fights and subdues the lion.",
+        "regex": "\\b(?:fight(?:s|ing)?|wrestl(?:es|ing)|battl(?:es|ing)|grappl(?:es|ing))(?: with)? (?:the |a )?lion\\b|\\bsubdu(?:es|ing|ed)\\b|\\boverpower(?:s|ing|ed)?\\b"
+      },
+      {
+        "wrong": "Strength is card number 11.",
+        "regex": "\\bstrength\\b[^.\\n]{0,20}\\b(?:11|eleven|xi)\\b|\\b(?:card|number|no\\.?) ?(?:11|eleven|xi)\\b"
+      },
+      {
+        "wrong": "It grips the lion's upper and lower jaws with both paws.",
+        "regex": "\\bupper and lower jaws?\\b|\\b(?:both|two) (?:hands|paws)\\b[^.\\n]{0,25}\\b(?:mouth|jaws)\\b|\\b(?:grips?|gripping|clamps?|clamping|holds?|holding) (?:the lion['’]s |its )?(?:mouth|jaws) (?:shut|closed)\\b"
+      },
+      {
+        "wrong": "It bows its head and looks down at the lion.",
+        "regex": "\\b(?:look(?:s|ing)?|gaz(?:es|ing)|star(?:es|ing)) down (?:at|on|toward) the lion\\b|\\bbow(?:s|ing|ed)? (?:its |her |his )?head\\b"
+      },
+      {
+        "wrong": "The lion is red.",
+        "regex": "\\bred lions?\\b|\\blions? (?:is|are) red\\b"
+      },
+      {
+        "wrong": "A woman tames the lion.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?|females?)\\b"
+      }
+    ]
+  }
 }

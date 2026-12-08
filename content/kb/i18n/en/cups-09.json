@@ -37,5 +37,37 @@
       "wrong": "There are ten cups.",
       "regex": "\\b(?:ten|10) (?:cups|chalices)\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "bf316b11f227ce1b",
+    "facts": {
+      "lounging-cat": "The cat leans back at ease in a wooden armchair, smiling contentedly.",
+      "nine-cups-arc": "Behind it, on a table covered with a star-patterned navy cloth, nine cups stand in a semicircle.",
+      "paws-armrests": "Both front paws rest comfortably on the arms of the chair.",
+      "striped-robe": "The cat wears a pointed navy hat and a star-patterned cloak.",
+      "feet-apart": "It sits at ease with one hind leg raised.",
+      "yellow-bg": "The background is a yellow wall and arched pillars covered in vines."
+    },
+    "glosses": {
+      "nine-cups-arc": "An abundance stored up behind."
+    },
+    "misdescriptions": [
+      {
+        "wrong": "It is drunk.",
+        "regex": "\\bdrunk(?:en)?\\b|\\btipsy\\b|\\bintoxicated\\b"
+      },
+      {
+        "wrong": "There are ten cups.",
+        "regex": "\\b(?:ten|10) cups\\b"
+      },
+      {
+        "wrong": "It sits with its arms crossed.",
+        "regex": "\\b(?:arms|paws) (?:are )?(?:crossed|folded)\\b|\\b(?:crossed|folded) (?:its |his |her )?(?:arms|paws)\\b|\\bcross(?:es|ing)? (?:its |his |her )?(?:arms|paws)\\b"
+      },
+      {
+        "wrong": "A man in a red cap sits there.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b|\\bred (?:cap|hat)\\b"
+      }
+    ]
+  }
 }

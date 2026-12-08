@@ -26,7 +26,7 @@
   },
   "reversedGloss": {
     "waning": "Boredom lifts, and the new offer comes into view.",
-    "excess": "Indifference deepens, and he pushes everything away."
+    "excess": "Indifference deepens, and you push everything away."
   },
   "misdescriptions": [
     {
@@ -37,5 +37,37 @@
       "wrong": "He meditates with his eyes closed.",
       "regex": "\\beyes (?:are )?(?:closed|shut)\\b|\\bcloses? his eyes\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "7dcaf22a16ccae32",
+    "facts": {
+      "seated-cheek": "The cat sits cross-legged on the grass under a big tree, resting its cheeks on both front paws.",
+      "three-cups": "Three cups stand side by side on the grass in front.",
+      "offered-cup": "A white furry paw comes out of a cloud at the upper left and holds out a fourth cup.",
+      "face": "Its expression is unimpressed, and its eyes look down, not at the cup held out to it.",
+      "hill": "At the back left are a lake and a town, low mountains and a blue sky.",
+      "star-cape": "The cat wears a pointed navy hat and a star-patterned cloak."
+    },
+    "glosses": {
+      "three-cups": "Boredom with what is already at hand."
+    },
+    "misdescriptions": [
+      {
+        "wrong": "It takes the cup held out to it.",
+        "regex": "\\b(?:takes?|taking|took|accepts?|accepting|accepted|receives?|receiving|grabs?|reaches for) (?:the |that |this )?(?:fourth |offered |new )?cup\\b"
+      },
+      {
+        "wrong": "It meditates with its eyes closed.",
+        "regex": "\\bmeditat(?:es|ing)\\b|\\beyes (?:are |were )?(?:closed|shut)\\b|\\b(?:clos(?:es|ed|ing)|shut(?:s|ting)?) (?:its |their )?eyes\\b"
+      },
+      {
+        "wrong": "It sits with its arms crossed.",
+        "regex": "\\b(?:arms|paws) (?:are )?(?:crossed|folded)\\b|\\b(?:crossed|folded) (?:its |his |her )?(?:arms|paws)\\b|\\bcross(?:es|ing)? (?:its |his |her )?(?:arms|paws)\\b"
+      },
+      {
+        "wrong": "A young man sits under the tree.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b"
+      }
+    ]
+  }
 }

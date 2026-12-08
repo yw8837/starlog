@@ -25,7 +25,7 @@
     "lemniscate": "Will and focus that continue without breaking."
   },
   "reversedGloss": {
-    "blocked": "He can do something, but he cannot make himself press start.",
+    "blocked": "There is something you can do, but you cannot make yourself press start.",
     "excess": "Skill with words and showmanship run ahead of the actual preparation."
   },
   "misdescriptions": [
@@ -41,5 +41,43 @@
       "wrong": "Flames shoot out of the wand.",
       "regex": "\\bwand\\b[^.\\n]{0,12}\\b(?:is |are )?(?:on fire|aflame|ablaze|burning)\\b|\\b(?:flames?|fire|sparks?) (?:shoots?|bursts?|streams?|pours?) (?:out )?(?:of|from) (?:the |his )?wand\\b|\\bwand (?:shoots?|emits?|spews?|sprays?) (?:out )?(?:flames?|fire|sparks?|beams?)\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "5d57fc5de13c31b5",
+    "facts": {
+      "wand-raised": "The cat raises a white wand above its head in its right front paw.",
+      "finger-down": "Its left front paw is lowered and points toward the ground.",
+      "lemniscate": "A glowing gold sideways 8 (∞) floats in the sky above its head.",
+      "table-tools": "On the stone table in front lie a gold cup, a gold disc engraved with a star, a dagger and a wooden wand.",
+      "robes": "The cat wears a pointed navy hat with crescents and stars and a star-patterned cloak.",
+      "roses-lilies": "Red rose vines hang from the top edge, and white lilies bloom along the bottom.",
+      "rabbit-watch": "On the right stands a white rabbit in a star-patterned cloak and light purple clothes, its two front paws held together.",
+      "yellow-ground": "Behind are a rose garden and tall cypress trees, and the sky is gold."
+    },
+    "glosses": {
+      "table-tools": "The tools needed are already within reach."
+    },
+    "misdescriptions": [
+      {
+        "wrong": "There is a crystal ball on the table.",
+        "regex": "\\bcrystal (?:ball|sphere|orb)\\b|\\bscrying (?:ball|orb)\\b"
+      },
+      {
+        "wrong": "It raises both paws to the sky.",
+        "regex": "\\bboth (?:of its )?(?:front )?(?:paws|hands|arms)\\b[^.\\n]{0,25}\\b(?:raised|up|upward|skyward|sky|heaven)\\b|\\b(?:raises|lifts|holds up|raising|lifting) both (?:front )?(?:paws|hands|arms)\\b"
+      },
+      {
+        "wrong": "Flames shoot out of the wand.",
+        "regex": "\\bwand\\b[^.\\n]{0,12}\\b(?:is |are )?(?:on fire|aflame|ablaze|burning)\\b|\\b(?:flames?|fire|sparks?|beams?) (?:shoots?|bursts?|streams?|pours?) (?:out )?(?:of|from) (?:the |its )?wand\\b|\\bwand (?:shoots?|emits?|spews?|sprays?) (?:out )?(?:flames?|fire|sparks?|beams?|light)\\b"
+      },
+      {
+        "wrong": "It wears a red robe.",
+        "regex": "\\bred (?:robes?|cloaks?|capes?|mantles?|coats?|clothes|clothing|garments?)\\b"
+      },
+      {
+        "wrong": "A young man stands as the magician.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b"
+      }
+    ]
+  }
 }

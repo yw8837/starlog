@@ -42,5 +42,36 @@
       "wrong": "A scene of a pitch-dark night.",
       "regex": "\\bpitch[- ](?:dark|black)\\b|\\bblack night\\b|\\bmoonless\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "b0b55227fe9c3f13",
+    "facts": {
+      "moon-face": "Inside a round full moon is a face in profile with its eyes closed, and rays spread around it.",
+      "drops": "Gold drop-like shapes fall below the moon.",
+      "two-towers": "On each side stands a gray stone tower with a small lit window.",
+      "dog-wolf": "The cat on the left and the white rabbit on the right close their eyes and open their mouths toward the moon.",
+      "crayfish": "A red crayfish crawls out of the pool below.",
+      "path": "A path starting at the water's edge winds between the two towers all the way to the far mountains.",
+      "blue-sky": "The sky is a cloudy, deep purple night."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "A dog and a wolf howl at the moon.",
+        "regex": "\\bwol(?:f|ves)\\b|\\b(?:dogs?|hounds?|pupp(?:y|ies))\\b"
+      },
+      {
+        "wrong": "A scorpion crawls out of the water.",
+        "regex": "\\bscorpions?\\b"
+      },
+      {
+        "wrong": "It is a daytime scene under a pale blue sky.",
+        "regex": "\\bblue sk(?:y|ies)\\b|\\bdaytime\\b|\\bdaylight\\b"
+      },
+      {
+        "wrong": "A man stands on the path.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b"
+      }
+    ]
+  }
 }

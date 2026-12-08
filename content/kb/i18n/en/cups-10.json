@@ -38,5 +38,32 @@
       "wrong": "A family sits around a dining table.",
       "regex": "\\b(?:dining|dinner|kitchen) table\\b|\\baround (?:a|the) table\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "f72bec9ff18ded03",
+    "facts": {
+      "rainbow-cups": "A rainbow hangs in the sky with ten gold cups lined up on it.",
+      "couple": "A cat and a white rabbit stand with their backs turned, arms around each other's waists, lifting their outer front paws toward the rainbow.",
+      "children": "On the right, a kitten and a small rabbit hold paws and dance.",
+      "home": "Far off on the right is a red-roofed house with a tower.",
+      "river-hills": "A stone bridge spans the river, with woods and mountains behind.",
+      "blue-sky": "The sky is blue with white clouds.",
+      "meadow": "White and pink flowers fill the grass in front."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "The kitten and the small rabbit also look up at the rainbow.",
+        "regex": "\\b(?:children|kids|kitten|small rabbit|little ones|young ones)\\b[^.\\n]{0,15}\\b(?:look(?:s|ing)?|gaz(?:es|ing)|star(?:es|ing))\\b"
+      },
+      {
+        "wrong": "A family sits around a table.",
+        "regex": "\\btables?\\b|\\bsit(?:s|ting)? around\\b|\\bgathered around\\b"
+      },
+      {
+        "wrong": "A man and a woman watch the rainbow.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b"
+      }
+    ]
+  }
 }

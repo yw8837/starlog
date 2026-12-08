@@ -38,5 +38,31 @@
       "wrong": "He holds a pentacle in his hand.",
       "regex": "\\b(?:holds?|holding|carries|carrying|clutch\\w*|grips?|gripping)\\b[^.\\n]{0,12}\\bpentacles?\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "529ef3046fae9f45",
+    "facts": {
+      "mason-bench": "A cat stands on wooden scaffolding and shapes the stone wall with a hammer and chisel.",
+      "two-figures": "On the right, a hooded gray cat and an orange cat in a cloak bearing a lily emblem stand looking up.",
+      "plan-paper": "The hooded cat holds open a plan with an arch and a pentacle drawn on it.",
+      "carved-pentacles": "Three pentacles are carved in the arch above.",
+      "stone-arch": "The background is the inside of a stone cathedral with tall arches and pillars.",
+      "stones-tools": "At the lower left lie cut stone blocks and a hammer."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "The mason works alone.",
+        "regex": "\\b(?:works?|working|labou?rs?|labou?ring|carv(?:es|ing))\\b[^.\\n]{0,20}\\balone\\b|\\balone\\b[^.\\n]{0,20}\\b(?:works?|working|carv(?:es|ing))\\b|\\bonly one (?:cat|worker|mason)\\b"
+      },
+      {
+        "wrong": "The mason holds a pentacle in its paws.",
+        "regex": "\\b(?:holds?|holding|grips?|gripping|grasps?|grasping|clutch(?:es|ing)?|carr(?:ies|ying)|wields?|wielding|raises?|raising|lifts?|lifting|brandish(?:es|ing)?)\\b(?: \\w+){0,2} (?:pentacles?)\\b"
+      },
+      {
+        "wrong": "A mason, a monk and a noble talk together.",
+        "regex": "\\bmonks?\\b|\\bnobles?\\b|\\bnoble(?:m[ae]n|wom[ae]n)\\b|\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b"
+      }
+    ]
+  }
 }

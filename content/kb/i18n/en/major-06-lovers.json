@@ -43,5 +43,49 @@
       "wrong": "A man is torn between two women.",
       "regex": "\\bbetween two women\\b|\\bhesitat\\w+ between (?:two )?women\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "83d1b8b06a65d2e3",
+    "facts": {
+      "big-sun": "Behind the angel, a large gold sun spreads its rays.",
+      "angel-cloud": "A white rabbit with angel wings spreads both arms wide on a cloud.",
+      "angel-halo": "A gold ring floats above the angel rabbit's head.",
+      "two-figures": "The cat stands on the left and the rabbit on the right, apart from each other.",
+      "mutual-gaze": "The cat and the rabbit look at each other.",
+      "fruit-tree-serpent": "The tree behind the rabbit on the right bears red apples, and a green snake winds around its trunk.",
+      "flame-tree": "Behind the cat on the left, flames burn at every branch tip of a bare tree.",
+      "mountain": "A single pointed mountain rises in the distance between the cat and the rabbit."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "The two hold hands.",
+        "regex": "\\bhold(?:s|ing)? (?:hands|paws)\\b|\\b(?:hand in hand|paw in paw)\\b|\\b(?:hug|embrac)(?:s|es|e|ing)? each other\\b|\\bin (?:an|each other['’]s) embrace\\b|\\b(?:join|clasp)(?:s|ed|ing)? (?:hands|paws)\\b"
+      },
+      {
+        "wrong": "Cupid aims an arrow.",
+        "regex": "\\bcupids?\\b|\\barrows?\\b|\\bcherubs?\\b"
+      },
+      {
+        "wrong": "A man is torn between two women.",
+        "regex": "\\bbetween two (?:women|girls|ladies|lovers)\\b|\\btwo women\\b"
+      },
+      {
+        "wrong": "A snake winds around the tree on the left.",
+        "regex": "\\bleft\\b(?:(?!\\b(?:right|cat|rabbit|and|but|while)\\b)[^.\\n]){0,20}\\b(?:snakes?|serpents?|apples?|fruit)\\b|\\b(?:snakes?|serpents?|apples?|fruit)\\b(?:(?!\\b(?:right|cat|rabbit|and|but|while)\\b)[^.\\n]){0,35}\\bleft\\b|\\bright\\b(?:(?!\\b(?:left|cat|rabbit|and|but|while)\\b)[^.\\n]){0,20}\\bflam(?:es?|ing)\\b|\\bflam(?:es?|ing)\\b(?:(?!\\b(?:left|cat|rabbit|and|but|while)\\b)[^.\\n]){0,35}\\bright\\b"
+      },
+      {
+        "wrong": "The angel has red wings.",
+        "regex": "\\bred(?:-feathered)? wings?\\b|\\bwings? (?:are |of )?red\\b"
+      },
+      {
+        "wrong": "One looks up at the angel while the other looks at its partner.",
+        "regex": "\\b(?:look(?:s|ing)?|gaz(?:es|ing)|star(?:es|ing)|glanc(?:es|ing)) (?:up )?(?:at|toward|towards) the angel\\b"
+      },
+      {
+        "wrong": "A naked man and woman stand there.",
+        "regex": "\\b(?:naked|nude|unclothed|wom[ae]n|(?<!hanged )m[ae]n|adam)\\b"
+      }
+    ]
+  }
 }

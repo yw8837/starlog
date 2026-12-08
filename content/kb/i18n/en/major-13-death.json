@@ -43,5 +43,45 @@
       "wrong": "Corpses are strewn about.",
       "regex": "\\bcorpses?\\b|\\bdead bod(?:y|ies)\\b|\\bbod(?:y|ies) (?:lie|lying|strewn)\\b|\\bcadavers?\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "769a3a5d8cbc9cc1",
+    "facts": {
+      "skeleton-rider": "A cat in black armor and a star-patterned cloak rides a white horse toward the right.",
+      "rose-banner": "The black banner the cat holds bears a white rose emblem.",
+      "no-weapon": "The cat on the horse holds neither a scythe nor any other weapon.",
+      "fallen-crown": "On the ground below, a navy cloak with a lily crest lies spread out, and a gold crown has fallen on it.",
+      "bishop-child-maiden": "On the right, a cat in a bishop's miter stands with its two front paws joined, and two others kneel before it.",
+      "sun-towers": "Far off on the right, the sun sits on the horizon between two towers.",
+      "river-boat": "A small boat with a sail floats on the river behind.",
+      "horse-harness": "A row of white skull patterns runs along the horse's black chest strap."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "A skeleton holds a scythe.",
+        "regex": "\\b(?:holds?|holding|grips?|gripping|carr(?:ies|ying)|wields?|wielding|swings?|swinging|raises?|raising|brandish(?:es|ing)?) (?:a |an |the |its |big |large |long |huge |great )*(?:scythes?|sickles?)\\b|\\b(?:with|bearing) (?:a |its )?(?:big |large |long )?(?:scythe|sickle)\\b"
+      },
+      {
+        "wrong": "The sun is setting, a sign of the end.",
+        "regex": "\\bsun(?:set|rise)s?\\b|\\b(?:setting|rising) sun\\b|\\bsun (?:is )?(?:sets?|setting|rises?|rising|going down|coming up)\\b"
+      },
+      {
+        "wrong": "Corpses lie scattered about.",
+        "regex": "\\bcorpses?\\b|\\bdead bod(?:y|ies)\\b|\\bcadavers?\\b|\\bbodies (?:lie|lying|strewn|scattered)\\b"
+      },
+      {
+        "wrong": "A skeleton knight rides the horse.",
+        "regex": "\\bskeletons?\\b|\\bskull[- ]faced\\b|\\bbony (?:rider|knight|hands?)\\b|\\bnothing but bones\\b"
+      },
+      {
+        "wrong": "A king lies fallen.",
+        "regex": "\\bkings? (?:has |had |is |lies |lay )?(?:fallen|falls|fell|lying|dead|dying|collapsed)\\b|\\b(?:fallen|dead|dying|collapsed) kings?\\b"
+      },
+      {
+        "wrong": "A child and a young woman kneel.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?|(?<!inner )child(?:ren)?|kids?|virgins?)\\b"
+      }
+    ]
+  }
 }

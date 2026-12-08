@@ -27,7 +27,7 @@
   },
   "reversedGloss": {
     "internalized": "Pressing feelings down and staying calm only on the outside.",
-    "excess": "Feelings shake judgment, and he becomes moody."
+    "excess": "Feelings shake your judgment, and you become moody."
   },
   "misdescriptions": [
     {
@@ -38,5 +38,38 @@
       "wrong": "The king is submerged in the water.",
       "regex": "\\b(?:is|are|sits?|sitting|stands?|standing)\\b[^.\\n]{0,10}\\b(?:submerged|underwater|waist-deep|neck-deep|chest-deep)\\b|\\bsubmerged in (?:the )?(?:water|sea)\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "18503f1e324372f8",
+    "facts": {
+      "sea-throne": "The cat sits facing forward on a stone throne set on a rock in the sea.",
+      "cup-scepter": "It holds a gold cup in its right front paw and a long gold scepter topped with a cross in its left.",
+      "fish-amulet": "A gold fish-shaped ornament hangs around its neck.",
+      "dolphin-ship": "A fish leaps out of the sea on the left, and a sailboat floats on the right.",
+      "robes": "The cat wears a pointed navy hat and a star-patterned cloak.",
+      "seahorse-throne": "Seahorses are carved on the armrests of the throne, and a seashell on its back.",
+      "grey-bg": "The sky is gray with dark clouds, and waves break around the throne."
+    },
+    "glosses": {
+      "sea-throne": "Keeping a steady center even above heaving feelings."
+    },
+    "misdescriptions": [
+      {
+        "wrong": "The king sits in a boat.",
+        "regex": "\\b(?:sits?|sitting|rides?|riding|stands?|standing) (?:in|on|aboard) (?:a |the )?(?:boat|ship|sailboat)\\b|\\baboard\\b"
+      },
+      {
+        "wrong": "The king is sunk in the water.",
+        "regex": "\\bsubmerged\\b|\\bsunk(?:en)?\\b|\\bsink(?:s|ing)?\\b|\\bunder ?water\\b|\\bdrown(?:s|ing|ed)?\\b"
+      },
+      {
+        "wrong": "It holds a short scepter.",
+        "regex": "\\bshort (?:scepter|sceptre|staff|rod)\\b"
+      },
+      {
+        "wrong": "A crowned man sits as the king.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?|crowns?|crowned)\\b"
+      }
+    ]
+  }
 }

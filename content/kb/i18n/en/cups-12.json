@@ -26,7 +26,7 @@
   },
   "reversedGloss": {
     "excess": "Romance and mood go too far, and words run ahead of action.",
-    "blocked": "There is a heart to offer, but he cannot get close."
+    "blocked": "You have a heart to offer, but you cannot get close."
   },
   "misdescriptions": [
     {
@@ -37,5 +37,36 @@
       "wrong": "A knight holding a sword.",
       "regex": "\\b(?:holds?|holding|carries|carrying|wields?|wielding|draws?|drawn|unsheath\\w*|brandish\\w*)\\s+(?:a |an |his |the |one )(?:\\w+ )?(?:sword|lance|spear)\\b|\\bsword (?:in|raised|drawn)\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "72fd419b8e670558",
+    "facts": {
+      "cup-forward": "The cat rides a white horse toward the right, holding a gold cup out in front.",
+      "slow-horse": "The horse lowers its head and walks slowly through the stream, one step at a time.",
+      "winged-helmet": "Small white wings sit on the sides of the cat's head and on the heels of its boots.",
+      "horse-wings": "Small white wing ornaments also sit on the horse's chest strap and legs.",
+      "river": "A stream runs between rocks in front, and a castle shows on a hill on the right.",
+      "star-tack": "The cat and the horse wear navy cloaks and tack with star and crescent patterns.",
+      "blue-sky": "The background is a blue sky with white clouds, with a big tree on the left."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "The horse gallops hard.",
+        "regex": "\\bgallop(?:s|ing)?\\b|\\bhorse (?:runs|running|races|racing|dashes|dashing|charges|charging)\\b|\\bat full speed\\b"
+      },
+      {
+        "wrong": "The knight holds a sword.",
+        "regex": "\\bswords?\\b|\\bblades?\\b"
+      },
+      {
+        "wrong": "The knight wears a helmet.",
+        "regex": "\\bhelmets?\\b|\\barmou?r(?:ed)?\\b"
+      },
+      {
+        "wrong": "A man in armor holds out the cup as the knight.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b|\\bmale knight\\b"
+      }
+    ]
+  }
 }

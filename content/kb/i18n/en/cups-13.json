@@ -26,8 +26,8 @@
     "shore-throne": "A seat between the sea of feeling and the land of reality."
   },
   "reversedGloss": {
-    "excess": "Empathy goes too far, and she is swept up in other people's feelings.",
-    "internalized": "What she feels cannot be brought out and sinks inside."
+    "excess": "Empathy goes too far, and you are swept up in other people's feelings.",
+    "internalized": "What you feel cannot be brought out and sinks inside."
   },
   "misdescriptions": [
     {
@@ -38,5 +38,36 @@
       "wrong": "She is riding a boat.",
       "regex": "\\b(?:riding|rides|rode) (?:in |on )?(?:a |the )?(?:boat|ship)\\b|\\b(?:in|on|aboard) (?:a|the) (?:boat|ship)\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "28c78cce566a99cd",
+    "facts": {
+      "covered-cup": "With both front paws, the cat holds an ornate gold cup with a lid in front of its chest.",
+      "cup-handles": "The handles on both sides of the cup are shaped like small winged cats.",
+      "shore-throne": "It sits on a stone throne on a rock at the water's edge, its hind paws touching the water.",
+      "merchild-throne": "Winged kitten mermaids holding pearls are carved on top of and beside the throne.",
+      "gaze-front": "The cat looks ahead, not at the cup, and smiles.",
+      "white-gown": "The cat wears a pointed navy hat and a long star-patterned cloak.",
+      "cliff-sky": "At the back left are a cliff with a castle, a blue sky and seagulls."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "It drinks from the cup.",
+        "regex": "\\bdrink(?:s|ing)?\\b|\\bdrank\\b|\\bsip(?:s|ping)?\\b"
+      },
+      {
+        "wrong": "It is on a boat.",
+        "regex": "\\b(?:boats?|ships?)\\b"
+      },
+      {
+        "wrong": "It gazes quietly into the cup.",
+        "regex": "\\b(?:look(?:s|ing)?|gaz(?:es|ing)|star(?:es|ing)|peer(?:s|ing)) (?:quietly |intently |down )?(?:at|into|toward) (?:the |its )?cup\\b"
+      },
+      {
+        "wrong": "A queen in white wears a gold crown.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?|females?|crowns?|crowned)\\b"
+      }
+    ]
+  }
 }

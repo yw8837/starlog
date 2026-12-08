@@ -40,5 +40,35 @@
       "wrong": "A throne with lion ornaments.",
       "regex": "\\blions?(?:'s)?[ -]?(?:heads?|carvings?|ornaments?|faces?)\\b|\\b(?:heads?|carvings?) of (?:a )?lions?\\b|\\blion throne\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "88be398611301e45",
+    "facts": {
+      "bull-throne": "The cat sits on a throne with gold bull heads on both arms.",
+      "scepter-pentacle": "In its right front paw it holds a scepter topped with a round gold orb, and with its left front paw it holds a pentacle against its side.",
+      "star-cape": "The cat wears a pointed navy hat and a star-patterned cloak.",
+      "throne-vine-cloth": "Navy cloth embroidered with a gold grape-leaf pattern drapes over the back and side of the throne.",
+      "castle": "At the back right, a castle and its walls can be seen.",
+      "vines": "Bunches of grapes, vines and white flowers grow thick all around, and the sky is yellow."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "It sits on a pile of gold coins.",
+        "regex": "\\b(?:piles?|heaps?|mounds?|stacks?|hoards?) of (?:gold )?coins\\b|\\bgold coins?\\b|\\bcoins? (?:piles?|heaps?)\\b"
+      },
+      {
+        "wrong": "A throne decorated with lions.",
+        "regex": "\\blions?\\b|\\bleonine\\b"
+      },
+      {
+        "wrong": "It wears a black robe with a grape pattern.",
+        "regex": "\\bblack (?:robes?|clothes|clothing|garments?|gowns?|dress|tunics?)\\b|\\bgrape[- ](?:leaf |vine )?pattern(?:ed)? (?:robes?|clothes|clothing|garments?|gowns?|tunics?)\\b|\\b(?:robes?|clothes|garments?|gowns?|tunics?) (?:with|covered in|patterned with) (?:a )?grape"
+      },
+      {
+        "wrong": "A man in a flower crown sits as the king.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b|\\belderly\\b|\\bold king\\b|\\bcrown(?:s|ed)?\\b|\\bwreaths?\\b|\\bflower garlands?\\b"
+      }
+    ]
+  }
 }

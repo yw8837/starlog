@@ -40,5 +40,32 @@
       "wrong": "The bird flies up.",
       "regex": "\\b(?:bird|falcon|hawk)\\b[^.\\n]{0,12}\\b(?:flies|flying|takes? (?:off|flight)|soars?|soaring|launch\\w*|swoops?|flaps?)\\b|\\b(?:takes? (?:off|flight)|mid-flight|taking off)\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "c8670b8fc319dd93",
+    "facts": {
+      "woman-vineyard": "The cat stands in the middle of a garden thick with grapevines.",
+      "hooded-falcon": "A falcon wearing a star-decorated hood perches on its right front paw, which wears a brown glove.",
+      "nine-pentacles": "Nine pentacles are among the grapevines around it (six on the left, three on the right).",
+      "hand-on-pentacle": "Its left front paw rests on a stone pillar topped with a bunch of grapes.",
+      "manor": "At the back right, a manor and cypress trees can be seen, and the sky is yellow.",
+      "snail": "A small snail is on the stone floor at the lower left.",
+      "star-cape": "The cat wears a pointed navy hat and a long star-patterned cloak."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "The bird flies up.",
+        "regex": "\\b(?:bird|falcon|hawk)\\b[^.\\n]{0,15}\\b(?:fl(?:y|ies|ying|ew)|soar(?:s|ing)?|takes? (?:off|flight)|taking (?:off|flight)|in flight|spread(?:s|ing)? (?:its )?wings)\\b|\\b(?:flying|soaring) (?:bird|falcon|hawk)\\b"
+      },
+      {
+        "wrong": "It wears a flowered dress.",
+        "regex": "\\bfloral\\b|\\bflowered\\b|\\bflower-patterned\\b|\\bdress(?:es)?\\b|\\bgowns?\\b"
+      },
+      {
+        "wrong": "A woman stands in the vineyard.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b|\\bfemales?\\b|\\bnoblewom[ae]n\\b"
+      }
+    ]
+  }
 }

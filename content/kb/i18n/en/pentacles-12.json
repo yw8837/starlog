@@ -27,7 +27,7 @@
     "pentacle-hand": "An attitude of holding responsibility in hand and not hurrying."
   },
   "reversedGloss": {
-    "excess": "Caution goes too far, and he stops in place.",
+    "excess": "Caution goes too far, and you stop in place.",
     "waning": "The steady strength is broken by boredom."
   },
   "misdescriptions": [
@@ -39,5 +39,35 @@
       "wrong": "He rides a white horse.",
       "regex": "\\bwhite (?:horse|steed|mount|stallion)\\b|\\b(?:horse|steed) (?:is )?white\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "fc369cb9609056fa",
+    "facts": {
+      "still-horse": "The cat sits on a black horse that stands still on all four legs.",
+      "pentacle-hand": "It holds a pentacle up in front of its chest with both front paws.",
+      "oak-sprigs": "Green leaf ornaments hang on the horse's head and neck.",
+      "plowed-field": "Behind, the furrows of a plowed field spread out.",
+      "yellow-sky": "The sky is yellow, and far off on the right a sun, cypress trees and a village can be seen.",
+      "armor": "The cat wears a pointed hat and a star-patterned cloak, and the horse also wears a navy cover with a star pattern."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "The horse gallops powerfully.",
+        "regex": "\\bgallop\\w*|\\b(?:horse|it)\\b[^.\\n]{0,10}\\b(?:runs?|running|charg(?:es|ing)|races?|racing|rears?|rearing|dash(?:es|ing))\\b|\\bat full speed\\b"
+      },
+      {
+        "wrong": "It rides a white horse.",
+        "regex": "\\bwhite (?:horse|steed|stallion|mare)\\b"
+      },
+      {
+        "wrong": "A knight in a helmet.",
+        "regex": "\\bhelmets?\\b|\\bhelm\\b|\\bvisors?\\b"
+      },
+      {
+        "wrong": "A man in armor rides a horse.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b|\\byoung (?:person|people)\\b"
+      }
+    ]
+  }
 }

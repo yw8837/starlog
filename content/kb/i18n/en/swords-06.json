@@ -36,5 +36,34 @@
       "wrong": "The people are rowing.",
       "regex": "\\brow(?:s|ing|ed) (?:the |a )?(?:boat|ship|them|across)\\b|\\b(?:are|is) rowing\\b|\\boars?\\b|\\bpaddl(?:es|ing|ed)\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "db9e3efc566b1d47",
+    "facts": {
+      "ferryman": "A cat ferryman at the back of the boat pushes a wooden boat across the water with a long pole.",
+      "passengers": "In the boat sits a cat in a star-patterned hooded cloak, with a small white rabbit beside it.",
+      "six-swords": "Six swords stand upright in a row at the front of the boat.",
+      "far-shore": "On the far shore are a town with a spire and cypress trees.",
+      "water-contrast": "The water behind the boat is calm, and rough waves rise at the lower right of the boat.",
+      "left-ruins": "On a hill by the water on the left are leafless trees and a ruined wall.",
+      "pale-sky": "The sky is cloudy and grayish, brighter toward the far shore."
+    },
+    "glosses": {
+      "passengers": "Leaving quietly, carrying sorrow."
+    },
+    "misdescriptions": [
+      {
+        "wrong": "The boat is tossed by a storm.",
+        "regex": "\\bstorm(?:s|y)?\\b|\\btempest\\b"
+      },
+      {
+        "wrong": "People row the boat with oars.",
+        "regex": "\\brow(?:s|ing|ed)? (?:the |a |its )?boat\\b|\\browing\\b|\\boars?\\b|\\bpaddl(?:e|es|ing)\\b"
+      },
+      {
+        "wrong": "A hooded woman and a child ride in the boat.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?|(?<!inner )child(?:ren)?|kids?)\\b"
+      }
+    ]
+  }
 }

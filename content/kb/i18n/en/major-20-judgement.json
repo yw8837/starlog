@@ -44,5 +44,44 @@
       "wrong": "Only three people rise.",
       "regex": "\\bonly (?:three|3) (?:people|figures|persons)\\b|\\bthree (?:people|figures) (?:rise|rising|are rising|stand)\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "a26f040cfc51e572",
+    "facts": {
+      "angel-trumpet": "On a cloud, the angel rabbit blows a gold trumpet hung with a white banner marked with a red cross.",
+      "red-wings": "The angel rabbit spreads white wings and wears a star-patterned cloak.",
+      "rising-figures": "Below, cats and rabbits rise from stone coffins floating on the water and lift both arms.",
+      "family-front": "In the front row are a cat in a hat (left), a white rabbit with its back turned (center) and a gray spotted cat (right).",
+      "more-behind": "Behind them, a cat and a gray rabbit also rise from a coffin, five in all.",
+      "water-mountains": "The coffins float on water, with snow-covered mountain ranges behind.",
+      "lilies": "White lilies bloom in both lower corners."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "The angel holds scales and judges.",
+        "regex": "\\bscales\\b"
+      },
+      {
+        "wrong": "Skeletons rise from the graves.",
+        "regex": "\\bskeletons?\\b|\\bskulls?\\b|\\bbones\\b"
+      },
+      {
+        "wrong": "Only three rise.",
+        "regex": "\\b(?:only|just) three\\b|\\bthree (?:people|persons)\\b"
+      },
+      {
+        "wrong": "Six people rise from the coffins.",
+        "regex": "\\bsix (?:people|persons|of them|cats|rabbits|animals|souls|bodies)\\b|\\ball six\\b"
+      },
+      {
+        "wrong": "The angel has red wings.",
+        "regex": "\\bred(?:dish)?(?:-feathered)? wings?\\b|\\bwings? (?:are |of )?red\\b|\\bcurly (?:golden |gold )?hair\\b|\\bgolden curls\\b"
+      },
+      {
+        "wrong": "A man, a woman and a child rise from the coffins.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?|(?<!inner )child(?:ren)?|kids?)\\b|\\b(?:people|humans|the dead) (?:rise|rising|stand up|climb|get up)\\b"
+      }
+    ]
+  }
 }

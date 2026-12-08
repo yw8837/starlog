@@ -39,5 +39,35 @@
       "wrong": "He is riding a horse.",
       "regex": "\\b(?:rid(?:es|ing)|ridden|mounted)\\b[^.\\n]{0,15}\\b(?:horse|steed|mount)\\b|\\bon horseback\\b|\\bhorseback\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "c157998d566a5ead",
+    "facts": {
+      "holding-pentacle": "The cat lifts a pentacle in both front paws up beside its head.",
+      "gaze-front": "The cat looks toward the front, not at the pentacle, and smiles.",
+      "red-hood": "The cat wears a pointed navy hat and a star-patterned cloak.",
+      "meadow": "It stands in a meadow where white and yellow flowers bloom.",
+      "plowed-field": "On the right, a plowed field surrounded by a wooden fence can be seen.",
+      "trees-mountain": "There is a large tree on the left, mountains and a village at the back right, and the sky is yellow."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "It throws the pentacle.",
+        "regex": "\\b(?:throw(?:s|ing|n)?|threw|toss(?:es|ing|ed)?|fling(?:s|ing)?|flung|hurl(?:s|ing)?)\\b(?: \\w+){0,2} (?:pentacles?|coins?|disks?)\\b|\\bjuggl\\w*"
+      },
+      {
+        "wrong": "It rides a horse.",
+        "regex": "\\b(?:rides?|riding|rode|mounted|on horseback)\\b|\\bhorses?\\b"
+      },
+      {
+        "wrong": "It gazes quietly at the pentacle.",
+        "regex": "\\b(?:gaz|star|look|peer|contemplat|stud(?:y|ies|ying)|examin)\\w*\\b(?:(?!\\bnot\\b)[^.\\n]){0,20}\\b(?:pentacles?|coins?|disks?)\\b"
+      },
+      {
+        "wrong": "A young man in a red hood holds the pentacle.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b|\\byoung (?:person|people)\\b|\\bred (?:hood|cap|hat|turban|chaperon)\\b|\\bteen\\w*"
+      }
+    ]
+  }
 }

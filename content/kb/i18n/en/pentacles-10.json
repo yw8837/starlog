@@ -40,5 +40,36 @@
       "wrong": "Nine pentacles.",
       "regex": "\\b(?:nine|9) pentacles\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "f14481760fe56a7e",
+    "facts": {
+      "elder-dogs": "In front, a cat sits leaning on a staff, its eyes closed, smiling.",
+      "two-dogs": "Two white puppies in star-patterned cloaks are beside that cat, looking up at it.",
+      "couple-arch": "Under the arch, a cat in a hat stands with its back turned, and another cat is held in its embrace.",
+      "child": "On the right, a kitten in a light purple skirt stands beside a puppy.",
+      "ten-pentacles-arch": "Ten pentacles float in a circle along a large stone arch.",
+      "arch-shields": "The flag on the left pillar has a coat of arms with a castle and scales.",
+      "town-tower": "Beyond the arch, a round tower and houses can be seen."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "The old man chases the dogs away.",
+        "regex": "\\bchas(?:es|ing|ed)\\b|\\bdriv(?:es|ing) (?:the |them )?(?:dogs?|puppies|them)? ?(?:away|off)\\b|\\bshoo(?:s|ing)?\\b|\\bkick(?:s|ing)?\\b"
+      },
+      {
+        "wrong": "There are nine pentacles.",
+        "regex": "\\b(?:nine|9) (?:pentacles|coins)\\b"
+      },
+      {
+        "wrong": "The pentacles are arranged in the shape of the Tree of Life.",
+        "regex": "\\btree of life\\b|\\bsephiro\\w*|\\bsefiro\\w*|\\bkabbal\\w*|\\bqabala\\w*"
+      },
+      {
+        "wrong": "There are an old man, a couple and a child.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b|\\belderly\\b|\\bold (?:people|folks?)\\b|\\bgrand(?:father|mother|parent)s?\\b|\\bcouple\\b|\\bhusband\\b|\\bwife\\b|\\bchild(?:ren)?\\b"
+      }
+    ]
+  }
 }

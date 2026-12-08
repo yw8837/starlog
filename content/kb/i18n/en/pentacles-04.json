@@ -39,5 +39,31 @@
       "wrong": "Five pentacles.",
       "regex": "\\b(?:five|5) pentacles\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "8e151639a889d14d",
+    "facts": {
+      "clasping": "The cat hugs one pentacle tightly to its chest with both front paws.",
+      "crown-pentacle": "One pentacle sits on top of its pointed hat.",
+      "feet-pentacles": "Its two hind paws stand on two pentacles.",
+      "seated": "It sits on a stone wall, facing front.",
+      "city": "Behind it are a walled city with spires and flags bearing a lily emblem, and a stone bridge.",
+      "grey-bg": "The sky is covered with ash-gray clouds, and dry leaves are scattered on the ground."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "It hands out pentacles.",
+        "regex": "\\b(?:hands?|handing|gives?|giving|shares?|sharing|deals?|dealing|passes|passing|distribut\\w*)\\b(?: \\w+){0,2} (?:pentacles?|coins?)\\b|\\b(?:hands?|handing|gives?|giving|shares?|sharing) (?:them|it) (?:out|away)\\b"
+      },
+      {
+        "wrong": "There are five pentacles.",
+        "regex": "\\b(?:five|5) (?:pentacles|coins)\\b"
+      },
+      {
+        "wrong": "A man wearing a crown clutches the pentacle.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b|\\bcrown(?:s|ed)?\\b"
+      }
+    ]
+  }
 }

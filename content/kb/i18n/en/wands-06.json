@@ -40,5 +40,32 @@
       "wrong": "He walks back alone.",
       "regex": "\\b(?:he|the rider|the man) (?:walks?|returns?|comes? back|is walking)\\b[^.\\n]{0,12}\\balone\\b|\\b(?:dismounts?|dismounted|gets? off|got off) (?:his |the )?horse\\b|\\bwalks? back alone\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "b78b9b55e537c107",
+    "facts": {
+      "rider-wreath": "A cat in a pointed hat rides a white horse toward the right.",
+      "wand-wreath": "A laurel wreath tied with a red ribbon hangs on the tip of the raised wand.",
+      "crowd": "Below on both sides, cats in cloaks hold their wands upright and follow, smiling (six wands in all).",
+      "caparison": "The horse wears a green cloth with a gold leaf pattern and a red bridle.",
+      "cloak": "A reddish-purple cloak flies out behind the cat.",
+      "blue-sky": "Under the blue sky, a city wall and towers show at the back right.",
+      "banners-petals": "Banners with star patterns stand, and red petals drift in the air."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "The others point their wands at it.",
+        "regex": "\\b(?:aim(?:s|ing|ed)?|point(?:s|ing|ed)?|level(?:s|ing|ed)?|thrust(?:s|ing)?)\\b[^.\\n]{0,15}\\b(?:wands?|staffs?)\\b[^.\\n]{0,10}\\b(?:at|toward)\\b|\\battack(?:s|ing|ed)?\\b"
+      },
+      {
+        "wrong": "It walks home alone.",
+        "regex": "\\bwalk(?:s|ing)? (?:home |back )?alone\\b|\\balone on foot\\b|\\b(?:gets|got|climbs|climbed|steps|stepping) (?:down )?off (?:the |its )?horse\\b|\\bdismount(?:s|ed|ing)?\\b"
+      },
+      {
+        "wrong": "A man in a laurel crown rides the horse.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b|\\bwear(?:s|ing)? (?:a )?laurel (?:wreath|crown)\\b|\\blaurel[- ]crowned\\b|\\bcrowned with (?:a )?laurel\\b"
+      }
+    ]
+  }
 }

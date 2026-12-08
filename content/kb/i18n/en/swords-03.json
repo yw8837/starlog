@@ -40,5 +40,35 @@
       "wrong": "The heart is split in two.",
       "regex": "\\b(?:split|broken|cracked|torn|cleaved|divided)\\b[^.\\n]{0,10}\\b(?:in two|in half|into two|into halves|apart)\\b|\\btwo halves\\b|\\bin two\\b|\\bin half\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "2ca4b640e9735079",
+    "facts": {
+      "pierced-heart": "Three swords pierce a single red heart from above.",
+      "blades-through": "The tips of the blades come out below the heart.",
+      "heart-cracks": "Cracks run across the surface of the heart in several lines, and raindrops gather and run down it.",
+      "clouds-rain": "Thick gray clouds fill the sky behind, and rain falls at a slant.",
+      "no-figures": "No living creature of any kind appears anywhere in the scene.",
+      "grey-bg": "The whole background is ash-gray storm clouds."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "Blood flows from the heart.",
+        "regex": "\\bblood(?:y|ied|stained)?\\b|\\bbleed(?:s|ing)?\\b"
+      },
+      {
+        "wrong": "Four swords are stuck in it.",
+        "regex": "\\b(?:four|4) swords\\b"
+      },
+      {
+        "wrong": "The heart is split in two.",
+        "regex": "\\b(?:split|broken|cut|torn|cleaved|ripped) (?:in two|in half|into two|into halves|apart)\\b|\\btwo halves\\b|\\bin half\\b"
+      },
+      {
+        "wrong": "A weeping woman is drawn.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b"
+      }
+    ]
+  }
 }

@@ -44,5 +44,37 @@
       "wrong": "A hand comes out of a cloud on the left.",
       "regex": "\\bcloud\\b[^.\\n]{0,15}\\bleft\\b|\\bleft\\b[^.\\n]{0,15}\\bcloud\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "51c2774d6933d068",
+    "facts": {
+      "hand-cup": "A white furry paw comes out of a cloud on the right and holds up a gold cup.",
+      "five-streams": "Five streams of water overflow from the cup and fall into the pond below.",
+      "dove-wafer": "A white dove comes down over the cup, carrying a round wafer marked with a cross in its beak.",
+      "drops": "Drops of water scatter and fall around the cup.",
+      "lily-pond": "Red lotus flowers and round leaves float on the pond below.",
+      "letter": "The letter W and a blue jewel are engraved on the body of the cup.",
+      "light-rays": "Bright rays pour down from above toward the cup.",
+      "garden-falls": "On the left are a stone pillar wound with red roses and a waterfall."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "Four streams of water flow out.",
+        "regex": "\\b(?:four|4) (?:streams?|jets?|spouts?|trickles?)\\b"
+      },
+      {
+        "wrong": "The cup is empty.",
+        "regex": "\\bcup (?:is |was )?empty\\b|\\bempty cup\\b"
+      },
+      {
+        "wrong": "A hand comes out of a cloud on the left.",
+        "regex": "\\bcloud on the left\\b|\\bleft\\b[^.\\n]{0,6}\\bcloud\\b|\\bcloud\\b[^.\\n]{0,10}\\bleft\\b"
+      },
+      {
+        "wrong": "A human hand comes out of the cloud.",
+        "regex": "\\bhuman hands?\\b|\\bhand\\b[^.\\n]{0,30}\\bcloud\\b|\\bcloud\\b[^.\\n]{0,30}\\bhand\\b|\\b(?:wom[ae]n|(?<!hanged )m[ae]n)\\b"
+      }
+    ]
+  }
 }

@@ -28,7 +28,7 @@
     "lion-throne": "A seat held up by pride and courage."
   },
   "reversedGloss": {
-    "waning": "Liveliness and confidence drop, and she shrinks back.",
+    "waning": "Liveliness and confidence drop, and you shrink back.",
     "excess": "Presence goes too far and turns into jealousy or showing off.",
     "internalized": "Passion that cannot be shown turns into sensitivity inside."
   },
@@ -41,5 +41,28 @@
       "wrong": "She sits in front of a field of sunflowers.",
       "regex": "\\b(?:field|fields|meadow|sea|rows?) of sunflowers\\b|\\bsunflower (?:field|fields|meadow)\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "a03ec0f2655009c0",
+    "facts": {
+      "lion-throne": "It sits facing forward on a throne whose gold armrests are carved with lion heads.",
+      "wand-sunflower": "The cat holds a wand in its right front paw and a single sunflower in its left.",
+      "black-cat": "At its feet, a black cat wearing a star necklace sits facing forward.",
+      "banner": "On the red curtain behind the throne are two gold lions and sunflowers.",
+      "yellow-dress": "The cat wears a pointed navy hat and a star-patterned cloak that falls to the floor.",
+      "sunflower-garden": "Sunflowers bloom thickly on both sides of the throne.",
+      "landscape": "At the back left, a pyramid and a blue sky show."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "A white cat sits at its feet.",
+        "regex": "\\bwhite cat\\b[^.\\n]{0,20}\\bfeet\\b|\\bfeet\\b[^.\\n]{0,20}\\bwhite cat\\b|\\bwhite cat (?:sits|sitting|lies|lying) (?:at|by|in front)\\b"
+      },
+      {
+        "wrong": "A woman in a yellow dress sits there.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?|females?|dress(?:es)?|gowns?|crowns?|crowned)\\b"
+      }
+    ]
+  }
 }

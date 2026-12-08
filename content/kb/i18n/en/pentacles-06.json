@@ -38,5 +38,35 @@
       "wrong": "The merchant is taking their money.",
       "regex": "\\b(?:snatch(?:es|ing)?|steal(?:s|ing)?|stole|rob(?:s|bing)?|seiz(?:es|ing)|grab(?:s|bing)?)\\b[^.\\n]{0,15}\\b(?:money|coins?|pentacles?|purse)\\b|\\btakes? (?:their|the) (?:money|coins?)\\b|\\btaking (?:their|the) (?:money|coins?)\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "4dc1c38f80e96557",
+    "facts": {
+      "merchant-scale": "A cat in red clothes under a star-patterned cloak holds a pair of scales in its left front paw.",
+      "dropping-coins": "With its right front paw, it drops a pentacle coin onto the outstretched paw of the cat on the left.",
+      "two-kneeling": "A gray cat and an orange cat in patched cloaks sit in front; one receives and one waits.",
+      "six-pentacles": "Five pentacles float in the air above, and the sixth is the coin being handed over.",
+      "level-scale": "The two pans of the scales are almost level.",
+      "town": "Far off on the right, a hillside town with a tower and a stone bridge can be seen."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "The scales tilt heavily to one side.",
+        "regex": "\\bscales?\\b[^.\\n]{0,25}\\b(?:tilt|tip|lean|slant|lopsided|uneven|unbalanced|off balance)\\w*|\\b(?:tilted|tipped|lopsided|uneven|unbalanced)\\b[^.\\n]{0,10}\\bscales?\\b"
+      },
+      {
+        "wrong": "The merchant takes the money away.",
+        "regex": "\\b(?:takes?|taking|took|snatch(?:es|ing)?|grab(?:s|bing)?|steal(?:s|ing)?|seiz(?:es|ing)|rob(?:s|bing)?)\\b[^.\\n]{0,20}\\b(?:money|coins?|pentacles?)\\b"
+      },
+      {
+        "wrong": "Six pentacles float in the air.",
+        "regex": "\\b(?:six|6) (?:pentacles|coins)\\b[^.\\n]{0,20}(?:\\bfloat\\w*|\\bhover\\w*|\\bin the air\\b|\\babove\\b)"
+      },
+      {
+        "wrong": "A merchant gives coins to two beggars.",
+        "regex": "\\bmerchants?\\b|\\bbeggars?\\b|\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b|\\btwo (?:people|persons)\\b"
+      }
+    ]
+  }
 }

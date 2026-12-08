@@ -39,5 +39,32 @@
       "wrong": "The wands shoot up into the sky.",
       "regex": "\\b(?:shoot(?:s|ing)?|soar(?:s|ing)?|rise[sn]?|rising|fly(?:ing)?|flies) (?:up|upward|upwards) (?:into|to|toward) the (?:sky|heavens)\\b|\\bshoot(?:s|ing)? (?:up|upward)\\b|\\bsoar(?:s|ing)? (?:up|upward)\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "2da0d1a3a57287e1",
+    "facts": {
+      "eight-flying": "Eight wands fly side by side at a slant.",
+      "downward": "The wands slope from the upper left to the lower right, coming down toward the ground.",
+      "light-trails": "Long tails of light trail from the back ends of the wands.",
+      "no-figures": "No living creature of any kind appears anywhere in the scene.",
+      "leaves": "Green leaves sprout on every wand, and fallen leaves fly along with them.",
+      "landscape": "Below are a river and green hills, and on a hill on the right stand red-roofed houses with a tower.",
+      "blue-sky": "The background is a wide blue sky with white clouds."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "Arrows are flying.",
+        "regex": "\\barrows?\\b"
+      },
+      {
+        "wrong": "The wands soar up into the sky.",
+        "regex": "\\b(?:soar(?:s|ing)?|ris(?:es|ing)|climb(?:s|ing)|shoot(?:s|ing)?|fly(?:ing)?|flies) (?:up|upward|skyward|into the sky|toward the sky|higher)\\b"
+      },
+      {
+        "wrong": "A man throws the wands.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b|\\b(?:someone|a cat|the cat|a person) (?:throws?|hurls?|tosses?|launch(?:es)?)\\b|\\bthrown by\\b"
+      }
+    ]
+  }
 }

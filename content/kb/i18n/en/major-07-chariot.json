@@ -26,8 +26,8 @@
     "city-river": "A departure that leaves the familiar castle behind."
   },
   "reversedGloss": {
-    "blocked": "Two forces pull different ways, and he cannot move ahead.",
-    "excess": "Speed and the urge to win go too far, and he misses what is around him."
+    "blocked": "Two forces pull different ways, and you cannot move ahead.",
+    "excess": "Speed and the urge to win go too far, and you miss what is around you."
   },
   "misdescriptions": [
     {
@@ -42,5 +42,42 @@
       "wrong": "He has drawn his sword.",
       "regex": "\\b(?:draws?|drawn|drew|unsheath\\w*|brandish\\w*|wields?|wielding|holds?|holding|raises?|raised)\\s+(?:a |an |his |the |one )(?:\\w+ )?sword\\b|\\bsword (?:in|raised|drawn)\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "05b45619f09ff537",
+    "facts": {
+      "canopy": "The cat stands on a stone chariot under a navy canopy studded with stars.",
+      "wand-no-reins": "In its right front paw it holds a long wand with a pointed tip, and there are no reins anywhere.",
+      "star-crown": "A gold star ornament hangs on the gold band around its pointed navy hat.",
+      "armor-moons": "It wears armor with a square sun-patterned plate on the chest and a crescent moon ornament on each shoulder.",
+      "sphinxes": "In front sit a black cat (left) and a white cat (right), both wearing Egyptian headdresses.",
+      "winged-disc": "On the front of the chariot are a winged gold disc and a shield marked with two red tower shapes.",
+      "city-river": "Behind are a red-roofed castle and town, and a river crossed by a stone bridge."
+    },
+    "glosses": {
+      "wand-no-reins": "Setting the direction by will, without reins."
+    },
+    "misdescriptions": [
+      {
+        "wrong": "Two horses pull the chariot.",
+        "regex": "\\b(?:horses?|steeds?|ponies|stallions?|mares?)\\b"
+      },
+      {
+        "wrong": "It grips the reins and drives.",
+        "regex": "\\b(?:holds?|holding|grips?|gripping|grabs?|grabbing|pulls?|pulling|tugs?|tugging|clutch(?:es|ing)?) (?:on )?(?:the |its |tight )*reins\\b|\\breins in (?:its|the cat['’]s) (?:paws?|hands?)\\b"
+      },
+      {
+        "wrong": "It draws a sword.",
+        "regex": "\\b(?:holds?|holding|grips?|gripping|grasps?|grasping|clutch(?:es|ing)?|carr(?:ies|ying)|wields?|wielding|raises?|raising|lifts?|lifting|brandish(?:es|ing)?)\\b(?: \\w+){0,2} (?:swords?|blades?|sabers?)\\b|\\b(?:draws?|drawing|unsheath(?:es|ing)?) (?:a |an |the |its )?(?:\\w+ )?(?:sword|blade|saber)s?\\b"
+      },
+      {
+        "wrong": "The sphinxes have human faces.",
+        "regex": "\\bhuman[- ](?:faced|headed)\\b|\\b(?:human|people['’]s|a person['’]s|wom[ae]n['’]s|m[ae]n['’]s) (?:faces?|heads?)\\b"
+      },
+      {
+        "wrong": "A young man in armor stands in the chariot.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b"
+      }
+    ]
+  }
 }

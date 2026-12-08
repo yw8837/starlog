@@ -41,5 +41,41 @@
       "wrong": "A female angel pours water.",
       "regex": "\\b(?:female|woman|girl|lady) angel\\b|\\bangel\\b[^.\\n]{0,12}\\bher (?:cups?|wings?|foot|feet)\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "af8a6c0ba0985c1b",
+    "facts": {
+      "pouring-cups": "Water is poured between two gold cups; the stream flows from the cup at the upper right to the cup at the lower left.",
+      "foot-water-land": "Its right foot rests on a rock, and its left foot is dipped in the water.",
+      "red-wings": "It spreads large wings that turn a deeper pink toward the tips, and it wears a white robe.",
+      "triangle-square": "On the chest of the white robe is a gold mark of a triangle inside a square.",
+      "forehead-disc": "A large gold halo of light spreads in a circle behind its head.",
+      "irises": "Yellow irises bloom at the water's edge on the right.",
+      "path-light": "At the back left, a path winds toward the mountains, and the sun hangs above a mountain at the upper left.",
+      "falls": "At the back right, water falls like steps between the rocks."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "Both feet are in the water.",
+        "regex": "\\bboth (?:feet|paws|hind paws|legs)\\b[^.\\n]{0,20}\\bwater\\b"
+      },
+      {
+        "wrong": "Its right foot is in the water and its left foot on a rock.",
+        "regex": "\\bright (?:foot|paw|hind paw)\\b(?:(?!\\bleft\\b)[^.\\n]){0,12}\\b(?:water|stream|pool|pond)\\b|\\bleft (?:foot|paw|hind paw)\\b(?:(?!\\bright\\b)[^.\\n]){0,14}\\b(?:rock|stone|land|ground|bank)\\b"
+      },
+      {
+        "wrong": "The angel has red wings.",
+        "regex": "\\bred(?:dish)?(?:-feathered)? wings?\\b|\\bwings? (?:are |of )?red\\b"
+      },
+      {
+        "wrong": "There is a sun mark on its forehead.",
+        "regex": "\\bforeheads?\\b"
+      },
+      {
+        "wrong": "A female angel pours the water.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?|female angels?)\\b"
+      }
+    ]
+  }
 }

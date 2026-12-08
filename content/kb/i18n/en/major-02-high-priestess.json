@@ -27,9 +27,9 @@
     "veil": "Something not yet revealed lies behind the curtain."
   },
   "reversedGloss": {
-    "internalized": "She keeps what she feels inside and cannot bring it out.",
+    "internalized": "You keep what you feel inside and cannot bring it out.",
     "excess": "Holding back words goes so far that it feels like a wall.",
-    "blocked": "Busyness and noise cover her intuition, so it is hard to hear."
+    "blocked": "Busyness and noise cover your intuition, so it is hard to hear."
   },
   "misdescriptions": [
     {
@@ -44,5 +44,39 @@
       "wrong": "A full moon hangs in the night sky.",
       "regex": "\\bfull moon\\b|\\bmoonlit\\b|\\bunder (?:a |the )?(?:full )?moon(?:light)?\\b|\\bnight sky\\b[^.\\n]{0,15}\\bmoon\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "e13c2c9f27fb739a",
+    "facts": {
+      "pillars-bj": "A black pillar marked B stands on the left and a white pillar marked J on the right, and a cat sits between them.",
+      "veil": "The navy curtain behind it is covered in red pomegranates and green leaves.",
+      "tora-scroll": "Its two front paws hold a scroll on its lap, and the letters TORA show in full.",
+      "horned-crown": "In front of its pointed navy hat is a gold crown curving out to both sides, with a round orb glowing in the middle.",
+      "white-cross": "A single white cross is fixed on the chest of its white robe.",
+      "crescent-feet": "A large gold crescent moon lies at its feet, on the right.",
+      "blue-robe": "It wears a star-patterned navy cloak and a white robe whose hem flows down to the floor.",
+      "night-moon": "A round moon hangs in the evening sky beside the right pillar."
+    },
+    "glosses": {
+      "pillars-bj": "Watching from between the two instead of choosing one."
+    },
+    "misdescriptions": [
+      {
+        "wrong": "It is reading an open book.",
+        "regex": "\\bopen book\\b|\\b(?:reads?|reading) (?:an? |the |its )?(?:open )?books?\\b"
+      },
+      {
+        "wrong": "The white pillar is on the left and the black pillar on the right.",
+        "regex": "\\bwhite pillar\\b[^.\\n]{0,12}\\bleft\\b|\\bblack pillar\\b[^.\\n]{0,12}\\bright\\b"
+      },
+      {
+        "wrong": "The writing on the scroll is half hidden by its robe.",
+        "regex": "\\bhalf[- ]hidden\\b|\\b(?:partly|partially|half) (?:hidden|covered|concealed)\\b|\\bscroll\\b[^.\\n]{0,25}\\b(?:hidden|covered|concealed)\\b|\\b(?:hidden|covered|concealed) scroll\\b"
+      },
+      {
+        "wrong": "A woman sits between the two pillars.",
+        "regex": "\\b(?:wom[ae]n|girls?|lad(?:y|ies)|nuns?|maidens?|females?)\\b"
+      }
+    ]
+  }
 }

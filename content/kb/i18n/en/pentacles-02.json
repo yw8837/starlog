@@ -38,5 +38,32 @@
       "wrong": "A calm sea.",
       "regex": "\\bcalm (?:sea|ocean|water|waters)\\b|\\b(?:sea|ocean|water) (?:is |lies |stays )?(?:calm|still|flat|smooth)\\b|\\bglassy\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "61ee904d94a50f6e",
+    "facts": {
+      "juggling": "The cat holds a pentacle in each front paw and keeps its balance as if dancing.",
+      "infinity-band": "The two pentacles are joined by a green ribbon in the shape of a sideways 8 (∞).",
+      "one-foot": "One hind paw is lifted in a dancing step.",
+      "ships-waves": "In the sea behind, high waves rise, and two sailing ships ride the waves.",
+      "pier": "The cat stands on a stone pier with a wooden post wrapped in rope.",
+      "hat-cape": "The cat wears a pointed navy hat, and its star-patterned cloak flutters.",
+      "blue-sky": "The background is a blue sky with white clouds."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "It juggles three pentacles.",
+        "regex": "\\b(?:three|3) (?:pentacles|coins)\\b"
+      },
+      {
+        "wrong": "The sea is calm.",
+        "regex": "\\bcalm (?:sea|water)s?\\b|\\b(?:sea|water)s? (?:is |are |lies )?(?:calm|still|smooth|flat|placid)\\b"
+      },
+      {
+        "wrong": "A young man in a red hat dances.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b|\\byoung (?:person|people)\\b|\\bred hat\\b"
+      }
+    ]
+  }
 }

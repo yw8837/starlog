@@ -39,5 +39,32 @@
       "wrong": "Gold coins pour out.",
       "regex": "\\bpour\\w*\\b[^.\\n]{0,12}\\b(?:coins?|gold)\\b|\\b(?:coins?|gold)\\b[^.\\n]{0,12}\\b(?:pour\\w*|spill\\w*|cascad\\w*|shower\\w*)\\b|\\bpiles? of coins\\b|\\bheaps? of (?:coins|gold)\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "bb0b1f461a3c6631",
+    "facts": {
+      "hand-pentacle": "A white furry paw comes out of a cloud on the left and holds up a large gold pentacle.",
+      "glow": "Bright rays spread in every direction around the pentacle.",
+      "garden-lilies": "White lilies and red roses bloom in the garden below.",
+      "hedge-arch": "An arched gateway covered with roses and white flowers is cut into the hedge, and a path continues beyond it.",
+      "mountains": "Beyond the arch, blue mountains and a lakeside village can be seen.",
+      "lawn-path": "A stone path runs through the green lawn up to the arch.",
+      "cypress": "Tall cypress trees stand on the right."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "A hand comes out of a cloud on the right.",
+        "regex": "\\bcloud on the right\\b|\\bright\\b[^.\\n]{0,6}\\bcloud\\b|\\bcloud\\b[^.\\n]{0,10}\\bright\\b"
+      },
+      {
+        "wrong": "Gold coins pour out.",
+        "regex": "\\bcoins?\\b[^.\\n]{0,20}\\b(?:pour|spill|shower|rain|tumbl|cascad|stream)\\w*|\\b(?:pour|spill|shower|rain|tumbl|cascad|stream)\\w*\\b[^.\\n]{0,20}\\bcoins\\b|\\b(?:piles?|heaps?|stacks?) of coins\\b|\\b(?:many|several|lots of) coins\\b"
+      },
+      {
+        "wrong": "A human hand holds up the pentacle.",
+        "regex": "\\bhuman hands?\\b|\\b(?:a|the) hand\\b|\\b(?:wom[ae]n|(?<!hanged )m[ae]n)\\b"
+      }
+    ]
+  }
 }

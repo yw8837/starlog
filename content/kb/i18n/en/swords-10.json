@@ -24,8 +24,8 @@
     "calm-water": "The stillness after it is over."
   },
   "reversedGloss": {
-    "waning": "The darkest time has passed, and he rises slowly.",
-    "blocked": "Unable to accept that it is over, he cannot stand up.",
+    "waning": "The darkest time has passed, and you rise slowly.",
+    "blocked": "Unable to accept that it is over, you cannot stand up.",
     "excess": "Going over the pain again and again deepens the wound."
   },
   "misdescriptions": [
@@ -37,5 +37,36 @@
       "wrong": "Nine swords are stuck in him.",
       "regex": "\\b(?:nine|9) swords\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "6edb4fe60f573651",
+    "facts": {
+      "prone-figure": "The cat lies face down, with ten swords stuck in the star-patterned cloak covering its body.",
+      "red-cloth": "A red cloth spreads out under its body.",
+      "eyes-shut": "The cat's eyes are closed, and one front paw reaches forward.",
+      "dark-sky": "The sky above is dark with thick storm clouds.",
+      "yellow-horizon": "A band of yellow light hangs at the horizon, and the sun shows halfway on the left.",
+      "calm-water": "A calm sea and distant mountains show behind.",
+      "lilies": "White lilies bloom between the rocks at the lower left."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "It lies in a pool of blood.",
+        "regex": "\\bblood(?:y|ied|bath)?\\b|\\bpool of red\\b"
+      },
+      {
+        "wrong": "Nine swords are stuck in it.",
+        "regex": "\\b(?:nine|9) swords\\b"
+      },
+      {
+        "wrong": "Two fingers are held up.",
+        "regex": "\\bfingers?\\b"
+      },
+      {
+        "wrong": "A man lies stabbed by the swords.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b|\\bcorpses?\\b|\\bdead bod(?:y|ies)\\b"
+      }
+    ]
+  }
 }

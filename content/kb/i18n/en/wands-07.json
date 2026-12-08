@@ -27,7 +27,7 @@
     "six-below": "Pressure and opposing opinions coming from several directions."
   },
   "reversedGloss": {
-    "waning": "The strength to hold on drains, and he wants to back away.",
+    "waning": "The strength to hold on drains, and you want to back away.",
     "excess": "Hearing every word as an attack, and defending too much."
   },
   "misdescriptions": [
@@ -39,5 +39,32 @@
       "wrong": "He blocks with a sword and shield.",
       "regex": "\\b(?:blocks?|blocking|defends?|defending|parr(?:y|ies|ying))\\b[^.\\n]{0,15}\\b(?:with|using) (?:a |his )?(?:sword|shield)\\b|\\bsword and shield\\b|\\bshield and sword\\b|\\b(?:holds?|holding|raises?|raising) (?:a |his |the )?(?:sword|shield)\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "a5f2b38dbd8c2776",
+    "facts": {
+      "high-ground": "Standing on top of a green hill, the cat holds a wand slanted across in both front paws to block the way.",
+      "six-below": "Six wands rise toward the cat from below.",
+      "tense-face": "The cat's face is set firm, with its brows knit.",
+      "mismatched-shoes": "It wears a brown low shoe on one foot and a black boot with a crescent ornament on the other, so its shoes do not match.",
+      "green-tunic": "The cat wears a pointed navy hat and a star-patterned cloak.",
+      "blue-sky": "The background is a blue sky with white clouds.",
+      "castle-cliff": "Far off on the right, a castle stands on a cliff."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "Several people climb the hill and attack.",
+        "regex": "\\b(?:people|enemies|attackers|others|opponents|soldiers|(?<!hanged )m[ae]n)\\b[^.\\n]{0,20}\\b(?:attack(?:s|ing)?|climb(?:s|ing)?|charg(?:es|ing))\\b"
+      },
+      {
+        "wrong": "It defends itself with a sword and a shield.",
+        "regex": "\\bswords?\\b|\\bshields?\\b"
+      },
+      {
+        "wrong": "A young man blocks the way from the hill.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b"
+      }
+    ]
+  }
 }

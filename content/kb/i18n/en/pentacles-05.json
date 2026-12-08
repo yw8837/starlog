@@ -40,5 +40,36 @@
       "wrong": "Three people are walking.",
       "regex": "\\b(?:three|3) (?:people|figures|persons|beggars|travelers|travellers)\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "dad8c339fc411668",
+    "facts": {
+      "two-in-snow": "A cat and a white rabbit walk along a road in falling snow, hunched against the cold.",
+      "crutches": "The cat walks on crutches, has bandages on its head and one leg, and wears a bell around its neck.",
+      "shawl-barefoot": "The rabbit has a star-patterned hooded cloak pulled over it and walks barefoot with its head bowed.",
+      "lit-window": "In the stone wall behind is a lit stained-glass window with five pentacles drawn on it.",
+      "passing-by": "The two walk past the front of the window.",
+      "snow": "Snowflakes swirl, and the ground and roofs are covered with snow.",
+      "torn-cloaks": "The cloaks and skirt hems of the two are frayed and torn."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "They go inside the church.",
+        "regex": "\\b(?:go|goes|going|walks?|walking|steps?|stepping|heads?|heading)\\b[^.\\n]{0,12}\\b(?:in|into|inside)\\b[^.\\n]{0,12}\\b(?:church|chapel|building)\\b|\\benter(?:s|ing)? (?:the |a )?(?:church|chapel|building)\\b|\\binside (?:the |a )?(?:church|chapel|building)\\b"
+      },
+      {
+        "wrong": "Three people walk.",
+        "regex": "\\b(?:three|3) (?:people|persons|walkers|travell?ers|animals|cats)\\b|\\bthree of them\\b"
+      },
+      {
+        "wrong": "Snow blows against a black background.",
+        "regex": "\\bblack (?:background|sky|backdrop)\\b|\\b(?:background|sky) (?:is |are )?(?:pure |all )?black\\b"
+      },
+      {
+        "wrong": "Two poor people walk in the snow.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b|\\bbeggars?\\b|\\belderly\\b|\\bold people\\b|\\btwo (?:poor )?(?:people|persons)\\b"
+      }
+    ]
+  }
 }

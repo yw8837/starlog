@@ -56,9 +56,41 @@ export const LENGTHS = {
   deepTiming: [150, 250],
   deepAction: [80, 160],
   deepObservation: [80, 180],
-  // new year (validatePremium.ts titleViolations)
+  // new year (validatePremium.ts titleViolations, validateNewYearTeaser, validateNewYearPartA, monthViolations, validateNewYearPartC);
+  // task 6.5 splits the Korean month (280–380) into a theme to watch and a step to try, the two summing to the Korean band
   newyearTitle: [3, 18],
+  newyearTeaser: [300, 400],
+  newyearOverview: [500, 700],
+  newyearLuck: [300, 450],
+  newyearArea: [280, 400],
+  newyearMonthTheme: [210, 290],
+  newyearMonthStep: [70, 90],
+  newyearClosing: [250, 380],
+  newyearObservation: [80, 180],
+  // compatibility (validatePremium.ts validateMatchTeaser, validateMatchPartA, validateMatchPartB, validateMatchFollowUp); task 6.6
+  // turns the Korean four three-month bands (300–400) into four themes for the year, each split into where the two tend to clash
+  // and how to treat each other, the two summing to the Korean band
+  matchTeaser: [300, 400],
+  matchSection: [550, 750],
+  matchClash: [230, 310],
+  matchCare: [70, 90],
+  matchTogether: [300, 420],
+  matchAction: [80, 160],
+  matchObservation: [80, 180],
 } as const satisfies Record<string, KoBand>;
 
 /** Floors of the reading's shorter sections (validate.ts validateTarotReading: connection 100, timing 60, alternatives 80, action 40). */
 export const FLOORS = { connection: 100, timing: 60, alternatives: 80, action: 40 } as const;
+
+/**
+ * What the Korean prompts ask, inside the validators' wider bands: the tarot reading's shorter sections (prompts/tarot.ts formats,
+ * review M5) and the saju reading's sections, the first six and the basis (prompts/saju.ts SAJU_FORMATS, review H4).
+ */
+export const TARGETS = {
+  connection: [220, 320],
+  timing: [150, 240],
+  alternatives: [150, 240],
+  action: [150, 240],
+  sajuSection: [300, 450],
+  sajuBasis: [300, 550],
+} as const satisfies Record<string, KoBand>;

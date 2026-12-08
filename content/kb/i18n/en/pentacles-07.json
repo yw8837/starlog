@@ -39,5 +39,35 @@
       "wrong": "All seven pentacles are on the bush.",
       "regex": "\\b(?:all )?(?:seven|7) pentacles\\b[^.\\n]{0,15}\\b(?:bush|vine)\\b|\\ball (?:seven|7) pentacles\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "ef3d63874ee43512",
+    "facts": {
+      "leaning-hoe": "The cat stands leaning on the handle of a hoe, resting both front paws and its chin on it.",
+      "bush-pentacles": "Six pentacles hang on the lush vine bush at the left.",
+      "foot-pentacle": "One pentacle sits apart on the soil at its feet.",
+      "gaze-front": "The cat looks toward the front rather than at the bush.",
+      "clothes": "The cat wears a pointed navy hat and a star-patterned cloak.",
+      "grey-bg": "The sky is overcast with ash-gray clouds, and a stone wall and a hillside village can be seen at the back right."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "The cat is picking the fruit.",
+        "regex": "\\b(?:pick(?:s|ing)?|pluck(?:s|ing)?|harvest(?:s|ing)?|gather(?:s|ing)?)\\b(?: \\w+){0,2} (?:fruits?|pentacles?|grapes|berries|crops?)\\b|\\b(?:is|are) (?:picking|plucking|harvesting)\\b"
+      },
+      {
+        "wrong": "All seven pentacles hang on the bush.",
+        "regex": "\\b(?:seven|7) (?:pentacles|coins)\\b[^.\\n]{0,20}\\b(?:bush|vines?|plant)\\b|\\ball seven\\b"
+      },
+      {
+        "wrong": "The cat gazes at the pentacles on the bush.",
+        "regex": "\\b(?:gaz|star|look|peer|watch|contemplat)\\w*\\b(?:(?!\\bnot\\b|\\brather\\b)[^.\\n]){0,12}\\b(?:pentacles?|bush|vines?|crops?)\\b"
+      },
+      {
+        "wrong": "A young man leans on a hoe.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b|\\byoung (?:person|people)\\b|\\bfarmers?\\b"
+      }
+    ]
+  }
 }

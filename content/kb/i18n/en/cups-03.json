@@ -27,7 +27,7 @@
   },
   "reversedGloss": {
     "excess": "Playing and enjoying go too far, and the body and the tasks fall behind.",
-    "waning": "The cheer of the gathering cools and distance appears.",
+    "waning": "The cheer of the gathering has cooled, and there is some distance now.",
     "blocked": "The occasion to celebrate together is put off, or there is a feeling of not being invited."
   },
   "misdescriptions": [
@@ -39,5 +39,35 @@
       "wrong": "They have drunk too much and collapsed.",
       "regex": "\\b(?:drunk|drunken|intoxicated|tipsy|inebriated|passed out|sprawled)\\b|\\b(?:collapsed|fallen) (?:on|onto|to) the (?:ground|floor)\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "70a8b164fefd9c5a",
+    "facts": {
+      "three-toast": "Two white rabbits and a cat gather and raise gold cups high in a toast.",
+      "cat-center": "The cat in the middle stands facing forward and holds its cup highest.",
+      "wreaths": "The two rabbits wear white flower crowns, and the cat wears a pointed navy hat.",
+      "harvest": "A heap of harvest lies in front: pumpkins, grapes, apples and pears.",
+      "grapes-hand": "The rabbit on the right holds a bunch of grapes in its other paw.",
+      "blue-sky": "Past an arch of white flowering vines, a blue sky and a seaside town show."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "Four people dance.",
+        "regex": "\\b(?:four|4) (?:people|figures|dancers|women|animals|of them)\\b"
+      },
+      {
+        "wrong": "They lie drunk on the ground.",
+        "regex": "\\bdrunk(?:en)?\\b|\\bpassed out\\b|\\bcollaps(?:es|ed|ing)\\b"
+      },
+      {
+        "wrong": "The one in the middle shows its back.",
+        "regex": "\\b(?:shows?|turns?|showing|turning) (?:its|her|his|their) back\\b|\\bback (?:turned )?to us\\b|\\bwith (?:its|her|his) back (?:turned|to)\\b|\\bseen from behind\\b"
+      },
+      {
+        "wrong": "Three women raise a toast.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?|three (?:people|persons))\\b"
+      }
+    ]
+  }
 }

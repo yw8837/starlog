@@ -38,5 +38,36 @@
       "wrong": "Blood has spilled.",
       "regex": "\\bbloody\\b|\\bblood-red\\b|\\b(?:spilled|spilt|spilling|shed|shedding|pool of) blood\\b|\\bblood (?:has |had |is |was )?(?:spill\\w*|flow\\w*|pour\\w*)\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "909a899fad9e2f60",
+    "facts": {
+      "black-cloak": "A cat in a star-patterned navy cloak stands with its head bowed.",
+      "spilled-three": "In front, three cups lie tipped over, with red and green liquid spilled from them.",
+      "standing-two": "At the back right, two cups that have not fallen stand upright.",
+      "river-bridge": "A river flows behind, and on the right is a stone bridge with several arches.",
+      "keep": "Across the river, a castle with a tower stands on a hill on the left.",
+      "grey-sky": "The sky is gray with dark clouds, and a little light leaks through between them.",
+      "petals": "Red petals are scattered on the stone ground."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "All the cups have fallen over.",
+        "regex": "\\ball (?:five |the )?(?:cups|of the cups|five)\\b[^.\\n]{0,20}\\b(?:fallen|spilled|tipped|knocked|overturned|over)\\b|\\b(?:five|5) (?:spilled|fallen|overturned|tipped(?:-over)?) cups\\b|\\bevery cup\\b"
+      },
+      {
+        "wrong": "Blood has spilled.",
+        "regex": "\\bblood(?:y)?\\b"
+      },
+      {
+        "wrong": "It wears a black cloak.",
+        "regex": "\\bblack (?:cloak|cape|robe|mantle|clothes|clothing)s?\\b"
+      },
+      {
+        "wrong": "A man in a black cloak bows his head.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b"
+      }
+    ]
+  }
 }

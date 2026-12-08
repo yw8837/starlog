@@ -38,5 +38,36 @@
       "wrong": "He rests with the sword planted in the ground.",
       "regex": "\\b(?:plant\\w*|stuck|sticks?|sticking|driv\\w+|leans? on|leaning on|rests? on)\\b[^.\\n]{0,15}\\b(?:sword)\\b|\\bsword\\b[^.\\n]{0,15}\\b(?:in|into|on) the (?:ground|earth)\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "01c5f5728c5aca08",
+    "facts": {
+      "raised-sword": "The cat stands on a hill, holding a sword raised at a slant in both front paws.",
+      "gaze-front": "The cat does not turn its head; it looks straight ahead.",
+      "rough-hill": "It stands on a rocky hill with white flowers, and puffy clouds rise all around.",
+      "birds": "A flock of white birds flies in the sky at the upper left.",
+      "wind-trees": "A tree on the left bends in the wind, and its leaves fly off.",
+      "clothes": "The cat wears a pointed navy hat and a star-patterned cloak blowing in the wind.",
+      "castle-falls": "At the lower right are a waterfall, a river and a castle on a hill."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "It rides a horse.",
+        "regex": "\\b(?:horses?|steeds?|ponies)\\b|\\b(?:rides|riding|mounted)\\b"
+      },
+      {
+        "wrong": "It rests with the sword's tip on the ground.",
+        "regex": "\\bsword\\b[^.\\n]{0,25}\\b(?:on|in|into) the ground\\b|\\blean(?:s|ing)? on (?:the |its )?sword\\b|\\bsword (?:rests?|resting) on\\b"
+      },
+      {
+        "wrong": "It looks back over its shoulder.",
+        "regex": "\\blook(?:s|ing)? back\\b|\\bglanc(?:es|ing) back\\b|\\bover (?:its|his|her|the) shoulder\\b|\\blooks? behind\\b"
+      },
+      {
+        "wrong": "A young person holds a sword.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?|young (?:person|people))\\b"
+      }
+    ]
+  }
 }

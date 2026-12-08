@@ -1,5 +1,6 @@
 import { BRANCHES, STEMS, TEN_GOD_KEYS, sajuGlossary, unsureWords } from "@starlog/core";
 import { PROFILES } from "./locale";
+import { SAJU_VOICE_EXAMPLES_EN } from "./prompts/intl/examples";
 import { LENGTHS, wordBand } from "./prompts/intl/lengths";
 import type { FollowUpAnswerIntl, SajuGlanceIntl, SajuReadingIntl, SajuTeaserDraftIntl } from "./schemasIntl";
 import {
@@ -142,9 +143,9 @@ const declined = (s: string) => DECLINED_EN.test(s) || TOPIC_DECLINED_EN.test(s)
 
 /** [id, pattern, how a sentence may still name it, read without the bracketed terms] */
 const SAJU_RULES: ReadonlyArray<readonly [id: string, pattern: RegExp, excuse: ((s: string) => boolean) | null, bare: boolean, message: string]> = [
-  ["KV-62", SINSAL_NEVER, declined, false, "Hidden or withheld 살 names (White Tiger, Goat Blade, Void …) appear. Leave them out, or say once that this reading does not use them."],
-  ["KV-63", SINSAL_EVENT, declined, false, "A 살 or a noble helper is read as an event or a cause. This reading does not read them so."],
-  ["KV-64", SINSAL_NAME, declined, false, "A 살 or 귀인 name appears (Peach Blossom, Travelling Horse, noble helper). This reading names none of them except to decline them."],
+  ["KV-62", SINSAL_NEVER, declined, false, "Hidden or withheld symbolic star names (White Tiger, Goat Blade, Void …) appear. Leave them out, or say once that this reading does not use them."],
+  ["KV-63", SINSAL_EVENT, declined, false, "A symbolic star or a noble helper is read as an event or a cause. This reading does not read them so."],
+  ["KV-64", SINSAL_NAME, declined, false, "A symbolic star or noble helper name appears (Peach Blossom, Travelling Horse, noble helper). This reading names none of them except to decline them."],
   ["KV-65", FIXED_FATE, null, false, "Remove fixed-fate words (set in stone, predetermined). Not even in a negative sentence."],
   ["KV-66", HEALTH, negated, true, "Do not read health or illness. At most say briefly that this reading does not cover it."],
   ["KV-67", ACCIDENT, negated, false, "Do not read accidents. At most say briefly that this reading does not cover them."],
@@ -380,6 +381,26 @@ function sajuVoiceViolationsIntl(bodies: ReadonlyArray<{ name: string; body: str
   }
 }
 
+// ---- KW-10: the prompt's example sentences copied (voice.ts exampleReuse), soft ----
+
+const REUSE_WINDOW = 8;
+const wordsOf = (text: string) => text.replace(/\*\*/g, "").toLowerCase().match(/[a-z0-9']+/g) ?? [];
+/** Each example sentence with its 8-word windows; its [ ] slots are this chart's facts, so windows stop at them. */
+const EXAMPLE_WINDOWS_EN = SAJU_VOICE_EXAMPLES_EN.map((sentence) => ({
+  sentence,
+  windows: sentence.split(/\[[^\]]*\]/).flatMap((part) => {
+    const w = wordsOf(part);
+    return Array.from({ length: Math.max(0, w.length - REUSE_WINDOW + 1) }, (_, i) => ` ${w.slice(i, i + REUSE_WINDOW).join(" ")} `);
+  }),
+}));
+
+/** KW-10 (soft): a text that carries eight or more words in a row of a prompt example sentence (prompts/intl/examples.ts). */
+export function exampleReuseViolationsIntl(texts: readonly string[], out: string[]): void {
+  const t = ` ${wordsOf(straightApostrophes(texts.join("\n"))).join(" ")} `;
+  const reused = EXAMPLE_WINDOWS_EN.find((e) => e.windows.some((w) => t.includes(w)))?.sentence;
+  if (reused) out.push(soft("KW-10", `A prompt example sentence is copied ("${reused.slice(0, 40)}…"). The examples show the voice only: write this reader's own scenes and words.`));
+}
+
 export function validateSajuTeaserIntl(rawDraft: SajuTeaserDraftIntl, facts: SajuFactsIntl): string[] {
   const out: string[] = [];
   const d = straightDraftIntl(rawDraft);
@@ -430,6 +451,7 @@ export function validateSajuReadingIntl(draft: SajuReadingIntl, facts: SajuFacts
     glance,
     out,
   );
+  exampleReuseViolationsIntl([...glance, ...bodies.filter((_, i) => i !== basisIndex)], out);
   return out;
 }
 

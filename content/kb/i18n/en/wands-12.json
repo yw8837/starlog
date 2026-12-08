@@ -27,7 +27,7 @@
     "pyramids": "A trip and movement to a faraway place."
   },
   "reversedGloss": {
-    "excess": "Impulse goes too far, and he runs without looking before or behind.",
+    "excess": "Impulse goes too far, and you run without looking before or behind.",
     "blocked": "Wanting to move, but tied down and restless."
   },
   "misdescriptions": [
@@ -39,5 +39,36 @@
       "wrong": "The knight holds a lance.",
       "regex": "\\b(?:holds?|holding|carries|carrying|wields?|wielding|draws?|drawn|unsheath\\w*|brandish\\w*)\\s+(?:a |an |his |the |one )(?:\\w+ )?(?:sword|lance|spear)\\b|\\bsword (?:in|raised|drawn)\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "65ed562d12c592ed",
+    "facts": {
+      "rearing-horse": "On a white horse with its forelegs raised high, the cat holds a wand high in the air.",
+      "ribbon-wand": "A glowing crystal sits at the tip of the wand, and a red ribbon streams in the wind.",
+      "cape-fly": "The cat's star-patterned navy cloak flies far out behind it.",
+      "pyramids": "Far off on the left, a single pyramid shows.",
+      "facing-left": "The horse leaps up facing left.",
+      "star-tack": "The horse wears star-patterned navy tack hung with sun-patterned discs.",
+      "desert": "The background is a yellow desert with rocks under a sunset-colored sky, and dust rises under the hooves."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "The horse stands still and quiet.",
+        "regex": "\\bhorse\\b[^.\\n]{0,10}\\b(?:stands? still|standing still|is still|calm(?:ly)?|quiet(?:ly)?|at rest|resting|grazing)\\b|\\b(?:still|calm|quiet|resting|standing) horse\\b"
+      },
+      {
+        "wrong": "A knight holds a lance.",
+        "regex": "\\blances?\\b|\\bspears?\\b|\\bjavelins?\\b"
+      },
+      {
+        "wrong": "Flame plumes rise from its helmet.",
+        "regex": "\\bhelmets?\\b|\\bplumes?\\b|\\bsalamanders?\\b"
+      },
+      {
+        "wrong": "A male knight in armor.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b|\\bmale knight\\b"
+      }
+    ]
+  }
 }

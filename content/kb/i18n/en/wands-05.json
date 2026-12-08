@@ -39,5 +39,32 @@
       "wrong": "They are sword-fighting.",
       "regex": "\\bsword[- ]?(?:fight|fighting|play)\\b|\\b(?:fight(?:s|ing)?|battl\\w+|clash\\w*|duel\\w*|cross\\w*) with swords\\b|\\bswords? (?:clash|clashing|crossed|drawn)\\b|\\bduel(?:s|ing|ed)?\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "a534379bf6cc4f59",
+    "facts": {
+      "five-youths": "Four cats and a white rabbit in cloaks each hold a wand and cross them against one another.",
+      "mixed-clothes": "The five have different fur colors: gray, cream, orange, white and dark brown.",
+      "no-injury": "Not one animal is hurt or has fallen.",
+      "crossed-wands": "The five wands cross this way and that in the middle.",
+      "serious-faces": "All five have serious faces, their eyes glancing upward.",
+      "blue-sky": "It takes place on a rocky hill under a blue sky.",
+      "far-castle": "Far off on the right, a castle on a hill and a stretch of water show."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "They fight, bleeding.",
+        "regex": "\\bblood(?:y|ied|ies|ing)?\\b|\\bbleed(?:s|ing)?\\b|\\bwound(?:s|ed)?\\b|\\binjur(?:y|ies|ed)\\b"
+      },
+      {
+        "wrong": "They fight with swords.",
+        "regex": "\\bsword\\w*\\b|\\bblades?\\b"
+      },
+      {
+        "wrong": "Five young men fight.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b"
+      }
+    ]
+  }
 }

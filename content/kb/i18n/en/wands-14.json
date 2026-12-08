@@ -40,5 +40,32 @@
       "wrong": "A lion lies at his feet.",
       "regex": "\\blions?\\b[^.\\n]{0,15}\\b(?:lies|lying|crouch\\w*|sits?|sitting|rests?|resting)\\b[^.\\n]{0,12}\\b(?:feet|foot)\\b|\\b(?:feet|foot)\\b[^.\\n]{0,15}\\blion\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "ae432312433de971",
+    "facts": {
+      "profile-throne": "The cat sits turned at an angle on the throne, looking to the left.",
+      "flowering-wand": "In its right front paw it holds upright a wand sprouting leaves and vines.",
+      "throne-lions": "Black lions and black salamander patterns are carved on the back of the throne.",
+      "lizard": "At its feet on the right is a black salamander with gold markings.",
+      "robes": "The cat wears a pointed navy hat and a star-patterned cloak.",
+      "lion-banner": "A gold lion is drawn on the red curtain at the upper right.",
+      "castle-river": "At the back left are a river and a castle on a cliff, and the sun hangs low in the sky."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "It sits facing forward.",
+        "regex": "\\bfac(?:es|ing) (?:forward|front|straight ahead|the viewer|us|out)\\b|\\b(?:looks?|looking|gaz(?:es|ing)|star(?:es|ing)) (?:straight ahead|straight at|at the viewer|at us|forward|out of the card)\\b|\\bfront[- ]on\\b"
+      },
+      {
+        "wrong": "A lion lies at its feet.",
+        "regex": "\\blions?\\b[^.\\n]{0,20}\\bfeet\\b|\\bfeet\\b[^.\\n]{0,15}\\blions?\\b"
+      },
+      {
+        "wrong": "A man wears a flame-shaped gold crown.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?|crowns?|crowned)\\b"
+      }
+    ]
+  }
 }

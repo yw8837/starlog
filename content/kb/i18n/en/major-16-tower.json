@@ -38,5 +38,36 @@
       "wrong": "Rain is pouring down.",
       "regex": "\\brain\\b[^.\\n]{0,10}\\b(?:falls?|falling|pours?|pouring|comes? down)\\b|\\b(?:pouring|driving) rain\\b|\\braindrops?\\b|\\bdownpour\\b|\\bit(?:'s| is) raining\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "9c30e6aee6c9897e",
+    "facts": {
+      "lightning": "A yellow bolt of lightning strikes down from the upper right and hits the top of the tower.",
+      "crown-off": "The gold crown on top of the tower is knocked off and flies up to the left.",
+      "flames-windows": "Flames shoot up from the top of the tower and from its windows.",
+      "falling-figures": "A cat (left) and a white rabbit (right) fall through the air with startled faces.",
+      "yellow-drops": "Gold sparks and broken pieces of stone scatter across the sky.",
+      "rocky-peak": "The cracked gray stone tower stands on top of a pointed rocky peak.",
+      "dark-sky": "The background is a sky of thick dark clouds, with distant peaks below."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "The whole tower has collapsed into ruins.",
+        "regex": "\\bruins?\\b|\\brubble\\b|\\b(?:tower|it) (?:has |had )?(?:completely |entirely |totally )?(?:collapsed|crumbled|fallen down|been destroyed|toppled)\\b|\\b(?:completely|entirely|totally) (?:collapsed|destroyed|demolished)\\b"
+      },
+      {
+        "wrong": "Rain pours down.",
+        "regex": "\\brain(?:drops?|ing|s|fall)?\\b|\\bdownpour\\b"
+      },
+      {
+        "wrong": "The two fall headfirst.",
+        "regex": "\\bhead[- ]?first\\b|\\bheads? (?:down|downward|toward the ground)\\b|\\bnose-?div(?:e|es|ing)\\b"
+      },
+      {
+        "wrong": "A crowned man and a woman fall.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?|two (?:people|persons)|crowned (?:person|king)s?)\\b"
+      }
+    ]
+  }
 }

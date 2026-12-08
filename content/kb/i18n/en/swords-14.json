@@ -25,7 +25,7 @@
   },
   "reversedGloss": {
     "excess": "Logic and authority go too far, pressing down coldly.",
-    "blocked": "The judgment is clouded, and he cannot make a decision."
+    "blocked": "Your judgment is clouded, and you cannot make a decision."
   },
   "misdescriptions": [
     {
@@ -36,5 +36,31 @@
       "wrong": "He sits in profile.",
       "regex": "\\bin profile\\b|\\bsideways\\b|\\bside view\\b|\\bprofile view\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "bfdad4517665fbae",
+    "facts": {
+      "frontal-king": "The cat sits on a stone throne facing forward.",
+      "sword-right": "It holds a sword straight upright in its right front paw.",
+      "throne-butterflies": "A crescent moon and two butterflies are carved on the back of the throne, and a butterfly on the armrest.",
+      "robes": "The cat wears a pointed navy hat and a long star-patterned cloak.",
+      "trees-birds": "Trees stand on the left, and two white birds fly in the sky on the right.",
+      "blue-sky": "Under the blue sky, snowy mountains and a lakeside town show on the right."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "It holds scales.",
+        "regex": "\\bscales\\b"
+      },
+      {
+        "wrong": "It sits in profile.",
+        "regex": "\\bin profile\\b|\\bside view\\b|\\bsideways\\b|\\bprofile\\b"
+      },
+      {
+        "wrong": "A crowned man sits as the king.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?|crowns?|crowned)\\b"
+      }
+    ]
+  }
 }

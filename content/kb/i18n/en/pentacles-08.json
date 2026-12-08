@@ -39,5 +39,40 @@
       "wrong": "He smashes the pentacle.",
       "regex": "\\b(?:smash\\w*|break(?:s|ing)?|broke|shatter\\w*|crush\\w*|destroy\\w*)\\b[^.\\n]{0,12}\\bpentacles?\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "105dd992820c19ea",
+    "facts": {
+      "craftsman": "The cat carves a pentacle with a hammer and chisel in front of a wooden workbench.",
+      "post-pentacles": "On the wooden post at the right, five finished pentacles hang one after another.",
+      "more-pentacles": "One more lies below the post and one more on the ground (eight in all, counting the one being carved).",
+      "gaze-front": "Without stopping its work, the cat looks toward the front and smiles.",
+      "distant-town": "Far off on the left, a town with a tower and a stone bridge can be seen, and the sun hangs low.",
+      "clothes": "The cat wears a pointed navy hat and a star-patterned cloak.",
+      "chips-tools": "Wood shavings are scattered on the workbench and the ground, and tools stand in a box at the lower left."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "It works in a workshop in the middle of the city.",
+        "regex": "\\b(?:middle|heart|center|centre) of (?:the |a )?(?:city|town)\\b|\\bdowntown\\b|\\bcity (?:center|centre|workshop|street)s?\\b"
+      },
+      {
+        "wrong": "It breaks the pentacle.",
+        "regex": "\\b(?:break(?:s|ing)?|broke|smash(?:es|ing)?|shatter(?:s|ing)?|destroy(?:s|ing)?)\\b(?: \\w+){0,2} (?:pentacles?|coins?|disks?)\\b|\\bbroken pentacles?\\b"
+      },
+      {
+        "wrong": "Six pentacles hang on the post.",
+        "regex": "\\bpost\\b[^.\\n]{0,20}\\b(?:six|6)\\b|\\b(?:six|6) (?:pentacles|coins)\\b[^.\\n]{0,25}\\bpost\\b"
+      },
+      {
+        "wrong": "It bows its head and focuses only on the work.",
+        "regex": "\\b(?:head|eyes)\\b[^.\\n]{0,6}\\b(?:bowed|lowered|down)\\b|\\b(?:bows?|bowing|lowers?|lowering|hangs?|hanging)\\b (?:its|his|her|the) head\\b|\\blook(?:s|ing)? down\\b"
+      },
+      {
+        "wrong": "A craftsman sits and carves the pentacle.",
+        "regex": "\\bcraftsm[ae]n\\b|\\bartisans?\\b|\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b|\\byoung (?:person|people)\\b"
+      }
+    ]
+  }
 }

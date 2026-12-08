@@ -110,7 +110,7 @@ export const STARLOG_EN: Record<string, Facts> = {
       ["an orange wheel", String.raw`\borange wheel\b`],
       ["an angel in a corner", String.raw`\bangel\b`],
     ],
-    gloss: { blocked: "the flow catches for a while and seems to stop", waning: "a good stretch turns full circle and comes down" },
+    gloss: { blocked: "the flow catches for a while and seems to stop", waning: "a high point turns full circle and comes back down" },
   },
   "major-00-fool": {
     facts: [

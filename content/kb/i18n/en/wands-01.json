@@ -42,5 +42,32 @@
       "wrong": "A hand comes out of the cloud on the left.",
       "regex": "\\bcloud\\b[^.\\n]{0,15}\\bleft\\b|\\bleft\\b[^.\\n]{0,15}\\bcloud\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "def6f748fdf82a96",
+    "facts": {
+      "hand-cloud": "A white furry paw comes out of a white cloud on the right and grips a wooden wand upright.",
+      "wand-glow": "Bright rays spread in every direction behind the wand.",
+      "sprouting-wand": "Green leaves sprout at the tip and on the side shoots of the wand.",
+      "falling-leaves": "Eight leaves fall around the wand.",
+      "castle-hill": "A castle with pointed roofs sits on a hill on the left.",
+      "river-trees": "Below are a river and a stone bridge, with cypress trees on the right and mountains far off.",
+      "rock-lilies": "A big rock sits in front, and white flowers bloom low on both sides."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "The wand is burning.",
+        "regex": "\\b(?:burning|flaming|blazing|fiery) wand\\b|\\bwand\\b[^.\\n]{0,12}\\b(?:flames?|on fire|aflame|ablaze|burning)\\b"
+      },
+      {
+        "wrong": "A hand comes out of a cloud on the left.",
+        "regex": "\\bcloud on the left\\b|\\bleft\\b[^.\\n]{0,6}\\bcloud\\b|\\bcloud\\b[^.\\n]{0,10}\\bleft\\b"
+      },
+      {
+        "wrong": "A human hand comes out of the cloud.",
+        "regex": "\\bhuman hands?\\b|\\bhand\\b[^.\\n]{0,30}\\bcloud\\b|\\bcloud\\b[^.\\n]{0,30}\\bhand\\b|\\b(?:wom[ae]n|(?<!hanged )m[ae]n)\\b"
+      }
+    ]
+  }
 }

@@ -36,5 +36,36 @@
       "wrong": "She lays the sword across her knees.",
       "regex": "\\bsword\\b[^.\\n]{0,20}\\b(?:across|on) (?:her )?(?:knees|lap)\\b|\\b(?:lays?|laid|rests?|resting|places?|placed) (?:the |her )?sword\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "fb5da3e696887bd6",
+    "facts": {
+      "profile-throne": "The cat sits turned at an angle on the throne, looking to the right.",
+      "upright-sword": "It holds a sword straight upright in its right front paw.",
+      "extended-hand": "It raises its left front paw forward with the pad held out, and a gold cord hung with a star and a tassel dangles from it.",
+      "butterfly-crown": "A single butterfly is carved on the armrest of the throne.",
+      "cloud-cape": "The hem of its star-patterned navy cloak has a gold cloud pattern.",
+      "clouds-bird": "Clouds lie below, and a white bird flies in the sky at the upper right.",
+      "sky-castles": "Castles rise on hills above the clouds on the right."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "Its eyes are covered.",
+        "regex": "\\bblindfold(?:ed|s)?\\b|\\beyes (?:are |were )?(?:covered|bound|veiled|hidden)\\b|\\bcover(?:s|ed|ing)? (?:its |their )?eyes\\b"
+      },
+      {
+        "wrong": "The sword lies across its lap.",
+        "regex": "\\bsword\\b[^.\\n]{0,20}\\b(?:lap|knees?)\\b|\\b(?:lays?|laid|lies|lying|rests?|resting) (?:the |its )?sword (?:down|across|flat)\\b"
+      },
+      {
+        "wrong": "It wears a butterfly crown.",
+        "regex": "\\bcrown(?:s|ed)?\\b|\\btiaras?\\b|\\bwinged (?:baby|child|cherub)\\b|\\bcherubs?\\b"
+      },
+      {
+        "wrong": "A woman holds out her hand.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?|females?)\\b"
+      }
+    ]
+  }
 }

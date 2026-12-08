@@ -41,5 +41,41 @@
       "wrong": "The creatures in the four corners are holding books.",
       "regex": "\\b(?:holds?|holding|carry|carrying|open|opening|reads?|reading)\\b[^.\\n]{0,12}\\bbooks?\\b|\\bbooks?\\b[^.\\n]{0,12}\\b(?:held|open)\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "65fe4740840c2db6",
+    "facts": {
+      "wreath": "A large oval green wreath is tied at the top and bottom with red ribbons.",
+      "dancer": "Inside the wreath, a cat in a pointed hat floats with a light purple cloth wrapped around its body.",
+      "two-wands": "It holds a white wand with a gold tip in each front paw.",
+      "crossed-legs": "One hind leg is bent and laid across the other leg.",
+      "four-heads": "In the clouds at the four corners are a winged white rabbit, an eagle, a bull and a lion.",
+      "blue-sky": "The background is starlit outer space, with galaxies and planets floating in it."
+    },
+    "glosses": {
+      "crossed-legs": "A posture like the Hanged Man's legs; a pause turned into a dance."
+    },
+    "misdescriptions": [
+      {
+        "wrong": "It holds a globe.",
+        "regex": "\\bglobes?\\b|\\bholds? (?:up )?(?:the )?earth\\b"
+      },
+      {
+        "wrong": "A snake coils around its body.",
+        "regex": "\\b(?:snakes?|serpents?)\\b"
+      },
+      {
+        "wrong": "The four creatures in the corners hold books.",
+        "regex": "\\bbooks?\\b"
+      },
+      {
+        "wrong": "The heads of a man (an angel), an eagle, a bull and a lion are in the corners.",
+        "regex": "\\bangels?\\b|\\bhuman (?:heads?|faces?)\\b|\\b(?:(?<!hanged )m[ae]n['’]s|a person['’]s) (?:heads?|faces?)\\b"
+      },
+      {
+        "wrong": "A naked woman dances inside the wreath.",
+        "regex": "\\b(?:naked|nude|unclothed)\\b|\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?|females?)\\b"
+      }
+    ]
+  }
 }

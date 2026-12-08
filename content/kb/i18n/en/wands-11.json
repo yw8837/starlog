@@ -41,5 +41,36 @@
       "wrong": "The wand is on fire.",
       "regex": "\\bburning wand\\b|\\bflaming wand\\b|\\bwand\\b[^.\\n]{0,12}\\b(?:is |are )?(?:on fire|aflame|ablaze)\\b|\\bwand (?:is )?(?:burning|lit|alight)\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "88397cff794f3283",
+    "facts": {
+      "looks-up": "The cat looks up at the tip of the wand it holds upright in both front paws.",
+      "feather-hat": "A red feather is tucked into its pointed navy hat.",
+      "crystal-tip": "A glowing amber crystal sits at the tip of the wand, and leaves sprout on its shaft.",
+      "boots": "It wears yellow boots with flame-shaped ornaments.",
+      "star-cape": "The cat's star-patterned navy cloak flutters in the wind.",
+      "pyramids": "At the back right, three pyramids stand on sand-colored ground.",
+      "blue-sky": "The background is a blue sky with white clouds."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "It rides a horse.",
+        "regex": "\\b(?:horses?|steeds?|ponies)\\b|\\b(?:rides|riding|mounted)\\b"
+      },
+      {
+        "wrong": "The wand is on fire.",
+        "regex": "\\bwand\\b[^.\\n]{0,12}\\b(?:flames?|on fire|aflame|ablaze|burning|fire)\\b|\\b(?:burning|flaming|blazing|fiery) wand\\b"
+      },
+      {
+        "wrong": "It wears clothes with a salamander pattern.",
+        "regex": "\\bsalamanders?\\b|\\blizards?\\b"
+      },
+      {
+        "wrong": "A young person looks up at the wand.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?|young (?:person|people))\\b"
+      }
+    ]
+  }
 }

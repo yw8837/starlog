@@ -24,7 +24,7 @@
     "jagged-clouds": "The unsettled air after a quarrel."
   },
   "reversedGloss": {
-    "waning": "The quarrel settles, and a chance to step back or reconcile appears.",
+    "waning": "The quarrel is settling, and there is room to step back or reconcile.",
     "internalized": "On the outside it is over, but resentment stays inside."
   },
   "misdescriptions": [
@@ -36,5 +36,36 @@
       "wrong": "He holds all five swords.",
       "regex": "\\ball (?:five|5) swords\\b|\\bholds? (?:all )?(?:five|5) swords\\b|\\bfive swords in (?:his|one) hands?\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "fb3158edcbde0f6b",
+    "facts": {
+      "smirking-man": "Holding the swords, the cat stands with a sulky face, glancing sideways.",
+      "swords-held": "It grips two swords upright in one front paw and holds one more hanging down in the other.",
+      "swords-ground": "Two swords lie dropped on the rocky ground in front.",
+      "walking-away": "At the back left, two cats in cloaks turn their backs and walk toward the shore.",
+      "crying-cat": "At the back right, a gray cat sits slumped, covering its face with both front paws.",
+      "jagged-clouds": "Dark clouds stream slantwise across the sky, and sunlight shines between them.",
+      "sea": "The sea shows behind, and a ruined castle stands on a cliff on the right."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "Someone lies bleeding on the ground.",
+        "regex": "\\bblood(?:y|ied|stained)?\\b|\\bbleed(?:s|ing)?\\b|\\bcorpses?\\b|\\bdead bod(?:y|ies)\\b|\\b(?:lies|lying|lay) (?:on the ground|wounded|dead|bleeding)\\b"
+      },
+      {
+        "wrong": "It holds all five swords.",
+        "regex": "\\ball five swords\\b|\\b(?:holds?|holding|grips?|gripping|carr(?:ies|ying)) (?:all )?(?:five|5) swords\\b"
+      },
+      {
+        "wrong": "It sneers at the ones leaving.",
+        "regex": "\\bsneer(?:s|ing)?\\b|\\bsmirk(?:s|ing)?\\b|\\bgrin(?:s|ning)?\\b|\\b(?:faint|thin|sly|smug) smile\\b|\\bmock(?:s|ing)\\b"
+      },
+      {
+        "wrong": "A red-haired man gathers the swords.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b|\\bred[- ]haired\\b|\\bred hair\\b"
+      }
+    ]
+  }
 }

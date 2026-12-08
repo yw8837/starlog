@@ -24,9 +24,9 @@
     "stained-glass": "A scene of receiving comfort and care shows in the window."
   },
   "reversedGloss": {
-    "blocked": "He needs to rest but holds on without resting.",
+    "blocked": "You need to rest but hold on without resting.",
     "waning": "The recovery is over, and the time to move again nears.",
-    "excess": "The rest grows long, and he drifts away from the world."
+    "excess": "The rest grows long, and you drift away from the world."
   },
   "misdescriptions": [
     {
@@ -37,5 +37,35 @@
       "wrong": "All four swords hang on the wall.",
       "regex": "\\b(?:all )?(?:four|4) swords\\b[^.\\n]{0,15}\\b(?:wall|hang|hanging|hung)\\b|\\ball four swords\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "cb0f126059105c84",
+    "facts": {
+      "effigy": "The cat lies on its side asleep on a stone tomb, its head on a pillow.",
+      "three-swords-wall": "On the wall above, three swords hang with their tips pointing down.",
+      "fourth-sword": "A fourth sword lies crosswise on the side of the tomb.",
+      "stained-glass": "In the stained-glass window at the upper left are a kneeling cat and a hooded cat blessing it.",
+      "eyes-closed": "The cat's eyes are closed, and one front paw rests near its chest.",
+      "quiet-room": "It is a quiet room with candles, white lilies and a star banner."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "A corpse pierced by a sword lies there.",
+        "regex": "\\bcorpses?\\b|\\bdead bod(?:y|ies)\\b|\\bpierced\\b|\\bstabbed\\b|\\bimpaled\\b"
+      },
+      {
+        "wrong": "All four swords hang on the wall.",
+        "regex": "\\b(?:four|4) swords\\b[^.\\n]{0,20}\\b(?:hang|hanging|on the wall)\\b|\\ball four\\b"
+      },
+      {
+        "wrong": "A statue lies in a prayer pose.",
+        "regex": "\\bstatues?\\b|\\beffig(?:y|ies)\\b|\\bprayer pose\\b|\\bpraying\\b|\\bin prayer\\b"
+      },
+      {
+        "wrong": "A knight lies there.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b|\\bknights?\\b"
+      }
+    ]
+  }
 }

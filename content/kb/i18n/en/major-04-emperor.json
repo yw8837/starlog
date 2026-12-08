@@ -26,7 +26,7 @@
   },
   "reversedGloss": {
     "excess": "Rules and control go too far, and it feels suffocating.",
-    "waning": "The standards and authority he set lose their force and fall into disarray."
+    "waning": "The standards and authority you set lose their force and fall into disarray."
   },
   "misdescriptions": [
     {
@@ -41,5 +41,37 @@
       "wrong": "Lion heads are carved on the throne.",
       "regex": "\\blions?(?:'s)?[ -]?(?:heads?|carvings?|ornaments?|faces?)\\b|\\b(?:heads?|carvings?) of (?:a )?lions?\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "b6e0562c21145f00",
+    "facts": {
+      "stone-throne": "The cat sits facing forward on a gray stone throne carved with four ram's heads.",
+      "ankh-scepter": "In its right front paw it grips a gold ankh scepter with a loop at the top.",
+      "orb": "In its left front paw it holds a gold orb topped with a cross.",
+      "beard-crown": "A jeweled gold crown band circles its pointed navy hat.",
+      "armor": "Below the red cloak, gold shin armor carved with lion faces shows.",
+      "bare-mountains": "Behind it rise bare red rock mountains without a blade of grass, and the sky is orange too.",
+      "lion-banners": "On each side hangs a navy banner with a gold lion on it.",
+      "river-fort": "At the back right, a river runs between the rock mountains and a city wall shows."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "It holds a sword.",
+        "regex": "\\b(?:holds?|holding|grips?|gripping|grasps?|grasping|clutch(?:es|ing)?|carr(?:ies|ying)|wields?|wielding|raises?|raising|lifts?|lifting|brandish(?:es|ing)?)\\b(?: \\w+){0,2} (?:swords?|blades?|daggers?)\\b"
+      },
+      {
+        "wrong": "A lush background of green meadows and a river.",
+        "regex": "\\bmeadows?\\b|\\bgrasslands?\\b|\\bpastures?\\b|\\b(?:green|lush|grassy) (?:fields?|plains?|hills?|valleys?)\\b"
+      },
+      {
+        "wrong": "The throne is carved with lion heads.",
+        "regex": "\\b(?:throne|seat|chair)\\b[^.\\n]{0,25}\\blions?\\b|\\blions?\\b[^.\\n]{0,20}\\b(?:throne|seat|chair)\\b"
+      },
+      {
+        "wrong": "An old man with a white beard sits on the throne.",
+        "regex": "\\b(?:(?<!hanged )m[ae]n|grandfathers?|fathers?|beard(?:ed|s)?|white-bearded)\\b"
+      }
+    ]
+  }
 }

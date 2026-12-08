@@ -36,5 +36,28 @@
       "wrong": "It is a wedding scene.",
       "regex": "\\bwedding\\b|\\bbride\\b|\\bgroom\\b|\\bnewlyweds?\\b|\\bmarriage ceremony\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "a2b77f4acaa3d65e",
+    "facts": {
+      "four-wands-garland": "A garland woven of flowers, grapes and red apples hangs over four wands set up in front.",
+      "ribbons": "Red ribbons are tied to the tips of the two outer wands.",
+      "two-women": "The cat raises a bouquet above its head, and the white rabbit also holds a bouquet and smiles.",
+      "castle": "Behind is a gray castle with an orange-roofed tower and a banner with a lily crest.",
+      "bridge": "A stone bridge lies in front of the castle on the right.",
+      "small-crowd": "At the back left, several cats in cloaks have gathered.",
+      "yellow-sky": "The sky is bright yellow, and flower petals drift through the air."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "It is a wedding scene.",
+        "regex": "\\bweddings?\\b|\\bbrides?\\b|\\bgrooms?\\b|\\bnewlyweds?\\b|\\bmarriage ceremony\\b"
+      },
+      {
+        "wrong": "Two women hold bouquets.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b|\\b(?:a few|several|some) people\\b"
+      }
+    ]
+  }
 }

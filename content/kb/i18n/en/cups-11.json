@@ -39,5 +39,36 @@
       "wrong": "He has caught the fish with a fishing rod.",
       "regex": "\\bfishing\\b|\\bcaught (?:the|a) fish\\b|\\breeled\\b|\\bfishing (?:rod|line|pole)\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "b588579a3ba9795a",
+    "facts": {
+      "fish-cup": "A fish pokes its head out of the gold cup the cat holds in one front paw.",
+      "gaze-front": "The cat looks ahead, not at the fish, and smiles.",
+      "hand-hip": "Its other front paw, without the cup, rests on its hip.",
+      "blue-hat": "It wears a pointed navy hat, a navy top with a lotus pattern and a star-patterned cloak.",
+      "sea-behind": "Behind is a sea with white breaking waves, and the cat stands on a rock.",
+      "grey-bg": "The sky is a pale gray tinged with sunset, and seagulls are flying.",
+      "cliff-town": "At the back right, a castle with a tower stands on a seaside cliff."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "Water overflows from the cup.",
+        "regex": "\\b(?:water|liquid)\\b[^.\\n]{0,15}\\b(?:overflow(?:s|ing)?|spill(?:s|ing)?|pours?|pouring|brims?)\\b|\\boverflow(?:s|ing)?\\b"
+      },
+      {
+        "wrong": "It caught the fish with a fishing line.",
+        "regex": "\\bfishing (?:line|rod|pole)\\b|\\b(?:caught|catch(?:es)?|reel(?:s|ed|ing)?(?: in)?|hook(?:s|ed)?) (?:a |the )?fish\\b|\\bfished\\b"
+      },
+      {
+        "wrong": "It smiles while looking at the fish.",
+        "regex": "\\b(?:look(?:s|ing)?|gaz(?:es|ing)|star(?:es|ing)|peer(?:s|ing)|glanc(?:es|ing)) (?:down )?(?:at|into|toward) (?:the |its )?fish\\b"
+      },
+      {
+        "wrong": "A young person holds the cup.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?|young (?:person|people))\\b"
+      }
+    ]
+  }
 }

@@ -38,5 +38,41 @@
       "wrong": "He holds one cup in his hand.",
       "regex": "\\b(?:holds?|holding|grips?|gripping|grabs?|clutch\\w*|takes?|taking|reaches? for) (?:a|one|the) cup\\b|\\bone cup in (?:his|one) hand\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "bce016eaa211ac02",
+    "facts": {
+      "silhouette": "With its back turned, the cat sits on a rock and looks at the cups on the clouds.",
+      "seven-cups": "Seven gold cups float on the clouds, each holding something different.",
+      "top-row": "The top-row cups hold a cat-face mask, a form in a glowing veil, and a snake.",
+      "bottom-row": "The bottom-row cups hold a castle, jewels, a laurel wreath and a red dragon.",
+      "skull-cup": "A skull shape is carved on the body of the cup that holds the laurel wreath.",
+      "clouds-sky": "The background is white clouds and a blue sky, with a castle and a waterfall on a cliff at the lower right."
+    },
+    "glosses": {
+      "silhouette": "A self surrounded by possibilities, only looking, not yet choosing."
+    },
+    "misdescriptions": [
+      {
+        "wrong": "Eight or six cups float.",
+        "regex": "\\b(?:eight|six|8|6) cups\\b"
+      },
+      {
+        "wrong": "It holds one cup in its paw.",
+        "regex": "\\b(?:holds?|holding|grips?|gripping|grasps?|grasping|clutch(?:es|ing)?|carr(?:ies|ying)|wields?|wielding|raises?|raising|lifts?|lifting|brandish(?:es|ing)?)\\b(?: \\w+){0,2} (?:cups?)\\b|\\b(?:takes?|taking|grabs?|grabbing|reach(?:es|ing) for|picks? up) (?:a |one |the |one of the )?cups?\\b"
+      },
+      {
+        "wrong": "A figure like a black shadow looks at the cups.",
+        "regex": "\\bsilhouett(?:e|ed|es)\\b|\\b(?:black|dark) shadow\\b|\\bshadowy (?:cat|shape|form)\\b|\\blike a shadow\\b"
+      },
+      {
+        "wrong": "A human head lies in a top-row cup.",
+        "regex": "\\bhuman (?:heads?|faces?)\\b|\\b(?:(?<!hanged )m[ae]n['’]s|a person['’]s|wom[ae]n['’]s) (?:heads?|faces?)\\b"
+      },
+      {
+        "wrong": "A man looks at the cups.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b"
+      }
+    ]
+  }
 }

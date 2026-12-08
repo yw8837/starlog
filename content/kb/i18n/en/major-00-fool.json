@@ -26,9 +26,9 @@
     "white-dog": "Read as an instinct that is excited along with him, or as a warning to look once more."
   },
   "reversedGloss": {
-    "excess": "Excitement runs ahead, and he leaps in without checking the ground under his feet.",
-    "blocked": "He wants to step forward, but fear or circumstances hold him back from the first step.",
-    "internalized": "Outwardly he stands still, but inwardly he is already getting ready to leave."
+    "excess": "Excitement runs ahead, and you leap in without checking the ground under your feet.",
+    "blocked": "You want to step forward, but fear or circumstances hold you back from the first step.",
+    "internalized": "Outwardly you stay still, but inwardly you are already getting ready to leave."
   },
   "misdescriptions": [
     {
@@ -43,5 +43,43 @@
       "wrong": "He walks with his eyes closed.",
       "regex": "\\beyes (?:are )?(?:closed|shut)\\b|\\bcloses? his eyes\\b|\\bwith (?:his )?eyes (?:closed|shut)\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "18b78668cf26a498",
+    "facts": {
+      "cliff-edge": "A cat at the edge of a rocky cliff lifts one foot and steps forward.",
+      "gaze-front": "The cat does not tilt its head back; it looks straight ahead and smiles.",
+      "staff-bundle": "A navy bundle with star and crescent patterns hangs from the end of a brown wooden stick over its shoulder.",
+      "white-rose": "It holds a single white rose at its chest.",
+      "white-dog": "Behind on the left, a white rabbit in a star-patterned cloak runs up with its front paws raised.",
+      "tunic": "The cat wears a pointed navy hat with crescents and stars and a star-patterned navy cloak.",
+      "sun-corner": "A gold sun spreads its rays in the upper right of the sky.",
+      "snow-peaks": "Snow-covered peaks line up behind."
+    },
+    "glosses": {
+      "white-dog": "Read as an instinct that is excited along with the cat, or as a warning to look once more."
+    },
+    "misdescriptions": [
+      {
+        "wrong": "It is falling off the cliff.",
+        "regex": "\\b(?:fall(?:s|ing|en)?|tumbl(?:es?|ing)|plung(?:es?|ing))\\s+(?:off|over|from|down)\\b"
+      },
+      {
+        "wrong": "It walks with its eyes closed.",
+        "regex": "\\beyes (?:are |were )?(?:closed|shut)\\b|\\b(?:clos(?:es|ed|ing)|shut(?:s|ting)?) (?:its |their |both )?eyes\\b"
+      },
+      {
+        "wrong": "A white dog follows it.",
+        "regex": "\\b(?:dogs?|pupp(?:y|ies)|hounds?)\\b"
+      },
+      {
+        "wrong": "It looks up at the sky.",
+        "regex": "\\b(?:look(?:s|ing)?|gaz(?:es|ing)|star(?:es|ing)) up\\b|\\b(?:look(?:s|ing)?|gaz(?:es|ing)|star(?:es|ing)) (?:at|toward|towards|into) the sky\\b|\\bskyward\\b"
+      },
+      {
+        "wrong": "A young man walks along the cliff edge.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b"
+      }
+    ]
+  }
 }

@@ -37,5 +37,35 @@
       "wrong": "He is bleeding.",
       "regex": "\\bbleed(?:s|ing)?\\b|\\bbloody\\b|\\bblood (?:on|drips|flows|pours)\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "85a5e08231195460",
+    "facts": {
+      "hands-face": "Sitting up in bed, the cat holds its cheeks in both front paws with a worried face.",
+      "nine-swords": "Nine swords hang side by side, crosswise, on the dark wall.",
+      "not-pierced": "The swords do not touch its body; they only hang on the wall.",
+      "quilt": "The quilt is patterned with red roses, constellations and crescent moons in turn.",
+      "carving": "Carved on the footboard of the bed is a cat in a hat holding a sword and standing over a fallen cat.",
+      "black-bg": "The wall is dark, and through the window on the left shows a night sky with a crescent moon."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "The swords stab it.",
+        "regex": "\\b(?:stab(?:s|bed|bing)?|pierc(?:es|ed|ing)|impal(?:es|ed|ing))\\b"
+      },
+      {
+        "wrong": "It is bleeding.",
+        "regex": "\\bblood(?:y|ied|stained)?\\b|\\bbleed(?:s|ing)?\\b"
+      },
+      {
+        "wrong": "It covers its face with both hands.",
+        "regex": "\\b(?:covers?|covering|hides?|hiding|buries|burying|buried) (?:its |his |her |their )?face\\b|\\bface (?:buried|hidden) in\\b"
+      },
+      {
+        "wrong": "A man suffers in bed.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b"
+      }
+    ]
+  }
 }

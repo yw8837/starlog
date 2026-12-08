@@ -43,5 +43,41 @@
       "wrong": "The sword points downward.",
       "regex": "\\bsword\\b[^.\\n]{0,20}\\b(?:points?|pointing|pointed|aimed|angled)\\b[^.\\n]{0,10}\\b(?:down|downward|downwards|floor|ground)\\b|\\bsword (?:tip|point) (?:down|downward)"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "ae5e22a96cb8f750",
+    "facts": {
+      "sword-upright": "The cat holds a double-edged sword straight up in its right front paw.",
+      "scales": "In its left front paw it holds gold scales hanging down.",
+      "pillars-veil": "It sits between two gray stone pillars, and a purple curtain with a gold sun pattern hangs behind it.",
+      "wizard-hat": "The cat wears a pointed navy hat with crescents and stars.",
+      "robes": "It wears a star-patterned navy cloak over a white robe, with a gold star ornament on its chest.",
+      "foot": "A white hind paw peeks out a little from under the hem of its robe.",
+      "gaze-front": "The cat sits looking straight ahead.",
+      "lilies": "White lilies bloom in both lower corners."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "Its eyes are covered.",
+        "regex": "\\bblindfold(?:ed|s)?\\b|\\beyes (?:are |were )?(?:covered|bound|veiled|hidden)\\b|\\bcover(?:s|ed|ing)? (?:its |their )?eyes\\b"
+      },
+      {
+        "wrong": "The scales tip to one side.",
+        "regex": "\\bscales?\\b[^.\\n]{0,15}\\b(?:tip(?:s|ped|ping)?|tilt(?:s|ed|ing)?|lean(?:s|ing)?|uneven|lopsided|unbalanced)\\b|\\b(?:tipped|tilted|uneven|lopsided|unbalanced) scales?\\b"
+      },
+      {
+        "wrong": "It points the sword downward.",
+        "regex": "\\bsword\\b[^.\\n]{0,20}\\b(?:down(?:ward)?|lowered|toward the ground)\\b|\\b(?:lowers|lowered|lowering) (?:the |its )?sword\\b"
+      },
+      {
+        "wrong": "It wears a gold crown.",
+        "regex": "\\bcrown(?:s|ed)?\\b|\\btiaras?\\b"
+      },
+      {
+        "wrong": "A woman sits holding a sword and scales.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?|goddess(?:es)?|females?)\\b"
+      }
+    ]
+  }
 }

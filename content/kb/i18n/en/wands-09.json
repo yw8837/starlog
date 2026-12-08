@@ -27,7 +27,7 @@
   },
   "reversedGloss": {
     "waning": "The strength to hold on has run out, and rest is needed.",
-    "excess": "Wariness goes too far, and he blocks everything."
+    "excess": "Wariness goes too far, and you block everything."
   },
   "misdescriptions": [
     {
@@ -38,5 +38,32 @@
       "wrong": "All nine wands stand behind him.",
       "regex": "\\b(?:nine|9) (?:wands|staves|staffs)\\b[^.\\n]{0,20}\\b(?:behind|fence|row)\\b|\\ball (?:nine|9) wands\\b|\\bnine wands (?:stand|are|form|line)\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "951c7a96cba8cf2d",
+    "facts": {
+      "bandage": "The cat stands with a white bandage around its head, hugging one wand with both front paws.",
+      "wary-look": "Its eyes are turned to the side, as if on guard.",
+      "eight-fence": "Behind it, eight wands stand in a row like a fence.",
+      "bandage-stain": "There are a few red stains on the bandage.",
+      "clothes": "The cat wears a pointed navy hat and a star-patterned cloak.",
+      "landscape": "Beyond the stone wall are green hills, a blue sky and a castle on a far hill.",
+      "wall-banner": "A navy banner with a gold star hangs on the wall at the upper left."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "It is wounded and bleeding.",
+        "regex": "\\bbleed(?:s|ing)?\\b|\\bblood(?:y|ied|-soaked|soaked)\\b|\\bcovered in blood\\b|\\bdripping blood\\b"
+      },
+      {
+        "wrong": "All nine wands stand behind it.",
+        "regex": "\\b(?:nine|9) wands\\b[^.\\n]{0,20}\\b(?:behind|fence|row|stand|standing)\\b|\\bfence of (?:nine|9)\\b"
+      },
+      {
+        "wrong": "A bandaged man stands there.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b"
+      }
+    ]
+  }
 }

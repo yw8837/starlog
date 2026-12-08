@@ -42,5 +42,37 @@
       "wrong": "A wide field of sunflowers.",
       "regex": "\\bfields? of sunflowers\\b|\\bsunflower (?:field|fields|meadow)\\b|\\bsea of sunflowers\\b|\\bendless sunflowers\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "d78c237bfb3426a2",
+    "facts": {
+      "sun-face": "In the upper right, a large sun with a smiling face sends out straight rays and wavy rays.",
+      "child-horse": "A cat rides a white horse, gripping a flagpole in one front paw and raising the other high.",
+      "red-banner": "The large red banner the cat holds bears a gold sun pattern.",
+      "wreath-feather": "A red feather is tucked in its hat, and a sunflower garland hangs around its neck.",
+      "sunflowers": "Four large sunflowers bloom behind the stone wall.",
+      "wall": "A gray stone wall covered in vines runs across behind the horse.",
+      "horse-tack": "The horse wears a star-decorated bridle and a sun-patterned chest strap, with a star-patterned navy cloth over its back.",
+      "blue-sky": "The sky around the sun is pale blue with white clouds."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "Two children hold hands.",
+        "regex": "\\btwo (?:children|kids|boys|girls)\\b|\\btwins?\\b"
+      },
+      {
+        "wrong": "A wide field of sunflowers spreads out.",
+        "regex": "\\bsunflower (?:fields?|meadows?)\\b|\\b(?:field|fields|meadow|rows) of sunflowers\\b"
+      },
+      {
+        "wrong": "It rides bareback, without a saddle.",
+        "regex": "\\bbareback\\b|\\bwithout (?:a )?saddle\\b|\\bno saddle\\b|\\bsaddleless\\b|\\bunsaddled\\b"
+      },
+      {
+        "wrong": "A naked child rides the horse.",
+        "regex": "\\b(?:naked|nude|unclothed)\\b|\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?|(?<!inner )child(?:ren)?|kids?|toddlers?|infants?|bab(?:y|ies))\\b"
+      }
+    ]
+  }
 }

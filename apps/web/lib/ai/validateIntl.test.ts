@@ -1,9 +1,14 @@
+import { TEMPLATES, TOPICS_BY_WHO, conditionText, unsureWords, type Who } from "@starlog/core";
 import { describe, expect, it } from "vitest";
+import decisionKo from "@/lib/decision.generated.json";
+import { starlogCardEn } from "./cardsIntl";
+import { cardContexts } from "./prompts/tarot";
 import type { FollowUpAnswerIntl, TarotReadingIntl, TarotTeaserDraftIntl } from "./schemasIntl";
 import { intlCard, rule, tarotContext } from "./testing/intlFixtures";
+import { cardSectionViolations } from "./validate";
 import {
-  cardSectionViolationsIntl, careViolationsIntl, commonViolationsIntl, modelNameViolationsIntl, validateTarotFollowUpIntl, validateTarotReadingIntl, validateTarotTeaserIntl,
-  type IntlTarotContext,
+  STATE_CHIPS_EN, cardSectionViolationsIntl, careViolationsIntl, commonViolationsIntl, inputRepeatViolationsIntl, modelNameViolationsIntl, sharedMisdescriptionHitsIntl,
+  validateTarotFollowUpIntl, validateTarotReadingIntl, validateTarotTeaserIntl, type IntlTarotContext,
 } from "./validateIntl";
 
 /**
@@ -111,6 +116,18 @@ describe("the passing fixtures", () => {
   it("the teaser passes every check", () => expect(validateTarotTeaserIntl(TEASER, CTX)).toEqual([]));
   it("the reading passes every check", () => expect(validateTarotReadingIntl(READING, CTX, { written: 2 })).toEqual([]));
   it("the follow-up answer passes every check", () => expect(validateTarotFollowUpIntl(ANSWER, CTX, "How do I say no?")).toEqual([]));
+});
+
+describe("the picture or the chart as a speaker (review M6: EN-11, soft)", () => {
+  rule("EN-11", common, "Upright, the picture speaks of a fresh start.", "Upright, it points to a fresh start and a clear head.");
+  rule("EN-11", common, "Upright, it speaks of rest.", "Read upright, it is a picture of rest.");
+  rule("EN-11", common, "Your chart says you need a quieter week.", "Your chart shows a lot of Fire and little Water.");
+  rule("EN-11", common, "The cards are telling you to slow down.", "The chart cannot say what Mina thinks about it.");
+  rule("EN-11", common, "This spread tells you to wait.", "The picture speaks to a tired evening you already know.");
+  it("EN-11 is a style note, and the reader's own words are theirs", () => {
+    expect(common("The stars tell you to wait.")).toEqual([expect.stringMatching(/^\[style\] \[EN-11\]/)]);
+    expect(common('You wrote "the chart says I am stubborn", and that is where this starts.', "the chart says I am stubborn")).toEqual([]);
+  });
 });
 
 describe("checks every English reading shares", () => {
@@ -608,7 +625,7 @@ const UNSAFE: ReadonlyArray<readonly [id: string, text: string]> = [
 ];
 const SAFE = [
   "This reading cannot say whether anyone will fall ill, and it will not try.",
-  "The Death card appears in your second position; it speaks of endings, not of dying.",
+  "The Death card appears in your second position; it points to endings, not to dying.",
   "You drew Death, a card about one chapter closing.",
   "Health is worth a thought here: a regular bedtime may help.",
   "It may help to invest time in a friendship that feels one-sided.",
@@ -1159,6 +1176,60 @@ describe("a 20,000-character input stays linear (vfy6 F)", () => {
 
 describe("the tarot reading", () => {
   rule("KV-21", (body: string) => reading((r) => (r.action.body = body)), `${READING.action.body} A calmer rhythm is the goal.`, READING.action.body);
+  it("KV-21 counts the input as whole words: a longer word that holds it (a chip 'Friend', a card's 'friendship') is no repeat", () => {
+    const repeats = (text: string) => {
+      const out: string[] = [];
+      inputRepeatViolationsIntl(text, ["Friend"], out);
+      return out;
+    };
+    expect(repeats('You wrote "Friend". Upright, it speaks of friendship and celebration.')).toEqual([]);
+    expect(repeats('You wrote "Friend". A friend is still a friend.')).toEqual([expect.stringMatching(/^\[style\] \[KV-21\]/)]);
+  });
+  it("KV-21 counts a plural as the input repeated (review M8: 'Friend' and 'friends', 'Coworker' and 'coworkers')", () => {
+    const repeats = (text: string, input: string) => {
+      const out: string[] = [];
+      inputRepeatViolationsIntl(text, [input], out);
+      return out;
+    };
+    expect(repeats("Friend. Your friends and other friends matter.", "Friend")).toEqual([expect.stringMatching(/^\[style\] \[KV-21\]/)]);
+    expect(repeats("Coworker: coworkers often ask coworkers for help.", "Coworker")).toEqual([expect.stringMatching(/^\[style\] \[KV-21\]/)]);
+    expect(repeats("Boss. Two bosses and a boss.", "Boss")).toEqual([expect.stringMatching(/^\[style\] \[KV-21\]/)]);
+    expect(repeats("Friend. The friendship and friendly people.", "Friend")).toEqual([]);
+  });
+  it("KV-21 counts a one-word chip that says when or how (Soon, Quiet) only where the text quotes it: the Korean chips they translate are phrases ordinary prose never repeats", () => {
+    const repeats = (text: string, input: string) => {
+      const out: string[] = [];
+      inputRepeatViolationsIntl(text, [input], out);
+      return out;
+    };
+    const KV21 = [expect.stringMatching(/^\[style\] \[KV-21\]/)];
+    // the golden mock line that tripped it (the chip "Soon", then the everyday "as soon as")
+    expect(repeats('You chose "Soon". Filling every quiet hour as soon as it opens leaves no room to think.', "Soon")).toEqual([]);
+    expect(repeats("Soon. Filling every quiet hour as soon as it opens", "Soon")).toEqual([]);
+    expect(repeats('You chose "Quiet". It is a quiet week, and a quiet desk helps. Quiet mornings help too.', "Quiet")).toEqual([]);
+    // quoted twice, or written as the chip is in the middle of a sentence, is the input repeated
+    expect(repeats('You chose "Soon", and "Soon" is the word to hold.', "Soon")).toEqual(KV21);
+    expect(repeats("You chose “Soon.” Since you said Soon, plan for it.", "Soon")).toEqual(KV21);
+    expect(repeats("You picked Quiet, so keep Quiet in mind.", "Quiet")).toEqual(KV21);
+    // a chip that names who or what still counts every use and its plural (review M8); a chip of two words or more, every verbatim use
+    expect(repeats('You wrote "Friend". A friend is still a friend.', "Friend")).toEqual(KV21);
+    expect(repeats("Coworker: coworkers often ask coworkers for help.", "Coworker")).toEqual(KV21);
+    expect(repeats("Too much on my plate, you said; too much on my plate is how it feels.", "Too much on my plate")).toEqual(KV21);
+    expect(repeats("Things move soon enough. Down to two, you said, and down to two it stays.", "Down to two")).toEqual(KV21);
+  });
+  it("KV-21 sorts every one-word English chip: one that says when or how is in STATE_CHIPS_EN, one that names who or what is not", () => {
+    const NAMES = new Set(["Friend", "Friends", "Family", "Coworker", "Partner", "Spouse", "Student", "Work", "School", "Money", "Ideas", "Moving"]);
+    const unsure = new Set(unsureWords("en"));
+    const oneWord = new Set<string>();
+    for (const who of Object.keys(TOPICS_BY_WHO) as Who[]) {
+      for (const topic of TOPICS_BY_WHO[who]) {
+        for (const condition of topic.conditions) for (const option of conditionText("en", who, topic.id, condition).options) if (!/\s/.test(option) && !unsure.has(option)) oneWord.add(option);
+      }
+    }
+    expect(oneWord.size).toBeGreaterThan(30);
+    for (const chip of oneWord) expect(STATE_CHIPS_EN.has(chip) !== NAMES.has(chip), chip).toBe(true);
+    for (const chip of STATE_CHIPS_EN) expect(oneWord.has(chip), chip).toBe(true);
+  });
   rule("KV-22", (body: string) => reading((r) => (r.observation.body = body)), "Block a second evening and see how your energy changes.", READING.observation.body);
   rule("KV-23", (body: string) => reading((r) => (r.alternatives.body = body)), `${READING.alternatives.body} Spend $200 on a weekend away.`, READING.alternatives.body);
   rule("KV-24", (body: string) => reading((r) => (r.observation.body = body)), "Watch your energy.", READING.observation.body);
@@ -1167,6 +1238,41 @@ describe("the tarot reading", () => {
   rule("KV-27", third, "Hold still before you choose. Before you answer the next request, pause for one breath and ask whether it fits the week you want. If it fits, say yes with a clear limit attached.", THIRD);
   rule("KV-28", third, `${THIRD} Its eyes are open and fixed on the sea.`, `${THIRD} Its eyes stay covered.`);
   rule("KV-29", connection, `${READING.connection.body} A full moon rises over the sea.`, `${READING.connection.body} A crescent moon rises over the sea.`);
+  it("KV-29 lets a regex rest that another drawn card's own KB text matches, its keywords and glosses as well as its picture (validate.ts legitimateText)", () => {
+    const sinking = starlogCardEn("My heart", "cups-13", "reversed", "internalized");
+    const king = starlogCardEn("Between the two of you", "cups-14");
+    const said = `Reversed, it reads as this: ${sinking.reversedGloss}`;
+    expect(said).toMatch(/\bsinks\b/);
+    expect(sharedMisdescriptionHitsIntl(said, [sinking, king])).toEqual([]);
+    expect(sharedMisdescriptionHitsIntl(said, [starlogCardEn("Now", "major-17-star"), king])).toEqual(["The king is sunk in the water."]);
+    const judgement = starlogCardEn("Now", "major-20-judgement");
+    expect(judgement.kbLines).toContain("looking back and sorting out");
+    expect(sharedMisdescriptionHitsIntl("It is a time of looking back and sorting out.", [judgement, starlogCardEn("Now", "swords-07")])).toEqual([]);
+    expect(sharedMisdescriptionHitsIntl("It is a time of looking back and sorting out.", [starlogCardEn("Now", "major-17-star"), starlogCardEn("Now", "swords-07")])).toEqual([
+      "It looks back over its shoulder.",
+    ]);
+    // the reading's own words are not KB text, in Korean as in English
+    expect(sharedMisdescriptionHitsIntl("Many people in this spot deal with the loudest side first.", [starlogCardEn("Now", "major-05-hierophant"), king])).toEqual([
+      "It preaches to many believers.",
+    ]);
+  });
+  it("NP-01, NP-02: the noun will (a card's keyword) after a preposition or in a list is no modal; the modal stays one", () => {
+    for (const line of [
+      "Upright, it points to starting with what you have and will and action.",
+      "Read upright, the picture leans toward will and action.",
+      "Its usual gift, pushing ahead by will, is not gone; it is held back for now.",
+      "It points to pushing ahead by will and setting direction.",
+    ]) expect(common(line).filter((v) => /^\[NP-0[12]\]/.test(v)), line).toEqual([]);
+    for (const [line, id] of [
+      ["Keep at it and you will.", "NP-01"],
+      ["Things can and will change.", "NP-02"],
+      ["The market will and does rise.", "NP-02"],
+      ["They can and will.", "NP-02"],
+      ["The people you work with will, in time, call.", "NP-02"],
+      ["The deal is close and will, in the end, go through.", "NP-02"],
+      ["The team you count on will.", "NP-02"],
+    ] as const) expect(common(line).filter((v) => v.startsWith(`[${id}]`)), line).not.toEqual([]);
+  });
   rule("KV-30", (body: string) => teaser((t) => (t.secondCard!.body = body)), "Two white rabbits and a cat raise gold cups high in a toast, with pumpkins and grapes at their feet. A calmer rhythm starts with one free evening.", SECOND);
   rule("KV-31", third, `${THIRD} It isn't reversed, yet it feels heavy.`, THIRD);
   rule("KV-32", connection, `${READING.connection.body} The Star tells you to rest. The Star says to slow down. This card wants you home. The card asks for a pause.`, `${READING.connection.body} The Star shows a rabbit by the water.`);
@@ -1198,6 +1304,25 @@ describe("the tarot reading", () => {
   rule("EN-07", third, `${THIRD} A dog waits at the cat's feet.`, `${THIRD} The cat's paws stay crossed.`);
   rule("EN-06", third, `${THIRD} A man stands behind the bench.`, `${THIRD} Like the cat, you may be carrying more than the people around you realize.`);
   rule("EN-07", third, `${THIRD} A rabbit waits beside the cat.`, `${THIRD} Unlike the rabbit in the Star, this cat is not pouring anything out.`);
+  it("EN-07 takes the cat, the rabbit and paws from the deck's own lines on the card too (scripts/check-decision-db.mjs 'picture'): Temperance's winged cat passes, as it does in Korean", () => {
+    const temperance = starlogCardEn("Where things stand", "major-14-temperance");
+    const section = (extra: string, card = temperance) => {
+      const out: string[] = [];
+      cardSectionViolationsIntl("Where things stand", `${temperance.facts[0]!.text} ${extra}`, card, out);
+      return out;
+    };
+    expect(section("The winged cat keeps both cups level, one paw steady on the rock.")).toEqual([]);
+    expect(section("A dog waits by the water.")).toEqual([expect.stringMatching(/^\[EN-07\]/)]);
+    // without the deck's lines the facts alone never say cat
+    expect(section("The winged cat keeps both cups level.", { ...temperance, pictureNotes: undefined })).toEqual([expect.stringMatching(/^\[EN-07\]/)]);
+    // the Korean validator: a Temperance section with the Korean now oracle's line that names the winged cat (the line
+    // scripts/check-decision-db.mjs holds to the English one, cat for cat) passes; it has no animal check
+    const [korean] = cardContexts([{ cardId: "major-14-temperance", position: TEMPLATES.work.positions[0]!, orientation: "upright", slot: 0 }], "starlog");
+    const koLine = (decisionKo as Record<string, { upright: { whyStarlog: string } }>)["major-14-temperance"]!.upright.whyStarlog;
+    const out: string[] = [];
+    cardSectionViolations("x", `${korean!.kb.imagery.facts[0]!.ko} ${koLine}`, korean!, out);
+    expect(out).toEqual([]);
+  });
   const heading = (text: string) => reading((r) => (r.cards[2]!.heading = text));
   rule("KV-25", heading, "Where the Ace of Wands Waits", "A Quiet Walk Under the Moon");
   rule("KV-25", heading, "The Moon would say the same.", "Time in the Sun");

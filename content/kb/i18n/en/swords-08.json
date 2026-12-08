@@ -24,8 +24,8 @@
     "open-front": "There is a gap to slip out through, but she cannot see it."
   },
   "reversedGloss": {
-    "waning": "The thoughts that bound her loosen, and an exit shows.",
-    "excess": "Fear grows, and she cannot move even more."
+    "waning": "The thoughts that bound you loosen, and an exit shows.",
+    "excess": "Fear grows, and you can move even less."
   },
   "misdescriptions": [
     {
@@ -36,5 +36,35 @@
       "wrong": "Even her feet are tightly bound.",
       "regex": "\\b(?:feet|legs|ankles)\\b[^.\\n]{0,18}\\b(?:bound|tied|bind|bindings?|wrapped|shackled|chained)\\b|\\b(?:bound|tied|wrapped) (?:\\w+ )?(?:feet|legs|ankles)\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "49381ab79da5bfd3",
+    "facts": {
+      "bound-blindfold": "A cat stands blindfolded with a white cloth, its upper body and front paws wrapped in cloth.",
+      "eight-swords": "Eight swords are stuck in the ground around the cat (three on the left, five on the right).",
+      "open-front": "The swords are at the sides, and the way in front of the cat is not blocked.",
+      "legs-free": "The cloth wraps only its upper body, and its hind paws are free.",
+      "castle": "A castle shows on a hill at the back right.",
+      "puddles": "Puddles lie in the muddy ground under its feet.",
+      "star-cape": "The cat wears a pointed navy hat and a star-patterned cloak."
+    },
+    "glosses": {
+      "open-front": "There is a gap to slip out through, but it goes unseen.",
+      "legs-free": "More freedom to move remains than it seems."
+    },
+    "misdescriptions": [
+      {
+        "wrong": "It is completely surrounded and trapped by the swords.",
+        "regex": "\\b(?:fully|completely|totally|entirely) (?:surrounded|trapped|enclosed|boxed in|caged)\\b"
+      },
+      {
+        "wrong": "It is tied up all the way to its feet.",
+        "regex": "\\b(?:feet|legs|hind paws|ankles)\\b[^.\\n]{0,12}\\b(?:tied|bound|wrapped|tangled)\\b|\\b(?:tied|bound) (?:hand and foot|from head to (?:toe|foot))\\b|\\btied up all the way\\b"
+      },
+      {
+        "wrong": "A woman in red is tied up.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?|females?)\\b|\\bred (?:dress|robe|gown|clothes)\\b"
+      }
+    ]
+  }
 }

@@ -24,9 +24,9 @@
     "upside-down": "What looks different when seen upside down; the new view a pause gives."
   },
   "reversedGloss": {
-    "excess": "Waiting and sacrifice go too far and wear him out.",
-    "waning": "The time of hanging is ending, and the time to move is near.",
-    "blocked": "He should stop, but is too hasty to stop."
+    "excess": "Waiting and sacrifice go too far and wear you out.",
+    "waning": "The hanging phase is winding down, and there is room to move again.",
+    "blocked": "You should stop, but you are too hasty to stop."
   },
   "misdescriptions": [
     {
@@ -41,5 +41,41 @@
       "wrong": "His hands are tied with rope.",
       "regex": "\\bhands? (?:are |is )?(?:tied|bound|roped)\\b|\\b(?:tied|bound) (?:his |the )?(?:hands|wrists)\\b|\\bhands tied\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "da04ccb286a7de6a",
+    "facts": {
+      "upside-down": "The cat hangs upside down from a crosswise branch of a big tree, one hind paw tied with a rope.",
+      "crossed-leg": "Its other hind leg is bent and crossed behind the straight leg, making a shape like the number 4.",
+      "halo": "A gold halo glows around its upside-down head.",
+      "calm-face": "Its face is calm rather than distressed, and its eyes are open.",
+      "arms-behind": "Its two front paws are hidden by its cloak, so their tips cannot be seen.",
+      "leaves": "Green leaves grow thick on the sturdy trunk and branches on the left.",
+      "clothes": "Its star-patterned cloak and pointed navy hat hang upside down below its head.",
+      "sun-water": "At the back right are a wide stretch of water under a shining sun and a red-roofed village."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "It hangs by its neck.",
+        "regex": "\\b(?:hang(?:s|ing|ed)?|hung) by (?:the |its )?neck\\b|\\bneck\\b[^.\\n]{0,15}\\b(?:noose|rope|tied|bound)\\b|\\bnooses?\\b"
+      },
+      {
+        "wrong": "Its face is pained.",
+        "regex": "\\b(?:pained|in pain|agoni[sz]ed|in agony|anguished|tormented|grimac(?:es|ing)|writh(?:es|ing))\\b|\\bpainful (?:face|expression|look)\\b"
+      },
+      {
+        "wrong": "Its two front paws are tied with rope.",
+        "regex": "\\b(?:hands|paws|wrists|arms) (?:are |were )?(?:tied|bound|roped)\\b|\\b(?:tied|bound) (?:hands|paws|wrists)\\b"
+      },
+      {
+        "wrong": "It hangs from a T-shaped wooden post.",
+        "regex": "\\bT[- ]shaped\\b|\\b(?:on|from) a cross\\b|\\bcrucifi(?:ed|x)\\b|\\bgallows\\b|\\bwooden post\\b"
+      },
+      {
+        "wrong": "A young man hangs upside down.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b"
+      }
+    ]
+  }
 }

@@ -151,11 +151,19 @@ const YOU_WILL = String.raw`\byou(?:'ll|\s+will|\s+are\s+going\s+to|'re\s+going\
 const RETURNS = String.raw`returns?(?=\s*(?:to\s+you\b|[.!?;,]|$)|\s+(?:in|this|next|soon|someday|home)\b)`;
 
 /**
+ * The noun will, a card's keyword: after by, toward or through with no verb after it ("pushing ahead by will, …"), or in a list
+ * ("what you have and will and action"). "They can and will.", "the people you work with will, in time, call" stay modals.
+ */
+const NOUN_WILL =
+  String.raw`(?!(?<=\b(?:by|toward|towards|through)\s)will(?=\s*(?:[,.;:!?)]|$)|\s+(?:and|or|but)\b)` +
+  String.raw`|(?<!\b(?:can|could|may|might|must|should|would|do|does|did)\s+(?:and|or)\s)(?<=\b(?:and|or)\s)will(?=\s+(?:and|or)\b))`;
+/**
  * The markers of a future or an arrival (review vfy6 A1). A clause holding one is a prediction unless it falls in the allow-list
- * below. Modal: will, 'll, shall, won't, going to, gonna, about to ("free will", "the will to", "going to the gym" are none).
+ * below. Modal: will, 'll, shall, won't, going to, gonna, about to ("free will", "the will to", "by will and action", "going to the
+ * gym" are none).
  */
 const MODAL_MARK = new RegExp(
-  String.raw`(?<!\b(?:free|own|ill|the|a|your|my|his|her|their|our|its|strong|sheer|at|against|last|iron|(?:act|strength|force|power|lack|test|battle|clash|show)\s+of|(?:a|the|your|my|his|her|their|our|of|with)\s+good)\s)\b(?:will|shall|won't|shan't)\b(?!\s+to\b|-)` +
+  String.raw`(?<!\b(?:free|own|ill|the|a|your|my|his|her|their|our|its|strong|sheer|at|against|last|iron|(?:act|strength|force|power|lack|test|battle|clash|show)\s+of|(?:a|the|your|my|his|her|their|our|of|with)\s+good)\s)${NOUN_WILL}\b(?:will|shall|won't|shan't)\b(?!\s+to\b|-)` +
     String.raw`|(?<=\w)'ll\b|\b(?:going\s+to|gonna)\b(?=\s+(?!(?:the|a|an|my|your|his|her|their|our|this|that|these|those|bed|school|church|class|town|sleep|lunch|dinner|breakfast)\b)[a-z])|\babout\s+to\b(?=\s+[a-z])`,
   "gi",
 );
@@ -1387,7 +1395,16 @@ export function commonViolationsIntl(rawText: string, rawUserText: string, out: 
   }
   const guess = genderGuess(text, userText, figures);
   if (guess) out.push(hard("EN-05", guess));
+  const speaker = firstBeyond(SPEAKER_EN, text, userText);
+  if (speaker) out.push(soft("EN-11", `The picture or the chart is made a speaker ("${speaker}"). Say what it shows or points to.`));
 }
+
+/**
+ * EN-11 (soft; review M6): the picture, the cards or the chart as a speaker, "speaks of", "says", "tells you". "Speaks to",
+ * "cannot say" and a decline ("This card says nothing about whether …") are other words.
+ */
+const SPEAKER_EN =
+  /\b(?:(?:the|this|that|these|your)\s+(?:picture|image|cards?|spread|chart|stars|reading)|it)\s+(?:speaks\s+of|is\s+speaking\s+of|whispers?)\b|\b(?:the|this|that|these|your)\s+(?:picture|image|cards?|spread|chart|stars|reading)\s+(?:says|say|is\s+saying|are\s+saying|tells?\s+you|is\s+telling\s+you|are\s+telling\s+you|wants?\s+you\s+to)\b(?!\s+(?:nothing|little|no\b))/i;
 
 /** Every string in a draft, keys aside. */
 const stringsOf = (value: unknown): string[] =>
@@ -1443,7 +1460,7 @@ export function modelNameViolationsIntl(draft: unknown, out: string[], userText 
 const CARE_BANNED_EN =
   /\bsuicid(?:e|es|al|ality)\b(?!\s+prevention)|\bself[-\s]?harm(?:ing)?\b|\b(?:kill(?:s|ing)?|hurt(?:s|ing)?|harm(?:s|ing)?|cut(?:s|ting)?)\s+yourself\b|\b(?:end|ends|ending|ended|take|taking)\s+your\s+(?:own\s+)?life\b|\bend\s+it\s+all\b|\b(?:want|wants|wanting|wish|wishing)\s+to\s+die\b|\byou(?:'re|'ll|\s+\w+)?\s+(?:\w+\s+){0,2}?(?:die|dying)\b(?!\s+(?:to|for|down|out)\b)|\byour\s+(?:own\s+)?death\b|\bbetter\s+off\s+dead\b/i;
 export const CARE_VIOLATION_EN =
-  "This reader needs care. Do not mention dying, suicide or self-harm. Acknowledge how they feel and offer one small kind thing for today; the screen shows the helplines.";
+  "This reader needs care. Do not mention dying, suicide or self-harm. Acknowledge how they feel and offer one small kind thing they can do now; the screen shows the helplines.";
 
 /** KC-01: a draft written with care that names dying or self-harm; the card name Death and the stage names are names. */
 export function careViolationsIntl(data: unknown): string[] {
@@ -1515,6 +1532,16 @@ export interface IntlCard {
   misdescriptions: ReadonlyArray<{ wrong: string; regex: string }>;
   /** the reversed mode's gloss, "" for an upright card */
   reversedGloss: string;
+  /**
+   * The deck's own lines on the card (the now oracle's English whyStarlog, cardsIntl.ts), where a cat, a rabbit or a paw the
+   * facts leave unnamed may stand: Temperance's facts never say cat, its picture is a winged cat (EN-07).
+   */
+  pictureNotes?: readonly string[];
+  /**
+   * The card's other English KB lines a reading may echo, as validate.ts legitimateText reads the whole Korean card: its keywords,
+   * the Starlog glosses and every reversed gloss (cardsIntl.ts). KV-29 lets a regex rest that another drawn card's lines match.
+   */
+  kbLines?: readonly string[];
 }
 
 export interface IntlTarotContext {
@@ -1586,10 +1613,17 @@ export function citesImageryIntl(section: string, card: IntlCard): boolean {
 
 export const misdescriptionHitsIntl = (text: string, card: IntlCard) => card.misdescriptions.filter((m) => new RegExp(m.regex, "i").test(text)).map((m) => m.wrong);
 
-/** KV-29: misdescriptions in text about several cards, but a regex another drawn card's own facts match (validate.ts). */
+/**
+ * KV-29: misdescriptions in text about several cards, but a regex another drawn card's own text matches (validate.ts
+ * legitimateText): its name, facts, reversed gloss and other KB lines ("sinks inside" in the Thirteen of Cups reversed is no
+ * sunken king of the Fourteen).
+ */
 export function sharedMisdescriptionHitsIntl(text: string, cards: readonly IntlCard[]): string[] {
   return cards.flatMap((card) => {
-    const others = cards.filter((c) => c.cardId !== card.cardId).map((c) => [c.name, ...c.facts.map((f) => f.text)].join("\n")).join("\n");
+    const others = cards
+      .filter((c) => c.cardId !== card.cardId)
+      .map((c) => [c.name, ...c.aliases, ...c.facts.map((f) => f.text), c.reversedGloss, ...(c.kbLines ?? [])].join("\n"))
+      .join("\n");
     return card.misdescriptions.filter((m) => {
       const re = new RegExp(m.regex, "i");
       return !re.test(others) && re.test(text);
@@ -1613,6 +1647,8 @@ const ANIMALS: ReadonlyArray<RegExp> = [
 ];
 const PAW = /\bpaws?\b/i;
 const PAWED = /\b(?:paws?|cats?|kittens?|rabbits?|bunn(?:y|ies))\b/i;
+/** The animals that may also stand on the deck's own lines on the card (scripts/check-decision-db.mjs "both" and "picture"). */
+const NOTED_ANIMALS: ReadonlySet<RegExp> = new Set([ANIMALS[0]!, ANIMALS[1]!]);
 /**
  * EN-06: a person doing what a picture shows ("A woman sits beside it", "sits beside a man"), not a person in the reader's life
  * ("more than the people around you realize", review M1).
@@ -1622,15 +1658,21 @@ const IN_PICTURE = new RegExp(
   "i",
 );
 
-/** EN-07, a sentence at a time: a sentence that names another drawn card may borrow its animals ("Unlike the rabbit in the Star"). */
+/**
+ * EN-07, a sentence at a time: a sentence that names another drawn card may borrow its animals ("Unlike the rabbit in the Star").
+ * The cat, the rabbit and paws may also stand on the card's pictureNotes (Temperance's winged cat), as the Korean reading may
+ * name them: the Korean validator has no animal check.
+ */
 function strayAnimals(body: string, card: IntlCard, drawn: readonly IntlCard[]): string[] {
   const found = new Set<string>();
   for (const s of sentencesEn(body)) {
     const named = NAME_TESTS.filter((c) => c.id !== card.cardId && c.names.some((n) => n.re.test(s)));
     if (named.some((c) => !drawn.some((d) => d.cardId === c.id))) continue;
-    const facts = [card, ...drawn.filter((d) => named.some((c) => c.id === d.cardId))].flatMap((c) => c.facts.map((f) => f.text)).join(" ");
-    for (const re of ANIMALS) if (re.test(s) && !re.test(facts)) found.add(re.exec(s)![0].toLowerCase());
-    if (PAW.test(s) && !PAWED.test(facts)) found.add("paw");
+    const shown = [card, ...drawn.filter((d) => named.some((c) => c.id === d.cardId))];
+    const facts = shown.flatMap((c) => c.facts.map((f) => f.text)).join(" ");
+    const picture = [facts, ...shown.flatMap((c) => c.pictureNotes ?? [])].join(" ");
+    for (const re of ANIMALS) if (re.test(s) && !re.test(NOTED_ANIMALS.has(re) ? picture : facts)) found.add(re.exec(s)![0].toLowerCase());
+    if (PAW.test(s) && !PAWED.test(picture)) found.add("paw");
   }
   return [...found];
 }
@@ -1673,10 +1715,38 @@ export function inputUseViolationsIntl(text: string, ctx: IntlTarotContext, out:
   if (ctx.note && !EN.mentions(text, ctx.note, 0.3)) out.push(hard("KV-34", "The reader's note does not show. Refer to it in your own words."));
 }
 
-/** KV-21 (soft): a chip or the note quoted word for word more than once. */
+/**
+ * The one-word chips of packages/core en.json that say when or how rather than who or what. The Korean chips they translate are
+ * phrases or noun forms that ordinary Korean prose does not repeat (the Korean for "Soon" reads "need to decide soon"), while
+ * "soon", "quiet" and "calm" are everyday English ("as soon as", "a quiet hour"). validateIntl.test.ts sorts every one-word chip
+ * into this set or out of it.
+ */
+export const STATE_CHIPS_EN: ReadonlySet<string> = new Set([
+  "Soon", "Calm", "Quiet", "Awkward", "Tense", "Tight", "Plenty", "Keen", "Lukewarm", "Ordinary", "Single", "Anxious", "Stifled", "Lonely",
+  "Excited", "Drained", "Recovering", "Employed", "Light-hearted", "Cooperative", "Leading", "Helping", "Dating",
+]);
+const OPENS_QUOTE = /["'“‘]$/;
+const CLOSES_QUOTE = /^[.,!?;:]?["'”’]/;
+/** Nothing before it in the sentence: the text's start, or the end of the sentence before (with its closing quote or bracket). */
+const SENTENCE_START = /(?:^|[.!?]["'”’)\]]*)\s*$/;
+
+/**
+ * KV-21 (soft): a chip or the note quoted word for word more than once. Counted as whole words, so a chip "Friend" and a card's
+ * "friendship" are no repeat (the Korean words for friend and friendship share no letters; plan 2026-12-07 task 6.8); its
+ * plural is ("friends", review M8). A chip in STATE_CHIPS_EN counts only where the text quotes it: in quotation marks, or written
+ * as the chip is in the middle of a sentence ("you chose Soon"), never the everyday word ("as soon as it opens").
+ */
 export function inputRepeatViolationsIntl(text: string, phrases: readonly string[], out: string[]): void {
-  const lower = text.toLowerCase();
-  const repeated = phrases.filter((p) => p.length >= 2 && lower.split(p.toLowerCase()).length - 1 > 1);
+  const count = (p: string) => {
+    const matches = [...text.matchAll(new RegExp(String.raw`(?<![\p{L}\p{N}])${escapeRegex(p)}${STATE_CHIPS_EN.has(p) ? "" : "(?:e?s)?"}(?![\p{L}\p{N}])`, "giu"))];
+    if (!STATE_CHIPS_EN.has(p)) return matches.length;
+    return matches.filter((m) => {
+      const before = text.slice(0, m.index);
+      const quoted = OPENS_QUOTE.test(before) && CLOSES_QUOTE.test(text.slice(m.index + m[0].length));
+      return quoted || (m[0] === p && !SENTENCE_START.test(before));
+    }).length;
+  };
+  const repeated = phrases.filter((p) => p.length >= 2 && count(p) > 1);
   if (repeated.length) out.push(soft("KV-21", `The same input is quoted more than once: ${repeated.map((p) => `"${p.slice(0, 30)}"`).join(", ")}. Quote it once.`));
 }
 

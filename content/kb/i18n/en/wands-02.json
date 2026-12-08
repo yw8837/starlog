@@ -43,5 +43,38 @@
       "wrong": "He holds a wand in each hand.",
       "regex": "\\b(?:a|one|each) wand (?:in|on) (?:each|both)\\b|\\bwands? in (?:each|both) hands?\\b|\\bboth (?:hands|of his hands)\\b[^.\\n]{0,15}\\bwands?\\b|\\bwand in each hand\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "5e349f0d46c61987",
+    "facts": {
+      "rooftop": "The cat stands on a stone parapet on top of the castle wall, looking out toward the sea and the town.",
+      "globe": "It lifts a small globe in one front paw and looks at it.",
+      "wand-held": "Its other front paw grips one wand, and another wand on the right is fixed to a gold ring on the wall.",
+      "rose-lily": "On a stone slab at the lower left is a design of a red rose and a white lily crossed.",
+      "cap-cloak": "The cat stands in profile in a pointed navy hat and a star-patterned cloak.",
+      "landscape": "Below spread a sea with islands and sailboats, green land and red-roofed houses.",
+      "tower-banner": "A navy banner with a gold star hangs on the tower wall on the left."
+    },
+    "glosses": {
+      "globe": "Holding the world in hand and gauging the next destination."
+    },
+    "misdescriptions": [
+      {
+        "wrong": "Two people stand on the castle.",
+        "regex": "\\btwo (?:people|persons|men|women)\\b"
+      },
+      {
+        "wrong": "It holds a crystal ball.",
+        "regex": "\\bcrystal (?:ball|sphere|orb)\\b"
+      },
+      {
+        "wrong": "It holds a wand in each paw.",
+        "regex": "\\bwand in (?:each|both) (?:front )?(?:paws?|hands?)\\b|\\bboth (?:front )?(?:paws|hands)\\b[^.\\n]{0,20}\\bwands?\\b|\\btwo wands in (?:its|his|her) (?:paws|hands)\\b|\\bholds? (?:both|two) wands\\b"
+      },
+      {
+        "wrong": "A man in a red cap holds the globe.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b|\\bred (?:cap|hat)\\b"
+      }
+    ]
+  }
 }

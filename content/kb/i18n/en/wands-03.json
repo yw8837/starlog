@@ -39,5 +39,36 @@
       "wrong": "The man stands facing front.",
       "regex": "\\b(?:faces?|facing|looks?|looking|stares?|staring|gazes?|gazing)\\b[^.\\n]{0,12}\\b(?:at us|at the viewer|toward us|toward the viewer|straight at)\\b|\\bfacing (?:front|us|the viewer)\\b|\\bfaces forward\\b"
     }
-  ]
+  ],
+  "starlog": {
+    "sourceHash": "9141464bef4f9b1f",
+    "facts": {
+      "back-view": "With its back turned, the cat looks down at the sea from a rocky hill.",
+      "three-wands": "Three wands are planted in the ground, and the cat grips the middle one in one front paw.",
+      "ships": "Three sailboats float on the gold sea.",
+      "robes": "The cat wears a pointed navy hat and a star-patterned cloak.",
+      "headband": "Under its hat, a white band is tied around its head and knotted at the back.",
+      "yellow-sky": "The sky and the sea are all gold, and the sun hangs near the horizon on the right.",
+      "coast-town": "At the lower right, a town with a tower sits on a seaside hill."
+    },
+    "glosses": {},
+    "misdescriptions": [
+      {
+        "wrong": "It sails away on a ship.",
+        "regex": "\\b(?:boards?|boarding) (?:a |the |one of the )?(?:ship|boat|sailboat)s?\\b|\\bsail(?:s|ing)? (?:away|off)\\b|\\baboard\\b"
+      },
+      {
+        "wrong": "It stands facing forward.",
+        "regex": "\\bfac(?:es|ing) (?:forward|front|straight ahead|the viewer|us|out)\\b|\\b(?:looks?|looking|gaz(?:es|ing)|star(?:es|ing)) (?:straight ahead|straight at|at the viewer|at us|forward|out of the card)\\b|\\bfront[- ]on\\b"
+      },
+      {
+        "wrong": "It grips the wand on the right.",
+        "regex": "\\b(?:grips?|gripping|holds?|holding|grabs?|clutch(?:es|ing)?) (?:the |its )?(?:right(?:-hand)?|rightmost) (?:wand|one)\\b|\\b(?:grips?|gripping|holds?|holding) (?:the )?(?:wand|one) on the right\\b"
+      },
+      {
+        "wrong": "A man stands on the cliff.",
+        "regex": "\\b(?:wom[ae]n|(?<!hanged )m[ae]n|girls?|boys?|lad(?:y|ies)|youths?|maidens?)\\b"
+      }
+    ]
+  }
 }
