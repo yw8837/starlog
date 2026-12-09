@@ -32,7 +32,8 @@ export function loginOpen(mode: PaymentsMode, owner: boolean, env: NodeJS.Proces
   return salesOpen(mode, owner, env) || mode === "paused";
 }
 
-export type PayProvider = "toss" | "mock";
+/** Who takes a payment: Toss (or its in-memory mock) for Korean orders, Dodo for English ones (plan 2026-12-07 task 2.12). */
+export type PayProvider = "toss" | "mock" | "dodo";
 
 export function payProvider(env: NodeJS.ProcessEnv = process.env): PayProvider {
   return env.STARLOG_PAY?.trim().toLowerCase() === "mock" ? "mock" : "toss";
@@ -114,17 +115,27 @@ export function dodoMode(env: NodeJS.ProcessEnv = process.env): DodoMode | null 
 }
 
 /**
- * A new English order may be created (design 5.3's table). Never while STARLOG_INTL_PAY is `off` or STARLOG_PAYMENTS is
- * `paused` (the Korean rollback closes English sales too, owner included: the two share one ledger, owner decision
- * 2026-12-07). `owner`: the caller's owner pass or review account, the same
+ * Every payments.mode whose purchases open readings on this deploy (ledger reserveUnlock, plan 2026-12-07 task 2.12): this
+ * deploy's Toss keys (`tossMode`), Google Play (always), and this deploy's Dodo keys when set. A `dodo_test` purchase never
+ * opens under `dodo_live` keys, nor the reverse.
+ */
+export function backedModes(env: NodeJS.ProcessEnv = process.env, tossMode: PayKeyMode | null = payKeyMode(env)): string[] {
+  return [tossMode, "play", dodoMode(env)].filter((mode): mode is string => mode !== null);
+}
+
+/**
+ * A new English order may be created (design 5.3's table). Never while STARLOG_INTL_PAY is `off`, nor while STARLOG_PAYMENTS
+ * is `paused` (the Korean rollback closes English sales too, owner included: the two share one ledger, owner decision
+ * 2026-12-07) or `off` (unset included: nobody can sign in to buy, design 5.3). `owner`: the caller's owner pass or review account, the same
  * `ctx.owner || isReviewer(...)` as the Korean order route. Everyone only while `on`, and on a production deploy only with
  * the live keys of the provider that takes the payment (STARLOG_INTL_PROVIDER), never another's: test keys charge nobody
  * (M1, as salesOpen), and without a provider or its key there is nothing to sell yet.
  */
 export function intlSalesOpen(env: NodeJS.ProcessEnv, owner: boolean): boolean {
   const mode = intlPayMode(env);
-  // The outage switch stops both languages (owner decision 2026-12-07): the two share one ledger.
-  if (mode === "off" || paymentsMode(env) === "paused") return false;
+  // The outage switch stops both languages (owner decision 2026-12-07): the two share one ledger. Off, nobody signs in to buy.
+  const korean = paymentsMode(env);
+  if (mode === "off" || korean === "paused" || korean === "off") return false;
   if (owner) return true;
   if (mode !== "on") return false;
   if (env.NODE_ENV !== "production") return true;

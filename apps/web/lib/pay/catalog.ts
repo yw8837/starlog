@@ -87,12 +87,15 @@ export function lotProducts(product: Product): readonly ProductId[] {
  * it was cut off), less what was refunded before. A set with one reading opened refunds the other's part: 18,900 − 14,900 =
  * 4,000원 once the 신년운세 was opened, 18,900 − 7,900 = 11,000원 once the 궁합 was. Never below 0; an unknown reading kept
  * refunds nothing.
- * Limitation: `price` is what the order recorded (orders.amount_krw), but each kept reading's single price is today's catalog
- * price: no per-reading price is stored with an order. A single price changed while a set is inside its refund window
- * changes what that set refunds (and its refund target); the runbook says never to (docs/runbook-payments.md section 10).
+ * `unit`: a reading's single price in the order's currency (lib/pay/price.ts unitPrice: this catalog's won, or the English
+ * cents of lib/intlPrice.ts for a USD order, design 3.3); the catalog's won by default.
+ * Limitation: `price` is what the order recorded (orders.amount_krw, in its currency), but each kept reading's single price
+ * is today's price table (this catalog for KRW, lib/intlPrice.ts INTL_USD_CENTS for USD): no per-reading price is stored
+ * with an order. A single price changed in either table while a set is inside its refund window changes what that set
+ * refunds (and its refund target); the runbook says never to (docs/runbook-payments.md section 10).
  */
-export function refundAmount(price: number, kept: readonly string[], refunded = 0): number {
-  const keptKrw = kept.reduce((sum, id) => sum + (productById(id)?.krw ?? price), 0);
+export function refundAmount(price: number, kept: readonly string[], refunded = 0, unit: (id: string) => number | undefined = (id) => productById(id)?.krw): number {
+  const keptKrw = kept.reduce((sum, id) => sum + (unit(id) ?? price), 0);
   return Math.max(0, price - keptKrw - refunded);
 }
 

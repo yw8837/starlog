@@ -25,7 +25,8 @@ export async function POST(request: Request): Promise<Response> {
   const toss = tossClient();
   if (!db || !toss) return errorResponse("PAY_UNAVAILABLE");
   const order = await orderById(db, body.data.data.orderId);
-  if (!order) return json({ ok: true });
+  // Toss is asked about Toss orders only (R11): another provider's order has its own webhook.
+  if (!order || order.provider !== "toss") return json({ ok: true });
   let payment: TossPayment;
   try {
     payment = await toss.getPayment(body.data.data.paymentKey);

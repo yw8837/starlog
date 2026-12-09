@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setTestDb } from "@/lib/db";
 import { deliverUnlock, releaseUnlock, reserveUnlock } from "@/lib/pay/ledger";
 import { orderById } from "@/lib/pay/orders";
+import { tossCancelRecord } from "@/lib/pay/providers/toss";
 import { applyCancel, syncOrderWithToss } from "@/lib/pay/refunds";
 import { mockToss } from "@/lib/pay/tossMock";
 import { TossError, type TossPayment } from "@/lib/pay/tossTypes";
@@ -308,7 +309,7 @@ describe("2027 신년운세 + 프리미엄 궁합 set (owner 2026-11-10)", () =>
     const now = await mockToss.getPayment(paymentKey);
     const firstPart: TossPayment = { ...now, status: "PARTIAL_CANCELED", balanceAmount: 14900 };
     // The first refund's own answer applied late, and a webhook that read Toss before the rest was cancelled.
-    await applyCancel(db, (await orderById(db, orderId))!, firstPart, Date.now());
+    await applyCancel(db, (await orderById(db, orderId))!, tossCancelRecord(firstPart), Date.now());
     vi.spyOn(mockToss, "getPayment").mockResolvedValueOnce(firstPart);
     expect((await hook({ eventType: "PAYMENT_STATUS_CHANGED", data: { paymentKey, orderId, status: "PARTIAL_CANCELED" } })).status).toBe(200);
     expect(await settled(db, orderId)).toEqual({ status: "refunded", payment: "CANCELED", canceled_amount: 18900 });

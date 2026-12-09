@@ -1,23 +1,26 @@
 import { z } from "zod";
-import { openAccountRoute, requireSession } from "@/lib/account/request";
+import { openAccountRoute, requireSession, type AccountContext } from "@/lib/account/request";
 import { safeReturnTo } from "@/lib/account/returnTo";
 import { isReviewAccount, isReviewer } from "@/lib/account/review";
+import type { Session } from "@/lib/account/session";
 import { errorResponse, json, readJson } from "@/lib/api/http";
 import type { D1Binding } from "@/lib/db/d1";
+import { routedLocales } from "@/lib/i18n/locales";
 import { isStarlogApp } from "@/lib/inApp";
-import { SET_PRODUCT_ID, productById, sellable } from "@/lib/pay/catalog";
-import { entitlements } from "@/lib/pay/ledger";
-import { paymentsMode, salesOpen } from "@/lib/pay/mode";
+import { SET_PRODUCT_ID, productById, sellable, type Product } from "@/lib/pay/catalog";
+import { entitlements, localeQuery, type LocaleScope } from "@/lib/pay/ledger";
+import { intlProvider, intlSalesOpen, paymentsMode, salesOpen } from "@/lib/pay/mode";
 import { RECONCILE_AFTER_MS, createOrder, orderById, orderHistory, reconcileConfirming, type OrderRow } from "@/lib/pay/orders";
 import { playAccountTag, playClient, playProductId } from "@/lib/pay/play";
 import { paidWithPlay } from "@/lib/pay/playOrders";
+import { priceFor } from "@/lib/pay/price";
 import { reconcileRefunding } from "@/lib/pay/refunds";
 import { tossClient } from "@/lib/pay/toss";
 import { premiumOpen, setOpen } from "@/lib/premium/flags";
 import { isPremiumId } from "@/lib/premium/products";
 
 /** `ack: true` = the buyer ticked the 청약철회 notice on the checkout page (its time is kept on the order). */
-const OrderBody = z.object({ productId: z.string().max(40), returnTo: z.string().max(200).optional(), ack: z.literal(true) });
+const OrderBody = z.object({ productId: z.string().max(40), returnTo: z.string().max(200).optional(), ack: z.literal(true), locale: z.string().max(10).optional() });
 
 /** Unopened paid readings a review account may hold before it must open or refund one (security M2). */
 const REVIEW_MAX_UNOPENED = 3;
@@ -36,25 +39,23 @@ export async function POST(request: Request): Promise<Response> {
   if (ctx instanceof Response) return ctx;
   const session = requireSession(ctx);
   if (session instanceof Response) return session;
+  const body = OrderBody.safeParse(await readJson(request, 2_000));
+  // An order from another language's pages (plan 2026-12-07 task 2.7); a body without one (or unreadable) is Korean, as before.
+  const locale = body.success ? body.data.locale : undefined;
+  if (body.success && locale !== undefined && locale !== "ko") {
+    if (!(routedLocales() as string[]).includes(locale)) return errorResponse("BAD_REQUEST");
+    return intlOrder(ctx, session, body.data, locale, isStarlogApp(request.headers.get("user-agent") ?? ""));
+  }
   // The review account buys like the owner pass (lib/account/review.ts), premium excepted.
   if (!salesOpen(paymentsMode(), ctx.owner || (await isReviewer(session.user, ctx.accountSecret)))) return errorResponse("NOT_AVAILABLE");
-  if (isReviewAccount(session.user)) {
-    const held = await ctx.db
-      .prepare("SELECT COUNT(*) AS n FROM credit_lots WHERE user_id = ? AND currency = 'paid' AND status = 'active' AND units_left > 0")
-      .bind(session.user.id)
-      .first<{ n: number }>();
-    if ((held?.n ?? 0) >= REVIEW_MAX_UNOPENED) return errorResponse("NOT_AVAILABLE");
-  }
+  if (await reviewCapReached(ctx.db, session.user)) return errorResponse("NOT_AVAILABLE");
   const app = isStarlogApp(request.headers.get("user-agent") ?? "");
   if (app ? !playClient() : !tossClient()) return errorResponse("PAY_UNAVAILABLE");
-  const body = OrderBody.safeParse(await readJson(request, 2_000));
   if (!body.success) return errorResponse("BAD_REQUEST");
   const product = productById(body.data.productId);
   if (!product || !sellable(product, ctx.now)) return errorResponse("NOT_AVAILABLE");
-  // P5: premium orders also need STARLOG_PREMIUM (lib/premium/flags.ts).
-  if (isPremiumId(product.id) && !premiumOpen(product.id, ctx.owner, ctx.now)) return errorResponse("NOT_AVAILABLE");
-  // The set: its own window (from 2026-12-01 KST) and both of its readings open.
-  if (product.id === SET_PRODUCT_ID && !setOpen(ctx.owner, ctx.now)) return errorResponse("NOT_AVAILABLE");
+  const closed = productClosed(product, ctx.owner, ctx.now);
+  if (closed) return closed;
   const order = await createOrder(ctx.db, { userId: session.user.id, product, returnTo: safeReturnTo(body.data.returnTo), now: ctx.now });
   const origin = new URL(request.url).origin;
   console.info(JSON.stringify({ evt: "pay.order_created", orderId: order.id, productId: product.id }));
@@ -67,10 +68,56 @@ export async function POST(request: Request): Promise<Response> {
   });
 }
 
+/** Security M2: a review account holding REVIEW_MAX_UNOPENED unopened paid readings buys no more until it opens or refunds one. */
+async function reviewCapReached(db: D1Binding, user: Session["user"]): Promise<boolean> {
+  if (!isReviewAccount(user)) return false;
+  const held = await db
+    .prepare("SELECT COUNT(*) AS n FROM credit_lots WHERE user_id = ? AND currency = 'paid' AND status = 'active' AND units_left > 0")
+    .bind(user.id)
+    .first<{ n: number }>();
+  return (held?.n ?? 0) >= REVIEW_MAX_UNOPENED;
+}
+
+/** P5: premium orders also need STARLOG_PREMIUM (lib/premium/flags.ts); the set its own window (from 2026-12-01 KST) and both of its readings open. */
+function productClosed(product: Product, owner: boolean, now: number): Response | null {
+  if (isPremiumId(product.id) && !premiumOpen(product.id, owner, now)) return errorResponse("NOT_AVAILABLE");
+  if (product.id === SET_PRODUCT_ID && !setOpen(owner, now)) return errorResponse("NOT_AVAILABLE");
+  return null;
+}
+
+/**
+ * An English order (plan 2026-12-07 task 2.7, design 5.3): open only while intlSalesOpen says so for this caller (the owner
+ * pass or the review account count as the owner, as in the Korean check above); priced for `intl` by the provider that takes
+ * it (STARLOG_INTL_PROVIDER: dollars through Dodo, won through Toss), PAY_UNAVAILABLE without one; it comes back under its
+ * own language's pages only. The Android app's Google Play is Korean only. No checkout session yet (task 3.5).
+ */
+async function intlOrder(ctx: AccountContext, session: Session, body: z.infer<typeof OrderBody>, locale: string, app: boolean): Promise<Response> {
+  if (!intlSalesOpen(process.env, ctx.owner || (await isReviewer(session.user, ctx.accountSecret)))) return errorResponse("NOT_AVAILABLE");
+  if (await reviewCapReached(ctx.db, session.user)) return errorResponse("NOT_AVAILABLE");
+  if (app) return errorResponse("PAY_UNAVAILABLE");
+  const product = productById(body.productId);
+  if (!product || !sellable(product, ctx.now)) return errorResponse("NOT_AVAILABLE");
+  const closed = productClosed(product, ctx.owner, ctx.now);
+  if (closed) return closed;
+  const price = priceFor(product.id, "intl", intlProvider());
+  if (!price || (price.provider === "toss" && !tossClient())) return errorResponse("PAY_UNAVAILABLE");
+  const prefix = `/${locale}`;
+  const returnTo = body.returnTo === undefined ? prefix : safeReturnTo(body.returnTo);
+  if (returnTo !== prefix && !returnTo.startsWith(`${prefix}/`) && !returnTo.startsWith(`${prefix}?`)) return errorResponse("BAD_REQUEST");
+  const order = await createOrder(ctx.db, {
+    userId: session.user.id, product, returnTo, now: ctx.now,
+    sale: { amount: price.amount, currencyCode: price.currencyCode, provider: price.provider, market: "intl", locale },
+  });
+  console.info(JSON.stringify({ evt: "pay.order_created", orderId: order.id, productId: product.id, locale, provider: price.provider }));
+  const readings = product.includes ?? (isPremiumId(product.id) ? [product.id] : null);
+  const held = readings ? await heldPurchases(ctx.db, session.user.id, readings, ctx.now, locale as LocaleScope) : null;
+  return json({ orderId: order.id, orderName: order.order_name, amount: order.amount_krw, currencyCode: order.currency_code, ...(held === null ? {} : { held }) });
+}
+
 /** G3: a hint for the checkout, never a gate: null (no `held`) when it cannot be read. */
-async function heldPurchases(db: D1Binding, userId: string, readings: readonly string[], now: number): Promise<number | null> {
+async function heldPurchases(db: D1Binding, userId: string, readings: readonly string[], now: number, locale: LocaleScope = "ko"): Promise<number | null> {
   try {
-    const { unused, opening } = await entitlements(db, userId, now);
+    const { unused, opening } = await entitlements(db, userId, now, locale);
     return [...unused, ...opening].filter((item) => readings.includes(item.productId)).length;
   } catch (error) {
     console.error(JSON.stringify({ evt: "pay.held_failed", error: error instanceof Error ? error.constructor.name : typeof error }));
@@ -81,7 +128,8 @@ async function heldPurchases(db: D1Binding, userId: string, readings: readonly s
 /**
  * GET ?id= → one order's status, settling a lost confirm with Toss. No session needed: the success
  * page may run in another browser (spec 5.3); the 24-character order id is the proof.
- * GET → 결제 내역 (session).
+ * GET → 결제 내역 (session); `?locale=en` lists the English orders only, `ko` (the default) the Korean ones (plan 2026-12-07
+ * task 2.13).
  */
 export async function GET(request: Request): Promise<Response> {
   const ctx = await openAccountRoute(request, { limiter: "PAY_LIMITER" });
@@ -92,8 +140,8 @@ export async function GET(request: Request): Promise<Response> {
     if (!/^[A-Za-z0-9_-]{6,64}$/.test(id)) return errorResponse("BAD_REQUEST");
     let order = await orderById(ctx.db, id);
     if (!order) return errorResponse("BAD_REQUEST");
-    // A Play order settles with Google (the cron), never with Toss.
-    if (toss && !(await paidWithPlay(ctx.db, order.id))) {
+    // A Play order settles with Google (the cron), never with Toss; nor does another provider's (R11, plan 2026-12-07 task 2.11).
+    if (toss && order.provider === "toss" && !(await paidWithPlay(ctx.db, order.id))) {
       order = await reconcileConfirming(ctx.db, toss, order, ctx.now);
       order = await reconcileRefunding(ctx.db, toss, order, ctx.now);
     }
@@ -101,10 +149,12 @@ export async function GET(request: Request): Promise<Response> {
   }
   const session = requireSession(ctx);
   if (session instanceof Response) return session;
+  const locale = localeQuery(new URL(request.url).searchParams.get("locale"));
+  if (!locale) return errorResponse("BAD_REQUEST");
   if (toss) {
     const { results } = await ctx.db
       .prepare(
-        `SELECT * FROM orders WHERE user_id = ? AND status IN ('confirming', 'refunding') AND updated_at < ?
+        `SELECT * FROM orders WHERE user_id = ? AND status IN ('confirming', 'refunding') AND provider = 'toss' AND updated_at < ?
            AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.order_id = orders.id AND p.mode = 'play')`,
       )
       .bind(session.user.id, ctx.now - RECONCILE_AFTER_MS)
@@ -114,5 +164,5 @@ export async function GET(request: Request): Promise<Response> {
       await reconcileRefunding(ctx.db, toss, stale, ctx.now);
     }
   }
-  return json({ orders: await orderHistory(ctx.db, session.user.id) });
+  return json({ orders: await orderHistory(ctx.db, session.user.id, undefined, locale) });
 }

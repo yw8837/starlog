@@ -5,7 +5,7 @@ import { isReviewer } from "@/lib/account/review";
 import { clearSession, sessionCookieName } from "@/lib/account/session";
 import { clientKey, errorResponse, json, parseCookies, serializeCookie } from "@/lib/api/http";
 import { openingFreeOn } from "@/lib/config";
-import { entitlements } from "@/lib/pay/ledger";
+import { entitlements, localeQuery } from "@/lib/pay/ledger";
 import { loginOpen, paymentsMode, salesOpen } from "@/lib/pay/mode";
 import { refundDeadline } from "@/lib/pay/refunds";
 import { OWNER_COOKIE, isOwner } from "@/lib/security/owner";
@@ -29,11 +29,15 @@ import { signingSecret } from "@/lib/security/sign";
  *   only on a Google account; `openingUsed: true` once the account took 오픈 기념 무료 (owner 2026-10-27), while it runs;
  *   `paymentRecords: true` only on a Google account with any order: paid (refunded or opened too) or a checkout opened and
  *   left, each kept 5 years after a deletion.
+ * `?locale=en` (plan 2026-12-07 task 2.13): the purchases, readings being opened and `paymentRecords` of English orders only, and
+ * `otherLocaleRecords: true` when the account holds an order made in another language; `ko` (the default) the Korean ones, as before.
  * Without a session cookie it never touches D1, so the site works with no database. Rate-limited per
  * network (ME_LIMITER, generous: every page with an account line asks it).
  */
 export async function GET(request: Request): Promise<Response> {
   if (!(await rateLimit("ME_LIMITER", clientKey(request)))) return errorResponse("RATE_LIMIT");
+  const locale = localeQuery(new URL(request.url).searchParams.get("locale"));
+  if (!locale) return errorResponse("BAD_REQUEST");
   const now = Date.now();
   const cookies = parseCookies(request);
   const secret = signingSecret();
@@ -45,7 +49,7 @@ export async function GET(request: Request): Promise<Response> {
   const ctx = await openAccount(request, now);
   if (ctx instanceof Response) return json({ payments: false, login: false, owner, user: null });
   if (!ctx.session) return json({ payments, login, owner, user: null }, { cookies: [serializeCookie(clearSession())] });
-  const held = await entitlements(ctx.db, ctx.session.user.id, now);
+  const held = await entitlements(ctx.db, ctx.session.user.id, now, locale);
   const { gift } = held;
   // The review account buys like the owner pass (lib/account/review.ts); `owner` stays the device's pass.
   const review = await isReviewer(ctx.session.user, ctx.accountSecret);
@@ -75,10 +79,19 @@ export async function GET(request: Request): Promise<Response> {
   let paymentRecords = false;
   if (google) {
     try {
-      paymentRecords = Boolean(await ctx.db.prepare("SELECT 1 AS x FROM orders WHERE user_id = ? LIMIT 1").bind(ctx.session.user.id).first());
+      paymentRecords = Boolean(await ctx.db.prepare("SELECT 1 AS x FROM orders WHERE user_id = ? AND locale = ? LIMIT 1").bind(ctx.session.user.id, locale).first());
     } catch (error) {
       console.error(JSON.stringify({ evt: "me.orders_failed", error: error instanceof Error ? error.constructor.name : typeof error }));
       paymentRecords = true;
+    }
+  }
+  // An English page says the account holds records in another language (they are listed on that language's pages only).
+  let otherLocaleRecords = false;
+  if (locale !== "ko") {
+    try {
+      otherLocaleRecords = Boolean(await ctx.db.prepare("SELECT 1 AS x FROM orders WHERE user_id = ? AND locale <> ? LIMIT 1").bind(ctx.session.user.id, locale).first());
+    } catch (error) {
+      console.error(JSON.stringify({ evt: "me.other_orders_failed", error: error instanceof Error ? error.constructor.name : typeof error }));
     }
   }
   return json({
@@ -109,6 +122,7 @@ export async function GET(request: Request): Promise<Response> {
       ...(google ? { google: true } : {}),
       ...(openingUsed ? { openingUsed: true } : {}),
       ...(paymentRecords ? { paymentRecords: true } : {}),
+      ...(otherLocaleRecords ? { otherLocaleRecords: true } : {}),
     },
   });
 }

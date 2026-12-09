@@ -286,7 +286,8 @@ export async function runMaintenance(
 
   await attempt("cron.confirm_failed", async () => {
     const confirming = await db
-      .prepare("SELECT * FROM orders WHERE status = 'confirming' AND updated_at < ? ORDER BY updated_at LIMIT ?")
+      // Toss orders only (R11, plan 2026-12-07 task 2.11): another provider's order is never sent to Toss.
+      .prepare("SELECT * FROM orders WHERE status = 'confirming' AND provider = 'toss' AND updated_at < ? ORDER BY updated_at LIMIT ?")
       .bind(now - RECONCILE_AFTER_MS, ORDERS_PER_RUN)
       .all<OrderRow>();
     for (const order of confirming.results) {
@@ -301,7 +302,7 @@ export async function runMaintenance(
     // A payment made under other keys is left to the operator (refunds.ts paidUnderOtherKeys): never picked up.
     const refunding = await db
       .prepare(
-        `SELECT * FROM orders o WHERE status = 'refunding' AND updated_at < ?
+        `SELECT * FROM orders o WHERE status = 'refunding' AND provider = 'toss' AND updated_at < ?
            AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.order_id = o.id AND p.mode <> ?)
          ORDER BY updated_at LIMIT ?`,
       )

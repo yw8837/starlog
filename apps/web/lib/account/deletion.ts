@@ -69,9 +69,12 @@ export async function deleteAccount(
   const mode = toss?.mode ?? null;
   const stuckBefore = now - PLAY_REFUND_STUCK_MS;
   if (toss) {
-    // Play orders settle with Google (the cron), never with Toss.
+    // Play orders settle with Google (the cron), never with Toss; nor does another provider's (R11, plan 2026-12-07 task 2.11).
     const { results } = await db
-      .prepare(`SELECT * FROM orders WHERE user_id = ? AND ${IN_FLIGHT} AND NOT EXISTS (SELECT 1 FROM payments pm WHERE pm.order_id = orders.id AND pm.mode = 'play')`)
+      .prepare(
+        `SELECT * FROM orders WHERE user_id = ? AND ${IN_FLIGHT} AND provider = 'toss'
+           AND NOT EXISTS (SELECT 1 FROM payments pm WHERE pm.order_id = orders.id AND pm.mode = 'play')`,
+      )
       .bind(userId, mode, stuckBefore)
       .all<OrderRow>();
     for (const order of results) {
@@ -82,11 +85,19 @@ export async function deleteAccount(
   if (await count(db, `SELECT COUNT(*) AS n FROM orders WHERE user_id = ? AND ${IN_FLIGHT}`, userId, mode, stuckBefore)) return { ok: false, code: "PENDING" };
   if (await count(db, "SELECT COUNT(*) AS n FROM unlocks WHERE user_id = ? AND status = 'reserved'", userId)) return { ok: false, code: "IN_USE" };
 
-  const { unused } = await entitlements(db, userId, now);
+  // Every language's purchases (plan 2026-12-07 task 2.9): an English one is refunded too, or set aside for the operator as
+  // any payment these keys cannot cancel (below; a Dodo test one included).
+  const { unused } = await entitlements(db, userId, now, "all");
+  const toRefund = new Set(unused.filter((item) => item.refundable > 0).map((item) => item.orderId));
+  // A live Dodo purchase is never set aside: the deletion waits, before refunding anything, until Dodo can refund it (stage 4).
+  for (const orderId of toRefund) {
+    const paid = await db.prepare("SELECT mode FROM payments WHERE order_id = ?").bind(orderId).first<{ mode: string }>();
+    if (paid?.mode === "dodo_live") return { ok: false, code: "PENDING" };
+  }
   let refunded = 0;
   // A set's two readings are one order, refunded once (its untouched lots: both, or the unopened one's part). One given back
   // after its client left (SEC-02) refunds nothing; it leaves use with the account (eraseDeletedAccount).
-  for (const orderId of new Set(unused.filter((item) => item.refundable > 0).map((item) => item.orderId))) {
+  for (const orderId of toRefund) {
     const order = await orderForUser(db, orderId, userId);
     if (order && (await paidWithPlay(db, order.id))) {
       const played = play ? await refundUnusedPlayOrder(db, play, { order, now }) : null;

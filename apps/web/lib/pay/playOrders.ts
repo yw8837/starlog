@@ -14,8 +14,8 @@ import {
   type PlayClient,
   type PlayPurchase,
 } from "./play";
+import type { CancelRecord } from "./providers/types";
 import { REFUND_RECONCILE_AFTER_MS, applyCancel, type RefundOutcome } from "./refunds";
-import type { TossPayment } from "./tossTypes";
 
 /**
  * Google Play purchases from the Android app (plan 2026-11-11, W1). Google is the source of truth: a purchase is granted
@@ -201,12 +201,14 @@ export async function verifyPlayPurchase(db: D1Binding, play: PlayClient, input:
   const paymentKey = `play_${tokenHash}`;
   try {
     await db.batch([
+      // provider 'play' with the payment it names (0028's rule): set here, not when the order is made, so an order paid some
+      // other way keeps the provider that took its payment.
       db
         .prepare(
           `UPDATE orders SET
              status = CASE WHEN ${LIVE_ACCOUNT} THEN 'paid' ELSE 'refunding' END,
              fail_code = CASE WHEN ${LIVE_ACCOUNT} THEN NULL ELSE 'ACCOUNT_DELETED' END,
-             payment_key = ?, updated_at = ?
+             payment_key = ?, provider = 'play', updated_at = ?
            WHERE id = ? AND status IN ('created', 'confirming', 'failed')`,
         )
         .bind(paymentKey, now, order.id),
@@ -289,11 +291,11 @@ export async function consumePendingPlay(db: D1Binding, play: PlayClient, now: n
 }
 
 /**
- * A voided Play purchase in the shape applyCancel reads (refunds.ts): `status` CANCELED (cancelled whole) and, through
- * canceledOf, `totalAmount` (recorded as payments.canceled_amount). The other fields only complete the type.
+ * A voided Play purchase as applyCancel reads it (refunds.ts, providers/types.ts CancelRecord): cancelled whole, the order's
+ * whole amount (recorded as payments.canceled_amount).
  */
-function voidedAsCancel(order: OrderRow): TossPayment {
-  return { paymentKey: order.payment_key ?? "", orderId: order.id, status: "CANCELED", totalAmount: order.amount_krw, balanceAmount: 0, method: PLAY_METHOD, approvedAt: null, receiptUrl: null };
+function voidedAsCancel(order: OrderRow): CancelRecord {
+  return { paymentRef: order.payment_key ?? "", canceledTotal: order.amount_krw, whole: true };
 }
 
 /**

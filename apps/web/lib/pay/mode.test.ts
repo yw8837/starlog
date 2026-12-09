@@ -71,7 +71,9 @@ describe("English sales (design 5.3, 10)", () => {
   /** A made-up key: only its presence is read. */
   const DODO_TEST = { DODO_PAYMENTS_API_KEY: "made-up-dodo-key", DODO_ENV: "test_mode" };
   const DODO_LIVE = { DODO_PAYMENTS_API_KEY: "made-up-dodo-key", DODO_ENV: "live_mode" };
-  const prod = (vars: Record<string, string>) => env({ NODE_ENV: "production", ...vars });
+  /** Korean payments on (an English purchase needs the sign-in they open, design 5.3) unless a case says otherwise. */
+  const prod = (vars: Record<string, string>) => env({ NODE_ENV: "production", STARLOG_PAYMENTS: "on", ...vars });
+  const dev = (vars: Record<string, string>) => env({ NODE_ENV: "development", STARLOG_PAYMENTS: "on", ...vars });
   /** [an ordinary account, the owner device or the review account] */
   const buyers = (e: NodeJS.ProcessEnv) => [intlSalesOpen(e, false), intlSalesOpen(e, true)];
 
@@ -99,7 +101,7 @@ describe("English sales (design 5.3, 10)", () => {
     for (const vars of [{}, DODO_TEST, DODO_LIVE]) {
       expect(buyers(prod(vars))).toEqual([false, false]);
       expect(buyers(prod({ ...vars, STARLOG_INTL_PAY: "off" }))).toEqual([false, false]);
-      expect(buyers(env({ NODE_ENV: "development", ...vars }))).toEqual([false, false]);
+      expect(buyers(dev(vars))).toEqual([false, false]);
     }
   });
 
@@ -121,15 +123,24 @@ describe("English sales (design 5.3, 10)", () => {
   it("sells to the owner only when on with test keys, or with no Dodo key, on a production deploy (M1); outside production to everyone, as salesOpen", () => {
     expect(buyers(prod({ ...DODO_TEST, STARLOG_INTL_PAY: "on" }))).toEqual([false, true]);
     expect(buyers(prod({ STARLOG_INTL_PAY: "on" }))).toEqual([false, true]);
-    expect(buyers(env({ NODE_ENV: "development", ...DODO_TEST, STARLOG_INTL_PAY: "on" }))).toEqual([true, true]);
+    expect(buyers(dev({ ...DODO_TEST, STARLOG_INTL_PAY: "on" }))).toEqual([true, true]);
   });
 
   it("sells to nobody, the owner included, while payments are paused (owner decision 2026-12-07: one switch stops both languages)", () => {
     const open = { ...DODO_LIVE, STARLOG_INTL_PAY: "on", STARLOG_INTL_PROVIDER: "dodo" };
     expect(buyers(prod({ ...open, STARLOG_PAYMENTS: "paused" }))).toEqual([false, false]);
     expect(buyers(prod({ ...open, STARLOG_INTL_PAY: "owner", STARLOG_PAYMENTS: " Paused " }))).toEqual([false, false]);
-    expect(buyers(env({ NODE_ENV: "development", ...open, STARLOG_PAYMENTS: "paused" }))).toEqual([false, false]);
-    for (const korean of ["off", "owner", "on"]) expect(buyers(prod({ ...open, STARLOG_PAYMENTS: korean })), korean).toEqual([true, true]);
+    expect(buyers(dev({ ...open, STARLOG_PAYMENTS: "paused" }))).toEqual([false, false]);
+    for (const korean of ["owner", "on"]) expect(buyers(prod({ ...open, STARLOG_PAYMENTS: korean })), korean).toEqual([true, true]);
+  });
+
+  it("sells to nobody, the owner included, while payments are off or unset (nobody can sign in to buy, design 5.3)", () => {
+    const open = { ...DODO_LIVE, STARLOG_INTL_PAY: "on", STARLOG_INTL_PROVIDER: "dodo" };
+    for (const korean of ["off", "", "nonsense"]) {
+      expect(buyers(prod({ ...open, STARLOG_PAYMENTS: korean })), korean).toEqual([false, false]);
+      expect(buyers(prod({ ...open, STARLOG_INTL_PAY: "owner", STARLOG_PAYMENTS: korean })), korean).toEqual([false, false]);
+      expect(buyers(dev({ ...open, STARLOG_PAYMENTS: korean })), korean).toEqual([false, false]);
+    }
   });
 
   it("voids a dodo_test payment on a production deploy too, and not a dodo_live one", () => {

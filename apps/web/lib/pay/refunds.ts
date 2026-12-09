@@ -14,6 +14,8 @@ import {
   type RefundLock,
 } from "./ledger";
 import { markPaid, orderById, type OrderRow } from "./orders";
+import { canceledOf, tossCancelRecord, tossPaidRecord } from "./providers/toss";
+import type { CancelRecord } from "./providers/types";
 import { isPendingTossError, type TossClient, type TossError, type TossPayment } from "./tossTypes";
 
 /**
@@ -44,10 +46,6 @@ export const refundDeadline = (paidAt: number) => giftExpiry(paidAt, REFUND_DAYS
  */
 export const cancelKey = (order: Pick<OrderRow, "id" | "cancel_attempt">) => `cancel-${order.id}-${order.cancel_attempt}`;
 
-/** What Toss has cancelled of a payment, in 원; null when its answer left the balance out (cannot be told). */
-const canceledOf = (payment: TossPayment): number | null =>
-  payment.status === "CANCELED" ? payment.totalAmount : payment.balanceAmount === null ? null : payment.totalAmount - payment.balanceAmount;
-
 /**
  * What a payment Toss holds says about the refund in flight, whose `target` (ledger refundTarget) is what Toss holds
  * cancelled in all once it lands: `applied` (cancelled whole, or part of it at exactly the target: a set's unopened
@@ -70,7 +68,8 @@ const RECORD_CANCEL = `UPDATE payments SET status = ?1, canceled_amount = ?2, ca
   WHERE order_id = ?5 AND canceled_amount <= ?2 AND (status <> 'CANCELED' OR ?1 = 'CANCELED')`;
 
 /**
- * Records a cancellation Toss confirmed, in one batch, from what D1 holds now (never from what a
+ * Records a cancellation the provider confirmed (`cancel`, providers/types.ts: Toss's through tossCancelRecord, a voided Play
+ * purchase through playOrders.ts), in one batch, from what D1 holds now (never from what a
  * caller read earlier), so applying it twice changes nothing the second time:
  * - a lot locked for the refund leaves as a refund, booked once;
  * - cancelled whole (CANCELED): a lot still in use (its reading open or opening) is revoked (minor 1), the payment is
@@ -80,19 +79,19 @@ const RECORD_CANCEL = `UPDATE payments SET status = ?1, canceled_amount = ?2, ca
  *   (a later refund of what comes back must not send this one's key: Toss would replay this answer);
  * - the payment row records the cancellation (what Toss has cancelled in all), only ever forward (RECORD_CANCEL).
  */
-export async function applyCancel(db: D1Binding, order: OrderRow, payment: TossPayment, now: number): Promise<void> {
-  const whole = payment.status === "CANCELED";
+export async function applyCancel(db: D1Binding, order: OrderRow, cancel: CancelRecord, now: number): Promise<void> {
+  const { whole } = cancel;
   const results = await db.batch([
     ...(whole ? [revokeLotStatement(db, order.id)] : []),
     ...refundedLotStatements(db, order.id, now),
     whole
       ? db.prepare("UPDATE orders SET status = 'refunded', updated_at = ? WHERE id = ? AND status IN ('paid', 'refunding')").bind(now, order.id)
       : db.prepare("UPDATE orders SET status = 'paid', cancel_attempt = cancel_attempt + 1, updated_at = ? WHERE id = ? AND status = 'refunding'").bind(now, order.id),
-    db.prepare(RECORD_CANCEL).bind(payment.status, canceledOf(payment), new Date(now).toISOString(), now, order.id),
+    db.prepare(RECORD_CANCEL).bind(whole ? "CANCELED" : "PARTIAL_CANCELED", cancel.canceledTotal, new Date(now).toISOString(), now, order.id),
   ]);
   // Cancelled in the dashboard while the reading was open or opening: it left use for good.
   if (whole && results[0]?.meta?.changes) console.warn(JSON.stringify({ evt: "pay.canceled_after_open", orderId: order.id }));
-  console.info(JSON.stringify(whole ? { evt: "pay.refunded", orderId: order.id } : { evt: "pay.refunded_part", orderId: order.id, canceled: canceledOf(payment) }));
+  console.info(JSON.stringify(whole ? { evt: "pay.refunded", orderId: order.id } : { evt: "pay.refunded_part", orderId: order.id, canceled: cancel.canceledTotal }));
 }
 
 async function nextAttempt(db: D1Binding, orderId: string, now: number): Promise<void> {
@@ -117,7 +116,7 @@ async function sendCancel(db: D1Binding, toss: TossClient, order: OrderRow, lock
   if (lock && "amount" in part) {
     const held = await toss.getPayment(order.payment_key!).catch(() => null);
     if (held && verdict(held, target) === "applied") {
-      await applyCancel(db, order, held, now);
+      await applyCancel(db, order, tossCancelRecord(held), now);
       return { ok: true, amount: lock.amount };
     }
     const canceled = held ? canceledOf(held) : null;
@@ -154,7 +153,7 @@ async function sendCancel(db: D1Binding, toss: TossClient, order: OrderRow, lock
     console.warn(JSON.stringify({ evt: "pay.refund_unexpected", orderId: order.id, status: payment.status }));
     return { ok: false, code: "PAY_PENDING" };
   }
-  await applyCancel(db, order, payment, now);
+  await applyCancel(db, order, tossCancelRecord(payment), now);
   return { ok: true, amount: lock ? lock.amount : (canceledOf(payment) ?? order.amount_krw) };
 }
 
@@ -226,14 +225,14 @@ export async function refundOrphan(db: D1Binding, toss: TossClient, order: Order
  * - PARTIAL_CANCELED otherwise → logged for the operator. The look-up failing → unchanged.
  */
 export async function reconcileRefunding(db: D1Binding, toss: TossClient, order: OrderRow, now: number): Promise<OrderRow> {
-  if (order.status !== "refunding" || !order.payment_key || now - order.updated_at < REFUND_RECONCILE_AFTER_MS) return order;
+  if (order.status !== "refunding" || order.provider !== "toss" || !order.payment_key || now - order.updated_at < REFUND_RECONCILE_AFTER_MS) return order;
   if (await paidUnderOtherKeys(db, toss, order.id)) return order;
   const payment = await toss.getPayment(order.payment_key).catch(() => null);
   if (!payment) return order;
   const lot = await refundingLot(db, order.id);
   const seen = lot ? verdict(payment, await refundTarget(db, order)) : null;
   if (payment.status === "CANCELED" || seen === "applied") {
-    await applyCancel(db, order, payment, now);
+    await applyCancel(db, order, tossCancelRecord(payment), now);
   } else if (seen === "refused") {
     await revertRefund(db, order.id, now, { nextKey: false });
     console.info(JSON.stringify({ evt: "pay.refund_reverted", orderId: order.id }));
@@ -253,11 +252,11 @@ export async function reconcileRefunding(db: D1Binding, toss: TossClient, order:
 
 /** Brings an order in line with a payment Toss reported (webhook): the one place Toss's word is applied. */
 export async function syncOrderWithToss(db: D1Binding, toss: TossClient, order: OrderRow, payment: TossPayment, now: number): Promise<void> {
-  if (payment.orderId !== order.id) return;
+  if (payment.orderId !== order.id || order.provider !== "toss") return;
   if (payment.status === "DONE") {
     if (order.status === "created" || order.status === "confirming" || order.status === "failed") {
       // A deleted account's payment is left `refunding`; the Cron Trigger cancels it (the webhook answers within 10 s).
-      if (payment.totalAmount === order.amount_krw) await markPaid(db, order, payment, toss.mode, now);
+      if (payment.totalAmount === order.amount_krw) await markPaid(db, order, tossPaidRecord(payment, toss.mode), now);
       else console.error(JSON.stringify({ evt: "pay.webhook_amount_mismatch", orderId: order.id }));
     }
     return;
@@ -266,14 +265,14 @@ export async function syncOrderWithToss(db: D1Binding, toss: TossClient, order: 
     if (order.status === "paid" || order.status === "refunding") {
       // An unopened reading is locked so it leaves as a refund; one open or opening is revoked (applyCancel).
       if (order.status === "paid") await lockPaidLotForRefund(db, order.id, now);
-      await applyCancel(db, order, payment, now);
+      await applyCancel(db, order, tossCancelRecord(payment), now);
     }
     return;
   }
   if (payment.status === "PARTIAL_CANCELED") {
     // Our refund of a set's unopened reading landing (its lots locked, at its target): applied as the buyer's own call does.
     if (order.status === "refunding" && (await refundingLot(db, order.id)) && verdict(payment, await refundTarget(db, order)) === "applied") {
-      await applyCancel(db, order, payment, now);
+      await applyCancel(db, order, tossCancelRecord(payment), now);
       return;
     }
     // Toss left the balance out: what it cancelled cannot be told, so nothing is recorded; the operator looks.

@@ -199,7 +199,7 @@ describe("Google login", () => {
     expect(before.user).not.toHaveProperty("paymentRecords");
     const prepare = db.prepare;
     vi.spyOn(db, "prepare").mockImplementation((sql: string) =>
-      sql === "SELECT 1 AS x FROM orders WHERE user_id = ? LIMIT 1" ? ({ bind: () => ({ first: () => Promise.reject(new Error("D1_ERROR")) }) } as unknown as ReturnType<typeof prepare>) : prepare(sql),
+      sql === "SELECT 1 AS x FROM orders WHERE user_id = ? AND locale = ? LIMIT 1" ? ({ bind: () => ({ first: () => Promise.reject(new Error("D1_ERROR")) }) } as unknown as ReturnType<typeof prepare>) : prepare(sql),
     );
     vi.spyOn(console, "error").mockImplementation(() => {});
     const res = await b.send(meGet, "/api/me");

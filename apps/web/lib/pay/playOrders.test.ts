@@ -76,10 +76,14 @@ describe("verifyPlayPurchase", () => {
     const { order, token } = await bought(db, { purchaseType: 0 });
     const outcome = await verify(db, token, "tarot");
     expect(outcome).toMatchObject({ ok: true, order: { id: order.id, status: "paid", payment_key: `play_${hex(token)}`, fail_code: null } });
+    // migration 0028: who took the payment, set when Google Play's is recorded (as 0028 marked the Play orders before it)
+    expect(await row(db, "SELECT provider FROM orders WHERE id = ?", order.id)).toEqual({ provider: "play" });
     const purchase = (await mockPlay.getPurchase("tarot", token))!;
     expect(await row(db, "SELECT * FROM payments WHERE order_id = ?", order.id)).toEqual({
       payment_key: `play_${hex(token)}`, order_id: order.id, method: "Google Play", total_amount: 2900, status: "DONE", approved_at: new Date(purchase.purchaseTimeMillis!).toISOString(),
       receipt_url: null, canceled_amount: 0, canceled_at: null, mode: "play", updated_at: T0 + 1000,
+      // migration 0028: the column every payment now has, its default for a Play purchase (the Play path writes none)
+      currency_code: "KRW",
     });
     expect(await row(db, "SELECT * FROM play_purchases")).toEqual({
       purchase_token: token, order_id: order.id, play_product_id: "tarot", google_order_id: purchase.orderId, purchase_type: 0, purchased_at: purchase.purchaseTimeMillis,

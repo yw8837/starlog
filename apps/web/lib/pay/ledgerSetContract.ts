@@ -14,6 +14,7 @@ import {
   type Lot,
 } from "./ledger";
 import { markPaid, orderHistory, type OrderRow } from "./orders";
+import { tossPaidRecord } from "./providers/toss";
 import type { TossPayment } from "./tossTypes";
 
 const NOW = Date.parse("2026-12-01T03:00:00Z"); // 12:00 KST, the set's first day
@@ -43,7 +44,7 @@ const newOrder = (db: D1Binding, orderId: string, productId: string, amount: num
 /** An order Toss approved, recorded by markPaid as the confirm and the webhook do. */
 async function paidOrder(db: D1Binding, orderId: string, productId: string, amount: number, now = NOW) {
   const order = await newOrder(db, orderId, productId, amount);
-  expect(await markPaid(db, order!, payment(orderId, amount), "live", now)).toBe("paid");
+  expect(await markPaid(db, order!, tossPaidRecord(payment(orderId, amount), "live"), now)).toBe("paid");
   return order!;
 }
 
@@ -91,8 +92,8 @@ export function setLedgerContract(make: Make) {
   it("never grants more for a payment recorded again (a repeated confirm, the webhook), and the database refuses a second lot of one product per order", async () => {
     const db = await setup(make);
     const order = await paidSet(db);
-    expect(await markPaid(db, order, payment(order.id), "live", NOW + 5)).toBe("already");
-    expect(await markPaid(db, { ...order, status: "paid" }, payment(order.id), "live", NOW + 6)).toBe("already");
+    expect(await markPaid(db, order, tossPaidRecord(payment(order.id), "live"), NOW + 5)).toBe("already");
+    expect(await markPaid(db, { ...order, status: "paid" }, tossPaidRecord(payment(order.id), "live"), NOW + 6)).toBe("already");
     expect((await lotsOf(db, order.id)).length).toBe(2);
     expect(await grants(db, order.id)).toBe(2);
     await expect(
@@ -110,7 +111,7 @@ export function setLedgerContract(make: Make) {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     try {
       const order = await newOrder(db, "order_set", SET, 18900);
-      await expect(markPaid(db, order!, payment("order_set"), "live", NOW)).rejects.toSatisfy(isConstraintError);
+      await expect(markPaid(db, order!, tossPaidRecord(payment("order_set"), "live"), NOW)).rejects.toSatisfy(isConstraintError);
       expect(error).toHaveBeenCalledWith(expect.stringContaining("pay.mark_paid_failed"));
       expect(await db.prepare("SELECT COUNT(*) AS n FROM payments").first()).toEqual({ n: 0 });
       expect(await orderStatus(db, "order_set")).toBe("confirming");

@@ -8,7 +8,7 @@ import type { D1Binding } from "@/lib/db/d1";
 import { syncRevisionInForce } from "@/lib/legal";
 import { GIFT_PRODUCT, type StandardProductId } from "@/lib/pay/catalog";
 import { deliverUnlock, releaseUnlock, reserveUnlock, type Currency } from "@/lib/pay/ledger";
-import { payKeyMode, paymentsUnbacked } from "@/lib/pay/mode";
+import { backedModes, payKeyMode, paymentsUnbacked } from "@/lib/pay/mode";
 import type { UnlockMethod } from "@/lib/pay/unlockMethod";
 import { chapterReadingId, insertReadingStatement, newReadingId, readingExists, type ReadingSource, type ServerChapter } from "@/lib/readings/store";
 import { openChapter } from "@/lib/security/chapterToken";
@@ -142,15 +142,26 @@ export async function planUnlock(request: Request, gate: Gate, kind: StandardPro
     if (limited) return limited;
   }
   const currency = method === "paid" ? "paid" : "free";
-  const reserved = await reserveUnlock(ctx.db, { userId: user.id, productId: kind, currency, now: gate.now, payMode: payKeyMode() });
+  const reserved = await reserveUnlock(ctx.db, { userId: user.id, productId: kind, currency, now: gate.now, payMode: payKeyMode(), modes: backedModes() });
   if (!reserved.ok) return reserved.capped ? cappedResponse(kind, currency, reserved.lotId) : errorResponse("NO_CREDIT");
+  // R10 (plan 2026-12-07 task 2.10): the verdict also follows the payment of the lot taken: a Dodo test-mode purchase on a
+  // production deploy charged nobody either, whatever this deploy's Toss keys are. It is counted like a free one, so the
+  // free limits apply; when they refuse, the lot goes back unspent.
+  const lotUnbacked = method === "paid" && !unbacked && paymentsUnbacked(process.env, reserved.mode);
+  if (lotUnbacked) {
+    const limited = await checkServerLimits(gate, "full", {}, { credit: true });
+    if (limited) {
+      await releaseUnlock(ctx.db, { unlockId: reserved.unlockId, now: gate.now });
+      return limited;
+    }
+  }
   console.info(JSON.stringify({ evt: "unlock.reserved", method, productId: kind }));
   return {
     method,
     productId: kind,
     first: null,
-    spend: method === "free" || unbacked ? "full" : undefined,
-    paidCost: method === "paid" && !unbacked,
+    spend: method === "free" || unbacked || lotUnbacked ? "full" : undefined,
+    paidCost: method === "paid" && !unbacked && !lotUnbacked,
     save: { db: ctx.db, accountSecret: ctx.accountSecret, userId: user.id, source: method, unlockId: reserved.unlockId },
   };
 }

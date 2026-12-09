@@ -6,8 +6,8 @@ import type { SpendKind } from "@/lib/api/spend";
 import type { GenerationOutcome, Settlement } from "@/lib/api/stream";
 import { cappedResponse } from "@/lib/api/unlock";
 import type { D1Binding } from "@/lib/db/d1";
-import { deliverUnlock, entitlements, extendUnlock, releaseUnlock, reserveUnlock } from "@/lib/pay/ledger";
-import { payKeyMode, paymentsUnbacked } from "@/lib/pay/mode";
+import { deliverUnlock, entitlements, extendUnlock, releaseUnlock, reserveUnlock, unlockLotMode } from "@/lib/pay/ledger";
+import { backedModes, payKeyMode, paymentsUnbacked } from "@/lib/pay/mode";
 import { insertReadingStatement, newReadingId, readingExists, type ServerChapter } from "@/lib/readings/store";
 import type { PremiumId } from "./products";
 import { openResume, type Resume } from "./resume";
@@ -89,9 +89,12 @@ export async function planPremiumUnlock(
   // was given back (premiumSettlement abandon): the token reserves it again for the part it was writing.
   const written = resume?.parts.length ?? 0;
   let unlockId: string | null = null;
+  let lotMode: string | null = null;
   if (resume?.unlockId) {
-    if (await extendUnlock(ctx.db, { unlockId: resume.unlockId, userId: user.id, now: gate.now, parts: written })) unlockId = resume.unlockId;
-    else {
+    if (await extendUnlock(ctx.db, { unlockId: resume.unlockId, userId: user.id, now: gate.now, parts: written })) {
+      unlockId = resume.unlockId;
+      lotMode = await unlockLotMode(ctx.db, unlockId);
+    } else {
       const held = await ctx.db
         .prepare("SELECT status, reading_id, reserved_until FROM unlocks WHERE id = ? AND user_id = ?")
         .bind(resume.unlockId, user.id)
@@ -104,7 +107,7 @@ export async function planPremiumUnlock(
     }
   }
   if (!unlockId) {
-    const reserved = await reserveUnlock(ctx.db, { userId: user.id, productId: product, currency: "paid", now: gate.now, payMode: payKeyMode(), earmarked: true, partSeq: written + 1 });
+    const reserved = await reserveUnlock(ctx.db, { userId: user.id, productId: product, currency: "paid", now: gate.now, payMode: payKeyMode(), modes: backedModes(), earmarked: true, partSeq: written + 1 });
     if (!reserved.ok) {
       // Another opening of this product still holds the purchase (a lost resume token, another tab): wait, never pay again.
       // Asked first: a second purchase being opened is the one to wait for, even when the first opens no more (L-1).
@@ -116,14 +119,26 @@ export async function planPremiumUnlock(
       return reserved.capped ? cappedResponse(product, "paid", reserved.lotId) : errorResponse("NO_CREDIT");
     }
     unlockId = reserved.unlockId;
+    lotMode = reserved.mode;
+  }
+  // R10 (plan 2026-12-07 task 2.10): the verdict also follows the payment of the lot held: a Dodo test-mode purchase on a
+  // production deploy charged nobody either. It is counted like a free one, once per part; when the free limits refuse,
+  // the reservation is given back unspent.
+  const lotUnbacked = !unbacked && paymentsUnbacked(process.env, lotMode);
+  if (lotUnbacked) {
+    const limited = await checkServerLimits(gate, "full", {}, { credit: true });
+    if (limited) {
+      await releaseUnlock(ctx.db, { unlockId, now: gate.now });
+      return limited;
+    }
   }
   console.info(JSON.stringify({ evt: "premium.reserved", product, part: resume?.parts.length ?? 0, reused: unlockId === resume?.unlockId }));
   return {
     product,
     method,
     subject: user.id,
-    spend: unbacked ? "full" : undefined,
-    paidCost: !unbacked,
+    spend: unbacked || lotUnbacked ? "full" : undefined,
+    paidCost: !unbacked && !lotUnbacked,
     unlockId,
     save: { db: ctx.db, accountSecret: ctx.accountSecret, userId: user.id, source: "paid" },
     resume,
@@ -193,10 +208,20 @@ export function premiumSettlement(plan: PremiumPlan, chapterOf: (body: Record<st
   };
 }
 
-/** The signed-in user's id when they hold an unopened purchase of `product` (previews stay open for them when sales close), else null. */
+/**
+ * The signed-in user's id when they hold an unopened purchase of `product` (previews stay open for them when sales close), else null.
+ * R10 (plan 2026-12-07 task 2.10): a purchase whose payment charged nobody (a Dodo test-mode one on a production deploy) does
+ * not count: its preview takes the ordinary path, as every purchase does on this deploy's test keys (routes.ts). Only a Dodo
+ * mode is asked here: a Toss purchase counts as before, so Korean answers do not change.
+ */
 export async function unusedBuyer(request: Request, now: number, product: PremiumId): Promise<string | null> {
   const ctx = await openAccount(request, now);
   if (ctx instanceof Response || !ctx.session?.user) return null;
   const { id } = ctx.session.user;
-  return (await entitlements(ctx.db, id, now)).unused.some((u) => u.productId === product) ? id : null;
+  const orders = (await entitlements(ctx.db, id, now)).unused.filter((u) => u.productId === product).map((u) => u.orderId);
+  for (const orderId of orders) {
+    const payment = await ctx.db.prepare("SELECT mode FROM payments WHERE order_id = ?").bind(orderId).first<{ mode: string }>();
+    if (!(payment?.mode === "dodo_test" && paymentsUnbacked(process.env, payment.mode))) return id;
+  }
+  return null;
 }

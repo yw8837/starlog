@@ -3,7 +3,11 @@ import type { D1Binding } from "@/lib/db/d1";
 import { isConstraintError } from "@/lib/db/sqlErrors";
 import { randomId } from "@/lib/security/sign";
 import { productById, type Product } from "./catalog";
-import { LOT_UNTOUCHED_SQL, paidLotStatements } from "./ledger";
+import type { CurrencyCode } from "@/lib/intlPrice";
+import { LOT_UNTOUCHED_SQL, paidLotStatements, type LocaleScope } from "./ledger";
+import type { Market, ProviderId } from "./price";
+import { tossPaidRecord } from "./providers/toss";
+import type { PaidRecord } from "./providers/types";
 import { TossError, isPendingTossError, type TossClient, type TossPayment } from "./tossTypes";
 
 /**
@@ -18,7 +22,21 @@ export interface OrderRow {
   id: string;
   user_id: string;
   product_id: string;
+  /**
+   * The amount in the smallest unit of `currency_code` (원 for KRW, cents for USD): the name is from before English sales
+   * and stays (plan 2026-12-07 ruling R1, migration 0028). A sum or comparison across orders must group by currency_code or
+   * keep to one currency (task 2.4 found none: lib/pay/currencyAudit.int.test.ts).
+   */
   amount_krw: number;
+  /** what amount_krw is counted in (migration 0028) */
+  currency_code: CurrencyCode;
+  /** who takes the payment: toss (Korean orders, and the English alternate), dodo, or play (the Android app) */
+  provider: ProviderId;
+  market: Market;
+  /** the language the order belongs to: its lots open readings, and it is listed, in that language only (design 5.11) */
+  locale: string;
+  /** Dodo's checkout session id, else null */
+  provider_ref: string | null;
   order_name: string;
   status: OrderStatus;
   return_to: string;
@@ -31,14 +49,25 @@ export interface OrderRow {
   updated_at: number;
 }
 
-/** A new order at the catalog price. The id is 24 chars of [A-Za-z0-9_-], a valid Toss orderId (6–64). */
-export async function createOrder(db: D1Binding, input: { userId: string; product: Product; returnTo: string; now: number }): Promise<OrderRow> {
+/**
+ * A new order at the catalog price. The id is 24 chars of [A-Za-z0-9_-], a valid Toss orderId (6–64).
+ * `sale` (an English order, or one paid with Google Play): its price (price.ts priceFor), provider, market and locale; without
+ * it the order is Korean, at the catalog's won through Toss, as before (migration 0028's defaults).
+ */
+export async function createOrder(
+  db: D1Binding,
+  input: { userId: string; product: Product; returnTo: string; now: number; sale?: { amount: number; currencyCode: CurrencyCode; provider: ProviderId; market: Market; locale: string } },
+): Promise<OrderRow> {
+  const sale = input.sale ?? { amount: input.product.krw, currencyCode: "KRW", provider: "toss", market: "kr", locale: "ko" };
   const row = await db
     .prepare(
-      `INSERT INTO orders (id, user_id, product_id, amount_krw, order_name, status, return_to, withdrawal_ack_at, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, 'created', ?, ?, ?, ?) RETURNING *`,
+      `INSERT INTO orders (id, user_id, product_id, amount_krw, order_name, status, return_to, withdrawal_ack_at, created_at, updated_at, currency_code, provider, market, locale)
+       VALUES (?, ?, ?, ?, ?, 'created', ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *`,
     )
-    .bind(randomId(18), input.userId, input.product.id, input.product.krw, input.product.orderName, input.returnTo, input.now, input.now, input.now)
+    .bind(
+      randomId(18), input.userId, input.product.id, sale.amount, input.product.orderName, input.returnTo, input.now, input.now, input.now,
+      sale.currencyCode, sale.provider, sale.market, sale.locale,
+    )
     .first<OrderRow>();
   if (!row) throw new Error("order insert returned no row");
   return row;
@@ -90,7 +119,7 @@ export type MarkPaidResult = "paid" | "orphaned" | "already";
 export const LIVE_ACCOUNT = "EXISTS (SELECT 1 FROM users u WHERE u.id = orders.user_id AND u.deleted_at IS NULL)";
 
 /**
- * Records a DONE payment in one batch:
+ * Records a payment the provider approved (`paid`, providers/types.ts: a DONE Toss payment through tossPaidRecord) in one batch:
  * - the order becomes `paid`, or `refunding` with fail_code ACCOUNT_DELETED when its account was
  *   deleted meanwhile ("orphaned": Task 8 cancels the payment; nothing is granted);
  * - the payment row (UNIQUE payment_key and order_id);
@@ -99,8 +128,14 @@ export const LIVE_ACCOUNT = "EXISTS (SELECT 1 FROM users u WHERE u.id = orders.u
  * when the payment row is there. Any other constraint failure (a migration missing, such as 0023 for a set's two lots)
  * rolled the whole batch back, so it is logged and thrown: a paid order is never left unrecorded as "already".
  */
-export async function markPaid(db: D1Binding, order: OrderRow, payment: TossPayment, mode: TossClient["mode"], now: number): Promise<MarkPaidResult> {
+export async function markPaid(db: D1Binding, order: OrderRow, paid: PaidRecord, now: number): Promise<MarkPaidResult> {
   if (!productById(order.product_id)) throw new Error(`unknown product ${order.product_id}`);
+  // An amount means nothing in another currency (R1): such a payment is never recorded or granted; the operator looks.
+  if (paid.currencyCode !== order.currency_code) {
+    console.error(JSON.stringify({ evt: "pay.currency_mismatch", orderId: order.id, order: order.currency_code, paid: paid.currencyCode }));
+    throw new Error(`currency mismatch on ${order.id}`);
+  }
+  const { mode } = paid;
   try {
     await db.batch([
       db
@@ -111,10 +146,12 @@ export async function markPaid(db: D1Binding, order: OrderRow, payment: TossPaym
              payment_key = ?, updated_at = ?
            WHERE id = ? AND status IN ('created', 'confirming', 'failed')`,
         )
-        .bind(payment.paymentKey, now, order.id),
+        .bind(paid.paymentRef, now, order.id),
       db
-        .prepare("INSERT INTO payments (payment_key, order_id, method, total_amount, status, approved_at, receipt_url, mode, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
-        .bind(payment.paymentKey, order.id, payment.method, payment.totalAmount, payment.status, payment.approvedAt, payment.receiptUrl, mode, now),
+        .prepare(
+          "INSERT INTO payments (payment_key, order_id, method, total_amount, status, approved_at, receipt_url, mode, currency_code, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        )
+        .bind(paid.paymentRef, order.id, paid.method, paid.amount, paid.status, paid.approvedAt, paid.receiptUrl, mode, paid.currencyCode, now),
       ...paidLotStatements(db, { userId: order.user_id, orderId: order.id, productId: order.product_id, now }),
     ]);
   } catch (error) {
@@ -144,7 +181,7 @@ export const CLOSED_BY_DELETION_MESSAGE = "탈퇴한 계정의 주문이라 결�
 export type ConfirmOutcome = { ok: true; order: OrderRow } | { ok: false; code: "PAY_FAILED" | "PAY_PENDING" | "BAD_REQUEST"; message?: string; orphaned?: boolean };
 
 async function outcomeOfPaid(db: D1Binding, toss: TossClient, order: OrderRow, payment: TossPayment, now: number): Promise<ConfirmOutcome> {
-  const result = await markPaid(db, order, payment, toss.mode, now);
+  const result = await markPaid(db, order, tossPaidRecord(payment, toss.mode), now);
   const current = (await orderById(db, order.id)) ?? order;
   if (result === "orphaned" || current.fail_code === "ACCOUNT_DELETED") return { ok: false, code: "PAY_FAILED", message: ORPHAN_MESSAGE, orphaned: result === "orphaned" };
   return { ok: true, order: current };
@@ -167,6 +204,8 @@ export async function confirmOrder(db: D1Binding, toss: TossClient, input: { ord
     console.warn(JSON.stringify({ evt: "pay.amount_mismatch", orderId: order.id }));
     return { ok: false, code: "BAD_REQUEST" };
   }
+  // Toss confirms Toss orders only (R11): another provider's order is never claimed nor sent to toss.confirm.
+  if (order.provider !== "toss") return { ok: false, code: "BAD_REQUEST" };
   // One confirm per order: a double tap or a reload finds the order already claimed.
   const claimed = await db
     .prepare("UPDATE orders SET status = 'confirming', payment_key = ?, updated_at = ? WHERE id = ? AND status = 'created' RETURNING id")
@@ -256,7 +295,7 @@ export async function reconcileConfirming(
   now: number,
   options: { force?: boolean; confirmAgain?: boolean } = {},
 ): Promise<OrderRow> {
-  if (order.status !== "confirming") return order;
+  if (order.status !== "confirming" || order.provider !== "toss") return order;
   if (!options.force && now - order.updated_at < RECONCILE_AFTER_MS) return order;
   let found = await lookUpByOrder(toss, order.id);
   if (found === "unknown") return order;
@@ -265,7 +304,7 @@ export async function reconcileConfirming(
     const authenticated = found;
     found = await toss.confirm({ paymentKey: authenticated.paymentKey, orderId: order.id, amount: order.amount_krw }).catch(() => authenticated);
   }
-  if (found !== "none" && matches(order, found)) await markPaid(db, order, found, toss.mode, now);
+  if (found !== "none" && matches(order, found)) await markPaid(db, order, tossPaidRecord(found, toss.mode), now);
   else if (found !== "none" && ["ABORTED", "EXPIRED", "CANCELED"].includes(found.status)) await setStatus(db, order.id, ["confirming"], "failed", now, found.status);
   else if (now - order.updated_at >= STALE_CONFIRM_MS) await setStatus(db, order.id, ["confirming"], "failed", now, found === "none" ? "NOT_FOUND_PAYMENT" : `UNCONFIRMED_${found.status}`);
   return (await orderById(db, order.id)) ?? order;
@@ -287,14 +326,16 @@ export interface OrderListItem {
   openedProducts: string[];
   /** refunded so far, in 원 (Toss's cancelled amount): 일부 환불 while the order is still paid */
   refunded: number;
-  /** how it was paid: Google Play in the Android app (payments.mode 'play'; refunds go through Google), else Toss */
-  provider: "toss" | "play";
+  /** how it was paid: Google Play in the Android app (payments.mode 'play'; refunds go through Google), else the order's provider (Toss, or Dodo for an English one) */
+  provider: ProviderId;
   /**
    * paid and used up with no reading delivered: its client left while it was written once more than
    * MAX_RESTORES allows (lib/pay/ledger.ts releaseUnlock), so it was never "opened" (F2-b). A purchase
    * past MAX_BEGAN_RESTORES is not one: it got its units back and only opens no more (L-1)
    */
   unfinished: boolean;
+  /** what `amount` and `refunded` count in: only on an order made in another language than Korean (plan 2026-12-07 task 2.13) */
+  currencyCode?: CurrencyCode;
 }
 
 /** A lot (aliased `lot`) none of whose openings was delivered or is under way. */
@@ -310,22 +351,24 @@ const EMPTY_LOT = (delivered: boolean) =>
  * while a lot of it is untouched (LOT_UNTOUCHED_SQL; a set with one opened refunds the other's part), `opened` once any
  * of its readings was delivered or is being opened (`openedProducts` names them), `unfinished` when one was used up with
  * nothing delivered and none was opened, `refunded` what Toss cancelled so far (a set's part while it stays paid).
+ * `locale` (plan 2026-12-07 task 2.9): only the orders made in that language; `all` for every one. Korean callers pass nothing.
  */
-export async function orderHistory(db: D1Binding, userId: string, limit = 50): Promise<OrderListItem[]> {
+export async function orderHistory(db: D1Binding, userId: string, limit = 50, locale: LocaleScope = "ko"): Promise<OrderListItem[]> {
   const { results } = await db
     .prepare(
-      `SELECT o.id, o.product_id, o.amount_krw, o.status, o.created_at, p.receipt_url, p.method, p.mode, COALESCE(p.canceled_amount, 0) AS refunded,
+      `SELECT o.id, o.product_id, o.amount_krw, o.status, o.created_at, o.locale, o.currency_code, o.provider, p.receipt_url, p.method, p.mode, COALESCE(p.canceled_amount, 0) AS refunded,
               EXISTS (SELECT 1 FROM credit_lots l WHERE l.order_id = o.id AND ${LOT_UNTOUCHED_SQL("l")}) AS untouched,
               (SELECT GROUP_CONCAT(COALESCE(e.product_id, ''), ' ') FROM credit_lots e WHERE ${EMPTY_LOT(true)}) AS opened,
               EXISTS (SELECT 1 FROM credit_lots e WHERE ${EMPTY_LOT(false)}) AS undelivered
        FROM orders o
        LEFT JOIN payments p ON p.order_id = o.id
-       WHERE o.user_id = ? AND o.status IN ('confirming', 'paid', 'refunding', 'refunded')
+       WHERE o.user_id = ? AND o.status IN ('confirming', 'paid', 'refunding', 'refunded') AND (? = 'all' OR o.locale = ?)
        ORDER BY o.created_at DESC LIMIT ?`,
     )
-    .bind(userId, limit)
+    .bind(userId, locale, locale, limit)
     .all<{
-      id: string; product_id: string; amount_krw: number; status: OrderStatus; created_at: number; receipt_url: string | null; method: string | null; mode: string | null;
+      id: string; product_id: string; amount_krw: number; status: OrderStatus; created_at: number; locale: string; currency_code: CurrencyCode; provider: ProviderId;
+      receipt_url: string | null; method: string | null; mode: string | null;
       refunded: number; untouched: number; opened: string | null; undelivered: number;
     }>();
   return results.map((row) => {
@@ -345,7 +388,8 @@ export async function orderHistory(db: D1Binding, userId: string, limit = 50): P
       openedProducts,
       refunded: row.refunded,
       unfinished: paid && !opened && Boolean(row.undelivered),
-      provider: row.mode === "play" ? "play" : "toss",
+      provider: row.mode === "play" ? "play" : row.provider,
+      ...(row.locale === "ko" ? {} : { currencyCode: row.currency_code }),
     };
   });
 }
