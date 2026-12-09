@@ -104,7 +104,7 @@ describe("test D1 with every migration applied", () => {
   });
 
   it("0024 lets a payment be a Google Play one, keeping every payment and its foreign key, and records Play purchases once per token", async () => {
-    const before = migratedTestD1({ without: "0024_" });
+    const before = migratedTestD1({ before: "0024_" });
     await insertUser(before, "u_1", "k1").run();
     for (const id of ["o_1", "o_2", "o_3"]) {
       await before
