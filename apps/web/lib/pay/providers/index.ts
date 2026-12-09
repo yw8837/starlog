@@ -32,8 +32,11 @@ export function providerFor(order: { provider: string }, env: NodeJS.ProcessEnv 
 
 let loggedIntlProblems = "";
 
-/** English sales' config problems (mode.ts intlConfigProblems), by name, logged once per distinct set (design 10). */
-function logIntlConfigProblems(env: NodeJS.ProcessEnv): void {
+/**
+ * English sales' config problems (mode.ts intlConfigProblems), by name, logged once per distinct set (design 10). Also called
+ * by the orders route before it answers PAY_UNAVAILABLE without STARLOG_INTL_PROVIDER, when dodoProvider is never reached.
+ */
+export function logIntlConfigProblems(env: NodeJS.ProcessEnv = process.env): void {
   const problems = intlConfigProblems(env);
   const seen = problems.join("|");
   if (!problems.length || seen === loggedIntlProblems) return;

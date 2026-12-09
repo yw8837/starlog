@@ -109,6 +109,18 @@ export const LEFT_SQL = (lot: string) =>
 export const LOT_UNTOUCHED_SQL = (lot: string) =>
   `(${lot}.status = 'active' AND ${lot}.units_left = ${lot}.units_total AND NOT ${LEFT_SQL(lot)})`;
 
+/**
+ * True while the order `order` (an SQL expression) is held for the operator (plan 2026-12-07 tasks 4.3, 4.4; design B7, 5.6):
+ * an open dispute (opened, challenged, or expired, whose meaning leans against us), or a refund made in the provider's
+ * dashboard that needs review. Its unused lots stay in place (never revoked) but open nothing (reserveUnlock) and are not
+ * refunded by the button or the account deletion (dodoRefunds.ts); readings already delivered stay readable. The hold is
+ * read from those rows, so it lifts by itself once the dispute is won or cancelled or the review flag is cleared (runbook).
+ * Only provider payments other than Toss's and Play's have such rows: a Korean order is never held.
+ */
+export const ORDER_HELD_SQL = (order: string) =>
+  `(EXISTS (SELECT 1 FROM disputes hd WHERE hd.order_id = ${order} AND hd.status IN ('opened', 'challenged', 'expired'))
+    OR EXISTS (SELECT 1 FROM provider_refunds hr WHERE hr.order_id = ${order} AND hr.needs_review = 1))`;
+
 /** What a new lot holds: one opening. */
 const ONE_OPENING = 1;
 
@@ -275,6 +287,7 @@ export type ReserveResult = { ok: true; unlockId: string; allocations: Allocatio
  *   (plan 2026-12-07 task 2.12); without it, `payMode` and `play` as before.
  * - `locale` (plan 2026-12-07 task 2.9): a lot bought with an order counts only when the order was made in this language;
  *   a lot without an order (the signup gift) only for `ko`. Korean callers pass nothing.
+ * - A lot of an order held for the operator (ORDER_HELD_SQL: a dispute, a dashboard refund under review) is never taken.
  * - `earmarked` (premium readings, P5) takes only lots bought for `productId` itself.
  * - `partSeq` (premium readings): the part this reservation is taken for (extendUnlock).
  */
@@ -310,6 +323,7 @@ export async function reserveUnlock(
            AND (expires_at IS NULL OR expires_at > ?) AND ${scope}
            AND (order_id IS NULL OR EXISTS (SELECT 1 FROM payments p WHERE p.order_id = credit_lots.order_id AND p.mode IN (${modeMarks || "NULL"})))
            AND (CASE WHEN order_id IS NULL THEN ? = 'ko' ELSE EXISTS (SELECT 1 FROM orders o WHERE o.id = credit_lots.order_id AND o.locale = ?) END)
+           AND (order_id IS NULL OR NOT ${ORDER_HELD_SQL("credit_lots.order_id")})
          ORDER BY product_id IS NULL,
            EXISTS (SELECT 1 FROM orders o WHERE o.id = credit_lots.order_id AND o.product_id IS NOT credit_lots.product_id),
            expires_at IS NULL, expires_at, created_at`,
@@ -654,6 +668,14 @@ export type GiftState = { status: "unused"; expiresAt: number | null } | { statu
  */
 export type NoRefund = "left" | "refunding" | "refunded" | "other";
 
+/**
+ * A Dodo dashboard refund of part of the order the operator chose to keep (runbook 13.2): Dodo returned it already, so
+ * 환불받기 sends only the rest (dodoRefunds.ts) and shows that rest (Stage 4 review N9). Only Dodo orders have such rows
+ * (provider_refunds): 0 for every Korean order.
+ */
+export const DODO_KEPT_REFUNDS_SQL = (orderId: string) =>
+  `COALESCE((SELECT SUM(kr.amount) FROM provider_refunds kr WHERE kr.order_id = ${orderId} AND kr.origin = 'provider' AND kr.needs_review = 0 AND kr.status IN ('succeeded', 'pending', 'review')), 0)`;
+
 /** What a user holds to open readings with. */
 export interface Entitlements {
   gift: GiftState;
@@ -698,7 +720,7 @@ export async function entitlements(db: D1Binding, userId: string, now: number, l
          o.currency_code AS order_currency, o.locale AS order_locale,
          o.status AS order_status, ${LEFT_SQL("l")} AS cut_off,
          EXISTS (SELECT 1 FROM credit_lots r WHERE r.order_id = l.order_id AND r.id <> l.id AND r.status = 'refunded') AS other_refunded,
-         COALESCE(p.canceled_amount, 0) AS refunded,
+         COALESCE(p.canceled_amount, 0) + ${DODO_KEPT_REFUNDS_SQL("l.order_id")} AS refunded,
          (SELECT GROUP_CONCAT(COALESCE(k.product_id, ''), ' ') FROM credit_lots k WHERE ${KEPT_WHERE("l.order_id")}) AS kept
        FROM credit_lots l LEFT JOIN orders o ON o.id = l.order_id LEFT JOIN payments p ON p.order_id = l.order_id
        WHERE l.user_id = ? AND l.status = 'active' AND (l.currency = 'free' OR (l.units_left > 0 AND (l.expires_at IS NULL OR l.expires_at > ?)))

@@ -217,14 +217,21 @@ describe("POST /api/pay/dodo/webhook", () => {
     expect(await count(db, "SELECT COUNT(*) AS n FROM provider_events")).toBe(0);
   });
 
-  it("refund and dispute events are recorded with their ids and left unhandled (Stage 4)", async () => {
+  it("refund and dispute events of no order of ours (Dodo knows neither) are recorded with their ids, an alert, left unhandled", async () => {
     const db = useTestDb();
+    const alert = vi.spyOn(console, "error").mockImplementation(() => {});
     const refund = JSON.stringify({ business_id: "bus_fake", type: "refund.succeeded", timestamp: new Date(T0).toISOString(), data: { payload_type: "Refund", refund_id: "ref_fake_1", payment_id: "pay_fake_1" } });
     const dispute = JSON.stringify({ business_id: "bus_fake", type: "dispute.opened", timestamp: new Date(T0).toISOString(), data: { payload_type: "Dispute", dispute_id: "dsp_fake_1", payment_id: "pay_fake_1" } });
     expect((await deliver(refund, "msg_5")).status).toBe(200);
     expect((await deliver(dispute, "msg_6")).status).toBe(200);
     expect(await eventRow(db, "msg_5")).toMatchObject({ type: "refund.succeeded", payment_ref: "pay_fake_1", object_id: "ref_fake_1", handled_at: null });
     expect(await eventRow(db, "msg_6")).toMatchObject({ type: "dispute.opened", payment_ref: "pay_fake_1", object_id: "dsp_fake_1", handled_at: null });
+    // Stage 4 handles both kinds (lib/pay/dodoEvents.ts); these name nothing Dodo or we know. Handled ones: dodoRefundEvents
+    // and disputes int tests.
+    expect(alert.mock.calls.map(([line]) => JSON.parse(String(line))).filter((line) => line.evt.startsWith("pay."))).toEqual([
+      { evt: "pay.dodo_webhook_no_order", eventId: "msg_5", type: "refund.succeeded" },
+      { evt: "pay.dodo_webhook_no_order", eventId: "msg_6", type: "dispute.opened" },
+    ]);
   });
 });
 

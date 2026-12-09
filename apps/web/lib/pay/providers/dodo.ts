@@ -1,5 +1,5 @@
 import "server-only";
-import { DodoError, isUnknownDodoError, type DodoClient, type DodoPayment } from "./dodoClient";
+import { DodoError, isUnknownDodoError, type DodoClient, type DodoDispute, type DodoPayment } from "./dodoClient";
 import type { PayMode, PaymentProvider, ProviderOrder } from "./types";
 
 /**
@@ -20,11 +20,35 @@ export class DodoConfigError extends Error {
   }
 }
 
+/** One refund of a payment as Dodo holds it (GET /payments/{id} `refunds`, docs/ops/dodo-api-notes.md F7). */
+export interface DodoRefundSeen {
+  ref: string;
+  status: string;
+  amount: number | null;
+  currency: string | null;
+  partial: boolean;
+}
+
+/** A dispute as Dodo holds it (GET /disputes/{id}, F21); `status` without Dodo's `dispute_` prefix (opened, won, …). */
+export interface DodoDisputeSeen {
+  id: string;
+  paymentRef: string;
+  status: string;
+  /** Dodo's decimal string; kept only when it is a whole number of the smallest unit, else null */
+  amount: number | null;
+  currency: string | null;
+  respondBy: string | null;
+}
+
 export interface DodoProvider extends PaymentProvider {
   id: "dodo";
   checkout(order: ProviderOrder, origin: string): Promise<{ sessionId: string; url: string }>;
   /** The order clues on Dodo's own payment object (R4), null when Dodo has no such payment; no answer throws. */
   paymentOrderRef(paymentId: string): Promise<{ orderId: string | null; sessionId: string | null } | null>;
+  /** The order's payment (what was charged) and each of its refunds, every status (plan task 4.2); null without a payment or an answer. */
+  refundsOf(order: ProviderOrder): Promise<{ total: number; currency: string; refunds: DodoRefundSeen[] } | null>;
+  /** A dispute by its id (R4: the webhook's word is not taken), null when Dodo has none; no answer throws. */
+  dispute(disputeId: string): Promise<DodoDisputeSeen | null>;
 }
 
 const IN_FLIGHT = new Set(["pending", "review"]);
@@ -111,6 +135,41 @@ export function createDodoProvider(client: DodoClient, config: { mode: PayMode; 
       const live = (payment.refunds ?? []).filter((refund) => refund.status === "succeeded" || IN_FLIGHT.has(refund.status));
       if (live.some((refund) => refund.amount === null || (refund.currency !== null && refund.currency !== payment.currency))) return null;
       return { total: live.reduce((sum, refund) => sum + (refund.amount ?? 0), 0), pending: live.some((refund) => IN_FLIGHT.has(refund.status)) };
+    },
+
+    async refundsOf(order) {
+      if (!order.payment_key) return null;
+      let payment: DodoPayment;
+      try {
+        payment = await client.getPayment(order.payment_key);
+      } catch {
+        return null;
+      }
+      return {
+        total: payment.total_amount,
+        currency: payment.currency,
+        refunds: (payment.refunds ?? []).map((refund) => ({
+          ref: refund.refund_id, status: refund.status, amount: refund.amount ?? null, currency: refund.currency ?? null, partial: refund.is_partial === true,
+        })),
+      };
+    },
+
+    async dispute(disputeId) {
+      let found: DodoDispute;
+      try {
+        found = await client.getDispute(disputeId);
+      } catch (error) {
+        if (error instanceof DodoError && error.status === 404) return null;
+        throw error;
+      }
+      return {
+        id: found.dispute_id,
+        paymentRef: found.payment_id,
+        status: String(found.dispute_status ?? "").replace(/^dispute_/, ""),
+        amount: /^\d+$/.test(found.amount ?? "") ? Number(found.amount) : null,
+        currency: found.currency ?? null,
+        respondBy: found.respond_by ?? null,
+      };
     },
 
     async refund(order, amount, reason, key) {

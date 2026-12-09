@@ -14,7 +14,9 @@ import { RECONCILE_AFTER_MS, createOrder, orderById, orderHistory, reconcileConf
 import { playAccountTag, playClient, playProductId } from "@/lib/pay/play";
 import { paidWithPlay } from "@/lib/pay/playOrders";
 import { priceFor } from "@/lib/pay/price";
-import { dodoProvider } from "@/lib/pay/providers";
+import { DISPUTE_BLOCKS_NEW_ORDERS, disputeBlocksOrders } from "@/lib/pay/disputes";
+import { settleDodoOrder } from "@/lib/pay/dodoOrders";
+import { dodoProvider, logIntlConfigProblems } from "@/lib/pay/providers";
 import { DodoError } from "@/lib/pay/providers/dodoClient";
 import { reconcileRefunding } from "@/lib/pay/refunds";
 import { tossClient } from "@/lib/pay/toss";
@@ -105,7 +107,12 @@ async function intlOrder(ctx: AccountContext, session: Session, body: z.infer<ty
   if (closed) return closed;
   const price = priceFor(product.id, "intl", intlProvider());
   const dodo = price?.provider === "dodo" ? dodoProvider() : null;
-  if (!price || (price.provider === "toss" && !tossClient()) || (price.provider === "dodo" && !dodo)) return errorResponse("PAY_UNAVAILABLE");
+  if (!price || (price.provider === "toss" && !tossClient()) || (price.provider === "dodo" && !dodo)) {
+    // Without STARLOG_INTL_PROVIDER dodoProvider is never reached: its config log is written here (docs/ops/dodo-api-notes.md).
+    logIntlConfigProblems();
+    return errorResponse("PAY_UNAVAILABLE");
+  }
+  if (DISPUTE_BLOCKS_NEW_ORDERS && (await disputeBlocksOrders(ctx.db, session.user.id))) return errorResponse("NOT_AVAILABLE");
   const prefix = `/${locale}`;
   const returnTo = body.returnTo === undefined ? prefix : safeReturnTo(body.returnTo);
   if (returnTo !== prefix && !returnTo.startsWith(`${prefix}/`) && !returnTo.startsWith(`${prefix}?`)) return errorResponse("BAD_REQUEST");
@@ -165,6 +172,19 @@ export async function GET(request: Request): Promise<Response> {
     if (toss && order.provider === "toss" && !(await paidWithPlay(ctx.db, order.id))) {
       order = await reconcileConfirming(ctx.db, toss, order, ctx.now);
       order = await reconcileRefunding(ctx.db, toss, order, ctx.now);
+    }
+    // A Dodo order not settled yet, through Dodo (plan 2026-12-07 task 4.6), at most once per RECONCILE_AFTER_MS (a settle
+    // moves updated_at). Dodo not answering leaves it as it is: the confirm route, the webhook and the cron settle it too.
+    if (order.provider === "dodo" && (order.status === "created" || order.status === "confirming") && order.updated_at < ctx.now - RECONCILE_AFTER_MS) {
+      const dodo = dodoProvider();
+      if (dodo) {
+        try {
+          order = (await settleDodoOrder(ctx.db, dodo, order, null, ctx.now)).order;
+        } catch (error) {
+          console.warn(JSON.stringify({ evt: "pay.dodo_order_get_failed", orderId: order.id, error: error instanceof Error ? error.name : typeof error }));
+          order = (await orderById(ctx.db, order.id)) ?? order;
+        }
+      }
     }
     return json({ orderId: order.id, productId: order.product_id, status: order.status, returnTo: order.return_to, signedIn: ctx.session?.user.id === order.user_id });
   }

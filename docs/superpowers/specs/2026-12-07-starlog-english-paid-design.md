@@ -315,7 +315,7 @@ export interface PaymentProvider {
 **0029_provider_events.sql** (계획 2단계에서 파일을 만든다. 쓰는 코드는 3·4단계)
 
 - `provider_events(provider, event_id, type, payment_ref, object_id, received_at, handled_at, PRIMARY KEY(provider, event_id))`. `object_id`는 환불 ID나 분쟁 ID다. 본문은 저장하지 않는다. 다시 처리할 때는 `payment_ref`·`object_id`로 도도에 다시 묻는다.
-- `provider_refunds(id PRIMARY KEY, refund_ref UNIQUE(비어 있을 수 있음), provider, order_id, payment_ref, amount, currency_code, basis CHECK(basis IN ('order','payment')), status CHECK(status IN ('sending','pending','review','succeeded','failed')), origin CHECK(origin IN ('ours','provider')), needs_review INTEGER NOT NULL DEFAULT 0, created_at, updated_at)`. 우리가 보낸 환불과 도도가 직접 한 환불을 다 적는다.
+- `provider_refunds(id PRIMARY KEY, refund_ref UNIQUE(비어 있을 수 있음), provider, order_id, payment_ref, amount, currency_code, basis CHECK(basis IN ('order','payment')), status CHECK(status IN ('sending','pending','review','succeeded','failed')), origin CHECK(origin IN ('ours','provider')), needs_review INTEGER NOT NULL DEFAULT 0, created_at, updated_at, alerted_at INTEGER)`. 우리가 보낸 환불과 도도가 직접 한 환불을 다 적는다. `alerted_at`은 0031에서 더한 칸으로, 다시 보내면 풀릴 거절(잔액 부족 등)의 운영 알림을 행마다 하루 한 번으로 줄이는 데 쓴다(2026-12-09 4단계 재검토 R2).
   - `sending`은 "이 호출이 보내는 중"이라는 선점 표시다. 도도의 환불 ID는 응답이 와야 알 수 있어서 기본 키를 우리 `id`로 바꿨다.
   - 부분 유일 인덱스: `UNIQUE(order_id) WHERE status IN ('sending','pending','review')`. 한 주문에 진행 중 환불은 하나만 있을 수 있다(§5.6).
   - `basis`: `order`는 주문 기준 목표(`refundTarget`), `payment`는 실제로 결제된 금액 전부(금액 불일치·탈퇴 계정 결제의 전액 환불, §5.3).
@@ -390,7 +390,7 @@ export interface PaymentProvider {
 | 분쟁 | `dispute.opened` 때 분쟁 금액이 바로 묶인다. 증빙 제출은 대시보드에서 10일 안 | https://docs.dodopayments.com/developer-resources/webhooks/intents/dispute |
 | 환불 규칙 | 결제 성공 건만. 판매자는 결제일부터 30일 안에 전액·부분 환불 가능. 한 결제에 진행 중 환불은 하나. **잔액이 환불액을 덮어야 한다.** 일부 교차 통화 결제는 결제 검증이 끝나기 전에는 전액 환불만 되고 부분 환불은 `PARTIAL_REFUND_NOT_ALLOWED`로 실패한다. `partial_refund_allowed` 필드로 확인 | https://docs.dodopayments.com/features/transactions/refunds |
 | 환불 API | `POST /refunds`. `items`를 빼면 전액, 부분은 `items` 배열로 품목별 금액(`tax_inclusive` 기본 true) | https://docs.dodopayments.com/features/tax-inclusive-pricing |
-| 환불 오류 코드 | `REFUND_WINDOW_EXPIRED`, `EXISTING_REFUND_REQUEST_PROCESSING`, `PARTIAL_REFUND_NOT_ALLOWED`, `PAYMENT_ALREADY_REFUNDED` 등 | https://docs.dodopayments.com/api-reference/error-codes |
+| 환불 오류 코드 | `REFUND_WINDOW_EXPIRED`(다시 보내도 안 됨: 운영자 검토, `needs_review = 1`; docs/ops/dodo-api-notes.md F17), `EXISTING_REFUND_REQUEST_PROCESSING`, `PARTIAL_REFUND_NOT_ALLOWED`(나중에 될 수 있음: 재시도), `PAYMENT_ALREADY_REFUNDED` 등 | https://docs.dodopayments.com/api-reference/error-codes |
 
 설계:
 

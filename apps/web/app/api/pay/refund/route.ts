@@ -1,9 +1,11 @@
 import { z } from "zod";
 import { openAccountRoute, requireSession } from "@/lib/account/request";
 import { errorResponse, json, readJson } from "@/lib/api/http";
+import { DODO_REFUND_REASON, refundUnusedDodoOrder } from "@/lib/pay/dodoRefunds";
 import { orderForUser } from "@/lib/pay/orders";
 import { playClient } from "@/lib/pay/play";
 import { paidWithPlay, refundUnusedPlayOrder } from "@/lib/pay/playOrders";
+import { dodoProvider } from "@/lib/pay/providers";
 import { refundDeadline, refundUnusedOrder, type RefundOutcome } from "@/lib/pay/refunds";
 import { tossClient } from "@/lib/pay/toss";
 
@@ -20,6 +22,9 @@ const RefundBody = z.object({ orderId: z.string().regex(/^[A-Za-z0-9_-]{6,64}$/)
  * An order paid with Google Play (the Android app) is refunded whole through Google under the same window and amount check
  * (lib/pay/playOrders.ts refundUnusedPlayOrder; a set with one reading opened goes to the operator); it needs this deploy's
  * Play client.
+ * An order paid through Dodo (English sales; plan 2026-12-07 task 4.1) is refunded through Dodo under the same window,
+ * amounts and check (lib/pay/dodoRefunds.ts); it needs this deploy's Dodo. Dodo may take a while: `status` is `refunding`
+ * until it has landed (the webhook and the cron finish it). A Toss or Play order is answered exactly as before.
  */
 export async function POST(request: Request): Promise<Response> {
   const ctx = await openAccountRoute(request, { limiter: "PAY_LIMITER", write: true });
@@ -38,7 +43,14 @@ export async function POST(request: Request): Promise<Response> {
   if (paid?.created_at == null) return errorResponse("NOT_REFUNDABLE");
   if (ctx.now > refundDeadline(paid.created_at)) return errorResponse("REFUND_WINDOW_CLOSED");
   const expected = body.data.amount ?? order.amount_krw;
-  // Each payment needs only its own provider: a Play order Google Play, a Toss order Toss.
+  // Each payment needs only its own provider: a Dodo order Dodo, a Play order Google Play, a Toss order Toss.
+  if (order.provider === "dodo") {
+    const dodo = dodoProvider();
+    if (!dodo) return errorResponse("PAY_UNAVAILABLE");
+    const refunded = await refundUnusedDodoOrder(ctx.db, dodo, { order, reason: DODO_REFUND_REASON.buyer, now: ctx.now, expected });
+    if (!refunded.ok) return errorResponse(refunded.code);
+    return json({ ok: true, status: refunded.state, amount: refunded.amount });
+  }
   let outcome: RefundOutcome;
   if (await paidWithPlay(ctx.db, order.id)) {
     const play = playClient();

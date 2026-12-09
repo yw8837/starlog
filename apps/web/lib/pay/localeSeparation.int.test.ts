@@ -13,7 +13,9 @@ import { productById } from "./catalog";
 import { entitlements, grantSignupGift, reserveUnlock } from "./ledger";
 import { createOrder, markPaid, orderHistory, type OrderRow } from "./orders";
 import { tossPaidRecord } from "./providers/toss";
+import { dodoSale, testDodo } from "@/lib/testing/dodoSales";
 import { paidSale, seedUser } from "@/lib/testing/sales";
+import { mockDodo } from "./providers/dodoMock";
 import { mockToss } from "./tossMock";
 
 /**
@@ -150,15 +152,15 @@ describe("account deletion sees every language", () => {
     expect(await statusOf(db, en.id)).toBe("refunded");
   });
 
-  it("waits (PENDING) on an unrefunded live Dodo purchase: nothing is refunded, set aside or erased", async () => {
+  it("refunds a live Dodo purchase through Dodo, with the Korean one through Toss (Stage 4 lifted Stage 2's hold)", async () => {
     const db = migratedTestD1();
     await seedUser(db);
+    mockDodo.reset();
+    const live = testDodo("dodo_live");
     const ko = await paidOnToss(db, "ko", NOW);
-    const en = await paidSale(db, { productId: "tarot", locale: "en", mode: "dodo_live", now: NOW + 1 });
-    expect(await deleteAccount(db, mockToss, { userId: "u_1", now: NOW + 2 }, null)).toEqual({ ok: false, code: "PENDING" });
-    expect([await statusOf(db, ko.id), await statusOf(db, en.id)]).toEqual(["paid", "paid"]);
-    expect(await db.prepare("SELECT status FROM credit_lots WHERE order_id = ?").bind(en.id).first()).toEqual({ status: "active" });
-    expect(await db.prepare("SELECT deleted_at FROM users WHERE id = 'u_1'").first()).toEqual({ deleted_at: null });
+    const { order: en } = await dodoSale(db, live, { productId: "tarot", now: NOW + 1 });
+    expect(await deleteAccount(db, mockToss, { userId: "u_1", now: NOW + 2 }, null, live)).toEqual({ ok: true, refunded: 2 });
+    expect([await statusOf(db, ko.id), await statusOf(db, en.id)]).toEqual(["refunded", "refunded"]);
   });
 
   it("still sets a Dodo test purchase aside for the operator and deletes the account", async () => {

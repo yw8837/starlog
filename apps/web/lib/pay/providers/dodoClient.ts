@@ -71,7 +71,10 @@ export interface DodoDispute {
   /** a decimal string (Dodo's type) */
   amount: string;
   currency: string;
+  /** dispute_opened, dispute_challenged, dispute_won, dispute_lost, dispute_accepted, dispute_cancelled, dispute_expired (F20, F21) */
   dispute_status: string;
+  /** the evidence deadline (F21) */
+  respond_by?: string | null;
 }
 
 export interface DodoClient {

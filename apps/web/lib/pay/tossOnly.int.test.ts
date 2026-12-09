@@ -19,8 +19,8 @@ import { mockToss } from "./tossMock";
  * R11 (plan 2026-12-07 task 2.11): Toss is asked only about Toss orders. A Dodo order left `confirming` or `refunding`, or held
  * by an account being deleted, never reaches the Toss client (here one that fails the test when called): the cron's two
  * reconcile queries, the deletion's reconcile and the order GET (one order, and the history's reconcile) all keep to
- * `provider = 'toss'`. Stages 3 and 4 give a Dodo order its own path. The Toss and Play cases stay pinned in
- * app/api/pay/pay.characterisation.int.test.ts.
+ * `provider = 'toss'`. Stages 3 and 4 give a Dodo order its own path (task 4.5, 4.6: settled with Dodo, here the in-memory
+ * one, STARLOG_PAY=mock). The Toss and Play cases stay pinned in app/api/pay/pay.characterisation.int.test.ts.
  */
 
 const T0 = Date.parse("2026-12-09T03:00:00Z");
@@ -84,7 +84,7 @@ const statusOf = async (db: D1Binding, id: string) => (await db.prepare("SELECT 
 const runCron = () => cron(new Request("http://localhost/api/internal/maintenance", { method: "POST", headers: { authorization: `Bearer ${CRON_SECRET}` } }));
 
 describe("Toss is asked about Toss orders only (R11)", () => {
-  it("the cron leaves a Dodo order in `confirming` and in `refunding` alone", async () => {
+  it("the cron never sends a Dodo order in `confirming` or `refunding` to Toss (Dodo settles it: task 4.6)", async () => {
     const db = useTestDb();
     const { userId } = await member(db);
     const confirming = await dodoOrder(db, userId, "confirming");
@@ -93,7 +93,9 @@ describe("Toss is asked about Toss orders only (R11)", () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({ confirming: 0, refunding: 0 });
     expectTossUntouched();
-    expect([await statusOf(db, confirming), await statusOf(db, refunding)]).toEqual(["confirming", "refunding"]);
+    // Dodo's own path: the confirming order has no checkout at Dodo yet, so it goes back to `created` (task 4.6); the
+    // refunding one was paid under other Dodo keys (dodo_test, this deploy runs the mock) and is left to the operator.
+    expect([await statusOf(db, confirming), await statusOf(db, refunding)]).toEqual(["created", "refunding"]);
   });
 
   it("account deletion never sends a Dodo order in flight to Toss", async () => {
@@ -102,7 +104,9 @@ describe("Toss is asked about Toss orders only (R11)", () => {
     const confirming = await dodoOrder(db, userId, "confirming");
     await deleteAccount(db, mockToss, { userId, now: T0 }, null);
     expectTossUntouched();
-    expect(await statusOf(db, confirming)).toBe("confirming");
+    // Settled with Dodo first (Stage 2 review S4, task 4.5): no checkout at Dodo, so it went back to `created`, and the
+    // deletion then closed it with the account (ACCOUNT_DELETED), instead of holding the deletion up for good.
+    expect(await db.prepare("SELECT status, fail_code FROM orders WHERE id = ?").bind(confirming).first()).toEqual({ status: "failed", fail_code: "ACCOUNT_DELETED" });
   });
 
   it("the order GET (one order, and the history's reconcile) never asks Toss about a Dodo order", async () => {

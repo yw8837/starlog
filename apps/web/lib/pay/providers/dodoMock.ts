@@ -1,13 +1,22 @@
 import "server-only";
 import { INTL_USD_CENTS } from "@/lib/intlPrice";
-import { DodoError, type DodoClient, type DodoPayment, type DodoRefund } from "./dodoClient";
+import { DodoError, type DodoClient, type DodoDispute, type DodoPayment, type DodoRefund } from "./dodoClient";
 
-type Op = "checkout" | "getCheckout" | "getPayment" | "refund";
+/** `refundAnswer`: the next refund is made, then its answer is lost (`error` thrown after it). */
+type Op = "checkout" | "getCheckout" | "getPayment" | "refund" | "refundAnswer" | "getDispute";
 
 export interface MockDodo extends DodoClient {
   reset(): void;
-  /** The next `op` call fails with `error` (nothing happens). */
+  /** The next `op` call fails with `error` (nothing happens, except for `refundAnswer`). */
   failNext(op: Op, error: DodoError): void;
+  /** Refunds made from now on start in `status` (succeeded by default), as Dodo's asynchronous refunds do (plan task 4.2). */
+  refundsStartAs(status: "succeeded" | "pending"): void;
+  /** A refund's later status (its webhook comes separately). */
+  setRefundStatus(refundId: string, status: "succeeded" | "failed" | "pending" | "review"): void;
+  /** A refund made in Dodo's dashboard, not through the API: whole, or `amount` of it. Returns its id. */
+  dashboardRefund(paymentId: string, amount?: number, status?: "succeeded" | "pending"): string;
+  /** A dispute on a payment in `status` (opened, won, …; Dodo's `dispute_` prefix is added). Returns its id. */
+  dispute(paymentId: string, status: string, disputeId?: string): string;
   /**
    * The buyer finishes the session's checkout: a payment in `status` (succeeded by default) of the product's dollar price,
    * or of `amount` / `currency` when given (a mismatch). Returns the payment id.
@@ -30,7 +39,16 @@ export function createMockDodo(): MockDodo {
   const sessions = new Map<string, { productId: string; orderId: string; paymentId: string | null }>();
   const payments = new Map<string, DodoPayment>();
   const refundsByKey = new Map<string, DodoRefund>();
+  const disputes = new Map<string, DodoDispute>();
   const planned = new Map<Op, DodoError>();
+  let refundStart: "succeeded" | "pending" = "succeeded";
+  const findRefund = (refundId: string) => {
+    for (const payment of payments.values()) {
+      const refund = payment.refunds.find((item) => item.refund_id === refundId);
+      if (refund) return refund;
+    }
+    throw new DodoError(404, "NOT_FOUND", "not found");
+  };
   const take = (op: Op) => {
     const error = planned.get(op);
     planned.delete(op);
@@ -50,10 +68,37 @@ export function createMockDodo(): MockDodo {
       sessions.clear();
       payments.clear();
       refundsByKey.clear();
+      disputes.clear();
       planned.clear();
+      refundStart = "succeeded";
     },
     failNext(op, error) {
       planned.set(op, error);
+    },
+    refundsStartAs(status) {
+      refundStart = status;
+    },
+    setRefundStatus(refundId, status) {
+      findRefund(refundId).status = status;
+    },
+    dashboardRefund(paymentId, amount, status = "succeeded") {
+      const payment = findPayment(paymentId);
+      const refunded = payment.refunds.filter((item) => item.status !== "failed").reduce((sum, item) => sum + (item.amount ?? 0), 0);
+      const value = amount ?? payment.total_amount - refunded;
+      const refund: DodoRefund = {
+        refund_id: `ref_mock_${++seq}`, payment_id: paymentId, status, amount: value, currency: payment.currency,
+        is_partial: refunded + value < payment.total_amount, created_at: new Date().toISOString(),
+      };
+      payment.refunds.push(refund);
+      return refund.refund_id;
+    },
+    dispute(paymentId, status, disputeId = `dsp_mock_${++seq}`) {
+      const payment = findPayment(paymentId);
+      disputes.set(disputeId, {
+        dispute_id: disputeId, payment_id: paymentId, amount: String(payment.total_amount), currency: payment.currency,
+        dispute_status: `dispute_${status}`, respond_by: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString(),
+      });
+      return disputeId;
     },
     pay(sessionId, options = {}) {
       const session = sessions.get(sessionId);
@@ -102,19 +147,26 @@ export function createMockDodo(): MockDodo {
       if (seen) return structuredClone(seen);
       take("refund");
       const payment = findPayment(paymentId);
-      const refunded = payment.refunds.reduce((sum, refund) => sum + (refund.amount ?? 0), 0);
+      if (payment.refunds.some((refund) => refund.status === "pending" || refund.status === "review")) {
+        throw new DodoError(422, "EXISTING_REFUND_REQUEST_PROCESSING", "a refund is still being processed");
+      }
+      const refunded = payment.refunds.filter((refund) => refund.status !== "failed").reduce((sum, refund) => sum + (refund.amount ?? 0), 0);
       const amount = part ? part.amount : payment.total_amount - refunded;
       if (amount <= 0 || refunded + amount > payment.total_amount) throw new DodoError(422, "PAYMENT_ALREADY_REFUNDED", "nothing left to refund");
       const refund: DodoRefund = {
-        refund_id: `ref_mock_${++seq}`, payment_id: paymentId, status: "succeeded", amount, currency: payment.currency,
+        refund_id: `ref_mock_${++seq}`, payment_id: paymentId, status: refundStart, amount, currency: payment.currency,
         is_partial: refunded + amount < payment.total_amount, created_at: new Date().toISOString(),
       };
       payment.refunds.push(refund);
       refundsByKey.set(idempotencyKey, refund);
+      take("refundAnswer");
       return structuredClone(refund);
     },
-    async getDispute() {
-      throw notFound();
+    async getDispute(disputeId) {
+      take("getDispute");
+      const found = disputes.get(disputeId);
+      if (!found) throw notFound();
+      return structuredClone(found);
     },
   };
 }

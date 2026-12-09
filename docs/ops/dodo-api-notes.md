@@ -24,6 +24,11 @@
 | F14 | 재시도: 실패한 전송은 지수 백오프로 최대 8번(즉시, 5초, 5분, 30분, 2시간, 5시간, 10시간, 10시간). "must return a `2xx` status code to acknowledge receipt. Any other response is treated as a failure and the webhook will be retried." 그래서 처리하지 못한 이벤트(다른 호출이 주문을 잡고 있음, 성공 이벤트인데 도도가 아직 처리 중이라고 함, 도도 응답 없음)는 2xx가 아닌 코드로 답한다. 연결·읽기 제한은 30초라서 웹훅 안의 도도 호출은 하나당 8초로 줄인다(한 번 전달에 최대 두 번) | https://docs.dodopayments.com/developer-resources/webhooks |
 | F16 | 결제창 주소 예시 `https://test.checkout.dodopayments.com/session/cks_…`. 구매자에게 넘기는 `checkout_url`은 https이고 `dodopayments.com` 또는 그 하위 도메인일 때만 쓴다 | https://docs.dodopayments.com/developer-resources/checkout-session |
 | F15 | 판매 주체: "Dodo Payments is your Merchant of Record: the legal seller that calculates, collects, and remits sales tax" | https://docs.dodopayments.com/features/mor-introduction |
+| F17 | 환불 오류 코드(본문 `code`). 진행 중 환불이 있으면 `EXISTING_REFUND_REQUEST_PROCESSING`("A refund request with status "Pending" is still being processed"). 이미 다 환불됨·금액 초과: `PAYMENT_ALREADY_REFUNDED`, `PAYMENT_HAS_BEEN_REFUNDED`, `NOTHING_TO_REFUND`, `LINE_ITEM_FULLY_REFUNDED`, `REFUND_AMOUNT_EXCEEDS_PAID_AMOUNT`, `LINE_ITEM_REFUND_AMOUNT_TOO_HIGH`. 나중에 될 수 있음: `PARTIAL_REFUND_NOT_ALLOWED`(결제 검증 뒤 부분 환불 가능), `INSUFFICIENT_WALLET_FUNDS`("Insufficient funds in wallet"). 다시 보내도 안 됨(운영자 검토로 넘김, `needs_review = 1`): `REFUND_WINDOW_EXPIRED`("Refunds cannot be initiated {days} days after payment creation": 날짜는 되돌아가지 않는다). 그 밖(`PAYMENT_NOT_SUCCEEDED`, `REFUND_CURRENCY_NOT_SUPPORTED` 등)은 거절로 본다. HTTP 상태는 `REFUND_CURRENCY_NOT_SUPPORTED`(422) 말고는 적혀 있지 않아 코드로만 가른다 | https://docs.dodopayments.com/api-reference/error-codes |
+| F18 | 환불 조회 `GET /refunds/{refund_id}`: `status`는 `succeeded`, `failed`, `pending`, `review`(필수), `amount`·`currency`는 null일 수 있음, `is_partial`(필수). 결제의 `refunds`(F7) 항목도 같은 칸으로 읽는다. `amount`가 null인 환불이 있으면 합계를 믿지 않고 알림만 낸다 | https://docs.dodopayments.com/api-reference/refunds/get-refunds-1 |
+| F19 | 환불 웹훅 페이지는 설명 한 줄("when a refund is created or updated")뿐이고 페이로드 스키마가 비어 있다. 이벤트 이름 `refund.succeeded`, `refund.failed`는 웹훅 생성 API의 `EventType`에서 확인(§5.10 6번). 그래서 환불 이벤트는 `payment_id`·`refund_id`만 단서로 쓰고 F7로 다시 읽는다(R4) | https://docs.dodopayments.com/developer-resources/webhooks/intents/refund , https://docs.dodopayments.com/api-reference/webhooks/create-webhook |
+| F20 | 분쟁 이벤트 일곱 개: `dispute.opened`, `challenged`("Evidence has been submitted to contest the dispute"), `accepted`, `cancelled`, `expired`("The response window passed without resolution"), `won`, `lost`. 상태 값은 `dispute_` 접두사가 붙는다. `dispute_stage`는 `pre_dispute`, `dispute`, `pre_arbitration`. 열리면 "the disputed amount is held immediately". "You have 10 days to respond to a dispute after it is created." 페이로드 스키마는 비어 있다 | https://docs.dodopayments.com/developer-resources/webhooks/intents/dispute |
+| F21 | 분쟁 조회 `GET /disputes/{dispute_id}`: `payment_id`, `amount`(**문자열**), `currency`, `dispute_status`, `dispute_stage`, `created_at`, `respond_by`("An open dispute that has no response by this time is accepted"), `customer`(이름·이메일 포함: 저장하지 않는다). 우리는 `amount`가 정수 문자열일 때만 숫자로 적는다 | https://docs.dodopayments.com/api-reference/disputes/get-disputes-1 |
 
 ## 설계 §5.10 확인 목록
 
@@ -56,8 +61,16 @@
 - 결제 객체에 승인 시각 칸이 따로 없어 `payments.approved_at`에는 `created_at`을 적는다.
 - 실제 `checkout_url`의 호스트가 `isDodoCheckoutUrl`(`providers/dodo.ts`)이 허용하는 도메인 안인지. 밖이면 영어 결제창 만들기가 전부 `BAD_CHECKOUT_URL`로 실패한다(안전한 쪽 실패).
 
-## 4단계에서 챙길 것 (3단계 재검토 2026-12-09)
+## 4단계에서 챙길 것 (3단계 재검토 2026-12-09) — 4단계에서 반영함
 
-- `STARLOG_INTL_PROVIDER`가 빠지면 `dodoProvider()`가 불리지 않아 설정 문제 로그가 안 남는다. `intlOrder`가 `PAY_UNAVAILABLE`을 돌려주기 전에 설정 로그를 한 번 부를 것.
-- 같은 기준의 환불 행이 `failed`로 있으면 새 행을 넣지 않는다(`dodoOrders.ts`). 4.2 재시도는 같은 행을 다시 쓰는 방식이어야 한다.
-- 주문을 못 찾은 이벤트와 `unreadable` 이벤트는 `handled_at` 없이 남는다. 4.6 크론은 이것들을 끝없이 다시 시도하지 말고 알림만 내고 넘어갈 것.
+- [반영] `STARLOG_INTL_PROVIDER`가 빠지면 `dodoProvider()`가 불리지 않아 설정 문제 로그가 안 남는다. → `intlOrder`가 `PAY_UNAVAILABLE` 전에 `logIntlConfigProblems()`를 부른다(`app/api/pay/orders/route.ts`).
+- [반영] 같은 기준의 환불 행이 `failed`로 있으면 새 행을 넣지 않는다(`dodoOrders.ts`). → 결제 기준 행은 재시도 때 그 행을 다시 선점한다(`lib/pay/dodoRefunds.ts` `claim`, 테스트 "payment row reclaimed after a failed look").
+- [반영] 주문을 못 찾은 이벤트와 `unreadable` 이벤트. → 크론이 알림(`pay.dodo_event_given_up`)을 내고 `handled_at`을 찍어 다시 시도하지 않는다. 3일 넘은 이벤트도 같다(`lib/pay/maintenance.ts`).
+
+## 4단계에서 문서를 따른 점
+
+1. **응답이 사라진 환불은 다시 보내지 않는다.** F10의 멱등 키(24시간)로 다시 보내도 되지만, 방금 보낸 `pending`이 `refunds`에 바로 보이는지 아직 실측하지 않았다(위 "아직 모르는 것"). 설계 §5.6 규칙 8대로 다시 보지 않고, 다음 호출이 도도를 먼저 보고 보이는 환불을 채택한다. 안 보이면 `needs_review = 1`과 알림(`pay.dodo_refund_send_unknown`), 운영자가 런북 13.2대로 처리한다.
+2. **환불 거절은 코드로만 가른다(F17).** 문서에 HTTP 상태가 없다. 4단계 재검토(S3): `REFUND_WINDOW_EXPIRED`와 결제 기준 환불(`basis = 'payment'`)의 거절(`PARTIAL_REFUND_NOT_ALLOWED`·`INSUFFICIENT_WALLET_FUNDS` 말고)은 행을 `failed`·`needs_review = 1`로 남겨 크론이 다시 보내지 않는다(`REFUSED_FOR_REVIEW`). `EXISTING_REFUND_REQUEST_PROCESSING`은 확정 답이라 선점을 바로 푼다(N7). 잔액 부족·부분 환불 불가는 횟수 제한 없이 매번 다시 보내되, 알림은 환불 행 하나당 하루 한 번만 낸다(마지막 알림 시각은 마이그레이션 0031의 `provider_refunds.alerted_at`에 둔다. 재검토 R2: `created_at`은 원래 뜻 그대로 둔다).
+3. **분쟁 금액은 문자열이다(F21).** 정수 문자열이 아니면 금액을 비워 둔다.
+4. **`respond_by`가 지나면 도도가 `accepted`로 본다(F21).** 우리는 `expired`를 받아도 묶어 두고, `accepted`·`lost`가 오면 환불로 적는다. 증거 마감 알림(8일째)은 우리가 처음 본 시각(`opened_at`)이 아니라 크론이 매번 도도에서 다시 읽은 `respond_by` 이틀 전부터 낸다(4단계 재검토 S8: 웹훅이 늦게 오면 `opened_at`이 늦다). 도도를 못 읽으면 `opened_at` + 10일로 대신한다.
+5. **`lost` 다음 `won`으로 바뀌는지(4단계 재검토, 2026-12-09 원문 다시 읽음).** 분쟁 웹훅 페이지(https://docs.dodopayments.com/developer-resources/webhooks/intents/dispute)와 분쟁 조회 페이지(https://docs.dodopayments.com/api-reference/disputes/get-disputes-1), 분쟁 기능 페이지(https://docs.dodopayments.com/features/transactions/disputes) 어디에도 `lost`·`won` 뒤 상태가 바뀐다는 말이 없다. 다만 `dispute_stage`에 `pre_arbitration`이 있어 카드사 재심이 있을 수는 있다(추정). 그래서 자동으로 되돌리지 않는다: `lost`·`accepted`였던 분쟁이 다른 상태가 되면 `pay.dodo_dispute_reversed` 알림만 내고 환불로 적은 것은 그대로 둔다. 운영자가 런북 13.3대로 정한다.
