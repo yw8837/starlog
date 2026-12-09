@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetDailyStore } from "@/lib/api/dailyStore";
 import { setTestDb } from "@/lib/db";
 import type { D1Binding } from "@/lib/db/d1";
+import { DodoError } from "@/lib/pay/providers/dodoClient";
+import { mockDodo } from "@/lib/pay/providers/dodoMock";
 import { mockToss } from "@/lib/pay/tossMock";
 import { resetMemoryLimiter } from "@/lib/security/rateLimit";
 import { OWNER_COOKIE, ownerCookie } from "@/lib/security/owner";
@@ -31,6 +33,7 @@ beforeEach(() => {
   resetMemoryLimiter();
   resetDailyStore();
   mockToss.reset();
+  mockDodo.reset();
   vi.spyOn(console, "info").mockImplementation(() => {});
   vi.spyOn(console, "warn").mockImplementation(() => {});
 });
@@ -93,16 +96,48 @@ describe("POST /api/pay/orders with a locale", () => {
     expect(await res.json()).toMatchObject({ code: "NOT_AVAILABLE" });
   });
 
-  it("`owner` with the owner pass: 399 USD through Dodo, market intl, locale en", async () => {
+  it("`owner` with the owner pass: 399 USD through Dodo, market intl, locale en, and the checkout session's URL (task 3.5)", async () => {
     vi.stubEnv("STARLOG_INTL_PAY", "owner");
     const db = useTestDb();
     const res = await order(await withOwnerPass(await member()), {});
     expect(res.status).toBe(200);
     const body = (await res.json()) as Record<string, unknown>;
-    expect(body).toEqual({ orderId: expect.any(String), orderName: expect.any(String), amount: 399, currencyCode: "USD" });
+    expect(body).toEqual({
+      orderId: expect.any(String), orderName: expect.any(String), amount: 399, currencyCode: "USD",
+      redirectUrl: expect.stringMatching(/^http:\/\/localhost\/en\/pay\/mock\?session=cks_mock_\d+$/),
+    });
     expect(await rowOf(db, body.orderId as string)).toEqual({
       product_id: "tarot", amount_krw: 399, currency_code: "USD", provider: "dodo", market: "intl", locale: "en", return_to: "/en/tarot/result", status: "created",
     });
+    const sessionId = new URL(body.redirectUrl as string).searchParams.get("session");
+    expect(await db.prepare("SELECT provider_ref FROM orders WHERE id = ?").bind(body.orderId).first()).toEqual({ provider_ref: sessionId });
+  });
+
+  it("the checkout session fails: the order is closed `failed`, PAY_FAILED, no redirect", async () => {
+    vi.stubEnv("STARLOG_INTL_PAY", "owner");
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    const db = useTestDb();
+    mockDodo.failNext("checkout", new DodoError(500, "UNKNOWN", ""));
+    const res = await order(await withOwnerPass(await member()), {});
+    expect(res.status).toBe(402);
+    const body = (await res.json()) as Record<string, unknown>;
+    expect(body).toMatchObject({ code: "PAY_FAILED" });
+    expect(body).not.toHaveProperty("redirectUrl");
+    expect(await db.prepare("SELECT status, fail_code, provider_ref FROM orders").all()).toMatchObject({ results: [{ status: "failed", fail_code: "CHECKOUT_FAILED", provider_ref: null }] });
+    expect(logged.mock.calls.map(([line]) => JSON.parse(String(line)))).toContainEqual({
+      evt: "pay.checkout_failed", orderId: expect.any(String), error: "DodoError", status: 500, code: "UNKNOWN",
+    });
+  });
+
+  it("no Dodo on this deploy (not the mock, no key): PAY_UNAVAILABLE, nothing written", async () => {
+    vi.stubEnv("STARLOG_INTL_PAY", "owner");
+    const db = useTestDb();
+    const b = await withOwnerPass(await member());
+    vi.stubEnv("STARLOG_PAY", "");
+    const res = await order(b, {});
+    expect(res.status).toBe(503);
+    expect(await res.json()).toMatchObject({ code: "PAY_UNAVAILABLE" });
+    expect(await db.prepare("SELECT COUNT(*) AS n FROM orders").first()).toEqual({ n: 0 });
   });
 
   it("from the Android app (its Google Play is Korean only): PAY_UNAVAILABLE, nothing written", async () => {

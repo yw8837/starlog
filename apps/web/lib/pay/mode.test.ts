@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dodoMode, intlPayMode, intlProvider, intlSalesOpen, loginOpen, payConfigProblems, payKeyMode, payProvider, paymentsMode, paymentsUnbacked, salesOpen, tossClientKey } from "./mode";
+import { dodoMode, dodoProductIds, intlPayMode, intlProvider, intlSalesOpen, loginOpen, payConfigProblems, payKeyMode, payProvider, paymentsMode, paymentsUnbacked, salesOpen, tossClientKey, tossConfigProblems } from "./mode";
 
 const env = (vars: Record<string, string>) => vars as unknown as NodeJS.ProcessEnv;
 const KEYS = { NEXT_PUBLIC_TOSS_CLIENT_KEY: "test_gck_docs_Ovk5rk1EwkEbP0W43n07xlzm", TOSS_SECRET_KEY: "test_gsk_docs_OaPz8L5KdmQXkzRz3y47BMw6" };
@@ -148,5 +148,76 @@ describe("English sales (design 5.3, 10)", () => {
     expect([paymentsUnbacked(prodTossLive, "dodo_test"), paymentsUnbacked(prod({}), "dodo_test")]).toEqual([true, true]);
     expect(paymentsUnbacked(env({ NODE_ENV: "development", ...KEYS }), "dodo_test")).toBe(false);
     expect([paymentsUnbacked(prodTossLive, "dodo_live"), paymentsUnbacked(prod(KEYS), "dodo_live")]).toEqual([false, false]);
+  });
+});
+
+describe("English payment config checks (plan 2026-12-07 task 3.8, design 10)", () => {
+  /** Made up: only presence and shape are read. */
+  const IDS = JSON.stringify({ tarot: "pdt_a", saju: "pdt_b", "tarot-deep": "pdt_c", match: "pdt_d", "newyear-2027": "pdt_e", "set-2027": "pdt_f" });
+  const TOSS_LIVE = { NEXT_PUBLIC_TOSS_CLIENT_KEY: "live_gck_a", TOSS_SECRET_KEY: "live_gsk_b" };
+  const SOUND = { ...TOSS_LIVE, NODE_ENV: "production", STARLOG_INTL_PROVIDER: "dodo", DODO_PAYMENTS_API_KEY: "dodo_live_made_up.value", DODO_PAYMENTS_WEBHOOK_KEY: "whsec_made_up", DODO_ENV: "live_mode", DODO_PRODUCT_IDS: IDS };
+  /** A made-up test-mode key (the docs' `dodo_test_` tag). */
+  const TEST_KEY = { DODO_PAYMENTS_API_KEY: "dodo_test_made_up.value", DODO_ENV: "test_mode" };
+
+  it("a sound English setup, and the switch off whatever else, adds nothing", () => {
+    for (const sw of ["owner", "on"]) expect(payConfigProblems(env({ ...SOUND, STARLOG_INTL_PAY: sw })), sw).toEqual([]);
+    expect(payConfigProblems(env({ ...TOSS_LIVE, STARLOG_INTL_PAY: "off", DODO_ENV: "test_mode" }))).toEqual([]);
+    expect(payConfigProblems(env({ ...TOSS_LIVE }))).toEqual([]);
+  });
+
+  it("`on` without a Dodo key", () => {
+    const { DODO_PAYMENTS_API_KEY: _key, ...noKey } = SOUND;
+    expect(payConfigProblems(env({ ...noKey, STARLOG_INTL_PAY: "on" }))).toEqual(["DODO_PAYMENTS_API_KEY"]);
+  });
+
+  it("`on` with DODO_ENV=test_mode in production (not outside it)", () => {
+    expect(payConfigProblems(env({ ...SOUND, ...TEST_KEY, STARLOG_INTL_PAY: "on" }))).toEqual(["DODO_ENV=test_mode in production"]);
+    expect(payConfigProblems(env({ ...SOUND, ...TEST_KEY, STARLOG_INTL_PAY: "owner" }))).toEqual([]);
+    expect(payConfigProblems(env({ ...SOUND, ...TEST_KEY, STARLOG_INTL_PAY: "on", NODE_ENV: "development" }))).toEqual([]);
+  });
+
+  it("any of the six Dodo product ids missing, named by our product id, never a value", () => {
+    const five = JSON.stringify({ tarot: "pdt_a", saju: "pdt_b", "tarot-deep": "pdt_c", match: "pdt_d", "newyear-2027": "pdt_e" });
+    expect(payConfigProblems(env({ ...SOUND, STARLOG_INTL_PAY: "owner", DODO_PRODUCT_IDS: five }))).toEqual(["DODO_PRODUCT_IDS (set-2027)"]);
+    const broken = payConfigProblems(env({ ...SOUND, STARLOG_INTL_PAY: "on", DODO_PRODUCT_IDS: "{not json" }));
+    expect(broken).toEqual(["DODO_PRODUCT_IDS (tarot, saju, tarot-deep, match, newyear-2027, set-2027)"]);
+    expect(broken.join(" ")).not.toContain("not json");
+    expect(dodoProductIds(env({ DODO_PRODUCT_IDS: JSON.stringify({ tarot: "pdt_a", saju: "", match: 3 }) }))).toEqual({ tarot: "pdt_a" });
+  });
+
+  it("the switch not off with no provider", () => {
+    const { STARLOG_INTL_PROVIDER: _p, ...noProvider } = SOUND;
+    for (const sw of ["owner", "on"]) expect(payConfigProblems(env({ ...noProvider, STARLOG_INTL_PAY: sw })), sw).toEqual(["STARLOG_INTL_PROVIDER"]);
+  });
+
+  it("the mock Dodo outside production needs no key or ids; the Toss checks stay Toss's own", () => {
+    expect(payConfigProblems(env({ STARLOG_PAY: "mock", NODE_ENV: "development", STARLOG_INTL_PAY: "on", STARLOG_INTL_PROVIDER: "dodo" }))).toEqual([]);
+    const both = env({ NODE_ENV: "production", STARLOG_INTL_PAY: "on", STARLOG_INTL_PROVIDER: "dodo" });
+    expect(tossConfigProblems(both)).toEqual(["NEXT_PUBLIC_TOSS_CLIENT_KEY", "TOSS_SECRET_KEY"]);
+    expect(payConfigProblems(both)).toEqual([
+      "NEXT_PUBLIC_TOSS_CLIENT_KEY", "TOSS_SECRET_KEY", "DODO_PAYMENTS_API_KEY", "DODO_PAYMENTS_WEBHOOK_KEY",
+      "DODO_PRODUCT_IDS (tarot, saju, tarot-deep, match, newyear-2027, set-2027)",
+    ]);
+  });
+
+  it("a key with DODO_ENV missing or not test_mode / live_mode (owner and on)", () => {
+    for (const sw of ["owner", "on"]) {
+      const { DODO_ENV: _e, ...noEnv } = SOUND;
+      expect(payConfigProblems(env({ ...noEnv, STARLOG_INTL_PAY: sw })), sw).toEqual(["DODO_ENV"]);
+      expect(payConfigProblems(env({ ...SOUND, DODO_ENV: "production", STARLOG_INTL_PAY: sw })), sw).toEqual(["DODO_ENV"]);
+    }
+  });
+
+  it("a key whose tag disagrees with DODO_ENV, never its value; an untagged (older) key passes", () => {
+    const live = payConfigProblems(env({ ...SOUND, DODO_ENV: "test_mode", STARLOG_INTL_PAY: "owner" }));
+    expect(live).toEqual(["DODO_PAYMENTS_API_KEY does not match DODO_ENV"]);
+    expect(live.join(" ")).not.toContain("made_up");
+    expect(payConfigProblems(env({ ...SOUND, DODO_PAYMENTS_API_KEY: "dodo_test_made_up.value", STARLOG_INTL_PAY: "owner" }))).toEqual(["DODO_PAYMENTS_API_KEY does not match DODO_ENV"]);
+    expect(payConfigProblems(env({ ...SOUND, DODO_PAYMENTS_API_KEY: "untagged-made-up-key", STARLOG_INTL_PAY: "on" }))).toEqual([]);
+  });
+
+  it("the switch not off without the webhook key (owner and on)", () => {
+    const { DODO_PAYMENTS_WEBHOOK_KEY: _w, ...noWebhook } = SOUND;
+    for (const sw of ["owner", "on"]) expect(payConfigProblems(env({ ...noWebhook, STARLOG_INTL_PAY: sw })), sw).toEqual(["DODO_PAYMENTS_WEBHOOK_KEY"]);
   });
 });

@@ -1,4 +1,5 @@
 import "server-only";
+import { INTL_USD_CENTS } from "@/lib/intlPrice";
 
 /**
  * Feature flags for accounts and payments (spec section 12):
@@ -72,8 +73,16 @@ export function tossClientKey(env: NodeJS.ProcessEnv = process.env): string {
   return env.NEXT_PUBLIC_TOSS_CLIENT_KEY?.trim() ?? "";
 }
 
-/** What stops payments from running, by variable name (never a value); empty when fine. */
+/**
+ * What stops payments from running, by variable name (never a value); empty when fine: Toss's (tossConfigProblems) and,
+ * while English sales are not off, English sales' (intlConfigProblems, plan 2026-12-07 task 3.8).
+ */
 export function payConfigProblems(env: NodeJS.ProcessEnv = process.env): string[] {
+  return [...tossConfigProblems(env), ...intlConfigProblems(env)];
+}
+
+/** Toss's keys (tossClient refuses to run on any of these; English settings never stop Korean payments). */
+export function tossConfigProblems(env: NodeJS.ProcessEnv = process.env): string[] {
   if (payProvider(env) === "mock") return env.NODE_ENV === "production" ? ["STARLOG_PAY=mock in production"] : [];
   const client = tossClientKey(env);
   const secret = env.TOSS_SECRET_KEY?.trim() ?? "";
@@ -112,6 +121,48 @@ export function dodoMode(env: NodeJS.ProcessEnv = process.env): DodoMode | null 
   if (!env.DODO_PAYMENTS_API_KEY?.trim()) return null;
   const value = env.DODO_ENV?.trim().toLowerCase();
   return value === "test_mode" ? "dodo_test" : value === "live_mode" ? "dodo_live" : null;
+}
+
+/**
+ * The Dodo product ids of our six products (`DODO_PRODUCT_IDS`, a secret holding JSON such as `{"tarot":"pdt_…",…}`, design
+ * 5.4-1): the test and live dashboards have different ids, so they change with the key. Anything unreadable counts as none.
+ */
+export function dodoProductIds(env: NodeJS.ProcessEnv = process.env): Record<string, string> {
+  try {
+    const parsed: unknown = JSON.parse(env.DODO_PRODUCT_IDS ?? "");
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    return Object.fromEntries(Object.entries(parsed).filter((entry): entry is [string, string] => typeof entry[1] === "string" && entry[1].trim() !== ""));
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * English sales' settings (plan 2026-12-07 task 3.8, design 10), by name only; none while STARLOG_INTL_PAY is off:
+ * no provider; for Dodo (the mock outside production needs nothing): `on` without a key, a key with DODO_ENV missing or
+ * invalid, a key tagged for the other mode, `on` with test_mode keys in production, no webhook key, and any of our six
+ * products without a Dodo product id (named by our product id).
+ */
+export function intlConfigProblems(env: NodeJS.ProcessEnv = process.env): string[] {
+  const mode = intlPayMode(env);
+  if (mode === "off") return [];
+  const provider = intlProvider(env);
+  if (!provider) return ["STARLOG_INTL_PROVIDER"];
+  if (provider !== "dodo" || (payProvider(env) === "mock" && env.NODE_ENV !== "production")) return [];
+  const problems: string[] = [];
+  const key = env.DODO_PAYMENTS_API_KEY?.trim() ?? "";
+  const dodoEnv = env.DODO_ENV?.trim().toLowerCase();
+  if (mode === "on" && !key) problems.push("DODO_PAYMENTS_API_KEY");
+  if (key && dodoEnv !== "test_mode" && dodoEnv !== "live_mode") problems.push("DODO_ENV");
+  // A key is tagged dodo_test_ / dodo_live_ (keys from before the tags have none and pass; docs/ops/dodo-api-notes.md F1).
+  const tag = key.startsWith("dodo_test_") ? "test_mode" : key.startsWith("dodo_live_") ? "live_mode" : null;
+  if (tag && (dodoEnv === "test_mode" || dodoEnv === "live_mode") && tag !== dodoEnv) problems.push("DODO_PAYMENTS_API_KEY does not match DODO_ENV");
+  if (mode === "on" && env.NODE_ENV === "production" && dodoEnv === "test_mode") problems.push("DODO_ENV=test_mode in production");
+  if (!env.DODO_PAYMENTS_WEBHOOK_KEY?.trim()) problems.push("DODO_PAYMENTS_WEBHOOK_KEY");
+  const ids = dodoProductIds(env);
+  const missing = Object.keys(INTL_USD_CENTS).filter((productId) => !ids[productId]);
+  if (missing.length) problems.push(`DODO_PRODUCT_IDS (${missing.join(", ")})`);
+  return problems;
 }
 
 /**

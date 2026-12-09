@@ -1,4 +1,5 @@
 import type { CurrencyCode } from "@/lib/intlPrice";
+import type { OrderRow } from "../orders";
 import type { ProviderId } from "../price";
 
 /**
@@ -20,7 +21,12 @@ export interface PaidRecord {
   /** Toss paymentKey, Dodo payment_id */
   paymentRef: string;
   amount: number;
-  currencyCode: CurrencyCode;
+  /**
+   * What the provider says was charged (ISO 4217). Our orders are KRW or USD (CurrencyCode); a Dodo payment may report
+   * another currency, which never matches its order: settled as a mismatch (design B13, lib/pay/dodoOrders.ts), and
+   * markPaid refuses it.
+   */
+  currencyCode: CurrencyCode | (string & {});
   mode: PayMode;
   /** the approval time as the provider wrote it (ISO 8601), or null when it left it out */
   approvedAt: string | null;
@@ -38,4 +44,24 @@ export interface CancelRecord {
   paymentRef: string;
   canceledTotal: number | null;
   whole: boolean;
+}
+
+/** The order fields a provider reads (lib/pay/orders.ts OrderRow). */
+export type ProviderOrder = Pick<OrderRow, "id" | "product_id" | "currency_code" | "locale" | "provider_ref" | "payment_key">;
+
+/**
+ * A payment provider behind the seam (design 5.1; Dodo in Stage 3, Toss in 4.1). Starting a payment is not part of it
+ * (Toss: the page's widget; Dodo: the order route's checkout session).
+ * - fetchPaid: asks the provider what became of the order's payment (`ref` its payment id, or null to find it from the order).
+ * - refunded: what the provider holds refunded of the order's payment, in flight included (`pending`); null when it cannot
+ *   be told (no payment, the look-up failed, a refund in another currency).
+ * - refund: sends a refund of `amount` (null: the whole payment) under the idempotency key `key`; a definite refusal is
+ *   `{ failed: code }`, an unknown outcome (no answer) throws.
+ */
+export interface PaymentProvider {
+  id: ProviderId;
+  mode: PayMode;
+  fetchPaid(order: ProviderOrder, ref: string | null): Promise<PaidRecord | "pending" | "failed">;
+  refunded(order: ProviderOrder): Promise<{ total: number; pending: boolean } | null>;
+  refund(order: ProviderOrder, amount: number | null, reason: string, key: string): Promise<{ ref: string; state: "done" | "pending" } | { failed: string }>;
 }

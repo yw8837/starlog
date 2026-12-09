@@ -1,5 +1,5 @@
 import "server-only";
-import { payConfigProblems, payProvider } from "./mode";
+import { payProvider, tossConfigProblems } from "./mode";
 import { mockToss } from "./tossMock";
 import { TossError, parsePayment, type TossClient, type TossPayment } from "./tossTypes";
 
@@ -65,7 +65,7 @@ let loggedProblems = false;
  * once, by name). `timeoutMs` shortens the 30 s wait per call (the Cron Trigger's own budget).
  */
 export function tossClient(env: NodeJS.ProcessEnv = process.env, options: { timeoutMs?: number } = {}): TossClient | null {
-  const problems = payConfigProblems(env);
+  const problems = tossConfigProblems(env);
   if (problems.length) {
     if (!loggedProblems) {
       loggedProblems = true;

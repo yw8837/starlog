@@ -14,6 +14,8 @@ import { RECONCILE_AFTER_MS, createOrder, orderById, orderHistory, reconcileConf
 import { playAccountTag, playClient, playProductId } from "@/lib/pay/play";
 import { paidWithPlay } from "@/lib/pay/playOrders";
 import { priceFor } from "@/lib/pay/price";
+import { dodoProvider } from "@/lib/pay/providers";
+import { DodoError } from "@/lib/pay/providers/dodoClient";
 import { reconcileRefunding } from "@/lib/pay/refunds";
 import { tossClient } from "@/lib/pay/toss";
 import { premiumOpen, setOpen } from "@/lib/premium/flags";
@@ -44,7 +46,7 @@ export async function POST(request: Request): Promise<Response> {
   const locale = body.success ? body.data.locale : undefined;
   if (body.success && locale !== undefined && locale !== "ko") {
     if (!(routedLocales() as string[]).includes(locale)) return errorResponse("BAD_REQUEST");
-    return intlOrder(ctx, session, body.data, locale, isStarlogApp(request.headers.get("user-agent") ?? ""));
+    return intlOrder(ctx, session, body.data, locale, isStarlogApp(request.headers.get("user-agent") ?? ""), new URL(request.url).origin);
   }
   // The review account buys like the owner pass (lib/account/review.ts), premium excepted.
   if (!salesOpen(paymentsMode(), ctx.owner || (await isReviewer(session.user, ctx.accountSecret)))) return errorResponse("NOT_AVAILABLE");
@@ -89,9 +91,11 @@ function productClosed(product: Product, owner: boolean, now: number): Response 
  * An English order (plan 2026-12-07 task 2.7, design 5.3): open only while intlSalesOpen says so for this caller (the owner
  * pass or the review account count as the owner, as in the Korean check above); priced for `intl` by the provider that takes
  * it (STARLOG_INTL_PROVIDER: dollars through Dodo, won through Toss), PAY_UNAVAILABLE without one; it comes back under its
- * own language's pages only. The Android app's Google Play is Korean only. No checkout session yet (task 3.5).
+ * own language's pages only. The Android app's Google Play is Korean only.
+ * Dodo (task 3.5): right after the insert, a checkout session for the order; its id is kept in orders.provider_ref and its
+ * URL answered as `redirectUrl`. A session that cannot be made closes the order `failed` (CHECKOUT_FAILED): PAY_FAILED.
  */
-async function intlOrder(ctx: AccountContext, session: Session, body: z.infer<typeof OrderBody>, locale: string, app: boolean): Promise<Response> {
+async function intlOrder(ctx: AccountContext, session: Session, body: z.infer<typeof OrderBody>, locale: string, app: boolean, origin: string): Promise<Response> {
   if (!intlSalesOpen(process.env, ctx.owner || (await isReviewer(session.user, ctx.accountSecret)))) return errorResponse("NOT_AVAILABLE");
   if (await reviewCapReached(ctx.db, session.user)) return errorResponse("NOT_AVAILABLE");
   if (app) return errorResponse("PAY_UNAVAILABLE");
@@ -100,7 +104,8 @@ async function intlOrder(ctx: AccountContext, session: Session, body: z.infer<ty
   const closed = productClosed(product, ctx.owner, ctx.now);
   if (closed) return closed;
   const price = priceFor(product.id, "intl", intlProvider());
-  if (!price || (price.provider === "toss" && !tossClient())) return errorResponse("PAY_UNAVAILABLE");
+  const dodo = price?.provider === "dodo" ? dodoProvider() : null;
+  if (!price || (price.provider === "toss" && !tossClient()) || (price.provider === "dodo" && !dodo)) return errorResponse("PAY_UNAVAILABLE");
   const prefix = `/${locale}`;
   const returnTo = body.returnTo === undefined ? prefix : safeReturnTo(body.returnTo);
   if (returnTo !== prefix && !returnTo.startsWith(`${prefix}/`) && !returnTo.startsWith(`${prefix}?`)) return errorResponse("BAD_REQUEST");
@@ -109,9 +114,25 @@ async function intlOrder(ctx: AccountContext, session: Session, body: z.infer<ty
     sale: { amount: price.amount, currencyCode: price.currencyCode, provider: price.provider, market: "intl", locale },
   });
   console.info(JSON.stringify({ evt: "pay.order_created", orderId: order.id, productId: product.id, locale, provider: price.provider }));
+  let redirect: { redirectUrl: string } | Record<string, never> = {};
+  if (dodo) {
+    try {
+      const checkout = await dodo.checkout(order, origin);
+      await ctx.db.prepare("UPDATE orders SET provider_ref = ?, updated_at = ? WHERE id = ? AND status = 'created'").bind(checkout.sessionId, ctx.now, order.id).run();
+      redirect = { redirectUrl: checkout.url };
+    } catch (error) {
+      await ctx.db
+        .prepare("UPDATE orders SET status = 'failed', fail_code = 'CHECKOUT_FAILED', updated_at = ? WHERE id = ? AND status = 'created'")
+        .bind(ctx.now, order.id)
+        .run();
+      const dodoError = error instanceof DodoError ? { status: error.status, code: error.code } : {};
+      console.error(JSON.stringify({ evt: "pay.checkout_failed", orderId: order.id, error: error instanceof Error ? error.name : typeof error, ...dodoError }));
+      return errorResponse("PAY_FAILED");
+    }
+  }
   const readings = product.includes ?? (isPremiumId(product.id) ? [product.id] : null);
   const held = readings ? await heldPurchases(ctx.db, session.user.id, readings, ctx.now, locale as LocaleScope) : null;
-  return json({ orderId: order.id, orderName: order.order_name, amount: order.amount_krw, currencyCode: order.currency_code, ...(held === null ? {} : { held }) });
+  return json({ orderId: order.id, orderName: order.order_name, amount: order.amount_krw, currencyCode: order.currency_code, ...redirect, ...(held === null ? {} : { held }) });
 }
 
 /** G3: a hint for the checkout, never a gate: null (no `held`) when it cannot be read. */
