@@ -74,7 +74,7 @@ describe("refundUnusedDodoOrder", () => {
     expect(await refundOf(order.id, NOW + 10, 700)).toMatchObject({ ok: true, state: "refunded" });
     const spy = sends();
     expect(await refundOf(order.id, NOW + 20, 700)).toEqual({ ok: false, code: "NOT_REFUNDABLE" });
-    expect(await driveDodoRefund(db, dodo, order.id, NOW + 30, DODO_REFUND_REASON.buyer)).toEqual({ state: "held", code: "NOT_REFUNDING" });
+    expect(await driveDodoRefund(db, dodo, order.id, NOW + 30, DODO_REFUND_REASON.buyer)).toEqual({ state: "held", reason: "NOT_REFUNDING" });
     expect(spy).not.toHaveBeenCalled();
   });
 
@@ -166,7 +166,7 @@ describe("driveDodoRefund (design 5.6)", () => {
     const alert = vi.spyOn(console, "error").mockImplementation(() => {});
     mockDodo.dashboardRefund(paymentId, 1000);
     const spy = sends();
-    expect(await drive(order.id)).toEqual({ state: "held", code: "OVER_TARGET" });
+    expect(await drive(order.id)).toEqual({ state: "held", reason: "OVER_TARGET" });
     expect(spy).not.toHaveBeenCalled();
     expect(alerts(alert)).toContain("pay.dodo_refund_over_target");
     expect((await rows(order.id)).filter((row) => (row as { origin: string }).origin === "ours")).toEqual([]);
@@ -176,7 +176,7 @@ describe("driveDodoRefund (design 5.6)", () => {
     const { order } = await locked();
     mockDodo.failNext("getPayment", new DodoError(0, "NETWORK", "no response"));
     const spy = sends();
-    expect(await drive(order.id)).toEqual({ state: "held", code: "LOOKUP_FAILED" });
+    expect(await drive(order.id)).toEqual({ state: "held", reason: "LOOKUP_FAILED" });
     expect(spy).not.toHaveBeenCalled();
     expect(await rows(order.id)).toEqual([]);
     expect(await statusOf(order.id)).toBe("refunding");
@@ -202,7 +202,7 @@ describe("driveDodoRefund (design 5.6)", () => {
     mockDodo.failNext("refund", new DodoError(0, "NETWORK", "no response"));
     const spy = sends();
     expect(await drive(order.id)).toEqual({ state: "pending" });
-    expect(await drive(order.id, NOW + 11 + DODO_SENDING_STALE_MS)).toEqual({ state: "held", code: "SEND_UNKNOWN" });
+    expect(await drive(order.id, NOW + 11 + DODO_SENDING_STALE_MS)).toEqual({ state: "held", reason: "SEND_UNKNOWN" });
     expect(alerts(alert)).toContain("pay.dodo_refund_send_unknown");
     expect(await rows(order.id)).toEqual([expect.objectContaining({ status: "sending", needs_review: 1 })]);
     expect(await drive(order.id, NOW + 11 + 3 * DODO_SENDING_STALE_MS)).toEqual({ state: "pending" });
@@ -214,13 +214,13 @@ describe("driveDodoRefund (design 5.6)", () => {
     const { order } = await locked();
     const alert = vi.spyOn(console, "error").mockImplementation(() => {});
     mockDodo.failNext("refund", new DodoError(422, "REFUND_WINDOW_EXPIRED", "refused"));
-    expect(await drive(order.id)).toEqual({ state: "held", code: "REFUND_WINDOW_EXPIRED" });
+    expect(await drive(order.id)).toEqual({ state: "held", reason: "REFUND_WINDOW_EXPIRED" });
     expect(alerts(alert)).toContain("pay.dodo_refund_refused");
     expect(await rows(order.id)).toEqual([expect.objectContaining({ basis: "order", status: "failed", needs_review: 1 })]);
     expect(await dodoOrderHeld(db, order.id)).toBe(true);
     const spy = sends();
     const looks = vi.spyOn(mockDodo, "getPayment");
-    expect(await drive(order.id, NOW + 20)).toEqual({ state: "held", code: "REFUSED_FOR_REVIEW" });
+    expect(await drive(order.id, NOW + 20)).toEqual({ state: "held", reason: "REFUSED_FOR_REVIEW" });
     expect(spy).not.toHaveBeenCalled();
     expect(looks).not.toHaveBeenCalled();
     expect(await statusOf(order.id)).toBe("refunding");
@@ -230,10 +230,10 @@ describe("driveDodoRefund (design 5.6)", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const { order } = await dodoSale(db, dodo, { productId: "tarot", now: NOW, amount: 450 });
     mockDodo.failNext("refund", new DodoError(422, "PAYMENT_NOT_SUCCEEDED", "refused"));
-    expect(await drive(order.id)).toEqual({ state: "held", code: "PAYMENT_NOT_SUCCEEDED" });
+    expect(await drive(order.id)).toEqual({ state: "held", reason: "PAYMENT_NOT_SUCCEEDED" });
     expect(await rows(order.id)).toEqual([expect.objectContaining({ basis: "payment", status: "failed", needs_review: 1 })]);
     const spy = sends();
-    expect(await drive(order.id, NOW + 20)).toEqual({ state: "held", code: "REFUSED_FOR_REVIEW" });
+    expect(await drive(order.id, NOW + 20)).toEqual({ state: "held", reason: "REFUSED_FOR_REVIEW" });
     expect(spy).not.toHaveBeenCalled();
   });
 
@@ -253,10 +253,10 @@ describe("driveDodoRefund (design 5.6)", () => {
     const { order, paymentId } = await locked();
     vi.spyOn(console, "error").mockImplementation(() => {});
     mockDodo.failNext("refund", new DodoError(422, "INSUFFICIENT_WALLET_FUNDS", "refused"));
-    expect(await drive(order.id)).toEqual({ state: "held", code: "INSUFFICIENT_WALLET_FUNDS" });
+    expect(await drive(order.id)).toEqual({ state: "held", reason: "INSUFFICIENT_WALLET_FUNDS" });
     await db.prepare("INSERT INTO disputes (id, provider, order_id, payment_ref, status, opened_at) VALUES ('dsp_x', 'dodo', ?, ?, ?, ?)").bind(order.id, paymentId, status, NOW + 15).run();
     const spy = sends();
-    expect(await drive(order.id, NOW + 20)).toEqual({ state: "held", code: "DISPUTED" });
+    expect(await drive(order.id, NOW + 20)).toEqual({ state: "held", reason: "DISPUTED" });
     expect(spy).not.toHaveBeenCalled();
     expect(await rows(order.id)).toEqual([expect.objectContaining({ status: "failed", needs_review: 0 })]);
     expect(await statusOf(order.id)).toBe("refunding");
@@ -266,7 +266,7 @@ describe("driveDodoRefund (design 5.6)", () => {
     const { order } = await locked();
     const alert = vi.spyOn(console, "error").mockImplementation(() => {});
     mockDodo.failNext("refund", new DodoError(422, code, "refused"));
-    expect(await drive(order.id)).toEqual({ state: "held", code });
+    expect(await drive(order.id)).toEqual({ state: "held", reason: code });
     expect(alerts(alert)).toContain("pay.dodo_refund_refused");
     expect(await orderById(db, order.id)).toMatchObject({ status: "refunding", cancel_attempt: 2 });
     // One row across the retries: kept `failed` (not under review) for the next claim.
@@ -285,7 +285,7 @@ describe("driveDodoRefund (design 5.6)", () => {
     const at = [NOW + 10, NOW + 10 + 10 * 60_000, NOW + 10 + 20 * 60_000, NOW + 10 + DODO_RETRY_ALERT_EVERY_MS, NOW + 10 + DODO_RETRY_ALERT_EVERY_MS + 10 * 60_000];
     for (const now of at) {
       refused();
-      expect(await drive(order.id, now)).toEqual({ state: "held", code: "INSUFFICIENT_WALLET_FUNDS" });
+      expect(await drive(order.id, now)).toEqual({ state: "held", reason: "INSUFFICIENT_WALLET_FUNDS" });
     }
     expect(send).toHaveBeenCalledTimes(at.length);
     // Alerted on the first refusal and again once a day had passed since: 2 of 5.
@@ -303,7 +303,7 @@ describe("driveDodoRefund (design 5.6)", () => {
     const { order } = await locked();
     const alert = vi.spyOn(console, "error").mockImplementation(() => {});
     mockDodo.failNext("refund", new DodoError(422, "PAYMENT_NOT_SUCCEEDED", "refused"));
-    expect(await drive(order.id)).toEqual({ state: "refused", code: "PAYMENT_NOT_SUCCEEDED" });
+    expect(await drive(order.id)).toEqual({ state: "refused", reason: "PAYMENT_NOT_SUCCEEDED" });
     expect(alerts(alert)).toContain("pay.dodo_refund_refused");
     expect(await statusOf(order.id)).toBe("paid");
     expect(await lotStatuses(order.id)).toEqual(["active"]);
@@ -324,7 +324,7 @@ describe("driveDodoRefund (design 5.6)", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const { order } = await dodoSale(db, dodo, { productId: "tarot", now: NOW, amount: 450 });
     mockDodo.failNext("getPayment", new DodoError(0, "NETWORK", "no response"));
-    expect(await drive(order.id)).toEqual({ state: "held", code: "LOOKUP_FAILED" });
+    expect(await drive(order.id)).toEqual({ state: "held", reason: "LOOKUP_FAILED" });
     expect(await rows(order.id)).toEqual([expect.objectContaining({ basis: "payment", status: "failed" })]);
     // Re-review R2: releasing the claim never rewrites created_at (written when the payment was settled), nor marks an alert.
     expect(await db.prepare("SELECT created_at, alerted_at FROM provider_refunds WHERE order_id = ?").bind(order.id).first()).toEqual({

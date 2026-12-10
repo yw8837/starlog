@@ -298,13 +298,13 @@ export type DodoDrive =
   | { state: "refunded" }
   | { state: "pending" }
   | { state: "busy" }
-  | { state: "held"; code: string }
-  | { state: "refused"; code: string };
+  | { state: "held"; reason: string }
+  | { state: "refused"; reason: string };
 
 /** Asks Dodo how the order's refunds stand and applies it (the webhook's refund events, the cron); no claim, nothing sent. */
 export async function refreshDodoRefunds(db: D1Binding, provider: DodoProvider, order: OrderRow, now: number): Promise<DodoDrive> {
   const seen = await provider.refundsOf(order);
-  if (!seen) return { state: "held", code: "LOOKUP_FAILED" };
+  if (!seen) return { state: "held", reason: "LOOKUP_FAILED" };
   // A send of ours whose answer was lost (a stale `sending` row, or one under review): the refund Dodo shows is its send.
   const adoptInto =
     (await rowsOf(db, order.id)).find(
@@ -312,7 +312,7 @@ export async function refreshDodoRefunds(db: D1Binding, provider: DodoProvider, 
     ) ?? null;
   const after = await applySeenRefunds(db, order, seen, now, { adoptInto });
   if (after.applied) return { state: "refunded" };
-  return after.order.status === "refunding" ? { state: "pending" } : { state: "held", code: after.order.status.toUpperCase() };
+  return after.order.status === "refunding" ? { state: "pending" } : { state: "held", reason: after.order.status.toUpperCase() };
 }
 
 /**
@@ -321,12 +321,12 @@ export async function refreshDodoRefunds(db: D1Binding, provider: DodoProvider, 
  */
 export async function driveDodoRefund(db: D1Binding, provider: DodoProvider, orderId: string, now: number, reason: string): Promise<DodoDrive> {
   let order = await orderById(db, orderId);
-  if (!order || order.provider !== "dodo") return { state: "held", code: "NOT_DODO" };
-  if (order.status !== "refunding") return order.status === "refunded" ? { state: "refunded" } : { state: "held", code: "NOT_REFUNDING" };
-  if (await otherKeys(db, provider, order.id)) return { state: "held", code: "OTHER_KEYS" };
+  if (!order || order.provider !== "dodo") return { state: "held", reason: "NOT_DODO" };
+  if (order.status !== "refunding") return order.status === "refunded" ? { state: "refunded" } : { state: "held", reason: "NOT_REFUNDING" };
+  if (await otherKeys(db, provider, order.id)) return { state: "held", reason: "OTHER_KEYS" };
   const rows = await rowsOf(db, order.id);
   // A refusal no retry lifts, waiting for the operator: no call to Dodo (review S3).
-  if (rows.some((row) => row.origin === "ours" && row.status === "failed" && row.needs_review === 1)) return { state: "held", code: "REFUSED_FOR_REVIEW" };
+  if (rows.some((row) => row.origin === "ours" && row.status === "failed" && row.needs_review === 1)) return { state: "held", reason: "REFUSED_FOR_REVIEW" };
   const { target, basis } = await targetOf(db, order, rows);
   const claimed = await claim(db, order, rows, basis, target, now);
   if (!claimed) {
@@ -340,7 +340,7 @@ export async function driveDodoRefund(db: D1Binding, provider: DodoProvider, ord
   if (!seen) {
     await release(db, row, now);
     console.warn(JSON.stringify({ evt: "pay.dodo_refund_lookup_failed", orderId }));
-    return { state: "held", code: "LOOKUP_FAILED" };
+    return { state: "held", reason: "LOOKUP_FAILED" };
   }
   const after = await applySeenRefunds(db, order, seen, now, { adoptInto: takeover ? row : null, own: row });
   order = after.order;
@@ -348,25 +348,25 @@ export async function driveDodoRefund(db: D1Binding, provider: DodoProvider, ord
   if (order.status !== "refunding") {
     // Applied now or by another caller meanwhile; or a failure of ours Dodo reported put the reading back.
     await release(db, row, now);
-    return after.applied || order.status === "refunded" ? { state: "refunded" } : { state: "refused", code: "REFUND_FAILED" };
+    return after.applied || order.status === "refunded" ? { state: "refunded" } : { state: "refused", reason: "REFUND_FAILED" };
   }
   if (takeover) {
     // A send whose answer was lost, and Dodo shows no refund of ours: never sent again (design 5.6 rule 8). The operator looks.
     await db.prepare("UPDATE provider_refunds SET needs_review = 1, updated_at = ? WHERE id = ? AND status = 'sending'").bind(now, row.id).run();
     alert("pay.dodo_refund_send_unknown", { orderId, rowId: row.id });
-    return { state: "held", code: "SEND_UNKNOWN" };
+    return { state: "held", reason: "SEND_UNKNOWN" };
   }
 
   const live = seen.refunds.filter((refund) => LIVE.has(refund.status));
   if (live.some((refund) => refund.amount === null || (refund.currency ?? seen.currency) !== row.currency_code)) {
     await release(db, row, now);
-    return { state: "held", code: "OTHER_CURRENCY" };
+    return { state: "held", reason: "OTHER_CURRENCY" };
   }
   const total = live.reduce((sum, refund) => sum + (refund.amount ?? 0), 0);
   if (total > target) {
     await release(db, row, now);
     alert("pay.dodo_refund_over_target", { orderId, total, target });
-    return { state: "held", code: "OVER_TARGET" };
+    return { state: "held", reason: "OVER_TARGET" };
   }
   if (live.some((refund) => IN_FLIGHT.has(refund.status))) {
     await release(db, row, now);
@@ -374,19 +374,19 @@ export async function driveDodoRefund(db: D1Binding, provider: DodoProvider, ord
   }
   if (total === target) {
     await release(db, row, now);
-    return { state: "held", code: "NOTHING_TO_SEND" };
+    return { state: "held", reason: "NOTHING_TO_SEND" };
   }
   if (basis === "payment" && total > 0) {
     // Part of a payment we refund whole was refunded already (the dashboard): what is left is the operator's.
     await release(db, row, now);
     alert("pay.dodo_payment_refund_partly_done", { orderId, total, target });
-    return { state: "held", code: "PARTLY_REFUNDED" };
+    return { state: "held", reason: "PARTLY_REFUNDED" };
   }
   if (await db.prepare(`SELECT 1 AS x WHERE ${DISPUTED_SQL}`).bind(orderId).first()) {
     // A dispute opened while the order was waiting (e.g. the balance short): Dodo holds the money; nothing is sent (review S1).
     await release(db, row, now);
     console.warn(JSON.stringify({ evt: "pay.dodo_refund_disputed", orderId }));
-    return { state: "held", code: "DISPUTED" };
+    return { state: "held", reason: "DISPUTED" };
   }
   const send = target - total;
   const whole = total === 0 && send === seen.total;
@@ -434,17 +434,17 @@ export async function driveDodoRefund(db: D1Binding, provider: DodoProvider, ord
     if (alertNow) alert("pay.dodo_refund_refused", { orderId, code, basis });
     else console.warn(JSON.stringify({ evt: "pay.dodo_refund_refused_again", orderId, code }));
     await release(db, row, now, alertNow ? now : row.alerted_at);
-    return { state: "held", code };
+    return { state: "held", reason: code };
   }
   alert("pay.dodo_refund_refused", { orderId, code, basis });
   if (DODO_REFUSED_FOR_GOOD.has(code) || basis === "payment") {
     await db.prepare("UPDATE provider_refunds SET status = 'failed', needs_review = 1, updated_at = ? WHERE id = ? AND status = 'sending'").bind(now, row.id).run();
-    return { state: "held", code };
+    return { state: "held", reason: code };
   }
   await release(db, row, now);
-  if (ALREADY_REFUNDED.has(code)) return { state: "held", code };
+  if (ALREADY_REFUNDED.has(code)) return { state: "held", reason: code };
   await revertRefund(db, orderId, now, { nextKey: false });
-  return { state: "refused", code };
+  return { state: "refused", reason: code };
 }
 
 export type DodoRefundOutcome =
@@ -487,10 +487,10 @@ export async function refundUnusedDodoOrder(
     case "pending":
       return { ok: true, amount, state: "refunding" };
     case "held":
-      return { ok: true, amount, state: "refunding", dodoCode: driven.code };
+      return { ok: true, amount, state: "refunding", dodoCode: driven.reason };
     case "busy":
       return { ok: false, code: "PAY_PENDING" };
     case "refused":
-      return { ok: false, code: "PAY_FAILED", dodoCode: driven.code };
+      return { ok: false, code: "PAY_FAILED", dodoCode: driven.reason };
   }
 }

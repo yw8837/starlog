@@ -195,8 +195,8 @@ export async function deleteAccount(
  */
 async function settleDodoRefund(db: D1Binding, dodo: DodoProvider, orderId: string, now: number): Promise<void> {
   const driven = await driveDodoRefund(db, dodo, orderId, now, DODO_REFUND_REASON.deletion);
-  if (driven.state === "held" && DODO_OPERATOR_CODES.has(driven.code) && (await revertRefund(db, orderId, now, { nextKey: false }))) {
-    console.warn(JSON.stringify({ evt: "account.delete_dodo_set_aside", orderId, code: driven.code }));
+  if (driven.state === "held" && DODO_OPERATOR_CODES.has(driven.reason) && (await revertRefund(db, orderId, now, { nextKey: false }))) {
+    console.warn(JSON.stringify({ evt: "account.delete_dodo_set_aside", orderId, code: driven.reason }));
     await setAsideForOperator(db, orderId, now);
   }
 }

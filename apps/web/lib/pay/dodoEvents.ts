@@ -59,7 +59,7 @@ export async function handleDodoEvent(db: D1Binding, provider: DodoProvider, eve
     const order = await orderOf(db, provider, event);
     if (!order) return "no_order";
     const outcome = await refreshDodoRefunds(db, provider, order, now);
-    if (outcome.state === "held" && outcome.code === "LOOKUP_FAILED") throw new Error("Dodo did not answer for the payment's refunds");
+    if (outcome.state === "held" && outcome.reason === "LOOKUP_FAILED") throw new Error("Dodo did not answer for the payment's refunds");
     // refund.succeeded while Dodo still holds that refund in flight: delivered again once it has landed.
     if (type === "refund.succeeded" && event.objectId) {
       const row = await db.prepare("SELECT status FROM provider_refunds WHERE refund_ref = ?").bind(event.objectId).first<{ status: string }>();
