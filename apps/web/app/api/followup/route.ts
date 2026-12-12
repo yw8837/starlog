@@ -29,6 +29,9 @@ import { quotaLimits } from "@/lib/security/quota";
  * and its cost goes to the paid book when the chapter says it was paid for (signed `paid`; not the owner
  * pass or a test payment, M2), where the free day's budget does not stop it. A standard chapter whose reading
  * was bought on real keys says so too (signed `paid`, owner 2026-10-21): the same, inside the daily cookie quota.
+ * A chapter signed `locale: "en"` (plan 2026-12-07 task 6.13): the English crisis check and generator (lib/api/followupIntl.ts,
+ * loaded only then), its turn saved to the account's English copy. The token is opened before the words are read, to know
+ * its language; opening it changes nothing, so every Korean answer, and its order, is as before.
  */
 export async function POST(request: Request): Promise<Response> {
   const gate = await openGate(request);
@@ -37,12 +40,13 @@ export async function POST(request: Request): Promise<Response> {
   if (!body.success) return errorResponse("BAD_REQUEST");
   // The words first: a stated thought of dying gets the care screen, logged in or not (owner 2026-10-31 comes before 2026-11-04).
   const question = body.data.question;
-  const crisis = crisisCheck("followup", question);
+  const chapter = await openChapter(body.data.chapterToken, body.data.reading, gate.secret, gate.now);
+  const en = chapter?.ctx.locale === "en" ? await import("@/lib/api/followupIntl") : null;
+  const crisis = en ? en.crisisCheckIntl("followup", "en", question) : crisisCheck("followup", question);
   if (crisis.refusal) return crisis.refusal;
-  // An answer is an AI reading: it needs a login, whatever token this device holds, before anything is opened or counted.
+  // An answer is an AI reading: it needs a login, whatever token this device holds, before anything is counted.
   const member = await requireMember(request, gate.secret, gate.now, "followup");
   if (member instanceof Response) return member;
-  const chapter = await openChapter(body.data.chapterToken, body.data.reading, gate.secret, gate.now);
   if (!chapter) return errorResponse("BAD_TOKEN", { message: "후속 질문을 이어 갈 수 없는 풀이예요. 물어볼 수 있는 기간이 지났거나 내용이 달라졌어요." });
   // 오픈 기념 무료 is read and kept on the device only (owner 2026-10-14 evening), owner pass or not.
   if (isOpeningChapter(chapter.ctx)) return errorResponse("NOT_AVAILABLE", { reason: "opening", message: OPENING_KEEP_ONLY });
@@ -68,11 +72,16 @@ export async function POST(request: Request): Promise<Response> {
   // with care, and so is every answer after it (review 2026-10-31).
   const words = (value: unknown): string[] =>
     typeof value === "string" ? [value] : Array.isArray(value) ? value.flatMap(words) : value && typeof value === "object" ? Object.values(value).flatMap(words) : [];
-  const care = crisis.care || [...words(chapter.ctx), ...chapter.turns.map((turn) => turn.question)].some((text) => crisisTierOf(text) !== null);
+  const own = [...words(chapter.ctx), ...chapter.turns.map((turn) => turn.question)];
+  const care = crisis.care || (en ? en.crisisCareIntl(...own) : own.some((text) => crisisTierOf(text) !== null));
 
   // Everything that can fail on input is checked before a stream starts.
   let generate: (hooks: Parameters<typeof generateTarotFollowUp>[5]) => Promise<FollowUpAnswer>;
-  if (chapter.ctx.kind === "tarot") {
+  if (en) {
+    const prepared = await en.prepareFollowUpIntl(chapter.ctx, gate, { id: chapter.id, exp: chapter.exp });
+    if (prepared instanceof Response) return prepared;
+    generate = (hooks) => prepared(gate.provider, body.data.reading, chapter.turns, question, hooks);
+  } else if (chapter.ctx.kind === "tarot") {
     const { templateId, input, cards } = chapter.ctx;
     const reading = StoredTarotReadingSchema.safeParse(body.data.reading);
     if (!reading.success) return errorResponse("BAD_TOKEN");
@@ -117,7 +126,7 @@ export async function POST(request: Request): Promise<Response> {
       const chapterToken = await issueChapter(chapter.ctx, body.data.reading, turns, gate.secret, gate.now, chapter.exp);
       const remaining = Math.max(0, cap - (typeof held === "number" ? held : answered + 1));
       // A 궁합's turns and token stay on its device: the account's copy keeps no partner, sealed or not (owner 2026-10-16).
-      if (body.data.readingId && chapter.ctx.kind !== "match") await saveFollowUpTurn(request, gate.now, body.data.readingId, { question, answer: answer.answer }, chapterToken, remaining);
+      if (body.data.readingId && chapter.ctx.kind !== "match") await saveFollowUpTurn(request, gate.now, body.data.readingId, { question, answer: answer.answer }, chapterToken, remaining, en ? "en" : undefined);
       return { body: { kind: answer.kind, answer: answer.answer, chapterToken, remaining }, cookies: quota ? await spendCookies(gate, quota, "followup") : [] };
     } catch (error) {
       if (typeof held === "number") await giveBackTurn(chapter.id, held, turnsTtl);

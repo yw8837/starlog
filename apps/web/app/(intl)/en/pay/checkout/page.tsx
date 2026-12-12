@@ -1,0 +1,73 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { NightSky } from "@/components/sky/NightSky";
+import { safeReturnTo } from "@/lib/account/returnTo";
+import { enCommercePages, enNotify } from "@/lib/enFlags";
+import { assertEnglishRouted, unroutedEnglishMetadata } from "@/lib/i18n/enRouted";
+import api from "@/lib/i18n/messages/en/api.json";
+import notify from "@/lib/i18n/messages/en/notify.json";
+import pay from "@/lib/i18n/messages/en/pay.json";
+import products from "@/lib/i18n/messages/en/products.json";
+import { formatMoney } from "@/lib/i18n/money";
+import { hrefIn } from "@/lib/i18n/scope";
+import { getT } from "@/lib/i18n/server";
+import { INTL_USD_CENTS } from "@/lib/intlPrice";
+import { NOINDEX } from "@/lib/seoMeta";
+import { EnCheckoutView } from "./EnCheckoutView";
+import { SET_PARTS } from "./setParts";
+
+type ProductId = keyof typeof INTL_USD_CENTS;
+const PATH = "/pay/checkout";
+
+/** Never indexed. The English 404's title while the commerce pages are off. */
+export async function generateMetadata(): Promise<Metadata> {
+  const unrouted = unroutedEnglishMetadata();
+  if (unrouted) return unrouted;
+  const t = getT("en", "common");
+  if (!enCommercePages()) return { title: `${t("notFound.title")} · ${t("site.name")}`, robots: NOINDEX };
+  return { title: `${pay.checkout.title} · ${t("site.name")}`, robots: NOINDEX };
+}
+
+/** `?returnTo=` when it is an English page (/en, /en/…, /en?…), else the English home; the orders API checks the prefix again. */
+function englishReturnTo(value: unknown): string {
+  const returnTo = safeReturnTo(typeof value === "string" ? value : null);
+  return returnTo === "/en" || returnTo.startsWith("/en/") || returnTo.startsWith("/en?") ? returnTo : "/en";
+}
+
+/**
+ * /en/pay/checkout?product=<id>&returnTo=<English page> (plan 2026-12-07 task 7.1, design 4), only in a build with
+ * NEXT_PUBLIC_EN_COMMERCE_PAGES on, and a 404 for a product the dollar table does not hold. The product's English name, its
+ * price from INTL_USD_CENTS through formatMoney (never lib/pay, enLinks.test.tsx), the copy of messages/en/pay.json; whether
+ * the visitor may buy is asked by the view (EnCheckoutView). No tab bar or footer, as on the Korean checkout.
+ */
+export default async function EnCheckoutPage({ searchParams }: PageProps<"/en/pay/checkout">) {
+  assertEnglishRouted();
+  if (!enCommercePages()) notFound();
+  const query = await searchParams;
+  const id = typeof query.product === "string" && Object.hasOwn(INTL_USD_CENTS, query.product) ? (query.product as ProductId) : null;
+  if (!id) notFound();
+  const returnTo = englishReturnTo(query.returnTo);
+  const here = `${hrefIn("en", PATH)}?${new URLSearchParams({ product: id, returnTo })}`;
+  const product = {
+    id,
+    name: products[id].name,
+    summary: products[id].summary,
+    price: formatMoney(INTL_USD_CENTS[id], "USD", "en"),
+    includes: id === "set-2027" ? SET_PARTS.map((part) => products[part].name) : [],
+  };
+  return (
+    <div className="page-shell">
+      <NightSky fixed moon={false} seed={37} />
+      <main className="page-col">
+        <EnCheckoutView
+          product={product}
+          returnTo={returnTo}
+          copy={pay}
+          errors={api}
+          links={{ terms: hrefIn("en", "/terms"), refund: hrefIn("en", "/refund"), signIn: hrefIn("en", `/login?next=${encodeURIComponent(here)}`) }}
+          notify={enNotify() ? { copy: notify, sourcePath: hrefIn("en", PATH) } : null}
+        />
+      </main>
+    </div>
+  );
+}

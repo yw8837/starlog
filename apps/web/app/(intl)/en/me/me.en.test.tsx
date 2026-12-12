@@ -3,6 +3,8 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LocaleProvider } from "@/components/i18n/LocaleProvider";
 import { resetAccountForTests, setAccountForTests, type AccountState, type AccountUser } from "@/lib/account/client";
+import pay from "@/lib/i18n/messages/en/pay.json";
+import products from "@/lib/i18n/messages/en/products.json";
 import { EN_PATHS } from "@/lib/i18n/scope";
 import { pickMessages } from "@/lib/i18n/translate";
 import { NOT_FOUND_METADATA } from "@/lib/seoMeta";
@@ -58,7 +60,7 @@ const visitor = (login: boolean): AccountState => ({ payments: login, login, own
 const view = (status: EnAccountStatus = {}, navigate: (url: string) => void = () => {}) =>
   render(
     <LocaleProvider locale="en" messages={pickMessages("en", ["account", "login"])}>
-      <EnAccountView status={status} navigate={navigate} />
+      <EnAccountView status={status} deleteNotice={{ copy: pay.deleteNotice, products }} navigate={navigate} />
     </LocaleProvider>,
   );
 const page = (query: Record<string, string> = {}) => EnMePage({ params: Promise.resolve({}), searchParams: Promise.resolve(query) } as PageProps<"/en/me">);
@@ -120,7 +122,7 @@ describe("/en/me, the English account page (plan 2026-12-02 Stage 1.6)", () => {
     }
   });
 
-  it("leaves the deletion to the Korean page for a Google account holding a purchase, a reading being opened, an unused gift or any payment record (what only the Korean sheet explains)", () => {
+  it("deletes a Google account holding a purchase, a reading being opened, an unused gift or any payment record here too, its English notice first (plan 2026-12-07 task 7.6; EnAccountView.delete.test.tsx)", () => {
     for (const user of [
       { ...GOOGLE, unused: [{ orderId: "order-1", productId: "saju" }] },
       { ...GOOGLE, opening: [{ productId: "saju", currency: "paid" as const, orderId: "order-1" }] },
@@ -129,14 +131,14 @@ describe("/en/me, the English account page (plan 2026-12-02 Stage 1.6)", () => {
     ]) {
       setAccountForTests(signedIn(user));
       view();
-      expect(screen.queryByRole("button", { name: "Delete account" })).toBeNull();
-      expect(screen.getByText("This account can be deleted on the Korean page.")).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Delete account" })).toBeTruthy();
+      expect(screen.queryByText("This account can be deleted on the Korean page.")).toBeNull();
       cleanup();
     }
   });
 
-  it("links the Korean account page as the way out where the deletion is left to it (hrefLang ko, data-locale-exit, a full page load)", () => {
-    for (const user of [{ nickname: "별", gift: null, unused: [], opening: [] }, { ...GOOGLE, paymentRecords: true as const }]) {
+  it("links the Korean account page as the way out where the deletion is left to it, a non-Google or the review account (hrefLang ko, data-locale-exit, a full page load)", () => {
+    for (const user of [{ nickname: "별", gift: null, unused: [], opening: [] }, { ...GOOGLE, review: true as const }]) {
       setAccountForTests(signedIn(user));
       const { container } = view();
       const exit = screen.getByRole("link", { name: "This account can be deleted on the Korean page." });

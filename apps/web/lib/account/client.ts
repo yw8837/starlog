@@ -30,6 +30,8 @@ export interface AccountUser {
   unused: Array<{
     orderId: string; productId: string; refundUntil?: string; refundAmount?: number; refundable?: false; noRefund?: "refunding" | "refunded" | "other" | "play-part";
     set?: true; otherRefunded?: true; provider?: "play";
+    /** English answers only: its order is held for the operator (a dispute, a refund under review), so a deletion sets it aside unrefunded (task 7.6) */
+    held?: true;
   }>;
   /** readings being opened right now with a purchase (its order) or the gift; [] when /api/me leaves it out */
   opening: Array<{ productId: string; currency: "paid" | "gift"; orderId: string | null }>;
@@ -39,8 +41,12 @@ export interface AccountUser {
   google?: true;
   /** this account took 오픈 기념 무료 (on any device, owner 2026-10-27): it is not offered again; absent otherwise */
   openingUsed?: true;
-  /** a Google account with any order (paid, refunded or opened too, or a checkout opened and left): the English account page leaves its deletion to the Korean one; absent otherwise */
+  /** a Google account with any order (paid, refunded or opened too, or a checkout opened and left) in this page's language; absent otherwise */
   paymentRecords?: true;
+  /** on an English page only: the account also holds orders made in another language (plan 2026-12-07 task 2.13); absent otherwise */
+  otherLocaleRecords?: true;
+  /** on an English page only, a Google account: the unused signup gift (a Korean-site lot) that a deletion forfeits (task 7.6); absent otherwise */
+  otherLocaleGift?: true;
 }
 
 /** How an account logs in, for "… 계정으로 로그인돼 있어요": the review account has neither Kakao nor Google (review 2026-10-30). */
@@ -71,7 +77,7 @@ function parseUser(v: unknown): AccountUser | null | undefined {
   const unused = v.unused.filter(
     (u): u is {
       orderId: string; productId: string; refundUntil?: unknown; refundAmount?: unknown; refundable?: unknown; noRefund?: unknown; set?: unknown; otherRefunded?: unknown;
-      provider?: unknown;
+      provider?: unknown; held?: unknown;
     } =>
       isRecord(u) && typeof u.orderId === "string" && typeof u.productId === "string",
   );
@@ -83,7 +89,7 @@ function parseUser(v: unknown): AccountUser | null | undefined {
   return {
     nickname: v.nickname,
     gift: parseGift(v.gift),
-    unused: unused.map(({ orderId, productId, refundUntil, refundAmount, refundable, noRefund, set, otherRefunded, provider }) => ({
+    unused: unused.map(({ orderId, productId, refundUntil, refundAmount, refundable, noRefund, set, otherRefunded, provider, held }) => ({
       orderId,
       productId,
       ...(typeof refundUntil === "string" ? { refundUntil } : {}),
@@ -93,12 +99,15 @@ function parseUser(v: unknown): AccountUser | null | undefined {
       ...(set === true ? { set } : {}),
       ...(otherRefunded === true ? { otherRefunded } : {}),
       ...(provider === "play" ? { provider } : {}),
+      ...(held === true ? { held } : {}),
     })),
     opening,
     ...(v.review === true ? { review: true as const } : {}),
     ...(v.google === true ? { google: true as const } : {}),
     ...(v.openingUsed === true ? { openingUsed: true as const } : {}),
     ...(v.paymentRecords === true ? { paymentRecords: true as const } : {}),
+    ...(v.otherLocaleRecords === true ? { otherLocaleRecords: true as const } : {}),
+    ...(v.otherLocaleGift === true ? { otherLocaleGift: true as const } : {}),
   };
 }
 
@@ -116,6 +125,13 @@ let askedAt = 0;
 const RECHECK_MS = 30_000;
 
 /**
+ * /api/me in this page's language: an English page (its root layout's html lang="en", app/(intl)/en/layout.tsx) asks for its
+ * English purchases, readings being opened and records (plan 2026-12-07 task 7.6, design 5.11); every other page as before.
+ * The two languages are separate root layouts, so one page load never mixes them.
+ */
+const mePath = () => (typeof document !== "undefined" && document.documentElement.lang === "en" ? "/api/me?locale=en" : "/api/me");
+
+/**
  * Asks /api/me again (after login, a payment, an opened reading); concurrent callers share one request. With `keep`, a failed
  * answer changes nothing: only a real answer does.
  */
@@ -125,7 +141,7 @@ export function refreshAccount(fetchImpl: typeof fetch = fetch, { keep = false }
   inflight = (async () => {
     let next: AccountState | null = null;
     try {
-      const response = await fetchImpl("/api/me", { credentials: "same-origin", headers: { Accept: "application/json" }, cache: "no-store" });
+      const response = await fetchImpl(mePath(), { credentials: "same-origin", headers: { Accept: "application/json" }, cache: "no-store" });
       next = response.ok ? parseAccount(await response.json()) : null;
     } catch {
       next = null;

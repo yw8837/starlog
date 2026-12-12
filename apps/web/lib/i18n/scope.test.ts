@@ -46,8 +46,8 @@ describe("the English scope", () => {
 });
 
 describe("the English commerce pages behind NEXT_PUBLIC_EN_COMMERCE_PAGES (plan 2026-12-07 task 1.6, design 8)", () => {
-  it("are /pricing, /refund and /contact, in a list of their own: EN_PATHS stays as it is (e2e/en.spec.ts opens each of its pages on the default build)", () => {
-    expect(EN_COMMERCE_PATHS).toEqual(["/pricing", "/refund", "/contact"]);
+  it("are /pricing, /refund, /contact and, since task 7.5, the checkout and the two pages a payment comes back to, in a list of their own: EN_PATHS stays as it is (e2e/en.spec.ts opens each of its pages on the default build)", () => {
+    expect(EN_COMMERCE_PATHS).toEqual(["/pricing", "/refund", "/contact", "/pay/checkout", "/pay/success", "/pay/fail"]);
     for (const path of EN_COMMERCE_PATHS) expect(EN_PATHS, path).not.toContain(path);
   });
 
@@ -73,8 +73,18 @@ describe("the English commerce pages behind NEXT_PUBLIC_EN_COMMERCE_PAGES (plan 
       expect(inScope("en", path), path).toBe(true);
       expect(hrefIn("en", path), path).toBe(`/en${path}`);
     }
-    for (const path of ["/today", "/guide/tarot", "/pay/checkout", "/pricing/x", "/refund/", ""]) expect(inScope("en", path), path).toBe(false);
+    for (const path of ["/today", "/guide/tarot", "/pay", "/pay/mock", "/pricing/x", "/refund/", ""]) expect(inScope("en", path), path).toBe(false);
     for (const path of EN_PATHS) expect(inScope("en", path), path).toBe(true);
+  });
+
+  it("leave out the local test payment page (/pay/mock, task 7.3): no Korean page, no list, in no build's scope, so no English page can link it", () => {
+    expect(existsSync(new URL("pay/mock/page.tsx", new URL("../../app/(intl)/en/", import.meta.url)))).toBe(true);
+    expect(existsSync(new URL("pay/mock/page.tsx", new URL("../../app/(ko)/", import.meta.url)))).toBe(false);
+    for (const value of [undefined, "1"]) {
+      vi.stubEnv("NEXT_PUBLIC_EN_COMMERCE_PAGES", value);
+      expect(inScope("en", "/pay/mock"), String(value)).toBe(false);
+    }
+    for (const list of [EN_PATHS, EN_COMMERCE_PATHS, EN_ONLY_PATHS]) expect(list).not.toContain("/pay/mock");
   });
 });
 

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { openAccountRoute, requireSession } from "@/lib/account/request";
 import type { MatchRelation } from "@/lib/ai/prompts/match";
+import { isEnglishBody } from "@/lib/api/bodyLocale";
 import { errorResponse, json, readJson } from "@/lib/api/http";
 import type { BirthInput } from "@/lib/api/inputs";
 import { profileOf } from "@/lib/api/sajuRequest";
@@ -22,6 +23,9 @@ import { chapterIdOf, issueChapter, openChapter, type ChapterContext } from "@/l
  * (this server's AES-GCM, kept across a logout), or the tab's own input, which the reading's resume token vouches for
  * by its input hash, sealed anew. The account still holds no partner (owner 2026-10-16). The token is the same
  * chapter (same expiry and reading), so the follow-ups already answered stay counted.
+ * `locale: "en"` (plan 2026-12-07 task 6.12b): an English 궁합, read with the English chapter body (births abroad,
+ * lib/premium/inputsIntl.ts, loaded only then) from the account's English copies; its resume token's input hash carries
+ * the language (lib/premium/routesIntl.ts), its profile the chips' ids, and its chapter is signed `locale: "en"`.
  */
 
 const ReadingId = z.string().regex(/^[a-z0-9]{20}$/);
@@ -62,12 +66,14 @@ export async function POST(request: Request): Promise<Response> {
   if (ctx instanceof Response) return ctx;
   const session = requireSession(ctx);
   if (session instanceof Response) return session;
-  const parsed = Body.safeParse(await readJson(request, READING_MAX_BYTES));
+  const raw = await readJson(request, READING_MAX_BYTES);
+  const intl = isEnglishBody(raw) ? await import("@/lib/premium/adaptersIntl") : null;
+  const parsed = intl ? intl.MatchChapterBodyIntl.safeParse(raw) : Body.safeParse(raw);
   if (!parsed.success) return errorResponse("BAD_REQUEST");
   const body = parsed.data;
   const userId = session.user.id;
 
-  const saved = await readingForUser(ctx.db, ctx.accountSecret, userId, body.readingId);
+  const saved = await readingForUser(ctx.db, ctx.accountSecret, userId, body.readingId, intl ? "en" : "ko");
   const copy = saved?.chapter as unknown as MatchCopy | undefined;
   if (!saved || copy?.kind !== "match") return refused();
   const exp = saved.createdAt + PREMIUM_CHAPTER_TTL_MS;
@@ -81,7 +87,7 @@ export async function POST(request: Request): Promise<Response> {
     sealed = body.sealed;
     profile = copy.me.profile;
   } else {
-    const hash = await inputHash("match", body.input, ctx.secret);
+    const hash = await inputHash("match", intl ? { ...body.input, locale: "en" } : body.input, ctx.secret);
     const resume = await openResume(body.resume, { product: "match", subject: userId, inputHash: hash }, ctx.secret, ctx.now);
     if (!resume?.unlockId) return refused();
     const delivered = await ctx.db
@@ -90,7 +96,7 @@ export async function POST(request: Request): Promise<Response> {
       .first();
     if (!delivered) return refused();
     sealed = await sealPartner(body.input.partner.birth, ctx.secret, chapterId);
-    profile = profileOf(body.input.me);
+    profile = intl ? intl.profileIdsOf(body.input.me) : profileOf(body.input.me);
   }
 
   const chapterCtx: ChapterContext = {
@@ -100,6 +106,7 @@ export async function POST(request: Request): Promise<Response> {
     relation: copy.relation,
     ...(copy.concern ? { concern: copy.concern } : {}),
     paid: await paidFor(ctx.db, userId, body.readingId),
+    ...(intl ? { locale: "en" as const } : {}),
   };
   const chapterToken = await issueChapter(chapterCtx, copy.reading, [], ctx.secret, ctx.now, exp);
   const chapter = await openChapter(chapterToken, copy.reading, ctx.secret, ctx.now);

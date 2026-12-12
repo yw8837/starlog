@@ -56,6 +56,9 @@ export async function vouchedChapter(item: MoveItem, secret: string): Promise<{ 
   const opened = item.chapterToken ? await openChapter(item.chapterToken, item.reading, secret, 0) : null;
   if (!opened) return "unverified";
   const { ctx } = opened;
+  // An English reading (signed `locale: "en"`, plan 2026-12-07) is no Korean account copy: it stays on the device, like a
+  // kind that does not move (review S1); Stage 8 decides how English readings move.
+  if (ctx.locale === "en") return "kind";
   const body = { reading: item.reading, chapterToken: item.chapterToken };
   // A standard chapter's expiry is fixed 7 days after its reading was written (follow-ups keep it).
   const createdAt = opened.exp - CHAPTER_TOKEN_TTL_MS;

@@ -29,9 +29,10 @@ export const EN_PATHS: readonly string[] = [
 /**
  * The English commerce pages (plan 2026-12-07 task 1.6, design 8), in the scope only in a build with
  * NEXT_PUBLIC_EN_COMMERCE_PAGES on (lib/enFlags.ts). A list of their own: e2e/en.spec.ts opens every EN_PATHS page on the
- * default build, where these are the English 404.
+ * default build, where these are the English 404. The checkout and the two pages a payment comes back to joined with task 7.5;
+ * the local test payment page (/pay/mock, task 7.3, STARLOG_PAY=mock only) has no Korean page and is in no list.
  */
-export const EN_COMMERCE_PATHS: readonly string[] = ["/pricing", "/refund", "/contact"];
+export const EN_COMMERCE_PATHS: readonly string[] = ["/pricing", "/refund", "/contact", "/pay/checkout", "/pay/success", "/pay/fail"];
 
 /**
  * English pages with no Korean page by design, in the scope in every build (plan 2026-12-07 task 1.3b): the launch-notify

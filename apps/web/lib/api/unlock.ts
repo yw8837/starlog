@@ -68,6 +68,8 @@ export interface UnlockPlan {
   keep?: { db: D1Binding; accountSecret: string; userId: string; source: ReadingSource };
   /** 오픈 기념 무료: the account's claim, held until the reading is written (withOpeningClaim) */
   claim?: OpeningClaim;
+  /** "en": an English reading (plan 2026-12-07 task 6.11), opened by English lots only and saved as English; Korean plans have none */
+  locale?: "en";
 }
 
 /** 오픈 기념 무료 per account (owner 2026-10-27): a visitor logs in first (the screen comes back and opens it). */
@@ -79,8 +81,10 @@ const openingLoginResponse = () => errorResponse("LOGIN_REQUIRED", { reason: "op
 /** The claim cannot be checked (D1 down, or the claims table not migrated yet): fail closed; paid openings never ask. */
 const openingUnavailableResponse = () => errorResponse("NOT_AVAILABLE", { reason: "opening", message: OPENING_UNAVAILABLE_MESSAGE });
 
-export async function planUnlock(request: Request, gate: Gate, kind: StandardProductId, method: UnlockMethod = "opening"): Promise<UnlockPlan | Response> {
+/** `locale`: "en" for an English reading (lots of English orders only, lib/pay/ledger.ts reserveUnlock); Korean callers pass nothing. */
+export async function planUnlock(request: Request, gate: Gate, kind: StandardProductId, method: UnlockMethod = "opening", locale?: "en"): Promise<UnlockPlan | Response> {
   const base = { method, productId: kind, first: null, spend: "full" as const, paidCost: false, save: null };
+  const english = locale ? { locale } : {};
   if (method === "opening") {
     if (kind !== "tarot" || !openingFreeOn(gate.now)) return errorResponse("PAYMENT_REQUIRED");
     const first = await checkFirstFree(gate);
@@ -122,7 +126,7 @@ export async function planUnlock(request: Request, gate: Gate, kind: StandardPro
     const ctx = await openAccount(request, gate.now);
     const user = ctx instanceof Response ? null : ctx.session?.user;
     if (ctx instanceof Response || !user) return base;
-    return { ...base, save: { db: ctx.db, accountSecret: ctx.accountSecret, userId: user.id, source: "owner", unlockId: null } };
+    return { ...base, save: { db: ctx.db, accountSecret: ctx.accountSecret, userId: user.id, source: "owner", unlockId: null }, ...english };
   }
   // The signup gift never opens saju (주제별 사주 included); the ledger refuses it as well.
   if (method === "free" && kind !== GIFT_PRODUCT) return errorResponse("NO_CREDIT");
@@ -142,7 +146,7 @@ export async function planUnlock(request: Request, gate: Gate, kind: StandardPro
     if (limited) return limited;
   }
   const currency = method === "paid" ? "paid" : "free";
-  const reserved = await reserveUnlock(ctx.db, { userId: user.id, productId: kind, currency, now: gate.now, payMode: payKeyMode(), modes: backedModes() });
+  const reserved = await reserveUnlock(ctx.db, { userId: user.id, productId: kind, currency, now: gate.now, payMode: payKeyMode(), modes: backedModes(), ...english });
   if (!reserved.ok) return reserved.capped ? cappedResponse(kind, currency, reserved.lotId) : errorResponse("NO_CREDIT");
   // R10 (plan 2026-12-07 task 2.10): the verdict also follows the payment of the lot taken: a Dodo test-mode purchase on a
   // production deploy charged nobody either, whatever this deploy's Toss keys are. It is counted like a free one, so the
@@ -163,6 +167,7 @@ export async function planUnlock(request: Request, gate: Gate, kind: StandardPro
     spend: method === "free" || unbacked || lotUnbacked ? "full" : undefined,
     paidCost: method === "paid" && !unbacked && !lotUnbacked,
     save: { db: ctx.db, accountSecret: ctx.accountSecret, userId: user.id, source: method, unlockId: reserved.unlockId },
+    ...english,
   };
 }
 
@@ -188,6 +193,7 @@ export function settlementFor(plan: UnlockPlan, chapterOf: (body: Record<string,
         unlockId: save.unlockId,
         chapter: chapterOf(outcome.body as Record<string, unknown>),
         now,
+        ...(plan.locale ? { locale: plan.locale } : {}),
       });
       if (save.unlockId) {
         const result = await deliverUnlock(save.db, { unlockId: save.unlockId, readingId, now: Date.now(), before: [insert] });

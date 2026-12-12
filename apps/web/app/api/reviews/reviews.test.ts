@@ -265,6 +265,20 @@ describe("reviews come from real readers", () => {
     expect(await db.prepare("SELECT COUNT(*) AS n FROM reviews").first()).toEqual({ n: 1 });
   });
 
+  it("refuses an English reading (plan 2026-12-07, review N7): Stage 8 decides English reviews", async () => {
+    const db = useTestDb();
+    const alice = await person(db, "alice");
+    const id = `reading${String(++n).padStart(13, "0")}`;
+    const chapter = { kind: "tarot" as const, reading: {}, chapterToken: "t", createdAt: Date.now(), turns: [], followUpsLeft: 3 };
+    await (await insertReadingStatement(db, accountSecret() as string, { id, userId: alice.id, productId: "tarot", source: "paid", unlockId: null, chapter, now: Date.now(), locale: "en" })).run();
+    const res = await write(alice.b, { readingId: id, rating: 5 });
+    expect(res.status).toBe(409);
+    expect(await json(res)).toMatchObject({ code: "NOT_AVAILABLE", message: "영어로 연 풀이에는 아직 후기를 남길 수 없어요." });
+    expect(await db.prepare("SELECT COUNT(*) AS n FROM reviews").first()).toEqual({ n: 0 });
+    // A Korean one of the same account still takes one.
+    expect((await write(alice.b, { readingId: await savedReading(db, alice.id, "tarot"), rating: 5 })).status).toBe(200);
+  });
+
   it("refuses every reading of the card-company review account, bought or free", async () => {
     const db = useTestDb();
     const reviewer = await person(db, "reviewer");

@@ -16,3 +16,12 @@ export function apiLine(errors: typeof apiCopy, code: string, body?: unknown): s
   const line = Object.hasOwn(lines, code) ? lines[code] : undefined;
   return typeof line === "string" ? line : errors.default;
 }
+
+/**
+ * apiLine on the payment screens (checkout, the test payment page, the order history; plan 2026-12-07 task 7): an error with no
+ * code of its own (a 5xx the client reads as UPSTREAM, a network failure) says the default line, never UPSTREAM's, which is
+ * about writing a reading.
+ */
+export function payApiLine(errors: typeof apiCopy, code: string, body?: unknown): string {
+  return code === "UPSTREAM" ? errors.default : apiLine(errors, code, body);
+}

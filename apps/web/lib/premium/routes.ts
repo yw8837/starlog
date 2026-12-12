@@ -1,4 +1,5 @@
 import "server-only";
+import { bodyLocale } from "@/lib/api/bodyLocale";
 import { checkServerLimits, crisisCheck, errorResponse, fullReadingLimit, openGate, readJson, type Gate } from "@/lib/api/http";
 import { giveBackPlace, requireMember, takePlace } from "@/lib/api/member";
 import { budgetState } from "@/lib/api/spend";
@@ -26,7 +27,7 @@ export const BUYER_PREVIEWS_PER_DAY = 5;
  * place among today's previews of the product in one atomic UPSERT (review 2026-10-17 #6: previews that come at once
  * each get their own number). The place is taken when the preview starts, like the network counts.
  */
-async function buyerPreviewLimit(gate: Gate, userId: string, product: PremiumId): Promise<Response | null> {
+export async function buyerPreviewLimit(gate: Gate, userId: string, product: PremiumId): Promise<Response | null> {
   if ((await budgetState(gate.now)) === "unknown") return errorResponse("AI_UNAVAILABLE");
   const db = accountDb();
   if (!db) return errorResponse("AI_UNAVAILABLE");
@@ -46,7 +47,7 @@ async function buyerPreviewLimit(gate: Gate, userId: string, product: PremiumId)
  * A buyer's preview the model could not write gives its place back (review 2026-10-20 A5): that day's count, never below 0.
  * Best effort: a lost write only costs the buyer one of the day's previews.
  */
-async function giveBackBuyerPreview(gate: Gate, userId: string, product: PremiumId): Promise<void> {
+export async function giveBackBuyerPreview(gate: Gate, userId: string, product: PremiumId): Promise<void> {
   try {
     await accountDb()
       ?.prepare("UPDATE buyer_previews SET n = n - 1 WHERE user_id = ? AND product_id = ? AND kst_day = ? AND n > 0")
@@ -74,6 +75,8 @@ export function premiumTeaserRoute<B, C extends PremiumContext>(adapter: Adapter
   return async function POST(request: Request): Promise<Response> {
     const gate = await openGate(request);
     if (gate instanceof Response) return gate;
+    // `locale: "en"` (plan 2026-12-07 task 6.12a): the English preview (./routesIntl.ts, loaded only then).
+    if ((await bodyLocale(request, TEASER_MAX_BYTES)) === "en") return (await import("./routesIntl")).premiumTeaserIntl(adapter.id, request, gate);
     // The body and its crisis check first: the care screen answers whether logged in or not (owner 2026-10-31 comes before
     // 2026-11-04); a passive wish's preview written with care is still a preview, so it asks for the login below.
     const parsed = adapter.teaserBody.safeParse(await readJson(request, TEASER_MAX_BYTES));
@@ -127,6 +130,8 @@ export function premiumReadingRoute<B, C extends PremiumContext>(adapter: Adapte
     if (gate instanceof Response) return gate;
     const limited = await fullReadingLimit(request, gate);
     if (limited) return limited;
+    // `locale: "en"` (plan 2026-12-07 task 6.12b): the English reading (./routesIntl.ts, loaded only then).
+    if ((await bodyLocale(request, READING_MAX_BYTES)) === "en") return (await import("./routesIntl")).premiumReadingIntl(adapter.id, request, gate);
     const parsed = adapter.readingBody.safeParse(await readJson(request, READING_MAX_BYTES));
     if (!parsed.success) return errorResponse("BAD_REQUEST");
     const body = parsed.data;

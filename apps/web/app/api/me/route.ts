@@ -5,7 +5,7 @@ import { isReviewer } from "@/lib/account/review";
 import { clearSession, sessionCookieName } from "@/lib/account/session";
 import { clientKey, errorResponse, json, parseCookies, serializeCookie } from "@/lib/api/http";
 import { openingFreeOn } from "@/lib/config";
-import { entitlements, localeQuery } from "@/lib/pay/ledger";
+import { ORDER_HELD_SQL, entitlements, localeQuery } from "@/lib/pay/ledger";
 import { loginOpen, paymentsMode, salesOpen } from "@/lib/pay/mode";
 import { refundDeadline } from "@/lib/pay/refunds";
 import { OWNER_COOKIE, isOwner } from "@/lib/security/owner";
@@ -30,7 +30,9 @@ import { signingSecret } from "@/lib/security/sign";
  *   `paymentRecords: true` only on a Google account with any order: paid (refunded or opened too) or a checkout opened and
  *   left, each kept 5 years after a deletion.
  * `?locale=en` (plan 2026-12-07 task 2.13): the purchases, readings being opened and `paymentRecords` of English orders only, and
- * `otherLocaleRecords: true` when the account holds an order made in another language; `ko` (the default) the Korean ones, as before.
+ * `otherLocaleRecords: true` when the account holds an order made in another language, `held: true` on an unopened purchase held
+ * for the operator and `otherLocaleGift: true` on a Google account holding the unused signup gift (task 7.6); `ko` (the default)
+ * the Korean ones, as before.
  * Without a session cookie it never touches D1, so the site works with no database. Rate-limited per
  * network (ME_LIMITER, generous: every page with an account line asks it).
  */
@@ -87,11 +89,36 @@ export async function GET(request: Request): Promise<Response> {
   }
   // An English page says the account holds records in another language (they are listed on that language's pages only).
   let otherLocaleRecords = false;
+  // English answers only (plan 2026-12-07 task 7.6), for the English deletion notice to say what a deletion does: `held` on an
+  // unopened purchase whose order is held for the operator (ORDER_HELD_SQL: an open dispute, a dashboard refund under review),
+  // which a deletion sets aside unrefunded (lib/account/deletion.ts refundDodoForDeletion); `otherLocaleGift` when a Google
+  // account (the one the English page deletes) still holds the unused signup gift, a Korean-site lot a deletion forfeits.
+  let heldOrders = new Set<string>();
+  let otherLocaleGift = false;
   if (locale !== "ko") {
     try {
       otherLocaleRecords = Boolean(await ctx.db.prepare("SELECT 1 AS x FROM orders WHERE user_id = ? AND locale <> ? LIMIT 1").bind(ctx.session.user.id, locale).first());
     } catch (error) {
       console.error(JSON.stringify({ evt: "me.other_orders_failed", error: error instanceof Error ? error.constructor.name : typeof error }));
+    }
+    try {
+      if (orderIds.length) {
+        const { results } = await ctx.db
+          .prepare(`SELECT o.id FROM orders o WHERE o.id IN (${orderIds.map(() => "?").join(", ")}) AND ${ORDER_HELD_SQL("o.id")}`)
+          .bind(...orderIds)
+          .all<{ id: string }>();
+        heldOrders = new Set(results.map((row) => row.id));
+      }
+      if (google) {
+        otherLocaleGift = Boolean(
+          await ctx.db
+            .prepare("SELECT 1 AS x FROM credit_lots WHERE user_id = ? AND currency = 'free' AND status = 'active' AND units_left > 0 AND (expires_at IS NULL OR expires_at > ?) LIMIT 1")
+            .bind(ctx.session.user.id, now)
+            .first(),
+        );
+      }
+    } catch (error) {
+      console.error(JSON.stringify({ evt: "me.deletion_notice_failed", error: error instanceof Error ? error.constructor.name : typeof error }));
     }
   }
   return json({
@@ -115,6 +142,7 @@ export async function GET(request: Request): Promise<Response> {
           ...(set ? { set } : {}),
           ...(otherRefunded ? { otherRefunded } : {}),
           ...(onPlay.has(orderId) ? { provider: "play" } : {}),
+          ...(heldOrders.has(orderId) ? { held: true } : {}),
         };
       }),
       opening: held.opening,
@@ -123,6 +151,7 @@ export async function GET(request: Request): Promise<Response> {
       ...(openingUsed ? { openingUsed: true } : {}),
       ...(paymentRecords ? { paymentRecords: true } : {}),
       ...(otherLocaleRecords ? { otherLocaleRecords: true } : {}),
+      ...(otherLocaleGift ? { otherLocaleGift: true } : {}),
     },
   });
 }

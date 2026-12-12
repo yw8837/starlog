@@ -238,6 +238,18 @@ describe("moving this device's readings into the account (account sync)", () => 
     expect(await count(db)).toBe(0);
   });
 
+  it("keeps an English reading on the device (plan 2026-12-07, review S1): the Korean account copy never takes one", async () => {
+    const db = useTestDb();
+    const b = await loggedIn("alice");
+    const birth = { calendar: "solar", year: 1993, month: 8, day: 27, isLeapMonth: false, timeKnown: false, hour: null, minute: null, gender: "female", placeId: "seoul" };
+    const sajuReading = { sections: [{ heading: "Your nature", body: "Steady earth" }] };
+    const token = await issueChapter({ kind: "saju", birth: birth as never, profile: { loveStatus: "single" }, locale: "en" }, sajuReading, [], signingSecret()!, SYNCED - 86_400_000);
+    const answer = (await (await moveAs(b, [{ id: "english0001", chapterToken: token, reading: sajuReading }])).json()) as MoveAnswer;
+    expect(answer.moved).toEqual([]);
+    expect(answer.kept).toEqual([{ id: "english0001", reason: "kind" }]);
+    expect(await count(db)).toBe(0);
+  });
+
   it("moves a saju reading with its birth and status chips from the token, and the teaser's labels cut to size as a paid one keeps them", async () => {
     const db = useTestDb();
     const b = await loggedIn("alice");

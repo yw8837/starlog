@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setTestDb } from "@/lib/db";
 import type { D1Binding } from "@/lib/db/d1";
-import { reserveUnlock } from "@/lib/pay/ledger";
+import { grantSignupGift, reserveUnlock } from "@/lib/pay/ledger";
 import { paidSale } from "@/lib/testing/sales";
 import { mockToss } from "@/lib/pay/tossMock";
 import { resetMemoryLimiter } from "@/lib/security/rateLimit";
-import { browser, buy, useTestDb, type Browser } from "@/lib/testing/p4";
+import { browser, buy, loginAs, useTestDb, type Browser } from "@/lib/testing/p4";
 import { POST as agePost } from "../auth/age/route";
 import { GET as googleCallback } from "../auth/google/callback/route";
 import { GET as googleStart } from "../auth/google/start/route";
@@ -91,6 +91,43 @@ describe("GET /api/me?locale=", () => {
     const english = (await meAs(b, "?locale=en")).body.user;
     expect(english).toMatchObject({ paymentRecords: true });
     expect(english).not.toHaveProperty("otherLocaleRecords");
+  });
+
+  it("an English answer marks a held purchase and a Korean signup gift left unused (task 7.6); the Korean answer keeps its keys, a held Korean order too", async () => {
+    const db = useTestDb();
+    const { b, userId } = await googleMember(db, "held-gift");
+    const koOrder = await buy(b);
+    const held = await paidSale(db, { productId: "tarot", locale: "en", mode: "mock", now: T0, userId });
+    const free = await paidSale(db, { productId: "saju", locale: "en", mode: "mock", now: T0 + 1, userId });
+    const dispute = db.prepare("INSERT INTO disputes (id, provider, order_id, payment_ref, status, opened_at) VALUES (?, 'dodo', ?, 'pay_x', 'opened', ?)");
+    await dispute.bind("dsp_en", held.id, T0).run();
+    await dispute.bind("dsp_ko", koOrder, T0).run();
+    const { kakao_key: kakaoKey } = (await db.prepare("SELECT kakao_key FROM users WHERE id = ?").bind(userId).first<{ kakao_key: string }>())!;
+    await grantSignupGift(db, { userId, kakaoKey, now: T0 });
+
+    const english = (await meAs(b, "?locale=en")).body.user as Record<string, unknown> & { unused: Array<{ orderId: string; held?: unknown }> };
+    expect(english.unused.map((item) => [item.orderId, item.held ?? null])).toEqual([
+      [held.id, true],
+      [free.id, null],
+    ]);
+    expect(english).toMatchObject({ gift: null, otherLocaleRecords: true, otherLocaleGift: true });
+
+    const korean = (await meAs(b)).body.user as Record<string, unknown> & { unused: Array<Record<string, unknown>> };
+    expect(korean.gift).toMatchObject({ status: "unused" });
+    expect(korean.unused.map((item) => item.orderId)).toEqual([koOrder]);
+    expect(Object.keys(korean.unused[0]!).sort()).toEqual(["orderId", "productId", "refundAmount", "refundUntil"]);
+    expect(Object.keys(korean).sort()).toEqual(["gift", "google", "nickname", "opening", "paymentRecords", "unused"]);
+    expect((await meAs(b, "?locale=ko")).body.user).toEqual(korean);
+  });
+
+  it("a Kakao account asked in English is never told about a Korean gift (the English page does not delete it)", async () => {
+    const db = useTestDb();
+    const b = browser(`198.51.100.${++ipSeq % 250}`);
+    await loginAs(b, "kakao-gift");
+    await buy(b);
+    const { id: userId, kakao_key: kakaoKey } = (await db.prepare("SELECT id, kakao_key FROM users LIMIT 1").first<{ id: string; kakao_key: string }>())!;
+    await grantSignupGift(db, { userId, kakaoKey, now: T0 });
+    expect((await meAs(b, "?locale=en")).body.user).not.toHaveProperty("otherLocaleGift");
   });
 
   it("refuses a locale it does not serve", async () => {

@@ -43,6 +43,17 @@ export interface PremiumPlan {
   unlockId: string | null;
   save: { db: D1Binding; accountSecret: string; userId: string; source: "paid" | "owner" } | null;
   resume: Resume | null;
+  /** "en": an English reading (plan 2026-12-07 task 6.12b), opened by English lots only and saved as English; Korean plans have none */
+  locale?: "en";
+}
+
+/**
+ * An English reading (plan 2026-12-07 task 6.12b): its lots are English orders' (lib/pay/ledger.ts reserveUnlock `locale`), and a
+ * resume token continues only when its parts are English parts (`partsFit`, lib/premium/routesIntl.ts).
+ */
+export interface PremiumIntlOptions {
+  locale: "en";
+  partsFit(parts: readonly unknown[]): boolean;
 }
 
 const RESUME_GONE = "이어 쓰던 정보가 만료됐어요. 처음부터 다시 써요.";
@@ -50,13 +61,15 @@ const OPENED = "이미 다 적어서 저장한 풀이예요. 내 풀이에서 �
 const OPENING = "조금 전에 시작한 풀이가 아직 이 결제로 열리는 중이에요. 몇 분 뒤에 다시 시도해 주세요.";
 
 export async function planPremiumUnlock(
-  request: Request, gate: Gate, product: PremiumId, method: "paid" | "owner", token: { resume?: string; hash: string },
+  request: Request, gate: Gate, product: PremiumId, method: "paid" | "owner", token: { resume?: string; hash: string }, intl?: PremiumIntlOptions,
 ): Promise<PremiumPlan | Response> {
+  const fits = (parts: readonly unknown[]) => (intl ? intl.partsFit(parts) : partsFit(product, parts));
+  const english = intl ? { locale: intl.locale } : {};
   const resumeFor = async (subject: string): Promise<Resume | null | Response> => {
     if (!token.resume) return null;
     const opened = await openResume(token.resume, { product, subject, inputHash: token.hash }, gate.secret, gate.now);
     // A token from a deploy with other parts (or all parts written) cannot continue here either.
-    return opened && partsFit(product, opened.parts) ? opened : errorResponse("BAD_TOKEN", { token: "resume", message: RESUME_GONE });
+    return opened && fits(opened.parts) ? opened : errorResponse("BAD_TOKEN", { token: "resume", message: RESUME_GONE });
   };
 
   if (method === "owner") {
@@ -67,7 +80,7 @@ export async function planPremiumUnlock(
     const resume = await resumeFor(subject);
     if (resume instanceof Response) return resume;
     const save = user && !(ctx instanceof Response) ? { db: ctx.db, accountSecret: ctx.accountSecret, userId: user.id, source: "owner" as const } : null;
-    return { product, method, subject, spend: "full", paidCost: false, unlockId: null, save, resume };
+    return { product, method, subject, spend: "full", paidCost: false, unlockId: null, save, resume, ...english };
   }
 
   const ctx = await openAccount(request, gate.now);
@@ -107,13 +120,20 @@ export async function planPremiumUnlock(
     }
   }
   if (!unlockId) {
-    const reserved = await reserveUnlock(ctx.db, { userId: user.id, productId: product, currency: "paid", now: gate.now, payMode: payKeyMode(), modes: backedModes(), earmarked: true, partSeq: written + 1 });
+    const reserved = await reserveUnlock(ctx.db, { userId: user.id, productId: product, currency: "paid", now: gate.now, payMode: payKeyMode(), modes: backedModes(), earmarked: true, partSeq: written + 1, ...english });
     if (!reserved.ok) {
       // Another opening of this product still holds the purchase (a lost resume token, another tab): wait, never pay again.
       // Asked first: a second purchase being opened is the one to wait for, even when the first opens no more (L-1).
+      // Only an opening in this language (its lot's order, none: Korean, as reserveUnlock reads lots; review N1): one in the
+      // other language holds a lot this request could never take.
       const held = await ctx.db
-        .prepare("SELECT MAX(reserved_until) AS until FROM unlocks WHERE user_id = ? AND product_id = ? AND status = 'reserved' AND reserved_until >= ?")
-        .bind(user.id, product, gate.now)
+        .prepare(
+          `SELECT MAX(u.reserved_until) AS until FROM unlocks u
+           WHERE u.user_id = ? AND u.product_id = ? AND u.status = 'reserved' AND u.reserved_until >= ?
+             AND (SELECT CASE WHEN l.order_id IS NULL THEN 'ko' ELSE (SELECT COALESCE(o.locale, 'ko') FROM orders o WHERE o.id = l.order_id) END
+                  FROM credit_lots l WHERE l.id = json_extract(u.allocations, '$[0][0]')) = ?`,
+        )
+        .bind(user.id, product, gate.now, intl ? intl.locale : "ko")
         .first<{ until: number | null }>();
       if (held?.until) return errorResponse("NOT_AVAILABLE", { reason: "opening", reservedUntil: held.until, message: OPENING });
       return reserved.capped ? cappedResponse(product, "paid", reserved.lotId) : errorResponse("NO_CREDIT");
@@ -142,6 +162,7 @@ export async function planPremiumUnlock(
     unlockId,
     save: { db: ctx.db, accountSecret: ctx.accountSecret, userId: user.id, source: "paid" },
     resume,
+    ...english,
   };
 }
 
@@ -180,7 +201,7 @@ export function premiumSettlement(plan: PremiumPlan, chapterOf: (body: Record<st
       }
       const insert = await insertReadingStatement(save.db, save.accountSecret, {
         id: readingId, userId: save.userId, productId: plan.product, source: save.source, unlockId: plan.unlockId, chapter: chapterOf(body), now,
-        whileReserved: plan.unlockId !== null,
+        whileReserved: plan.unlockId !== null, ...(plan.locale ? { locale: plan.locale } : {}),
       });
       if (plan.unlockId) {
         const result = await deliverUnlock(save.db, { unlockId: plan.unlockId, readingId, now: Date.now(), before: [insert] });
@@ -213,12 +234,13 @@ export function premiumSettlement(plan: PremiumPlan, chapterOf: (body: Record<st
  * R10 (plan 2026-12-07 task 2.10): a purchase whose payment charged nobody (a Dodo test-mode one on a production deploy) does
  * not count: its preview takes the ordinary path, as every purchase does on this deploy's test keys (routes.ts). Only a Dodo
  * mode is asked here: a Toss purchase counts as before, so Korean answers do not change.
+ * `locale`: the purchases of that language only ("en": an English preview, plan 2026-12-07 task 6.12a); Korean by default.
  */
-export async function unusedBuyer(request: Request, now: number, product: PremiumId): Promise<string | null> {
+export async function unusedBuyer(request: Request, now: number, product: PremiumId, locale: "ko" | "en" = "ko"): Promise<string | null> {
   const ctx = await openAccount(request, now);
   if (ctx instanceof Response || !ctx.session?.user) return null;
   const { id } = ctx.session.user;
-  const orders = (await entitlements(ctx.db, id, now)).unused.filter((u) => u.productId === product).map((u) => u.orderId);
+  const orders = (await entitlements(ctx.db, id, now, locale)).unused.filter((u) => u.productId === product).map((u) => u.orderId);
   for (const orderId of orders) {
     const payment = await ctx.db.prepare("SELECT mode FROM payments WHERE order_id = ?").bind(orderId).first<{ mode: string }>();
     if (!(payment?.mode === "dodo_test" && paymentsUnbacked(process.env, payment.mode))) return id;

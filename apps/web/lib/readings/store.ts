@@ -17,6 +17,11 @@ import { keyedHash } from "@/lib/security/sign";
  */
 
 export type ReadingSource = "paid" | "free" | "owner";
+/**
+ * The language a saved reading belongs to (migration 0030, plan 2026-12-07 task 6.9, design 5.11): every reading saved before
+ * it, and every Korean one, is 'ko'. Lists and opens filter by it, so a reading is never shown or opened in the other language.
+ */
+export type ReadingLocale = "ko" | "en";
 /** Where a saved reading came from (migration 0015); none: opened and saved with a purchase, the gift or the owner pass. */
 export type ReadingOrigin = "opening" | "moved";
 
@@ -68,16 +73,20 @@ export async function insertReadingStatement(
   input: {
     id: string; userId: string; productId: string; source: ReadingSource; unlockId: string | null; chapter: ServerChapter; now: number; whileReserved?: boolean;
     origin?: ReadingOrigin;
+    /** "en" for an English reading; Korean ones name none and save as before (the column's default is 'ko') */
+    locale?: ReadingLocale;
   },
 ): Promise<D1Statement> {
   const held = input.whileReserved ? " AND EXISTS (SELECT 1 FROM unlocks WHERE id = ? AND status = 'reserved')" : "";
   // origin is named only when there is one: a purchase, the gift or the owner pass saves as before the column existed,
   // so a deploy that runs ahead of its migration still saves them (only account sync's writes need it).
   const [originColumn, originValue] = input.origin ? [", origin", ", ?"] : ["", ""];
+  const english = input.locale === "en";
+  const [localeColumn, localeValue] = english ? [", locale", ", ?"] : ["", ""];
   return db
     .prepare(
-      `INSERT INTO readings (id, user_id, kind, product_id, source, unlock_id, payload, key_version, created_at, updated_at${originColumn})
-       SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?${originValue}
+      `INSERT INTO readings (id, user_id, kind, product_id, source, unlock_id, payload, key_version, created_at, updated_at${originColumn}${localeColumn})
+       SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?${originValue}${localeValue}
        WHERE EXISTS (SELECT 1 FROM users WHERE id = ? AND deleted_at IS NULL)${held}
        ON CONFLICT DO NOTHING`,
     )
@@ -93,6 +102,7 @@ export async function insertReadingStatement(
       input.now,
       input.now,
       ...(input.origin ? [input.origin] : []),
+      ...(english ? ["en"] : []),
       input.userId,
       ...(input.whileReserved ? [input.unlockId] : []),
     );
@@ -124,24 +134,27 @@ function parseCursor(cursor: string | undefined): [number, string] | null {
   return match ? [Number(match[1]), match[2]!] : null;
 }
 
-/** My readings, newest first, a page at a time: `next` continues after the last one (null at the end). */
+/** My readings in one language (Korean unless asked), newest first, a page at a time: `next` continues after the last one (null at the end). */
 export async function listReadings(
   db: D1Binding,
   secret: string,
   userId: string,
-  options: { before?: string; limit?: number } = {},
+  options: { before?: string; limit?: number; locale?: ReadingLocale } = {},
 ): Promise<{ readings: SavedReading[]; next: string | null }> {
   const limit = Math.min(Math.max(options.limit ?? READINGS_PAGE, 1), READINGS_PAGE);
   const after = parseCursor(options.before);
+  const locale = options.locale ?? "ko";
   const { results } = await (after
     ? db
         .prepare(
           `SELECT id, created_at, payload, key_version FROM readings
-           WHERE user_id = ? AND (created_at < ? OR (created_at = ? AND id < ?))
+           WHERE user_id = ? AND locale = ? AND (created_at < ? OR (created_at = ? AND id < ?))
            ORDER BY created_at DESC, id DESC LIMIT ?`,
         )
-        .bind(userId, after[0], after[0], after[1], limit + 1)
-    : db.prepare("SELECT id, created_at, payload, key_version FROM readings WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT ?").bind(userId, limit + 1)
+        .bind(userId, locale, after[0], after[0], after[1], limit + 1)
+    : db
+        .prepare("SELECT id, created_at, payload, key_version FROM readings WHERE user_id = ? AND locale = ? ORDER BY created_at DESC, id DESC LIMIT ?")
+        .bind(userId, locale, limit + 1)
   ).all<Row>();
   const page = results.slice(0, limit);
   const readings: SavedReading[] = [];
@@ -152,8 +165,12 @@ export async function listReadings(
   return { readings, next: results.length > limit ? cursorOf(page[page.length - 1]!) : null };
 }
 
-export async function readingForUser(db: D1Binding, secret: string, userId: string, id: string): Promise<SavedReading | null> {
-  const row = await db.prepare("SELECT id, created_at, payload, key_version FROM readings WHERE id = ? AND user_id = ?").bind(id, userId).first<Row>();
+/** One of my readings in one language (Korean unless asked): a reading of the other language is not found. */
+export async function readingForUser(db: D1Binding, secret: string, userId: string, id: string, locale: ReadingLocale = "ko"): Promise<SavedReading | null> {
+  const row = await db
+    .prepare("SELECT id, created_at, payload, key_version FROM readings WHERE id = ? AND user_id = ? AND locale = ?")
+    .bind(id, userId, locale)
+    .first<Row>();
   return row ? open(row, secret, userId) : null;
 }
 
@@ -162,7 +179,7 @@ export async function readingExists(db: D1Binding, userId: string, id: string): 
   return Boolean(await db.prepare("SELECT 1 AS x FROM readings WHERE id = ? AND user_id = ?").bind(id, userId).first());
 }
 
-/** Rewrites a saved chapter (follow-up turns, the newer chapter token). False when it is not this user's. */
+/** Rewrites a saved chapter (follow-up turns, the newer chapter token). False when it is not this user's, or of another language. */
 export async function updateReadingChapter(
   db: D1Binding,
   secret: string,
@@ -170,8 +187,9 @@ export async function updateReadingChapter(
   id: string,
   update: (chapter: ServerChapter) => ServerChapter,
   now: number,
+  locale: ReadingLocale = "ko",
 ): Promise<boolean> {
-  const saved = await readingForUser(db, secret, userId, id);
+  const saved = await readingForUser(db, secret, userId, id, locale);
   if (!saved) return false;
   const result = await db
     .prepare("UPDATE readings SET payload = ?, key_version = ?, updated_at = ? WHERE id = ? AND user_id = ?")

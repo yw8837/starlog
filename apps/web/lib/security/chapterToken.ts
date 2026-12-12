@@ -18,7 +18,16 @@ import { canonicalJson, sha256, signToken, verifyToken, type SignedPayload } fro
 
 export const CHAPTER_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
-export type ChapterContext =
+/**
+ * `locale` (signed; plan 2026-12-07 tasks 6.11-6.13): "en" on a chapter written in English, whose follow-ups are written and
+ * crisis-checked in English too; absent on every Korean chapter and on every token issued before it. An English chapter's
+ * `profile` holds the lib/api/inputs.ts LOVE_STATUS and WORK_STATUS ids, a Korean one's their Korean labels.
+ */
+export interface ChapterLocale {
+  locale?: "en";
+}
+
+export type ChapterContext = ChapterLocale & (
   /**
    * `opening`: opened with 오픈 기념 무료 (signed; absent on every other opening and on older tokens):
    * read and kept on the device only, so the follow-up and share routes refuse it.
@@ -45,7 +54,8 @@ export type ChapterContext =
     concern?: string;
     paid?: boolean;
   }
-  | { kind: "newyear-2027"; birth: BirthInput; profile?: SajuProfile; paid?: boolean };
+  | { kind: "newyear-2027"; birth: BirthInput; profile?: SajuProfile; paid?: boolean }
+);
 
 export const isOpeningChapter = (ctx: ChapterContext) => ctx.kind === "tarot" && ctx.opening === true;
 

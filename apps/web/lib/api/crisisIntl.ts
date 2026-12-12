@@ -80,3 +80,12 @@ export function crisisCheckIntl(route: string, locale: Exclude<Locale, "ko">, ..
 export function crisisResponseIntl(locale: Exclude<Locale, "ko">, ...texts: Array<string | undefined>): Response | null {
   return crisisCheckIntl("chips", locale, ...texts).refusal;
 }
+
+/**
+ * Whether any text reaches a crisis tier, read as crisisCheckIntl reads it, without a log line or a refusal: the follow-up
+ * route's care mode for an English chapter whose own words (question, note, earlier questions) held one (the Korean route
+ * reads them with crisisTierOf; plan 2026-12-07 task 6.13).
+ */
+export function crisisCareIntl(...texts: Array<string | undefined>): boolean {
+  return texts.some((text) => tierOf(text) !== null);
+}

@@ -109,6 +109,15 @@ describe("POST /api/share", () => {
     expect((await json(res)).code).toBe("NOT_AVAILABLE");
   });
 
+  it("refuses an English reading (signed `locale: \"en\"`, review S1) with NOT_AVAILABLE: the Korean /s page never shows one, and none is saved", async () => {
+    const db = useTestDb();
+    const chapterToken = await issueChapter({ ...ctx, locale: "en" }, reading, [], secret, Date.now());
+    const res = await (await member()).send(POST, "/api/share", { body: { chapterToken, reading }, origin: true });
+    expect(res.status).toBe(409);
+    expect((await json(res)).code).toBe("NOT_AVAILABLE");
+    expect(await db.prepare("SELECT COUNT(*) AS n FROM shares").first()).toEqual({ n: 0 });
+  });
+
   it("shares a 오픈 기념 무료 reading too (owner 2026-10-23), without the question or the note", async () => {
     const db = useTestDb();
     const chapterToken = await issueChapter({ ...ctx, opening: true } as ChapterContext, reading, [], secret, Date.now());

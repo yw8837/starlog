@@ -51,6 +51,8 @@ async function open(request: Request) {
 export async function POST(request: Request): Promise<Response> {
   const opened = await open(request);
   if (opened instanceof Response) return opened;
+  // An English reading (signed `locale: "en"`, plan 2026-12-07) has no Korean /s page (review S1); Stage 8 decides its share.
+  if (opened.chapter.ctx.locale === "en") return errorResponse("NOT_AVAILABLE", { message: "이 풀이는 아직 공유할 수 없어요." });
   const now = Date.now();
   const session = await readSession(opened.db, parseCookies(request)[sessionCookieName()], opened.secret, now);
   if (!session) return loginRequired("share");

@@ -26,6 +26,7 @@ const REFUSED: Partial<Record<string, string>> = {
   "test-payment": "시험 결제로 연 풀이에는 후기를 남길 수 없어요.",
   "review-account": "심사용 계정의 풀이에는 후기를 남길 수 없어요.",
   removed: "운영 원칙에 따라 숨긴 후기가 있는 풀이에는 후기를 다시 남길 수 없어요.",
+  english: "영어로 연 풀이에는 아직 후기를 남길 수 없어요.",
 };
 
 export async function GET(request: Request): Promise<Response> {

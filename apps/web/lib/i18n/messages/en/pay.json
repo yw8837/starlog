@@ -4,5 +4,81 @@
   "disclaimer": "For entertainment and self-reflection.",
   "terms": "Terms of Service",
   "refundPolicy": "Refund Policy",
-  "notOnSale": "English readings are not on sale yet."
+  "notOnSale": "English readings are not on sale yet.",
+  "checkout": {
+    "title": "Checkout",
+    "setIncludes": "Includes one reading of each:",
+    "refundSummary": "Refunds: within 7 days of payment, a reading you haven't opened is refunded in full. Once you open a reading, it can no longer be refunded.",
+    "consent": "I understand that once I open the reading, it can no longer be refunded.",
+    "pay": "Continue to payment",
+    "paying": "Opening the payment page…",
+    "checking": "Checking whether this reading is on sale…",
+    "signInLead": "Please sign in to buy. Your reading stays in your account.",
+    "signIn": "Sign in",
+    "signInUnavailable": "Signing in isn't available right now. Please try again in a moment.",
+    "loadError": "We couldn't check your account. Please refresh the page and try again."
+  },
+  "success": {
+    "title": "Payment",
+    "finishing": "Finishing your payment…",
+    "checking": "Checking your payment…",
+    "slow": "We're still confirming your payment. If it can't be matched to your order, it is refunded in full. Once it's confirmed, it appears in your account.",
+    "checkAgain": "Check again",
+    "account": "Go to your account",
+    "signInLead": "Please sign in with the account you paid with to finish.",
+    "signIn": "Sign in",
+    "failed": "The payment didn't go through.",
+    "refunding": "No reading was added for this payment. It is being refunded in full.",
+    "refunded": "This payment was refunded.",
+    "back": "Back to the reading",
+    "late": "We couldn't confirm your payment yet. If it can't be matched to your order, it is refunded in full. Once it's confirmed, it appears in your account.",
+    "noOrder": "We couldn't find this payment. Your purchases are listed in your account."
+  },
+  "fail": {
+    "title": "Payment cancelled",
+    "body": "The payment wasn't completed. Your purchases are listed in your account.",
+    "back": "Back to the reading",
+    "account": "Go to your account"
+  },
+  "mock": {
+    "title": "Test payment",
+    "lead": "This page stands in for the payment page on a local test build. Nothing is charged.",
+    "pay": "Pay",
+    "cancel": "Cancel",
+    "missing": "This test payment link is incomplete."
+  },
+  "orders": {
+    "title": "Your purchases",
+    "loadError": "We couldn't load your purchases. Please try again in a moment.",
+    "status": {
+      "confirming": "Being confirmed",
+      "paid": "Paid",
+      "refunding": "Refund in progress",
+      "refunded": "Refunded"
+    },
+    "opened": "Opened",
+    "unopened": "Not opened",
+    "partRefunded": "Partly refunded: {amount}",
+    "unfinished": "The connection dropped before the reading was finished, so it was counted as used. If something went wrong, please contact us.",
+    "held": "On hold while we look into this payment. If you have questions, please contact us.",
+    "refundingNote": "Your refund is being processed by the payment provider.",
+    "refund": "Refund {amount}",
+    "refundConfirm": "Refund {amount} for what you haven't opened?",
+    "refundYes": "Yes, refund it",
+    "refundNo": "Keep it",
+    "refundFailed": "We couldn't refund this purchase. Please try again in a moment, or contact us.",
+    "refunded": "Refunded {amount}."
+  },
+  "deleteNotice": {
+    "refunds": "Your unopened purchases, and what deleting your account refunds for each:",
+    "refundLine": "{product}: {amount}",
+    "noRefundLine": "{product}: no refund",
+    "refundingLine": "{product}: refund in progress",
+    "heldLine": "{product}: on hold. Not refunded while we look into this payment.",
+    "opening": "A reading is being opened right now. Please wait until it's done, then delete your account.",
+    "records": "Records of your payments are kept for 5 years after your account is deleted.",
+    "otherLocale": "Purchases made on the Korean site are closed with your account too. Unopened ones still within the refund period are refunded.",
+    "otherLocaleGift": "Unused gifts on the Korean site are removed with your account.",
+    "otherLocaleLink": "See them on the Korean account page"
+  }
 }

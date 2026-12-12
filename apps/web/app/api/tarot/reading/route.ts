@@ -1,7 +1,8 @@
 import { generateTarotReading } from "@/lib/ai/generate";
+import { bodyLocale } from "@/lib/api/bodyLocale";
 import { firstFreeCookies, fullReadingLimit, openGate } from "@/lib/api/http";
 import { respondGeneration } from "@/lib/api/stream";
-import { tarotContextFrom } from "@/lib/api/tarotRequest";
+import { TAROT_BODY_MAX_BYTES, tarotContextFrom } from "@/lib/api/tarotRequest";
 import { keepOpening, planUnlock, settlementFor, withOpeningClaim } from "@/lib/api/unlock";
 import { tarotChapter } from "@/lib/readings/chapters";
 import { issueChapter } from "@/lib/security/chapterToken";
@@ -21,12 +22,14 @@ import { openTeaserSeal } from "@/lib/security/teaserSeal";
  * - `seal` (감질맛): the teaser's two cards, for this draw and input only; the reading keeps them and reads on from the cut.
  *   A seal that does not open is ignored: the reading is written as before.
  * Streams NDJSON progress with `Accept: application/x-ndjson`.
+ * - `locale: "en"` (plan 2026-12-07 task 6.11): the English reading (lib/api/readingsIntl.ts, loaded only then).
  */
 export async function POST(request: Request): Promise<Response> {
   const gate = await openGate(request);
   if (gate instanceof Response) return gate;
   const limited = await fullReadingLimit(request, gate);
   if (limited) return limited;
+  if ((await bodyLocale(request, TAROT_BODY_MAX_BYTES)) === "en") return (await import("@/lib/api/readingsIntl")).tarotReadingIntl(request, gate);
   const parsed = await tarotContextFrom(request, gate);
   if (parsed instanceof Response) return parsed;
   const written = await openTeaserSeal(parsed.seal, { drawToken: parsed.drawToken, input: parsed.input }, gate.secret, gate.now);

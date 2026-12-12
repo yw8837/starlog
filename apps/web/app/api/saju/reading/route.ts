@@ -1,6 +1,7 @@
 import { generateSajuReading, generateSajuTopicReading } from "@/lib/ai/generate";
+import { bodyLocale } from "@/lib/api/bodyLocale";
 import { fullReadingLimit, openGate } from "@/lib/api/http";
-import { sajuRequest } from "@/lib/api/sajuRequest";
+import { SAJU_BODY_MAX_BYTES, sajuRequest } from "@/lib/api/sajuRequest";
 import { respondGeneration } from "@/lib/api/stream";
 import { planUnlock, settlementFor } from "@/lib/api/unlock";
 import { sajuChapter } from "@/lib/readings/chapters";
@@ -14,12 +15,14 @@ import { issueChapter, type ChapterContext } from "@/lib/security/chapterToken";
  * - paid: the purchase reserved, then saved and spent before the client sees it, given back on
  *   failure (spec 5.4). The signup gift opens tarot only: `free` is refused here (lib/api/unlock.ts).
  * Streams NDJSON progress with `Accept: application/x-ndjson`.
+ * - `locale: "en"` (plan 2026-12-07 task 6.11): the English reading (lib/api/readingsIntl.ts, loaded only then).
  */
 export async function POST(request: Request): Promise<Response> {
   const gate = await openGate(request);
   if (gate instanceof Response) return gate;
   const limited = await fullReadingLimit(request, gate);
   if (limited) return limited;
+  if ((await bodyLocale(request, SAJU_BODY_MAX_BYTES)) === "en") return (await import("@/lib/api/readingsIntl")).sajuReadingIntl(request, gate);
   const parsed = await sajuRequest(request, gate);
   if (parsed instanceof Response) return parsed;
   const plan = await planUnlock(request, gate, "saju", parsed.body.unlock?.method);

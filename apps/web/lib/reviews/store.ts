@@ -83,7 +83,7 @@ export function newReviewId(): string {
 
 export type WriteResult =
   | { ok: true; review: MyReview }
-  | { ok: false; reason: "not-yours" | "owner-pass" | "moved" | "opening" | "review-account" | "test-payment" | "removed" };
+  | { ok: false; reason: "not-yours" | "owner-pass" | "moved" | "opening" | "review-account" | "test-payment" | "removed" | "english" };
 
 /**
  * Writes or rewrites the review of one of my saved readings. Reviews must come from real readers: a
@@ -108,8 +108,11 @@ export async function writeReview(
        FROM readings rd JOIN users u ON u.id = rd.user_id WHERE rd.id = ? AND rd.user_id = ?`,
     )
     .bind(input.readingId, input.userId)
-    .first<{ kind: string; source: string; origin?: string | null; kakao_key: string | null; test_paid: number }>();
+    .first<{ kind: string; source: string; origin?: string | null; locale?: string | null; kakao_key: string | null; test_paid: number }>();
   if (!row) return { ok: false, reason: "not-yours" };
+  // An English reading (readings.locale, plan 2026-12-07) takes none yet: Stage 8 decides English reviews (review N7).
+  // Before migration 0030 the column is not there (rd.*): every reading was Korean.
+  if (row.locale && row.locale !== "ko") return { ok: false, reason: "english" };
   if (row.source === "owner") return { ok: false, reason: "owner-pass" };
   // Account sync: a reading moved from a device may have been opened with the owner pass, logged out; nothing says it was not.
   if (row.origin === "moved") return { ok: false, reason: "moved" };

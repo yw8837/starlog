@@ -7,6 +7,9 @@ import { openDraw, type OpenedDraw } from "@/lib/security/drawToken";
 import { crisisCheck, errorResponse, isCrisisText, readJson, type Gate } from "./http";
 import { CUSTOM_TOPIC_ID, TarotBody, type TarotInputData } from "./inputs";
 
+/** 8,000 bytes for the draw and the input, and room for the teaser's seal (at most 12,000 characters, inputs.ts). */
+export const TAROT_BODY_MAX_BYTES = 20_000;
+
 /**
  * Body → verified draw → reading context, shared by the teaser and the full reading. A catalog topic
  * must match the draw's template; a custom topic (`topicId: "custom"` + `topicText`) needs the who
@@ -17,8 +20,7 @@ import { CUSTOM_TOPIC_ID, TarotBody, type TarotInputData } from "./inputs";
 export async function tarotContextFrom(
   request: Request, gate: Gate,
 ): Promise<{ ctx: TarotContext; draw: OpenedDraw; drawToken: string; input: Omit<TarotInputData, "history">; unlock?: UnlockMethod; seal?: string; care: boolean } | Response> {
-  // 8,000 bytes for the draw and the input, and room for the teaser's seal (at most 12,000 characters, inputs.ts)
-  const body = TarotBody.safeParse(await readJson(request, 20_000));
+  const body = TarotBody.safeParse(await readJson(request, TAROT_BODY_MAX_BYTES));
   if (!body.success) return errorResponse("BAD_REQUEST");
   const draw = await openDraw(body.data.drawToken, gate.secret, gate.now);
   // The daily card and the premium spreads have their own routes.

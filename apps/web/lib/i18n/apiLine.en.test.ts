@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { apiLine } from "./apiLine.en";
+import { apiLine, payApiLine } from "./apiLine.en";
 import api from "./messages/en/api.json";
 
 const RESETS_AT = "2026-12-07T15:00:00.000Z";
@@ -34,5 +34,11 @@ describe("apiLine: an error answer's English line (messages/en/api.json, design 
   it("imports no English catalog by value, so client islands may use it (lib/i18n/clientImports.test.ts)", () => {
     const source = readFileSync(new URL("./apiLine.en.ts", import.meta.url), "utf8");
     expect(source).not.toMatch(/^\s*import\s+(?!type\b)[^;]*messages\//m);
+  });
+
+  it("payApiLine: on the payment screens a 5xx without a code of its own (UPSTREAM) and any unknown code say the default line; every other code its own", () => {
+    expect(api.UPSTREAM).toMatch(/reading/);
+    for (const code of ["UPSTREAM", "NETWORK", "TIMEOUT", "INVALID", "SOMETHING_NEW"]) expect(payApiLine(api, code), code).toBe(api.default);
+    for (const code of ["NOT_AVAILABLE", "PAY_FAILED", "PAY_UNAVAILABLE", "REFUND_WINDOW_CLOSED", "LOGIN_REQUIRED"] as const) expect(payApiLine(api, code), code).toBe(api[code]);
   });
 });

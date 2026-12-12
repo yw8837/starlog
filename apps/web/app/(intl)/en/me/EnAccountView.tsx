@@ -13,6 +13,7 @@ import { removeServerChapters } from "@/lib/storage/chaptersStore";
 import { clearDaily } from "@/lib/storage/dailyStore";
 import { loginStatusKey } from "../login/loginStatus";
 import s from "./EnAccountView.module.css";
+import { EnDeleteNotice, type EnDeleteNoticeCopy } from "./EnDeleteNotice";
 
 /** The flags the auth routes bring back to this page (?account=, ?delete=, ?login=). */
 export type EnAccountStatus = { account?: string; delete?: string; login?: string };
@@ -30,12 +31,11 @@ const DELETE_STATUS = {
 } as const;
 
 /**
- * Deleting on this page: a Google account (the one sign-in English screens offer) holding nothing the Korean sheet has
- * to explain first (an unopened purchase and its refund, a reading being opened, an unused gift, any order, a checkout
- * left too, and its keeping). Any other account is deleted on the Korean page, which says all of that, and never a word about Kakao here.
+ * Deleting on this page: a Google account (the one sign-in English screens offer), its purchases explained in English first
+ * (EnDeleteNotice, plan 2026-12-07 task 7.6). Any other account, and the review account, is deleted on the Korean page, and
+ * never a word about Kakao here.
  */
-const deletableHere = (user: AccountUser) =>
-  Boolean(user.google) && !user.review && !user.paymentRecords && user.unused.length === 0 && user.opening.length === 0 && user.gift?.status !== "unused";
+const deletableHere = (user: AccountUser) => Boolean(user.google) && !user.review;
 
 /**
  * After a sign-out or the account's deletion, what the Korean screen's forgetAccountOnDevice (lib/storage/sync.ts, which
@@ -49,6 +49,8 @@ function forgetAccountReadings(accountDeleted: boolean) {
 
 type EnAccountViewProps = {
   status: EnAccountStatus;
+  /** the deletion notice's copy (messages/en/pay.json deleteNotice) and the product names, from the server page */
+  deleteNotice: EnDeleteNoticeCopy;
   /** tests: replaces the browser navigation */
   navigate?: (url: string) => void;
 };
@@ -61,7 +63,7 @@ type EnAccountViewProps = {
  * messages/en: the API's error codes and the routes' flags are mapped, the server's (Korean) text and the account's
  * nickname never shown.
  */
-export function EnAccountView({ status, navigate = (url) => window.location.assign(url) }: EnAccountViewProps) {
+export function EnAccountView({ status, deleteNotice, navigate = (url) => window.location.assign(url) }: EnAccountViewProps) {
   const t = useT("account");
   const tl = useT("login");
   const account = useAccount();
@@ -166,7 +168,9 @@ export function EnAccountView({ status, navigate = (url) => window.location.assi
             {t("delete.title")}
           </h2>
           <p>{t("delete.body")}</p>
-          <button type="button" className={s.danger} onClick={() => void startDelete()}>
+          <EnDeleteNotice user={user} {...deleteNotice} />
+          {/* A reading being opened: the server would refuse (IN_USE); the button waits, the notice says why. */}
+          <button type="button" className={s.danger} disabled={user.opening.length > 0} onClick={() => void startDelete()}>
             {t("delete.confirm")}
           </button>
           <Button variant="secondary" block onClick={() => setSheet(false)}>

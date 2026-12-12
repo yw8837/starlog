@@ -4,7 +4,7 @@ import { isConstraintError } from "@/lib/db/sqlErrors";
 import { randomId } from "@/lib/security/sign";
 import { productById, type Product } from "./catalog";
 import type { CurrencyCode } from "@/lib/intlPrice";
-import { LOT_UNTOUCHED_SQL, paidLotStatements, type LocaleScope } from "./ledger";
+import { LOT_UNTOUCHED_SQL, ORDER_HELD_SQL, paidLotStatements, type LocaleScope } from "./ledger";
 import type { Market, ProviderId } from "./price";
 import { tossPaidRecord } from "./providers/toss";
 import type { PaidRecord } from "./providers/types";
@@ -336,6 +336,8 @@ export interface OrderListItem {
   unfinished: boolean;
   /** what `amount` and `refunded` count in: only on an order made in another language than Korean (plan 2026-12-07 task 2.13) */
   currencyCode?: CurrencyCode;
+  /** held for the operator (an open dispute, or a dashboard refund under review: ledger.ts ORDER_HELD_SQL), so the button refunds nothing; only on an order made in another language than Korean (plan 2026-12-07 task 7.4) */
+  held?: boolean;
 }
 
 /** A lot (aliased `lot`) none of whose openings was delivered or is under way. */
@@ -359,7 +361,8 @@ export async function orderHistory(db: D1Binding, userId: string, limit = 50, lo
       `SELECT o.id, o.product_id, o.amount_krw, o.status, o.created_at, o.locale, o.currency_code, o.provider, p.receipt_url, p.method, p.mode, COALESCE(p.canceled_amount, 0) AS refunded,
               EXISTS (SELECT 1 FROM credit_lots l WHERE l.order_id = o.id AND ${LOT_UNTOUCHED_SQL("l")}) AS untouched,
               (SELECT GROUP_CONCAT(COALESCE(e.product_id, ''), ' ') FROM credit_lots e WHERE ${EMPTY_LOT(true)}) AS opened,
-              EXISTS (SELECT 1 FROM credit_lots e WHERE ${EMPTY_LOT(false)}) AS undelivered
+              EXISTS (SELECT 1 FROM credit_lots e WHERE ${EMPTY_LOT(false)}) AS undelivered,
+              ${ORDER_HELD_SQL("o.id")} AS held
        FROM orders o
        LEFT JOIN payments p ON p.order_id = o.id
        WHERE o.user_id = ? AND o.status IN ('confirming', 'paid', 'refunding', 'refunded') AND (? = 'all' OR o.locale = ?)
@@ -369,7 +372,7 @@ export async function orderHistory(db: D1Binding, userId: string, limit = 50, lo
     .all<{
       id: string; product_id: string; amount_krw: number; status: OrderStatus; created_at: number; locale: string; currency_code: CurrencyCode; provider: ProviderId;
       receipt_url: string | null; method: string | null; mode: string | null;
-      refunded: number; untouched: number; opened: string | null; undelivered: number;
+      refunded: number; untouched: number; opened: string | null; undelivered: number; held: number;
     }>();
   return results.map((row) => {
     const paid = row.status === "paid";
@@ -389,7 +392,7 @@ export async function orderHistory(db: D1Binding, userId: string, limit = 50, lo
       refunded: row.refunded,
       unfinished: paid && !opened && Boolean(row.undelivered),
       provider: row.mode === "play" ? "play" : row.provider,
-      ...(row.locale === "ko" ? {} : { currencyCode: row.currency_code }),
+      ...(row.locale === "ko" ? {} : { currencyCode: row.currency_code, held: Boolean(row.held) }),
     };
   });
 }
