@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
+import { methodFor } from "@/app/(intl)/en/premium/openMethod";
 import { EnNotifyForm } from "@/components/notify/NotifyForm.en";
 import { Button } from "@/components/ui/Button";
 import { refreshAccount, useAccount } from "@/lib/account/client";
@@ -16,9 +17,12 @@ export interface EnCheckoutViewProps {
   product: { id: string; name: string; summary: string; price: string; includes: readonly string[] };
   /** An English page (the server checks the /en prefix again) the reading opens on after the payment. */
   returnTo: string;
+  /** The reading's start page (lib/enStart.ts), where a lot already held opens; null for the set (two lots, opened apart). */
+  openHref?: string | null;
   copy: typeof payCopy;
   errors: typeof apiCopy;
-  links: { terms: string; refund: string; signIn: string };
+  /** `account`: /en/me, where a set's readings already held open (each its own lot). */
+  links: { terms: string; refund: string; signIn: string; account?: string };
   /** The launch-notify form while sales are closed, in a build with NEXT_PUBLIC_EN_NOTIFY on; null otherwise. */
   notify: { copy: typeof notifyCopy; sourcePath: string } | null;
   /** tests: replaces the browser navigation */
@@ -33,7 +37,7 @@ export interface EnCheckoutViewProps {
  * visitor is asked to sign in first. The orders API stays the real gate. Errors are worded by code from api.json, never the
  * server's (Korean) message (B12). Copy comes from the server page: a client file may not import an English catalog.
  */
-export function EnCheckoutView({ product, returnTo, copy, errors, links, notify, navigate = (url) => window.location.assign(url) }: EnCheckoutViewProps) {
+export function EnCheckoutView({ product, returnTo, openHref = null, copy, errors, links, notify, navigate = (url) => window.location.assign(url) }: EnCheckoutViewProps) {
   const id = useId();
   const account = useAccount();
   /** undefined while asked */
@@ -65,6 +69,14 @@ export function EnCheckoutView({ product, returnTo, copy, errors, links, notify,
   };
 
   const user = account?.user;
+  // review B2: a buyer who closed the tab before coming back from the provider holds the reading already; say so before paying
+  const holds = Boolean(openHref && account && methodFor(account, product.id) === "paid");
+  // a set's readings are two lots of their own (set: true); a single reading's lots carry its id
+  const isSet = product.includes.length > 0;
+  const mine = (user?.unused ?? []).filter((lot) => (isSet ? lot.set === true : lot.productId === product.id));
+  // a lot on hold (a dispute, a refund under review): no second payment while it is looked into
+  const onHold = !holds && mine.some((lot) => lot.held === true);
+  const setHeld = isSet && !onHold && Boolean(links.account) && mine.some((lot) => !lot.held);
   return (
     <article className={s.doc} aria-labelledby={`${id}-title`}>
       <h1 id={`${id}-title`} className={s.title}>
@@ -116,14 +128,37 @@ export function EnCheckoutView({ product, returnTo, copy, errors, links, notify,
         </section>
       ) : (
         <section className={s.notice}>
-          <p>
-            <input id={`${id}-consent`} type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />{" "}
-            <label htmlFor={`${id}-consent`}>{copy.checkout.consent}</label>
-          </p>
-          <Button block disabled={!consent || busy} onClick={() => void pay()}>
-            {busy ? copy.checkout.paying : copy.checkout.pay}
-          </Button>
-          {error ? <p role="alert">{error}</p> : null}
+          {holds && openHref ? (
+            <div data-en-held="">
+              <p role="status">{copy.checkout.held}</p>
+              <Button href={openHref} block>
+                {copy.checkout.open}
+              </Button>
+            </div>
+          ) : setHeld && links.account ? (
+            <div data-en-held="">
+              <p role="status">{copy.checkout.setHeld}</p>
+              <Button href={links.account} block>
+                {copy.checkout.openAccount}
+              </Button>
+            </div>
+          ) : null}
+          {onHold ? (
+            <p role="status" data-en-on-hold="">
+              {copy.orders.held}
+            </p>
+          ) : (
+            <>
+              <p>
+                <input id={`${id}-consent`} type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />{" "}
+                <label htmlFor={`${id}-consent`}>{copy.checkout.consent}</label>
+              </p>
+              <Button block disabled={!consent || busy} onClick={() => void pay()}>
+                {busy ? copy.checkout.paying : copy.checkout.pay}
+              </Button>
+              {error ? <p role="alert">{error}</p> : null}
+            </>
+          )}
         </section>
       )}
 

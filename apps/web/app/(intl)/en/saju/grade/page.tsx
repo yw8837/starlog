@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EnFooter } from "@/components/layout/Footer.en";
+import { EnLock } from "@/components/pay/EnLock";
 import { NightSky } from "@/components/sky/NightSky";
 import { assertEnglishRouted, unroutedEnglishMetadata } from "@/lib/i18n/enRouted";
 import { hrefIn, inScope } from "@/lib/i18n/scope";
@@ -39,6 +40,7 @@ export default function EnGradePage() {
           </p>
         </header>
         <EnGradeView links={links} site={getT("en", "common")("site.name")} />
+        <EnLock spot="grade" path={PATH} />
       </main>
       <EnFooter path={PATH} />
     </div>

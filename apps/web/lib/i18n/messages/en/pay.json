@@ -16,7 +16,11 @@
     "signInLead": "Please sign in to buy. Your reading stays in your account.",
     "signIn": "Sign in",
     "signInUnavailable": "Signing in isn't available right now. Please try again in a moment.",
-    "loadError": "We couldn't check your account. Please refresh the page and try again."
+    "loadError": "We couldn't check your account. Please refresh the page and try again.",
+    "held": "You already have this reading, paid for and not opened yet. Open it instead of paying again.",
+    "open": "Open my reading",
+    "setHeld": "You already have readings from this set, paid for and not opened yet. Open them from your account instead of paying again.",
+    "openAccount": "Go to my readings"
   },
   "success": {
     "title": "Payment",

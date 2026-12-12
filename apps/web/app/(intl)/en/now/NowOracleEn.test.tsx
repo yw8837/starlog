@@ -399,6 +399,30 @@ describe("/en/now, the page", () => {
     expectScopedLinks(container);
   });
 
+  it("shows its one lock under the result only: none before a card is drawn, one after, none on the care screen, and gone again on Draw again (plan 2026-12-07 task 8.6, review N5)", () => {
+    vi.stubEnv("NEXT_PUBLIC_EN_COMMERCE_PAGES", "1");
+    vi.stubEnv("NEXT_PUBLIC_EN_NOTIFY", "1");
+    const { container } = render(<EnNowPage />);
+    const locks = () => [...container.querySelectorAll("[data-en-lock]")];
+    expect(locks()).toEqual([]);
+    ask("", 3);
+    expect(locks().map((lock) => lock.getAttribute("data-en-lock"))).toEqual(["tarot"]);
+    const result = screen.getByRole("region", { name: enNow.page.result });
+    expect(result.contains(locks()[0]!)).toBe(true);
+    // after the share and the actions, last in the result
+    expect(result.lastElementChild).toBe(locks()[0]);
+    expect(outsideKorean(container)).not.toMatch(HANGUL);
+    expectScopedLinks(container);
+    fireEvent.click(screen.getByRole("button", { name: enNow.page.again }));
+    settle();
+    expect(locks()).toEqual([]);
+    cleanup();
+
+    render(<EnNowPage />);
+    ask("I want to die", 1);
+    expect(document.querySelectorAll("[data-en-lock]")).toHaveLength(0);
+  });
+
   it("has English metadata and its own canonical", async () => {
     expect(await generateMetadata()).toEqual({
       title: "Free tarot · One card for right now",

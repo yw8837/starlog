@@ -1,0 +1,52 @@
+{
+  "contentsTitle": "What's in this reading",
+  "oneTime": "One-time payment, not a subscription.",
+  "disclaimer": "For entertainment and self-reflection.",
+  "cta": "Get the full reading",
+  "open": "Open your reading",
+  "held": "You already have this reading, not opened yet.",
+  "notSoldYet": "This reading is not on sale yet.",
+  "spots": {
+    "chart": "Your full Four Pillars (Saju) reading",
+    "grade": "Why this grade: your full reading",
+    "now": "Ask a real question: a 3-card reading",
+    "birthCard": "Your 2027 with this card"
+  },
+  "contents": {
+    "tarot": [
+      "Each of your three cards read in its place, starting from the picture",
+      "How the three cards read together",
+      "When to move, and paths that depend on how things go",
+      "Two short lines you could say or send, and what to steer clear of",
+      "One small step to try, and a sign to watch for"
+    ],
+    "saju": [
+      "An at-a-glance card: what comes easily, what to watch, an everyday remedy",
+      "Your nature, from your Day Master and your birth season",
+      "Your five elements and the two forces that drive you",
+      "The people close to you, your work and your rest",
+      "The 10-year Luck Pillar you are in, and this year's pillar",
+      "How the chart was worked out"
+    ],
+    "newyear-2027": [
+      "The 2027 pillar and how it meets your chart",
+      "Work, money, the people close to you and your daily rhythm",
+      "Month by month: one theme to watch and one step to try",
+      "Your 10-year Luck Pillar alongside the year"
+    ],
+    "match": [
+      "How your two Day Masters meet",
+      "Your elements side by side",
+      "Four themes: where you two tend to rub, and how to treat each other in each",
+      "The 10-year stretches you are each in",
+      "Read from both of your Four Pillars charts, with no verdict on the two of you"
+    ],
+    "tarot-deep": [
+      "Ten cards, each read in its place",
+      "The two cards at the center, one laid across the other",
+      "The two lines of the spread: below and above, behind and ahead",
+      "The four places of the staff, from your stance to where things lean",
+      "When to move, one step to try, and a sign to watch for"
+    ]
+  }
+}

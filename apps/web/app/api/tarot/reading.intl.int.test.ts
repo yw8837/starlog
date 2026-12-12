@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { POST as ownerPost } from "@/app/api/owner/route";
 import { POST as tarotReading } from "@/app/api/tarot/reading/route";
 import { buildTarotContextEn } from "@/lib/ai/cardsIntl";
 import { TarotReadingIntlSchema } from "@/lib/ai/schemasIntl";
@@ -36,6 +37,8 @@ describe("English tarot reading", () => {
     if (chapter?.kind !== "tarot") throw new Error("not a tarot chapter");
     const ctx = buildTarotContextEn(chapter.templateId, drawnOf(chapter.templateId, chapter.cards), chapter.input);
     expect(validateTarotReadingIntl(TarotReadingIntlSchema.parse(body.reading), ctx)).toEqual([]);
+    // The account copy's id, as a Korean paid reading answers it (the settlement's, lib/api/stream.ts): follow-ups save to it.
+    expect(body.readingId).toMatch(/^[a-z0-9]{20}$/);
     expect(await localeOf(m.db, body.readingId)).toBe("en");
     expect(await lotsOf(m.db, orderId)).toEqual([{ product_id: "tarot", status: "active", units_left: 0 }]);
   });
@@ -57,6 +60,19 @@ describe("English tarot reading", () => {
     expect(res.status).toBe(402);
     expect(await json(res)).toMatchObject({ code: "NO_CREDIT" });
     expect(await reservedCount(m.db)).toBe(0);
+  });
+
+  it("the owner pass, logged in, saves the English copy too and answers its id (as Korean); nothing is paid for", async () => {
+    const m = await member();
+    await m.b.send(ownerPost, "/api/owner", { body: { code: "owner-code-for-intl-routes-0001" }, origin: true });
+    const res = await openEn(m.b, {}, { method: "owner" });
+    expect(res.status).toBe(200);
+    const body = await json(res);
+    expect(body.readingId).toMatch(/^[a-z0-9]{20}$/);
+    expect(await m.db.prepare("SELECT source, locale FROM readings WHERE id = ?").bind(body.readingId).first()).toEqual({ source: "owner", locale: "en" });
+    const chapter = await chapterOf(body);
+    expect(chapter).toMatchObject({ locale: "en" });
+    expect(chapter && "paid" in chapter ? chapter.paid : undefined).not.toBe(true);
   });
 
   it("the signup gift (Korean) never opens one, and 오픈 기념 무료 is Korean: no English reading without a purchase", async () => {

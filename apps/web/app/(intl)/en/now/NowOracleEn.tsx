@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { DEFAULT_REVERSAL_RATE, cardNameIn, createDeck, getCard, type DeckState } from "@starlog/core";
 import { Cat } from "@/components/characters/Cat";
 import { useT } from "@/components/i18n/LocaleProvider";
@@ -67,9 +67,11 @@ const Emblem = () => (
  * deck in its English lettering. The typed question's tone (lib/voice/toneIntl.ts) decides what else shows: Taroro's nickname for a playful one,
  * the facts only for a heavy one, and for crisis words the card's plain name and the English helplines instead of the
  * line (and no share). Then Share (Stage 6.3, EnNowShare: the draw only goes to /api/share/now), Draw again, and the birth
- * card and chart pages once they are English. Everything else happens in the browser; the question is sent nowhere.
+ * card and chart pages once they are English. Everything else happens in the browser; the question is sent nowhere. `lock`: the
+ * page's one lock (components/pay/EnLock, server-rendered), shown under the result only, never before a card is drawn and never on
+ * the care screen (plan 2026-12-07 task 8.6, design 4, review N5).
  */
-export function NowOracleEn({ instant = false }: { instant?: boolean }) {
+export function NowOracleEn({ instant = false, lock = null }: { instant?: boolean; lock?: ReactNode }) {
   const t = useT("now");
   const { back } = useDeckPrefs();
   const [question, setQuestion] = useState("");
@@ -279,6 +281,8 @@ export function NowOracleEn({ instant = false }: { instant?: boolean }) {
               </Button>
             ) : null}
           </div>
+
+          {careOnly ? null : lock}
         </section>
       ) : null}
 

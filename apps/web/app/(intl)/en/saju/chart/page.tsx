@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EnFooter } from "@/components/layout/Footer.en";
+import { EnLock } from "@/components/pay/EnLock";
 import { NightSky } from "@/components/sky/NightSky";
 import { assertEnglishRouted, unroutedEnglishMetadata } from "@/lib/i18n/enRouted";
 import { formatMessage, type MessageValues } from "@/lib/i18n/format";
@@ -40,6 +41,7 @@ export default function EnSajuChartPage() {
           </Link>
         </header>
         <ChartOnlyView copy={COPY} chart={enChart} />
+        <EnLock spot="chart" path={PATH} />
       </main>
       <EnFooter path={PATH} />
     </div>

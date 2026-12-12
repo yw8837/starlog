@@ -1,0 +1,7 @@
+{
+  "title": "Your readings",
+  "readyTitle": "Ready to open",
+  "readyLead": "Paid for and not opened yet.",
+  "open": "Open",
+  "loadError": "We couldn't load your readings. Please refresh the page and try again."
+}

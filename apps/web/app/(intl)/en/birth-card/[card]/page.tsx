@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LocaleProvider } from "@/components/i18n/LocaleProvider";
 import { EnFooter } from "@/components/layout/Footer.en";
+import { EnLock } from "@/components/pay/EnLock";
 import { NightSky } from "@/components/sky/NightSky";
 import { TarotCard } from "@/components/tarot/TarotCard";
 import { Button } from "@/components/ui/Button";
@@ -145,6 +146,8 @@ export default async function EnBirthCardResultPage({ params }: PageProps<"/en/b
               </Button>
             </div>
           </section>
+
+          <EnLock spot="birthCard" path={path} />
 
           <section id="find" className={`${s.block} ${s.find}`} aria-labelledby="birth-card-find-title">
             <h2 id="birth-card-find-title" className={s.blockTitle}>

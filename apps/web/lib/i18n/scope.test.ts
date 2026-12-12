@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { EN_COMMERCE_PATHS, EN_ONLY_PATHS, EN_PATHS, hrefIn, inScope } from "./scope";
+import { EN_COMMERCE_ONLY_PATHS, EN_COMMERCE_PATHS, EN_ONLY_PATHS, EN_PATHS, hrefIn, inScope } from "./scope";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -46,14 +46,30 @@ describe("the English scope", () => {
 });
 
 describe("the English commerce pages behind NEXT_PUBLIC_EN_COMMERCE_PAGES (plan 2026-12-07 task 1.6, design 8)", () => {
-  it("are /pricing, /refund, /contact and, since task 7.5, the checkout and the two pages a payment comes back to, in a list of their own: EN_PATHS stays as it is (e2e/en.spec.ts opens each of its pages on the default build)", () => {
-    expect(EN_COMMERCE_PATHS).toEqual(["/pricing", "/refund", "/contact", "/pay/checkout", "/pay/success", "/pay/fail"]);
+  it("are /pricing, /refund, /contact, since task 7.5 the checkout and the two pages a payment comes back to, and since task 8.7 the paid readings (the tarot flow, the chapter, the three premium landings), in a list of their own: EN_PATHS stays as it is (e2e/en.spec.ts opens each of its pages on the default build)", () => {
+    expect(EN_COMMERCE_PATHS).toEqual([
+      "/pricing",
+      "/refund",
+      "/contact",
+      "/pay/checkout",
+      "/pay/success",
+      "/pay/fail",
+      "/tarot/new",
+      "/tarot/draw",
+      "/tarot/result",
+      "/chapter/:id",
+      "/premium/newyear-2027",
+      "/premium/match",
+      "/premium/deep-tarot",
+    ]);
     for (const path of EN_COMMERCE_PATHS) expect(EN_PATHS, path).not.toContain(path);
   });
 
   it("each have an English page under app/(intl)/en and a Korean one under app/(ko), so the 한국어 link never leads to a 404", () => {
     for (const path of EN_COMMERCE_PATHS) {
-      for (const root of ["../../app/(intl)/en/", "../../app/(ko)/"]) expect(existsSync(new URL(`${path.slice(1)}/page.tsx`, new URL(root, import.meta.url))), `${root}${path}`).toBe(true);
+      // a ":name" segment is the page's [name] directory (the chapter's [id])
+      const dir = path.slice(1).replace(/:(\w+)/g, "[$1]");
+      for (const root of ["../../app/(intl)/en/", "../../app/(ko)/"]) expect(existsSync(new URL(`${dir}/page.tsx`, new URL(root, import.meta.url))), `${root}${path}`).toBe(true);
     }
   });
 
@@ -77,6 +93,36 @@ describe("the English commerce pages behind NEXT_PUBLIC_EN_COMMERCE_PAGES (plan 
     for (const path of EN_PATHS) expect(inScope("en", path), path).toBe(true);
   });
 
+  it("take in a chapter by any id and the tarot and premium pages as listed, and nothing the Korean site has around them (task 8.7)", () => {
+    vi.stubEnv("NEXT_PUBLIC_EN_COMMERCE_PAGES", "1");
+    for (const path of ["/chapter/abc123", "/chapter/r-1", "/tarot/new", "/tarot/draw", "/tarot/result", "/premium/match", "/premium/newyear-2027", "/premium/deep-tarot"]) {
+      expect(inScope("en", path), path).toBe(true);
+    }
+    expect(hrefIn("en", "/chapter/abc123")).toBe("/en/chapter/abc123");
+    for (const path of [
+      "/chapter",
+      "/chapter/",
+      "/chapter/abc/x",
+      "/tarot",
+      "/tarot/start",
+      "/tarot/new/situation",
+      "/premium",
+      "/premium/match/new",
+      "/premium/match/preview",
+      "/premium/match/sample",
+      "/premium/newyear-2027/new",
+      "/premium/deep-tarot/result",
+      "/premium/other",
+    ]) {
+      expect(inScope("en", path), path).toBe(false);
+    }
+    vi.stubEnv("NEXT_PUBLIC_EN_COMMERCE_PAGES", "");
+    for (const path of ["/chapter/abc123", "/tarot/new", "/premium/match"]) {
+      expect(inScope("en", path), path).toBe(false);
+      expect(() => hrefIn("en", path), path).toThrow(/EN_PATHS/);
+    }
+  });
+
   it("leave out the local test payment page (/pay/mock, task 7.3): no Korean page, no list, in no build's scope, so no English page can link it", () => {
     expect(existsSync(new URL("pay/mock/page.tsx", new URL("../../app/(intl)/en/", import.meta.url)))).toBe(true);
     expect(existsSync(new URL("pay/mock/page.tsx", new URL("../../app/(ko)/", import.meta.url)))).toBe(false);
@@ -84,7 +130,7 @@ describe("the English commerce pages behind NEXT_PUBLIC_EN_COMMERCE_PAGES (plan 
       vi.stubEnv("NEXT_PUBLIC_EN_COMMERCE_PAGES", value);
       expect(inScope("en", "/pay/mock"), String(value)).toBe(false);
     }
-    for (const list of [EN_PATHS, EN_COMMERCE_PATHS, EN_ONLY_PATHS]) expect(list).not.toContain("/pay/mock");
+    for (const list of [EN_PATHS, EN_COMMERCE_PATHS, EN_ONLY_PATHS, EN_COMMERCE_ONLY_PATHS]) expect(list).not.toContain("/pay/mock");
   });
 });
 
@@ -154,5 +200,35 @@ describe("hrefIn", () => {
   it("keeps the other locales' prefix as before: they have no scope list yet", () => {
     expect(hrefIn("ja", "/tarot/new")).toBe("/ja/tarot/new");
     expect(hrefIn("zh-hant", "/")).toBe("/zh-hant");
+  });
+});
+
+describe("the English commerce pages with no Korean page (task 8.7: where the saju locks send a purchase back)", () => {
+  it("are /saju/reading alone, in no other list", () => {
+    expect(EN_COMMERCE_ONLY_PATHS).toEqual(["/saju/reading"]);
+    for (const path of EN_COMMERCE_ONLY_PATHS) {
+      for (const list of [EN_PATHS, EN_COMMERCE_PATHS, EN_ONLY_PATHS]) expect(list, path).not.toContain(path);
+    }
+  });
+
+  it("each have an English page under app/(intl)/en and no Korean one under app/(ko)", () => {
+    for (const path of EN_COMMERCE_ONLY_PATHS) {
+      expect(existsSync(new URL(`${path.slice(1)}/page.tsx`, new URL("../../app/(intl)/en/", import.meta.url))), `en ${path}`).toBe(true);
+      expect(existsSync(new URL(`${path.slice(1)}/page.tsx`, new URL("../../app/(ko)/", import.meta.url))), `ko ${path}`).toBe(false);
+    }
+  });
+
+  it("are in the English scope only with NEXT_PUBLIC_EN_COMMERCE_PAGES on", () => {
+    vi.stubEnv("NEXT_PUBLIC_EN_COMMERCE_PAGES", "1");
+    for (const path of EN_COMMERCE_ONLY_PATHS) {
+      expect(inScope("en", path), path).toBe(true);
+      expect(hrefIn("en", path), path).toBe(`/en${path}`);
+    }
+    expect(inScope("en", "/saju/reading/x")).toBe(false);
+    vi.stubEnv("NEXT_PUBLIC_EN_COMMERCE_PAGES", "");
+    for (const path of EN_COMMERCE_ONLY_PATHS) {
+      expect(inScope("en", path), path).toBe(false);
+      expect(() => hrefIn("en", path), path).toThrow(/EN_PATHS/);
+    }
   });
 });

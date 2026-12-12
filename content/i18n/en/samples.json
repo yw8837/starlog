@@ -1,0 +1,51 @@
+{
+  "_about": "English sample readings (plan 2026-12-07 task 8.1). Each was taken from the English mock reading for one golden input (content/eval/intl/golden.en.json, the id in 'golden'; 'from' names the part of the mock reading) and edited by hand. Drafts for the owner's native review (O7). apps/web/lib/i18n/samples.en.test.ts runs every paragraph through its product's validator; read them through apps/web/lib/i18n/samples.en.ts.",
+  "label": "Sample reading",
+  "samples": {
+    "tarot": {
+      "label": "Sample reading",
+      "golden": "work-overload",
+      "from": "mockTarotReadingIntl: action",
+      "setup": "A made-up reader asks how work goes this month, with new projects landing on their desk. One of the steps from their reading:",
+      "paragraphs": [
+        "Temperance closes this spread, so the step it suggests is about pace rather than effort. Set aside one stretch this month that belongs to you alone, and protect it before anything else goes into your calendar. Your strength here is how much you care about doing things well; when it goes too far, every request feels urgent and your own plans slip to the end of the day. That one protected stretch is where a steadier pace begins, because it shows you that the work survives a short pause."
+      ]
+    },
+    "saju": {
+      "label": "Sample reading",
+      "golden": "singapore-morning",
+      "from": "mockSajuReadingIntl: the work and rest section",
+      "setup": "Worked out for a made-up birth in Singapore. Part of the section on work and rest:",
+      "paragraphs": [
+        "In this chart, the work section starts from the month pillar, the part read for your working years and your public side. As someone employed, the scene to check is the end of a long day: do you stop when the work is done, or not until you are empty? When the pace is yours to set, you do your clearest work in short blocks; when someone else sets it, the same effort drains you faster. Rest works for you when it has a shape, like a walk with a fixed end or an evening with one plan. Stop at a set time on two evenings this week, and notice whether the work waits for you without harm."
+      ]
+    },
+    "tarot-deep": {
+      "label": "Sample reading",
+      "golden": "career-new-path",
+      "from": "mockDeepPartBIntl: staff and timing",
+      "setup": "A made-up reader weighs an invitation to join a smaller team. Part of the reading of the staff and the timing:",
+      "paragraphs": [
+        "In this spread, the Fool sits in the place of hopes and worries, and the Three of Wands sits at the top of the staff, the place that shows where the present flow leans. The top card is the direction things lean if nothing changes, never a fixed ending. If your stance shifts even a little, the top of the staff shifts with it. Within this month, the spread favors small, steady moves over one big push. A rested morning suits a first move better than a tired evening."
+      ]
+    },
+    "match": {
+      "label": "Sample reading",
+      "golden": "lovers-weekends",
+      "from": "mockMatchPartBIntl: one theme (where you rub, how to treat each other)",
+      "setup": "Worked out for a made-up couple. One of the four themes:",
+      "paragraphs": [
+        "Where you two tend to rub: who sets the pace for shared free time. One of you tends to fill open hours with plans, and the other tends to keep them loose. Neither of you is wrong in these moments; you are reading the same moment from two different seats. How to treat each other: agree on who sets the pace for one shared arrangement at a time, and say it in a single plain sentence. Then let that choice stand without adjusting it, even when you would have done it another way, and talk it over once it is done."
+      ]
+    },
+    "newyear-2027": {
+      "label": "Sample reading",
+      "golden": "singapore-student",
+      "from": "mockNewYearPartBIntl: one month's theme and step",
+      "setup": "Worked out for a made-up student born in Singapore. One month of the twelve:",
+      "paragraphs": [
+        "Theme to watch: how you show up in a group. Look for it in a crowded room, at a class or around a family table, and in whether you speak first or wait to see where the others stand. Step to try: before bed each evening, name to yourself one thing you did for yourself and one thing you did for someone else, and notice which of the two comes to mind first."
+      ]
+    }
+  }
+}

@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { sampleEn } from "@/lib/i18n/samples.en";
 import { INTL_USD_CENTS } from "@/lib/intlPrice";
 import { expectScopedLinks } from "@/lib/testing/enLinks";
 import EnPricingPage, { generateMetadata } from "./page";
@@ -74,7 +75,8 @@ describe("/en/pricing (plan 2026-12-07 task 1.6)", () => {
     flags({ pages: "1" });
     render(await EnPricingPage());
     expect(rows().map((row) => row.id)).toEqual(Object.keys(INTL_USD_CENTS).map((id) => `sample-${id}`));
-    expect(rows().map((row) => [row.querySelector("h2")?.textContent, row.querySelectorAll("p").length, row.querySelector("p:last-child")?.textContent])).toEqual([
+    // the row's own lines; its sample reading (task 8.1) is a figure of its own, below
+    expect(rows().map((row) => [row.querySelector("h2")?.textContent, row.querySelectorAll(":scope > p").length, row.querySelector(":scope > p:last-of-type")?.textContent])).toEqual([
       ["Tarot reading", 2, "$3.99"],
       ["Four Pillars (Saju) reading", 2, "$9.99"],
       ["Deep tarot (10-card Celtic Cross)", 2, "$7.99"],
@@ -83,6 +85,25 @@ describe("/en/pricing (plan 2026-12-07 task 1.6)", () => {
       ["2027 + Compatibility set", 2, "$19.99"],
     ]);
     expect(screen.getByRole("main").textContent).toContain("$19.99");
+  });
+
+  it("fills each row's anchor with its sample reading after the price (task 8.1), labelled Sample reading; the set, two of the others, has none", async () => {
+    flags({ pages: "1" });
+    render(await EnPricingPage());
+    for (const row of rows()) {
+      const id = row.id.replace(/^sample-/, "");
+      const sample = sampleEn(id);
+      const figure = row.querySelector("figure");
+      if (!sample) {
+        expect(id).toBe("set-2027");
+        expect(figure).toBeNull();
+        continue;
+      }
+      expect(figure?.querySelector("figcaption")?.textContent, id).toBe("Sample reading");
+      expect([...figure!.querySelectorAll("p")].map((p) => p.textContent), id).toEqual([sample.setup, ...sample.paragraphs]);
+      expect(row.lastElementChild, id).toBe(figure);
+    }
+    expect(rows().filter((row) => row.querySelector("figure"))).toHaveLength(5);
   });
 
   it("takes its prices from INTL_USD_CENTS through formatMoney: no amount, won(), ₩ or SITE.price of its own", async () => {

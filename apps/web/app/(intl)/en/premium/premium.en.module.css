@@ -1,0 +1,100 @@
+/* The English premium landings and their start (plan 2026-12-07 task 8.5): one column, the policy pages' calm boxes, no text under 13px. */
+
+.page {
+  display: grid;
+  gap: 18px;
+  padding: 12px 0 32px;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.head {
+  display: grid;
+  gap: 6px;
+}
+
+.eyebrow,
+.meta {
+  color: var(--ink-sub);
+  font-size: var(--fs-sub);
+}
+
+.title {
+  font-size: 26px;
+  line-height: 1.35;
+}
+
+.price {
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+
+.card {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--glass-line);
+  border-radius: 16px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.sectionTitle {
+  font-size: 19px;
+  line-height: 1.45;
+}
+
+.list {
+  display: grid;
+  gap: 6px;
+  padding-left: 20px;
+}
+
+.sample {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.sampleLabel,
+.note {
+  color: var(--ink-sub);
+  font-size: 14px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--glass-line);
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+}
+
+.error {
+  color: var(--danger, #ff8a8a);
+  font-size: 14px;
+}

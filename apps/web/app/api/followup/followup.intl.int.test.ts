@@ -58,7 +58,10 @@ describe("an English chapter's follow-up", () => {
     const done = await json(await m.b.send(sajuReading, "/api/saju/reading", { body: { locale: "en", birth: SINGAPORE_BIRTH, unlock: { method: "paid" } } }));
     const res = await ask(m.b, done);
     expect(res.status).toBe(200);
-    expect((await json(res)).answer).not.toMatch(HANGUL);
+    const answer = await json(res);
+    expect(answer.answer).not.toMatch(HANGUL);
+    const saved = await readingForUser(m.db, accountSecret()!, m.userId, done.readingId, "en");
+    expect(saved?.chapter.turns).toEqual([{ question: QUESTION, answer: answer.answer }]);
   });
 
   it("a premium reading gets an English answer", async () => {
@@ -67,7 +70,11 @@ describe("an English chapter's follow-up", () => {
     const done = await finishPremium(m.b, newYearReading, { locale: "en", ...NEWYEAR_BODY_EN, unlock: { method: "paid" } });
     const res = await ask(m.b, done.body);
     expect(res.status).toBe(200);
-    expect((await json(res)).answer).not.toMatch(HANGUL);
+    const answer = await json(res);
+    expect(answer.answer).not.toMatch(HANGUL);
+    expect(done.body.readingId).toMatch(/^[a-z0-9]{20}$/);
+    const saved = await readingForUser(m.db, accountSecret()!, m.userId, done.body.readingId, "en");
+    expect(saved?.chapter.turns).toEqual([{ question: QUESTION, answer: answer.answer }]);
   });
 
   it("crisis words in the question get the English care screen; nothing is counted", async () => {

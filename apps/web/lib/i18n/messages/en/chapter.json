@@ -1,0 +1,64 @@
+{
+  "title": "Your reading",
+  "readOn": "Read on {date}",
+  "loading": "Opening your reading",
+  "signIn": {
+    "title": "Sign in to see this reading",
+    "body": "Paid readings are kept in your account. Sign in with the account you paid with.",
+    "action": "Sign in"
+  },
+  "missing": {
+    "title": "We couldn't find this reading",
+    "body": "It may be kept in another account, or on the Korean site, which keeps its readings apart.",
+    "action": "Go to my account"
+  },
+  "failed": {
+    "title": "We couldn't open this reading just now",
+    "action": "Try again"
+  },
+  "glance": {
+    "title": "At a glance",
+    "goesWell": "What tends to go well",
+    "watchOut": "What to watch",
+    "remedy": "Something to try",
+    "thisYear": "This year",
+    "thisYearAction": "One thing for this year",
+    "theYear": "Your year in brief",
+    "carry": "How to carry the year",
+    "together": "For the two of you",
+    "avoid": "Worth avoiding",
+    "keyMessage": "In one line",
+    "notice": "A sign to notice"
+  },
+  "newyear": {
+    "months": "Month by month",
+    "theme": "Theme to watch",
+    "step": "Something to try"
+  },
+  "match": {
+    "themes": "Themes for the year",
+    "clash": "Where you two tend to clash",
+    "care": "How to treat each other",
+    "with": "With {name}"
+  },
+  "deep": {
+    "cards": "The ten cards",
+    "question": "Your question"
+  },
+  "disclaimer": "For entertainment and self-reflection.",
+  "next": {
+    "title": "If you'd like to go on",
+    "action": "See what it covers",
+    "match": "Read two charts side by side: where you two tend to clash and how to meet each other.",
+    "newyear-2027": "Go through 2027 month by month, with one theme to watch and one thing to try each month.",
+    "tarot-deep": "Lay ten cards on one question and read each position, from the heart of the matter to what you can try next."
+  },
+  "unreadable": {
+    "title": "We couldn't show this reading",
+    "body": "Something in this saved reading can't be shown here. Please contact us and we'll look into it.",
+    "action": "Contact us"
+  },
+  "tarot": {
+    "cards": "Your cards"
+  }
+}

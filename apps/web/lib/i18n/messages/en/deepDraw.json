@@ -1,0 +1,10 @@
+{
+  "pick": "Pick ten cards.",
+  "picked": "{count} of 10 picked.",
+  "dealing": "Turning your cards…",
+  "table": "Face-down cards",
+  "card": "Card {n}",
+  "dealt": "Your ten cards",
+  "reversed": "{card} (reversed)",
+  "retry": "Pick again"
+}

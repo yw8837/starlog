@@ -102,6 +102,19 @@ describe("/en/saju/grade/how, the grade's rules in English (plan 2026-12-02 5.5)
     expect(text).toContain('The top % in "How is the grade worked out?"');
   });
 
+  it("stays free of anything paid with sales or the notify form on: the rules page is no lock spot (plan 2026-12-07 task 8.6, design 4: the lock sits on the grade card's page)", () => {
+    for (const [pages, notify, sales] of [["1", "", "1"], ["1", "1", "1"], ["", "1", ""]] as const) {
+      vi.stubEnv("NEXT_PUBLIC_EN_COMMERCE_PAGES", pages);
+      vi.stubEnv("NEXT_PUBLIC_EN_NOTIFY", notify);
+      vi.stubEnv("NEXT_PUBLIC_EN_SALES", sales);
+      const label = `pages=${pages} notify=${notify} sales=${sales}`;
+      const { container } = render(<EnGradeHowPage />);
+      expect(container.querySelectorAll("[data-en-lock], form"), label).toHaveLength(0);
+      expect(outsideKorean(container), label).not.toMatch(PAID);
+      cleanup();
+    }
+  });
+
   it("reads every measured number from lib/sajuGradeMeasured.ts and the population from @starlog/core", () => {
     const { container } = render(<EnGradeHowPage />);
     const { known, unknown } = GRADE_MEASURED;

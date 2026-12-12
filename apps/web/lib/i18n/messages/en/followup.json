@@ -1,0 +1,16 @@
+{
+  "title": "Ask a follow-up question",
+  "lead": "Ask about something in this reading. The answer stays with it.",
+  "label": "Your question",
+  "placeholder": "For example: what could I try about this in the next few weeks?",
+  "suggestions": "Questions you could ask",
+  "ask": "Ask",
+  "asking": "Writing the answer…",
+  "left": "Questions left for this reading: {count}",
+  "you": "You asked",
+  "usedUp": "You've asked all the follow-up questions for this reading.",
+  "expired": "Follow-up questions close {days} days after a reading is written.",
+  "deviceOnly": "Follow-up questions on a compatibility reading can be asked only in the browser it was written in, because the other person's birth details stay there.",
+  "unavailable": "Follow-up questions can't be asked on this reading.",
+  "empty": "Please write a question first."
+}

@@ -30,9 +30,25 @@ export const EN_PATHS: readonly string[] = [
  * The English commerce pages (plan 2026-12-07 task 1.6, design 8), in the scope only in a build with
  * NEXT_PUBLIC_EN_COMMERCE_PAGES on (lib/enFlags.ts). A list of their own: e2e/en.spec.ts opens every EN_PATHS page on the
  * default build, where these are the English 404. The checkout and the two pages a payment comes back to joined with task 7.5;
- * the local test payment page (/pay/mock, task 7.3, STARLOG_PAY=mock only) has no Korean page and is in no list.
+ * the paid readings with task 8.7: the tarot flow (its three pages, the paid 3-card path of 8.2), the chapter a saju or premium
+ * reading opens in (8.3, 8.4) and the three premium landings (8.5). The local test payment page (/pay/mock, task 7.3,
+ * STARLOG_PAY=mock only) has no Korean page and is in no list.
  */
-export const EN_COMMERCE_PATHS: readonly string[] = ["/pricing", "/refund", "/contact", "/pay/checkout", "/pay/success", "/pay/fail"];
+export const EN_COMMERCE_PATHS: readonly string[] = [
+  "/pricing",
+  "/refund",
+  "/contact",
+  "/pay/checkout",
+  "/pay/success",
+  "/pay/fail",
+  "/tarot/new",
+  "/tarot/draw",
+  "/tarot/result",
+  "/chapter/:id",
+  "/premium/newyear-2027",
+  "/premium/match",
+  "/premium/deep-tarot",
+];
 
 /**
  * English pages with no Korean page by design, in the scope in every build (plan 2026-12-07 task 1.3b): the launch-notify
@@ -41,6 +57,14 @@ export const EN_COMMERCE_PATHS: readonly string[] = ["/pricing", "/refund", "/co
  * renders no 한국어 link. scope.test.ts fails one that gains a Korean page.
  */
 export const EN_ONLY_PATHS: readonly string[] = ["/notify/unsubscribe"];
+
+/**
+ * English commerce pages with no Korean page by design, in the scope only with NEXT_PUBLIC_EN_COMMERCE_PAGES on, like
+ * EN_COMMERCE_PATHS: /saju/reading, where the saju locks send a purchase back to have the reading written (task 8.7; the
+ * Korean chart writes it on its own return). Kept out of EN_COMMERCE_PATHS, whose pages need a Korean one (scope.test.ts);
+ * its footer's language switch goes to the Korean chart.
+ */
+export const EN_COMMERCE_ONLY_PATHS: readonly string[] = ["/saju/reading"];
 
 /** Whether `path` is the scope entry `entry`: segment by segment, a ":name" segment matching any one that is not empty. */
 function matches(entry: string, path: string): boolean {
@@ -55,7 +79,7 @@ export function inScope(locale: Locale, path: string): boolean {
   return (
     EN_PATHS.some((entry) => matches(entry, path)) ||
     EN_ONLY_PATHS.some((entry) => matches(entry, path)) ||
-    (enCommercePages() && EN_COMMERCE_PATHS.some((entry) => matches(entry, path)))
+    (enCommercePages() && [...EN_COMMERCE_PATHS, ...EN_COMMERCE_ONLY_PATHS].some((entry) => matches(entry, path)))
   );
 }
 

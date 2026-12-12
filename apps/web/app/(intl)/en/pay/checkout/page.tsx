@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { NightSky } from "@/components/sky/NightSky";
 import { safeReturnTo } from "@/lib/account/returnTo";
 import { enCommercePages, enNotify } from "@/lib/enFlags";
+import { enStartPath } from "@/lib/enStart";
 import { assertEnglishRouted, unroutedEnglishMetadata } from "@/lib/i18n/enRouted";
 import api from "@/lib/i18n/messages/en/api.json";
 import notify from "@/lib/i18n/messages/en/notify.json";
@@ -38,7 +39,8 @@ function englishReturnTo(value: unknown): string {
  * /en/pay/checkout?product=<id>&returnTo=<English page> (plan 2026-12-07 task 7.1, design 4), only in a build with
  * NEXT_PUBLIC_EN_COMMERCE_PAGES on, and a 404 for a product the dollar table does not hold. The product's English name, its
  * price from INTL_USD_CENTS through formatMoney (never lib/pay, enLinks.test.tsx), the copy of messages/en/pay.json; whether
- * the visitor may buy is asked by the view (EnCheckoutView). No tab bar or footer, as on the Korean checkout.
+ * the visitor may buy is asked by the view (EnCheckoutView), and so is whether this account already holds the reading unopened
+ * (then it says so, with Open to the reading's start page, lib/enStart.ts; review B2). No tab bar or footer, as on the Korean checkout.
  */
 export default async function EnCheckoutPage({ searchParams }: PageProps<"/en/pay/checkout">) {
   assertEnglishRouted();
@@ -47,6 +49,7 @@ export default async function EnCheckoutPage({ searchParams }: PageProps<"/en/pa
   const id = typeof query.product === "string" && Object.hasOwn(INTL_USD_CENTS, query.product) ? (query.product as ProductId) : null;
   if (!id) notFound();
   const returnTo = englishReturnTo(query.returnTo);
+  const start = enStartPath(id);
   const here = `${hrefIn("en", PATH)}?${new URLSearchParams({ product: id, returnTo })}`;
   const product = {
     id,
@@ -62,9 +65,10 @@ export default async function EnCheckoutPage({ searchParams }: PageProps<"/en/pa
         <EnCheckoutView
           product={product}
           returnTo={returnTo}
+          openHref={start ? hrefIn("en", start) : null}
           copy={pay}
           errors={api}
-          links={{ terms: hrefIn("en", "/terms"), refund: hrefIn("en", "/refund"), signIn: hrefIn("en", `/login?next=${encodeURIComponent(here)}`) }}
+          links={{ terms: hrefIn("en", "/terms"), refund: hrefIn("en", "/refund"), signIn: hrefIn("en", `/login?next=${encodeURIComponent(here)}`), account: hrefIn("en", "/me") }}
           notify={enNotify() ? { copy: notify, sourcePath: hrefIn("en", PATH) } : null}
         />
       </main>

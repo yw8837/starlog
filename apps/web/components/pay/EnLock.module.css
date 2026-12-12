@@ -1,0 +1,62 @@
+/* The English lock (EnLock.tsx): one calm glass box below the free result, as the English policy notice (app/(intl)/en/policy.module.css). */
+
+.lock {
+  display: grid;
+  gap: 10px;
+  margin: 20px 0;
+  padding: 16px;
+  border: 1px solid var(--glass-line);
+  border-radius: 16px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.title {
+  font-size: 20px;
+  line-height: 1.4;
+}
+
+.price {
+  font-variant-numeric: tabular-nums;
+}
+
+.subtitle {
+  font-size: var(--fs-sub);
+  color: var(--ink-sub);
+}
+
+.contents {
+  display: grid;
+  gap: 4px;
+  padding-left: 18px;
+  list-style: disc;
+}
+
+.sample {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 14px;
+  border-left: 3px solid var(--glass-line);
+}
+
+.sampleLabel {
+  font-size: var(--fs-sub);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.setup,
+.soon,
+.note {
+  color: var(--ink-sub);
+  font-size: var(--fs-sub);
+}
+
+.lock form {
+  display: grid;
+  gap: 8px;
+}

@@ -1,0 +1,146 @@
+/* The English ten-card draw (EnDeepDraw.tsx): the English three-card table's rules (app/(intl)/en/tarot/flow.module.css), its own copy. */
+
+.draw {
+  display: flex;
+  flex-direction: column;
+}
+
+.heading {
+  font-family: var(--font-display), serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.status {
+  min-height: 1.6em;
+  margin-top: 14px;
+  color: var(--ink-sub);
+  font-size: var(--fs-sub);
+  text-align: center;
+}
+
+.table {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  max-width: 420px;
+  min-height: 240px;
+  margin: 6px auto 0;
+}
+
+.slot {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+  transition: transform 180ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.slot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 600 / 1040;
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 1px rgba(243, 220, 161, 0.55),
+    0 6px 14px rgba(5, 3, 15, 0.45);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.slot:hover {
+  transform: translateY(-3px);
+}
+
+.slot:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.slot[data-picked] {
+  transform: translateY(-8px);
+}
+
+.slot[data-picked] img {
+  box-shadow:
+    0 0 0 2px var(--gold),
+    0 0 18px 3px rgba(243, 220, 161, 0.5);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+/* ---- the dealt spread: ten faces in the template's order, five to a row ---- */
+
+.label {
+  margin-bottom: 10px;
+  color: var(--gold);
+  font-size: var(--fs-sub);
+  font-weight: 700;
+}
+
+.spread {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.spreadCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.position {
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.cardName {
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.face {
+  width: 100%;
+  max-width: 72px;
+  aspect-ratio: 600 / 1040;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #efe6d2;
+  box-shadow:
+    0 0 0 1px rgba(243, 220, 161, 0.55),
+    0 6px 14px rgba(5, 3, 15, 0.45);
+}
+
+.face img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.upsideDown {
+  transform: rotate(180deg);
+}

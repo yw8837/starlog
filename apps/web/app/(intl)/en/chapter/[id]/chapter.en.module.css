@@ -1,0 +1,83 @@
+/* The English chapter (plan 2026-12-07 tasks 8.3, 8.4): one column, the policy pages' calm boxes, no text under 13px. */
+
+.reading {
+  display: grid;
+  gap: 18px;
+  padding: 12px 0 32px;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.head {
+  display: grid;
+  gap: 6px;
+}
+
+.eyebrow,
+.meta {
+  color: var(--ink-sub);
+  font-size: var(--fs-sub);
+}
+
+.title {
+  font-size: 26px;
+  line-height: 1.35;
+}
+
+.card {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--glass-line);
+  border-radius: 16px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.sectionTitle {
+  font-size: 19px;
+  line-height: 1.45;
+}
+
+.subTitle {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.body {
+  white-space: pre-line;
+}
+
+.lead {
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+.list {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.terms {
+  display: grid;
+  gap: 4px;
+}
+
+.term {
+  color: var(--ink-sub);
+  font-size: 14px;
+}
+
+.note {
+  color: var(--ink-sub);
+  font-size: 14px;
+}
+
+.state {
+  display: grid;
+  gap: 12px;
+  padding: 24px 0;
+}

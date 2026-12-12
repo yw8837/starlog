@@ -108,14 +108,17 @@ function check(draft: Draft): { form: SajuForm } | { errors: Errors } {
  * then city (lib/birthPlacesIntl.ts); and the Korean form's consent. No 연애·일 status chips, no topic. It starts from the
  * saved profile once the browser has read it (the Korean form's remount, so the fields start from it), saves the checked
  * form under the Korean form's key (./enSajuProfile.ts) and opens /en/saju/chart. Birth data never goes into the address.
+ * The English premium readings (plan 2026-12-07 task 8.5) reuse it with `onDone`: the checked form goes there instead, nothing
+ * is saved and nothing opens; `fresh` starts empty rather than from the saved profile (the other person's birth).
  */
-export function EnSajuForm({ copy }: { copy: SajuFormCopy }) {
-  const profile = enSajuProfileStore.useValue();
-  return <Fields key={profile ? "saved" : "fresh"} copy={copy} profile={profile ?? null} ready={profile !== undefined} />;
+export function EnSajuForm({ copy, onDone, fresh = false }: { copy: SajuFormCopy; onDone?: (form: SajuForm) => void; fresh?: boolean }) {
+  const saved = enSajuProfileStore.useValue();
+  const profile = fresh ? null : saved;
+  return <Fields key={profile ? "saved" : "fresh"} copy={copy} profile={profile ?? null} ready={fresh || saved !== undefined} onDone={onDone} />;
 }
 
 /** `ready`: the saved profile has been read (after hydration); until then the selects take no pick, as on the Korean form. */
-function Fields({ copy, profile, ready }: { copy: SajuFormCopy; profile: SajuForm | null; ready: boolean }) {
+function Fields({ copy, profile, ready, onDone }: { copy: SajuFormCopy; profile: SajuForm | null; ready: boolean; onDone?: (form: SajuForm) => void }) {
   const t = copyT(copy);
   const router = useLocaleRouter();
   const groups = offeredGroups();
@@ -174,6 +177,10 @@ function Fields({ copy, profile, ready }: { copy: SajuFormCopy; profile: SajuFor
       return;
     }
     if (!("form" in result)) return;
+    if (onDone) {
+      onDone(result.form);
+      return;
+    }
     enSajuProfileStore.save(result.form);
     router.push("/saju/chart");
   };

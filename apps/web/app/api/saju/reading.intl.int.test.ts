@@ -37,6 +37,8 @@ describe("English saju reading", () => {
     const chart = computeChart(toSajuInputIntl({ ...DEFAULT_SAJU_FORM, ...SINGAPORE_BIRTH }));
     const facts = buildSajuFactsIntl(chart, Date.now(), { loveStatus: "single" }, { placeLabel: INTL_PLACES.find((p) => p.id === "sg-singapore")!.label });
     expect(validateSajuReadingIntl(SajuReadingIntlSchema.parse(body.reading), facts.check, { headings: SAJU_HEADINGS_EN })).toEqual([]);
+    // The account copy's id, as a Korean paid reading answers it: the start screen lands on /en/chapter/<id>.
+    expect(body.readingId).toMatch(/^[a-z0-9]{20}$/);
     expect(await localeOf(m.db, body.readingId)).toBe("en");
     expect(await lotsOf(m.db, orderId)).toEqual([{ product_id: "saju", status: "active", units_left: 0 }]);
   });

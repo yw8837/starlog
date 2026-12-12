@@ -1,0 +1,61 @@
+{
+  "meta": {
+    "newTitle": "Tarot reading: three cards on your question",
+    "newDescription": "Pick who, what and when, draw three cards from the Starlog deck, and get a reading written for your question.",
+    "drawTitle": "Draw your cards",
+    "resultTitle": "Your tarot reading"
+  },
+  "who": {
+    "me": "Me",
+    "us": "Me and someone",
+    "work": "My work",
+    "group": "My group"
+  },
+  "new": {
+    "back": "Back to home",
+    "step": "Step 1 of 2: your question",
+    "title": "What would you like to ask the cards?",
+    "placeholder": "Pick who, what and when to build your question.",
+    "whoLabel": "Who",
+    "whatLabel": "What",
+    "whenLabel": "When",
+    "whatHint": "Pick who first to see the topics.",
+    "situationLabel": "Your situation (optional)",
+    "noteLabel": "Anything else worth knowing? (optional)",
+    "notePlaceholder": "For example: I start a new job next month",
+    "next": "Draw the cards"
+  },
+  "draw": {
+    "back": "Back to your question",
+    "step": "Step 2 of 2: draw three cards",
+    "pick": "Pick three cards.",
+    "picked": "{count} of 3 picked.",
+    "dealing": "Turning your cards…",
+    "table": "Face-down cards",
+    "card": "Card {n}",
+    "noQuestion": "Start with your question first.",
+    "toQuestion": "Build my question",
+    "retry": "Pick again"
+  },
+  "result": {
+    "back": "Back to your question",
+    "asked": "Your question",
+    "cards": "Your three cards",
+    "reversed": "{card} (reversed)",
+    "noQuestion": "There's no question here yet.",
+    "noDraw": "Your cards haven't been drawn yet.",
+    "toQuestion": "Build my question",
+    "toDraw": "Draw my cards",
+    "glance": "At a glance",
+    "lockTitle": "Your full reading",
+    "lockLead": "Written for your question and these three cards:",
+    "open": "Open my reading",
+    "buy": "Get the full reading · {price}",
+    "checking": "Checking your account…",
+    "writing": "Writing your reading. This can take a minute or two.",
+    "signIn": "Sign in",
+    "offerLead": "If you want to go further",
+    "offerCta": "See Deep tarot",
+    "kept": "This reading is kept in your account"
+  }
+}

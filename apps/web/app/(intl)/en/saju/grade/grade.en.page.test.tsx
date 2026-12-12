@@ -161,6 +161,32 @@ describe("/en/saju/grade, the English grade card (plan 2026-12-02 5.5)", () => {
     expect(window.location.href).not.toContain("1995");
   });
 
+  it("with sales or the notify form on: exactly one lock below the card (the Four Pillars reading, priced, one way on), still no Hangul; a friend's card has none (plan 2026-12-07 task 8.6)", async () => {
+    for (const [pages, notify, sales] of [["1", "", "1"], ["1", "1", ""], ["", "1", ""]] as const) {
+      vi.stubEnv("NEXT_PUBLIC_EN_COMMERCE_PAGES", pages);
+      vi.stubEnv("NEXT_PUBLIC_EN_NOTIFY", notify);
+      vi.stubEnv("NEXT_PUBLIC_EN_SALES", sales);
+      const label = `pages=${pages} notify=${notify} sales=${sales}`;
+      window.history.replaceState(null, "", "/en/saju/grade");
+      const { container } = render(<EnGradePage />);
+      await waitFor(() => expect(card().textContent).toContain("Example"));
+      const locks = [...container.querySelectorAll("[data-en-lock]")];
+      expect(locks.map((lock) => lock.getAttribute("data-en-lock")), label).toEqual(["saju"]);
+      expect(locks[0]!.querySelector("h2")?.textContent, label).toBe("Why this grade: your full reading");
+      expect(locks[0]!.textContent, label).toMatch(PAID);
+      expect([locks[0]!.querySelectorAll("a[href^='/en/pay/checkout']").length, locks[0]!.querySelectorAll("form").length], label).toEqual(sales ? [1, 0] : [0, 1]);
+      expect(outsideKorean(container), label).not.toMatch(HANGUL);
+      expectScopedLinks(container);
+      cleanup();
+
+      window.history.replaceState(null, "", "/en/saju/grade/2027-a");
+      const shared = render(await EnSharedGradePage(params("2027-a")));
+      expect(shared.container.querySelectorAll("[data-en-lock]"), label).toHaveLength(0);
+      expect(shared.container.textContent, label).not.toMatch(PAID);
+      cleanup();
+    }
+  });
+
   it("a chip shows that year's card and puts only ?y= in the address", async () => {
     save(SINGAPORE);
     render(<EnGradePage />);

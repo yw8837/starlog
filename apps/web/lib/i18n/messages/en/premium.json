@@ -1,0 +1,117 @@
+{
+  "eyebrow": "Paid reading",
+  "oneTime": "One-time payment. Not a subscription.",
+  "disclaimer": "For entertainment and self-reflection.",
+  "start": "Start",
+  "closed": "Not on sale yet.",
+  "howTitle": "How it reads",
+  "products": {
+    "newyear-2027": {
+      "method": "We work out your Four Pillars chart and set it beside 2027. For each month you get one theme to watch and one thing to try, never a list of events.",
+      "steps": [
+        "Enter your date, time and place of birth.",
+        "Pay once at checkout.",
+        "Your reading is written and kept in your account."
+      ]
+    },
+    "match": {
+      "method": "We set your chart beside the other person's chart. The reading names where you two tend to clash and how to treat each other, as themes for the year. It gives no verdict on the two of you.",
+      "steps": [
+        "Enter your birth details, then theirs.",
+        "Pay once at checkout.",
+        "Your reading is written and kept in your account."
+      ]
+    },
+    "tarot-deep": {
+      "method": "One bigger question, read with ten cards in the Celtic Cross spread. Each position is read on its own, then the cards are read together.",
+      "steps": [
+        "Pick your question.",
+        "Draw ten cards.",
+        "Pay once at checkout.",
+        "Your reading is written and kept in your account."
+      ]
+    }
+  },
+  "form": {
+    "newyear-2027": {
+      "title": "Your 2027",
+      "lead": "Enter your birth details. They are used to work out your chart for this reading."
+    },
+    "match": {
+      "title": "Compatibility",
+      "lead": "First your birth details, then the other person's. Their birth details are used for this reading only.",
+      "me": "Your birth details",
+      "partner": "Their birth details",
+      "next": "Next",
+      "details": "About the two of you",
+      "relation": {
+        "legend": "Who is this person to you?",
+        "lover": "Partner",
+        "crush": "Someone I like",
+        "spouse": "Spouse",
+        "friend": "Friend",
+        "coworker": "Coworker",
+        "family": "Family",
+        "error": "Please pick one."
+      },
+      "label": {
+        "label": "Their first name or a nickname (optional)",
+        "helper": "Only used in your reading's heading."
+      },
+      "concern": {
+        "label": "One thing on your mind about the two of you (optional)",
+        "helper": "A short line is enough."
+      },
+      "partnerCopy": {
+        "date": {
+          "legend": "Their date of birth",
+          "helper": "The date on their birth certificate, in the Western (Gregorian) calendar."
+        },
+        "time": {
+          "legend": "Their time of birth",
+          "question": "Do you know their time of birth?",
+          "helper": "If you don't know it, their chart is worked out without the Hour Pillar."
+        },
+        "gender": {
+          "legend": "Their gender",
+          "helper": "Used only to set which way their 10-year Luck Pillars run."
+        },
+        "place": {
+          "legend": "Their place of birth"
+        },
+        "consent": "This person knows, or would agree, that I'm entering their birth details",
+        "error": {
+          "blank": {
+            "date": "Please pick their date of birth.",
+            "time": "Please pick the hour and minute they were born.",
+            "gender": "Please pick female or male.",
+            "place": "Please pick where they were born."
+          }
+        }
+      }
+    },
+    "submit": "Write my reading",
+    "edit": "Change",
+    "writing": "Writing your reading. Please keep this page open.",
+    "part": "Part {done} of {of} is written.",
+    "buyFirst": "This reading needs a purchase first. Your details are kept on this device until you come back.",
+    "buy": "Go to checkout",
+    "signIn": "Sign in to continue. Paid readings are kept in your account.",
+    "signInAction": "Sign in",
+    "retry": "Try again",
+    "redraw": "Your cards have expired before the reading was written. Please ask and draw again; your purchase stays.",
+    "drawAgain": "Draw again",
+    "set": "Or get both together: {name}, {price} (save {saving})"
+  },
+  "saju": {
+    "title": "Your Four Pillars (Saju) reading",
+    "lead": "Written from the birth details saved in this browser, the same ones as your chart.",
+    "needBirth": "Enter your birth details first. They are used to work out your chart for this reading.",
+    "change": "Use different birth details",
+    "useThese": "Use these details",
+    "confirm": "Your reading will be written from these birth details. Please check them first.",
+    "opened": "Once your reading is written, it counts as opened and can no longer be refunded.",
+    "lunar": "Lunar calendar {date}",
+    "timeUnknown": "Time unknown"
+  }
+}

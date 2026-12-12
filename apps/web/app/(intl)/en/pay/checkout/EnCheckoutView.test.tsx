@@ -241,3 +241,113 @@ describe("/en/pay/checkout, the page", () => {
     expect(again[1]?.[2]).toMatchObject({ returnTo: "/en/saju/chart?x=1" });
   });
 });
+
+describe("a reading already held at the checkout (review B2)", () => {
+  const held = (lots: NonNullable<AccountState["user"]>["unused"], opening: NonNullable<AccountState["user"]>["opening"] = []): AccountState => ({
+    ...member,
+    user: { ...member.user!, unused: lots, opening },
+  });
+  const viewWith = (openHref: string | null, product = TAROT) =>
+    render(
+      <EnCheckoutView
+        product={product}
+        returnTo="/en/tarot/new"
+        openHref={openHref}
+        copy={pay}
+        errors={api}
+        links={{ terms: "/en/terms", refund: "/en/refund", signIn: "/en/login", account: "/en/me" }}
+        notify={null}
+        navigate={vi.fn()}
+      />,
+    );
+
+  it("says the buyer holds it unopened, with Open to its start page, before the consent and the pay button (which stay)", async () => {
+    for (const account of [held([{ orderId: "o1", productId: "tarot" }]), held([], [{ productId: "tarot", currency: "paid", orderId: "o2" }])]) {
+      setAccountForTests(account);
+      api_({ "/api/pay/intl/status": open(true) });
+      const { container } = viewWith("/en/tarot/new");
+      const note = await screen.findByText(pay.checkout.held);
+      const openLink = screen.getByRole("link", { name: pay.checkout.open });
+      expect(openLink.getAttribute("href")).toBe("/en/tarot/new");
+      const consent = screen.getByRole("checkbox", { name: pay.checkout.consent });
+      expect(note.compareDocumentPosition(consent) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(openLink.compareDocumentPosition(payButton()!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(container.innerHTML.replace(/별손님/g, "")).not.toMatch(HANGUL);
+      expectScopedLinks(container);
+      cleanup();
+    }
+  });
+
+  it("says nothing for another product's lot, a gift being opened, the set without set lots, or no lot", async () => {
+    const cases: Array<[AccountState, string | null, EnCheckoutViewProps["product"]]> = [
+      [held([{ orderId: "o1", productId: "saju" }]), "/en/tarot/new", TAROT],
+      [held([{ orderId: "o1", productId: "match" }, { orderId: "o2", productId: "newyear-2027" }]), null, SET],
+      [held([], [{ productId: "tarot", currency: "gift", orderId: null }]), "/en/tarot/new", TAROT],
+      [held([{ orderId: "o1", productId: "set-2027" }]), null, SET],
+      [member, "/en/tarot/new", TAROT],
+    ];
+    for (const [account, openHref, product] of cases) {
+      setAccountForTests(account);
+      api_({ "/api/pay/intl/status": open(true) });
+      viewWith(openHref, product);
+      await waitFor(() => expect(payButton()).toBeTruthy());
+      expect(screen.queryByText(pay.checkout.held), JSON.stringify(account.user?.unused)).toBeNull();
+      expect(screen.queryByText(pay.checkout.setHeld)).toBeNull();
+      expect(screen.queryByText(pay.orders.held)).toBeNull();
+      expect(screen.queryByRole("link", { name: pay.checkout.open })).toBeNull();
+      expect(screen.queryByRole("link", { name: pay.checkout.openAccount })).toBeNull();
+      cleanup();
+    }
+  });
+
+  it("a lot of this reading on hold (a payment under review): the on-hold line in place of the consent and the pay button, so it is not paid twice", async () => {
+    const cases: Array<[AccountState, string | null, EnCheckoutViewProps["product"]]> = [
+      [held([{ orderId: "o1", productId: "tarot", held: true }]), "/en/tarot/new", TAROT],
+      [held([{ orderId: "o1", productId: "match", held: true, set: true }, { orderId: "o1", productId: "newyear-2027", held: true, set: true }]), null, SET],
+    ];
+    for (const [account, openHref, product] of cases) {
+      setAccountForTests(account);
+      api_({ "/api/pay/intl/status": open(true) });
+      const { container } = viewWith(openHref, product);
+      const line = await screen.findByText(pay.orders.held);
+      expect(line.getAttribute("role")).toBe("status");
+      expect(payButton()).toBeNull();
+      expect(screen.queryByRole("checkbox", { name: pay.checkout.consent })).toBeNull();
+      expect(screen.queryByText(pay.checkout.held)).toBeNull();
+      expect(screen.queryByText(pay.checkout.setHeld)).toBeNull();
+      expect(container.innerHTML.replace(/별손님/g, "")).not.toMatch(HANGUL);
+      cleanup();
+    }
+  });
+
+  it("a held lot beside a free lot of the same reading: Open, no on-hold line, the pay button stays", async () => {
+    setAccountForTests(held([{ orderId: "o1", productId: "tarot", held: true }, { orderId: "o2", productId: "tarot" }]));
+    api_({ "/api/pay/intl/status": open(true) });
+    viewWith("/en/tarot/new");
+    await screen.findByText(pay.checkout.held);
+    expect(screen.getByRole("link", { name: pay.checkout.open }).getAttribute("href")).toBe("/en/tarot/new");
+    expect(screen.queryByText(pay.orders.held)).toBeNull();
+    expect(payButton()).toBeTruthy();
+  });
+
+  it("the set, with unused readings from a set order: the already-have notice linking to /en/me before the consent and the pay button", async () => {
+    for (const lots of [
+      [{ orderId: "o1", productId: "match", set: true as const }, { orderId: "o1", productId: "newyear-2027", set: true as const }],
+      [{ orderId: "o1", productId: "newyear-2027", set: true as const }],
+    ]) {
+      setAccountForTests(held(lots));
+      api_({ "/api/pay/intl/status": open(true) });
+      const { container } = viewWith(null, SET);
+      const note = await screen.findByText(pay.checkout.setHeld);
+      const me = screen.getByRole("link", { name: pay.checkout.openAccount });
+      expect(me.getAttribute("href")).toBe("/en/me");
+      const consent = screen.getByRole("checkbox", { name: pay.checkout.consent });
+      expect(note.compareDocumentPosition(consent) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(me.compareDocumentPosition(payButton()!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(screen.queryByText(pay.checkout.held)).toBeNull();
+      expect(screen.queryByText(pay.orders.held)).toBeNull();
+      expectScopedLinks(container);
+      cleanup();
+    }
+  });
+});

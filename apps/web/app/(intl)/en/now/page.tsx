@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { LocaleProvider } from "@/components/i18n/LocaleProvider";
 import { EnFooter } from "@/components/layout/Footer.en";
+import { EnLock } from "@/components/pay/EnLock";
 import { NightSky } from "@/components/sky/NightSky";
 import { assertEnglishRouted, unroutedEnglishMetadata } from "@/lib/i18n/enRouted";
 import { hrefIn } from "@/lib/i18n/scope";
@@ -27,7 +28,7 @@ export default function EnNowPage() {
       <NightSky fixed moon={false} />
       <main className="page-col">
         <LocaleProvider locale="en" messages={pickMessages("en", ["now"])}>
-          <NowOracleEn />
+          <NowOracleEn lock={<EnLock spot="now" path={NOW_PATH} />} />
         </LocaleProvider>
       </main>
       <EnFooter path={NOW_PATH} />

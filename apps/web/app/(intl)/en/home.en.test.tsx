@@ -138,9 +138,56 @@ describe("the English home (plan 2026-12-02 Stage 1.5)", () => {
       const { container } = render(<EnHome />);
       expect(outsideKorean(container), more.join()).not.toMatch(HANGUL);
       expect(container.textContent, more.join()).not.toMatch(PRICE);
+      // no lock while sales and the notify form are off (plan 2026-12-07 task 8.6)
+      expect(container.querySelectorAll("[data-en-lock]"), more.join()).toHaveLength(0);
       expectScopedLinks(container);
       cleanup();
     }
+  });
+
+  it("with the commerce pages on: one product row (each reading's name and dollar price, linking to its sample on /en/pricing), no lock, no buy button; the notify flag alone changes nothing (plan 2026-12-07 task 8.6, design 4)", () => {
+    const names = ["Tarot reading", "Four Pillars (Saju) reading", "Deep tarot (10-card Celtic Cross)", "Compatibility: how you two work together", "Your 2027: themes to watch", "2027 + Compatibility set"];
+    const prices = ["$3.99", "$9.99", "$7.99", "$9.99", "$12.99", "$19.99"];
+    const ids = ["tarot", "saju", "tarot-deep", "match", "newyear-2027", "set-2027"];
+    for (const [notify, sales] of [["", ""], ["1", ""], ["", "1"], ["1", "1"]] as const) {
+      vi.stubEnv("NEXT_PUBLIC_EN_COMMERCE_PAGES", "1");
+      vi.stubEnv("NEXT_PUBLIC_EN_NOTIFY", notify);
+      vi.stubEnv("NEXT_PUBLIC_EN_SALES", sales);
+      const label = `notify=${notify} sales=${sales}`;
+      const { container } = render(<EnHome />);
+      const row = screen.getByRole("list", { name: "Readings and prices" });
+      // the free line stays with the free rows: it comes before the paid row, which is a block of its own after it, under a
+      // visible heading of its own (review S4)
+      const free = screen.getByText("Free, no sign-up, worked out by fixed rules.");
+      const block = row.closest("section")!;
+      expect(block.contains(free), label).toBe(false);
+      expect(free.compareDocumentPosition(block) & Node.DOCUMENT_POSITION_FOLLOWING, label).toBeTruthy();
+      expect(free.nextElementSibling, label).toBe(block);
+      const heading = within(block).getByRole("heading", { level: 2 });
+      expect(heading.textContent, label).toBe("Readings and prices");
+      expect(block.firstElementChild, label).toBe(heading);
+      expect(screen.getByRole("region", { name: "Readings and prices" }), label).toBe(block);
+      const links = within(row).getAllByRole("link");
+      expect(links.map((a) => a.getAttribute("href")), label).toEqual(ids.map((id) => `/en/pricing#sample-${id}`));
+      expect(links.map((a) => a.textContent), label).toEqual(names.map((name, i) => `${name} · ${prices[i]}`));
+      expect(container.querySelectorAll("[data-en-lock]"), label).toHaveLength(0);
+      expect(screen.getByRole("main").querySelectorAll("form"), label).toHaveLength(0);
+      expect(within(row).queryAllByRole("button"), label).toEqual([]);
+      expect(within(screen.getByRole("main")).queryAllByRole("button").map((b) => b.textContent ?? "").filter((t) => /\b(?:buy|purchase|checkout|pay|get the full)\b/i.test(t)), label).toEqual([]);
+      expect([...container.querySelectorAll("a[href]")].filter((a) => /pay|checkout|order/i.test(a.getAttribute("href") ?? "")), label).toEqual([]);
+      expect(row.textContent, label).not.toMatch(/\b(?:countdown|timer|hurry|limited|left|discount|deal|save|was|score)\b|%/i);
+      expect(outsideKorean(container), label).not.toMatch(HANGUL);
+      expectScopedLinks(container);
+      cleanup();
+    }
+    // the notify form alone, without the commerce pages: today's home, no row, no lock, no price
+    vi.stubEnv("NEXT_PUBLIC_EN_COMMERCE_PAGES", "");
+    vi.stubEnv("NEXT_PUBLIC_EN_NOTIFY", "1");
+    vi.stubEnv("NEXT_PUBLIC_EN_SALES", "");
+    const { container } = render(<EnHome />);
+    expect(screen.queryByRole("list", { name: "Readings and prices" })).toBeNull();
+    expect(container.querySelectorAll("[data-en-lock]")).toHaveLength(0);
+    expect(container.textContent).not.toMatch(PRICE);
   });
 
   it("says what a sign-in that came back here brought (/en?login=<flag>, review L1), in the sign-in's English lines", async () => {
