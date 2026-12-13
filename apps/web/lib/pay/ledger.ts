@@ -687,9 +687,11 @@ export interface Entitlements {
    * price while neither reading was opened, the unopened one's part once the other was opened or is being opened (owner
    * 2026-11-10). 0 once it was given back after its client left, or after a part of its premium reading was written
    * (LEFT_SQL), or while its order is being refunded: it can be opened but not refunded, by 환불받기 or by account deletion;
-   * `noRefund` (only with 0): why. `otherRefunded`: one reading of a set whose other reading was refunded (not opened)
+   * `noRefund` (only with 0): why. `otherRefunded`: one reading of a set whose other reading was refunded (not opened).
+   * `currencyCode`: what `refundable` counts in, only on a purchase made in another language than Korean (an English order
+   * is dollars through Dodo or won through Toss, plan 2026-12-07 task 10.1); a Korean one is always 원 and carries none
    */
-  unused: Array<{ orderId: string; productId: string; paidAt: number; refundable: number; noRefund?: NoRefund; set?: true; otherRefunded?: true }>;
+  unused: Array<{ orderId: string; productId: string; paidAt: number; refundable: number; noRefund?: NoRefund; set?: true; otherRefunded?: true; currencyCode?: CurrencyCode }>;
   /** readings being opened, oldest first */
   opening: Opening[];
 }
@@ -761,6 +763,7 @@ export async function entitlements(db: D1Binding, userId: string, now: number, l
           // one reading of a set: refunded whole with the other while neither is opened, else its own part
           ...(set ? { set: true as const } : {}),
           ...(set && lot.other_refunded ? { otherRefunded: true as const } : {}),
+          ...(lot.order_locale !== null && lot.order_locale !== "ko" && (lot.order_currency === "KRW" || lot.order_currency === "USD") ? { currencyCode: lot.order_currency } : {}),
         };
       }),
     opening: reservations.results.filter((row) => inScope(row.order_locale)).map((row) => ({

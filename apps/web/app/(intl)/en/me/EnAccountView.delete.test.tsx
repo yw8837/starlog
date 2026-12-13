@@ -82,6 +82,26 @@ describe("deleting a Google account from the English screen (plan 2026-12-07 tas
     ]);
   });
 
+  it("each order's refund in its own currency: a won order (Toss, task 10.1) in won, a dollar one (or one without a currency) in dollars", () => {
+    view({
+      ...GOOGLE,
+      paymentRecords: true,
+      unused: [
+        { orderId: "o_krw", productId: "tarot", refundUntil: new Date(NOW).toISOString(), refundAmount: 2900, currencyCode: "KRW" },
+        { orderId: "o_usd", productId: "saju", refundUntil: new Date(NOW).toISOString(), refundAmount: 999, currencyCode: "USD" },
+        { orderId: "o_old", productId: "tarot-deep", refundUntil: new Date(NOW).toISOString(), refundAmount: 799 },
+      ],
+    });
+    const sheet = openSheet();
+    expect(within(within(sheet).getByRole("list")).getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      "Tarot reading: ₩2,900",
+      "Four Pillars (Saju) reading: $9.99",
+      `${products["tarot-deep"].name}: $7.99`,
+    ]);
+    expect(sheet.textContent).not.toContain("$2,900");
+    expect(sheet.textContent).not.toContain("$29.00");
+  });
+
   it("an order held for the operator (a dispute, a refund under review): no refund amount, the on-hold line, as the deletion sets it aside", () => {
     view({
       ...GOOGLE,

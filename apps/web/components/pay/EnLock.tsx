@@ -8,7 +8,7 @@ import pay from "@/lib/i18n/messages/en/pay.json";
 import { formatMoney } from "@/lib/i18n/money";
 import { sampleEn, type SampleProduct } from "@/lib/i18n/samples.en";
 import { hrefIn } from "@/lib/i18n/scope";
-import { INTL_USD_CENTS } from "@/lib/intlPrice";
+import { shownAmount, shownCurrency } from "@/lib/intlShownPrice";
 import s from "./EnLock.module.css";
 import { EnLockAction } from "./EnLockAction";
 
@@ -34,8 +34,9 @@ export const LOCK_RETURN_TO = {
 
 /**
  * The one lock of an English entry point (plan 2026-12-07 task 8.6, design 4): what the reading holds, a paragraph of its
- * sample reading (lib/i18n/samples.en.ts), its dollar price from INTL_USD_CENTS through formatMoney (never lib/pay or the
- * Korean price table: lib/i18n/enLinks.test.tsx), then exactly one way on. With sales on (NEXT_PUBLIC_EN_SALES, which
+ * sample reading (lib/i18n/samples.en.ts), its price through formatMoney as the English pages show it (lib/intlShownPrice.ts:
+ * dollars from INTL_USD_CENTS, or the won price only with Toss, design B6; never lib/pay or the Korean price table:
+ * lib/i18n/enLinks.test.tsx), then exactly one way on. With sales on (NEXT_PUBLIC_EN_SALES, which
  * deploy.sh sets only with the commerce pages), the link to the English checkout for this reading, coming back to the page
  * that starts it (LOCK_RETURN_TO), or "Open" there when this account already holds the reading unopened (EnLockAction, review B2);
  * who may really buy is the server's to say (the orders API). With sales off and the notify form on, the launch-notify form
@@ -55,7 +56,7 @@ export function EnLock({ spot, path }: { spot: LockSpot; /** The page's path wit
         {lock.spots[spot]}
       </h2>
       <p className={s.price}>
-        <strong>{formatMoney(INTL_USD_CENTS[product], "USD", "en")}</strong> · {lock.oneTime}
+        <strong>{formatMoney(shownAmount(product), shownCurrency(), "en")}</strong> · {lock.oneTime}
       </p>
       <h3 className={s.subtitle}>{lock.contentsTitle}</h3>
       <ul className={s.contents} aria-label={lock.contentsTitle}>

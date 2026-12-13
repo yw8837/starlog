@@ -12,13 +12,14 @@ import { assertEnglishRouted, unroutedEnglishMetadata } from "@/lib/i18n/enRoute
 import { MESSAGES } from "@/lib/i18n/messages";
 import pricing from "@/lib/i18n/messages/en/pricing.json";
 import products from "@/lib/i18n/messages/en/products.json";
-import { formatMoney } from "@/lib/i18n/money";
 import { hrefIn, inScope } from "@/lib/i18n/scope";
 import { getT } from "@/lib/i18n/server";
 import { pickMessages } from "@/lib/i18n/translate";
 import { INTL_USD_CENTS } from "@/lib/intlPrice";
+import { shownPrice } from "@/lib/intlShownPrice";
 import s from "./home.module.css";
 import { LoginNotice } from "./LoginNotice";
+import { SampleLink } from "./SampleLink";
 
 /**
  * The English home (plan 2026-12-02 Stage 1.5). A build that does not route English builds a 404 here, not an English
@@ -48,8 +49,8 @@ const PRODUCT_IDS = Object.keys(INTL_USD_CENTS) as Array<keyof typeof INTL_USD_C
  * component here reads the `home` namespace, so it is not handed to LocaleProvider; `login` is, for LoginNotice, the line
  * a sign-in that came back here (/en?login=<flag>) says (review L1). In a build with the commerce pages on
  * (NEXT_PUBLIC_EN_COMMERCE_PAGES), one plain product row after the free rows' note, a block of its own under a visible heading
- * ("Readings and prices") so no paid item reads as free: each reading's name and dollar price (INTL_USD_CENTS through formatMoney, never lib/pay), linking to its sample on
- * /en/pricing; no lock and no buy button here (plan 2026-12-07 task 8.6, design 4: the home has no lock, only the product row).
+ * ("Readings and prices") so no paid item reads as free: each reading's name and price (lib/intlShownPrice.ts: dollars, or won only with Toss, design B6; never lib/pay), linking to its sample on
+ * /en/pricing (following one sends sample_open, ./SampleLink.tsx); no lock and no buy button here (plan 2026-12-07 task 8.6, design 4: the home has no lock, only the product row).
  */
 export default function EnHome() {
   assertEnglishRouted();
@@ -92,12 +93,12 @@ export default function EnHome() {
             <ul className={s.rows} aria-labelledby="en-home-products">
               {PRODUCT_IDS.map((id) => (
                 <li key={id}>
-                  <Link href={hrefIn("en", `/pricing#sample-${id}`)} className={home.thinLine}>
+                  <SampleLink href={hrefIn("en", `/pricing#sample-${id}`)} itemId={id} className={home.thinLine}>
                     <span>
-                      <strong className={home.thinLineTitle}>{products[id].name}</strong> · {formatMoney(INTL_USD_CENTS[id], "USD", "en")}
+                      <strong className={home.thinLineTitle}>{products[id].name}</strong> · {shownPrice(id)}
                     </span>
                     <ChevronIcon size={16} />
-                  </Link>
+                  </SampleLink>
                 </li>
               ))}
             </ul>

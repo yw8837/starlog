@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
+import { trackEn } from "@/lib/analytics.en";
 import { apiLine } from "@/lib/i18n/apiLine.en";
 import type apiCopy from "@/lib/i18n/messages/en/api.json";
 import type notifyCopy from "@/lib/i18n/messages/en/notify.json";
@@ -102,7 +103,11 @@ export function EnNotifyForm({
       if (token) result = await outcome(await post(body, token));
     }
     sending.current = false;
-    if (result.ok) return setState("done");
+    if (result.ok) {
+      // design 11: the reading and the page only, never the address
+      trackEn("notify_submit", { item_id: reading, source_path: sourcePath });
+      return setState("done");
+    }
     setState("idle");
     // The rest of the body is this form's own, so a refused body is the address the server's stricter check turned down.
     setError(result.code === "BAD_REQUEST" ? copy.errors.email : apiLine(errors, result.code, result.body));

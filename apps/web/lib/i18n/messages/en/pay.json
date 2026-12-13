@@ -1,6 +1,7 @@
 {
   "oneTime": "One-time payment. Not a subscription.",
   "processor": "Your payment is taken on our payment provider's own page.",
+  "processorWindow": "Your payment is taken in a secure payment window that opens on this page.",
   "disclaimer": "For entertainment and self-reflection.",
   "terms": "Terms of Service",
   "refundPolicy": "Refund Policy",
@@ -20,7 +21,12 @@
     "held": "You already have this reading, paid for and not opened yet. Open it instead of paying again.",
     "open": "Open my reading",
     "setHeld": "You already have readings from this set, paid for and not opened yet. Open them from your account instead of paying again.",
-    "openAccount": "Go to my readings"
+    "openAccount": "Go to my readings",
+    "chargedInWon": "Charged in Korean won.",
+    "widgetError": "The payment form couldn't load. Please refresh the page and try again.",
+    "windowError": "The payment window couldn't open. Nothing was charged. Please try again in a moment.",
+    "priceChanged": "The price has changed. Please refresh the page and check it again.",
+    "testPayment": "Test payment. Nothing is charged."
   },
   "success": {
     "title": "Payment",

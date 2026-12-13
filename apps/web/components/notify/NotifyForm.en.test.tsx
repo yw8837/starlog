@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { chooseAnalytics } from "@/lib/analyticsConsent";
 import api from "@/lib/i18n/messages/en/api.json";
 import notify from "@/lib/i18n/messages/en/notify.json";
 import { expectScopedLinks } from "@/lib/testing/enLinks";
@@ -64,6 +65,26 @@ describe("the English launch-notify form (plan 2026-12-07 task 1.6, design 4.6)"
     expect(sentBodies()).toEqual([{ email: ADDRESS, productId: "saju", locale: "en", sourcePath: "/en/pricing", consent: true }]);
     expect(screen.queryByRole("form")).toBeNull();
     expect(screen.getByRole("status").textContent).toBe(notify.done);
+  });
+
+  it("sends notify_submit to analytics with the reading and the page, never the address, and only with consent (plan 9.2)", async () => {
+    const gtag = vi.fn();
+    window.gtag = gtag as unknown as typeof window.gtag;
+    render(<EnNotifyForm copy={notify} errors={api} products={PRODUCTS} sourcePath="/en/pricing" />);
+    fill();
+    submit();
+    await screen.findByText(notify.done);
+    expect(gtag).not.toHaveBeenCalled();
+    cleanup();
+    chooseAnalytics("granted", false);
+    render(<EnNotifyForm copy={notify} errors={api} products={PRODUCTS} sourcePath="/en/pricing" />);
+    fill();
+    submit();
+    await screen.findByText(notify.done);
+    expect(gtag.mock.calls).toEqual([["event", "notify_submit", { locale: "en", item_id: "saju", source_path: "/en/pricing" }]]);
+    expect(JSON.stringify(gtag.mock.calls)).not.toContain("example.com");
+    delete window.gtag;
+    window.localStorage.clear();
   });
 
   it("sends a fixed reading without asking, when the spot names one", async () => {

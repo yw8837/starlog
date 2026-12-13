@@ -11,6 +11,7 @@ import { EnNotifyForm } from "@/components/notify/NotifyForm.en";
 import { Button } from "@/components/ui/Button";
 import { CrisisContactsEn } from "@/components/ui/CrisisContacts.en";
 import { refreshAccount } from "@/lib/account/client";
+import { trackEn, trackEnReadingOpen, trackEnWhenReady } from "@/lib/analytics.en";
 import { faceImage } from "@/lib/deck";
 import { apiLine } from "@/lib/i18n/apiLine.en";
 import { formatMessage } from "@/lib/i18n/format";
@@ -40,7 +41,7 @@ export interface EnTarotResultProps {
   followUps: number;
   /** the lock's sample (design 4): "Sample reading", whose made-up example it is, and one paragraph; null without one */
   sample: { label: string; setup: string; paragraph: string } | null;
-  /** the tarot reading's dollar price, formatted (INTL_USD_CENTS through formatMoney) */
+  /** the tarot reading's price, formatted as the English pages show it (lib/intlShownPrice.ts: dollars, or won only with Toss) */
   price: string;
   /** NEXT_PUBLIC_EN_SALES: the buy button at the lock, else the not-on-sale line (and the notify form when `notify`) */
   sales: boolean;
@@ -212,7 +213,7 @@ function Reading({ opened, props }: { opened: EnOpened; props: EnTarotResultProp
           <h2 id="en-tarot-offer">{offer.name}</h2>
           <p>{offer.summary}</p>
           <div className={f.actions}>
-            <Button block variant="secondary" href={offer.href} trailing="→">
+            <Button block variant="secondary" href={offer.href} trailing="→" onClick={() => trackEn("next_offer_click", { item_id: "tarot-deep" })}>
               {copy.offerCta}
             </Button>
           </div>
@@ -263,6 +264,8 @@ export function EnTarotResult(props: EnTarotResultProps) {
       };
       updateFlow((prev) => (prev.draw?.drawToken === draw.drawToken ? { ...prev, opened } : prev));
       setView({ kind: "idle" });
+      // once per reading and browser: its chapter page later does not count it again (review S5)
+      trackEnReadingOpen(readingId, "tarot");
       void refreshAccount();
       return;
     }
@@ -279,6 +282,13 @@ export function EnTarotResult(props: EnTarotResultProps) {
     // `open` reads the same values; listing it would re-run this on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoUnlock, method, draw, flow?.opened]);
+
+  // design 11: the lock is on screen (a question, a draw, no opened reading yet). Not while ?unlock=paid is opening the
+  // reading bought (review N1): the account not read yet, or a purchase found and being opened; once that finds none, or the
+  // opening fails, the buyer does look at the lock.
+  const autoUnlocking = autoUnlock && (!ready || (method !== null && view.kind !== "error"));
+  const locked = flow !== undefined && Boolean(question) && Boolean(draw) && !flow.opened && !autoUnlocking;
+  useEffect(() => (locked ? trackEnWhenReady("lock_view", { item_id: "tarot" }) : undefined), [locked]);
 
   if (flow === undefined) return null;
 

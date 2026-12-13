@@ -3,6 +3,7 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { useEffect, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetAccountForTests } from "@/lib/account/client";
+import { chooseAnalytics } from "@/lib/analyticsConsent";
 import api from "@/lib/i18n/messages/en/api.json";
 import pay from "@/lib/i18n/messages/en/pay.json";
 import { expectScopedLinks } from "@/lib/testing/enLinks";
@@ -100,6 +101,25 @@ describe("the page Dodo returns the buyer to (plan 2026-12-07 task 7.2)", () => 
     await waitFor(() => expect(navigate).toHaveBeenCalled());
     expect(calls.every((call) => call.search === `?order=${ORDER}`)).toBe(true);
     expect(JSON.stringify(calls)).not.toContain("buyer");
+  });
+
+  it("sends the purchase event once paid, from the order: 3.99 USD for a 399-cent tarot order, no address in it (plan 9.2); nothing without consent", async () => {
+    const gtag = vi.fn();
+    window.gtag = gtag as unknown as typeof window.gtag;
+    api_({ [CONFIRM]: [paid], [STATUS]: [() => Response.json({ orderId: ORDER, productId: "tarot", status: "paid", returnTo: "/en/now", signedIn: true, amount: 399, currencyCode: "USD" })] });
+    const { navigate } = view();
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith("/en/now"));
+    expect(gtag).not.toHaveBeenCalled();
+    cleanup();
+    chooseAnalytics("granted", false);
+    const second = view();
+    await waitFor(() => expect(second.navigate).toHaveBeenCalledWith("/en/now"));
+    expect(gtag).toHaveBeenCalledTimes(1);
+    expect(gtag).toHaveBeenCalledWith("event", "purchase", expect.objectContaining({ value: 3.99, currency: "USD", item_id: "tarot", transaction_id: ORDER, locale: "en" }));
+    expect(JSON.stringify(gtag.mock.calls)).not.toMatch(/email|buyer|%40/);
+    delete window.gtag;
+    window.localStorage.clear();
+    window.sessionStorage.clear();
   });
 
   it("confirms the order, asks again while it is pending, then goes to its returnTo once paid", async () => {

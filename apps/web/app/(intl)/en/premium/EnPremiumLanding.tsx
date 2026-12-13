@@ -16,11 +16,10 @@ import products from "@/lib/i18n/messages/en/products.json";
 import sajuForm from "@/lib/i18n/messages/en/sajuForm.json";
 import tarot from "@/lib/i18n/messages/en/tarot.json";
 import { formatMessage } from "@/lib/i18n/format";
-import { formatMoney } from "@/lib/i18n/money";
 import { sampleEn } from "@/lib/i18n/samples.en";
 import { hrefIn } from "@/lib/i18n/scope";
 import { getT } from "@/lib/i18n/server";
-import { INTL_USD_CENTS } from "@/lib/intlPrice";
+import { shownAmount, shownMoney, shownPrice } from "@/lib/intlShownPrice";
 import { NOINDEX } from "@/lib/seoMeta";
 import { EnPremiumStart } from "./EnPremiumStart";
 import s from "./premium.en.module.css";
@@ -55,7 +54,8 @@ function partnerForm() {
 
 /**
  * An English premium landing (plan 2026-12-07 task 8.5, design 4, 8), only in a build with NEXT_PUBLIC_EN_COMMERCE_PAGES on: the
- * reading's name, its dollar price from INTL_USD_CENTS through formatMoney (never lib/pay, lib/premium or the Korean price
+ * reading's name, its price as the English pages show it (lib/intlShownPrice.ts: dollars, or the won price only with Toss,
+ * design B6; never lib/pay, lib/premium or the Korean price
  * table: lib/i18n/enLinks.test.tsx) as a one-time payment, how it reads, what it holds (the lock's list, components/pay/EnLock),
  * its sample reading (lib/i18n/samples.en.ts) and the disclaimer. One way on: Start, which opens the English birth form here
  * (the scope holds the landings, not the Korean /new pages), for deep tarot the question and the ten-card draw
@@ -73,9 +73,9 @@ export function EnPremiumLanding({ id }: { id: LandingId }) {
   const sample = sampleEn(id);
   const sales = enSales();
   const about = premium.products[id];
-  const usd = (cents: number) => formatMoney(cents, "USD", "en");
   const checkoutFor = (product: string) => `${hrefIn("en", "/pay/checkout")}?${new URLSearchParams({ product, returnTo: here })}`;
-  // The set holds the 2027 reading and compatibility: offered on those two landings (design D1, 3.1: "save $2.99" is a real saving).
+  // The set holds the 2027 reading and compatibility: offered on those two landings (design D1, 3.1: "save $2.99" is a real
+  // saving; with Toss the real saving in won against the Korean single prices, B6).
   const also =
     id === "tarot-deep"
       ? undefined
@@ -84,8 +84,8 @@ export function EnPremiumLanding({ id }: { id: LandingId }) {
             premium.form.set,
             {
               name: products["set-2027"].name,
-              price: usd(INTL_USD_CENTS["set-2027"]),
-              saving: usd(INTL_USD_CENTS["newyear-2027"] + INTL_USD_CENTS.match - INTL_USD_CENTS["set-2027"]),
+              price: shownPrice("set-2027"),
+              saving: shownMoney(shownAmount("newyear-2027") + shownAmount("match") - shownAmount("set-2027")),
             },
             "en",
           ),
@@ -104,7 +104,7 @@ export function EnPremiumLanding({ id }: { id: LandingId }) {
             </h1>
             <p>{products[id].summary}</p>
             <p className={s.price}>
-              <strong>{formatMoney(INTL_USD_CENTS[id], "USD", "en")}</strong> · {premium.oneTime}
+              <strong>{shownPrice(id)}</strong> · {premium.oneTime}
             </p>
           </header>
           <section className={s.card} aria-labelledby="premium-how">

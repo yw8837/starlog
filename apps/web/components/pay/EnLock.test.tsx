@@ -5,6 +5,7 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetAccountForTests, setAccountForTests, type AccountState, type AccountUser } from "@/lib/account/client";
+import { chooseAnalytics } from "@/lib/analyticsConsent";
 import lock from "@/lib/i18n/messages/en/lock.json";
 import pay from "@/lib/i18n/messages/en/pay.json";
 import { bannedReach, rel, sources as sourcesUnder, WEB } from "@/lib/i18n/testing/importWalk";
@@ -80,6 +81,20 @@ describe("EnLock (plan 2026-12-07 task 8.6)", () => {
       expectScopedLinks(container);
       cleanup();
     }
+  });
+
+  it("with sales on, a lock on screen sends lock_view for its product once the visitor allowed analytics, and nothing before (plan 9.2)", () => {
+    flags({ pages: "1", notify: "", sales: "1" });
+    const gtag = vi.fn();
+    window.gtag = gtag as unknown as typeof window.gtag;
+    render(<EnLock spot="now" path="/now" />);
+    expect(gtag).not.toHaveBeenCalled();
+    cleanup();
+    chooseAnalytics("granted", false);
+    render(<EnLock spot="now" path="/now" />);
+    expect(gtag).toHaveBeenCalledWith("event", "lock_view", { item_id: "tarot", locale: "en" });
+    delete window.gtag;
+    window.localStorage.clear();
   });
 
   it("with sales on, an account already holding the reading unopened sees Open to its start page instead of the checkout (review B2); another product's lot, a gift, a visitor or the owner pass keep the checkout", () => {
@@ -175,7 +190,13 @@ describe("EnLock (plan 2026-12-07 task 8.6)", () => {
     };
     for (const [spot, file] of Object.entries(pages)) {
       const text = readFileSync(join(WEB, file), "utf8");
-      expect(text, file).toMatch(/^import \{ EnLock \} from "@\/components\/pay\/EnLock";\r?$/m);
+      // The chart page loads it through next/dynamic (its CSS would otherwise reshuffle a chunk the Korean pages load); the
+      // other three import it plainly.
+      expect(text, file).toMatch(
+        spot === "chart"
+          ? /^const EnLock = dynamic\(\(\) => import\("@\/components\/pay\/EnLock"\)\.then\(\(m\) => m\.EnLock\)\);\r?$/m
+          : /^import \{ EnLock \} from "@\/components\/pay\/EnLock";\r?$/m,
+      );
       expect(text.match(/<EnLock\b/g) ?? [], file).toHaveLength(1);
       expect(text, file).toMatch(new RegExp(`<EnLock spot="${spot}" path=`));
       expect(text, file).not.toMatch(/^\s*["']use client["']/);

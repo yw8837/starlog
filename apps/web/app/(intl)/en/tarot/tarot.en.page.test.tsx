@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetAccountForTests, setAccountForTests, type AccountState } from "@/lib/account/client";
+import { chooseAnalytics } from "@/lib/analyticsConsent";
 import api from "@/lib/i18n/messages/en/api.json";
 import followup from "@/lib/i18n/messages/en/followup.json";
 import lockCopy from "@/lib/i18n/messages/en/lock.json";
@@ -276,6 +277,77 @@ describe("the English tarot flow (plan 2026-12-07 task 8.2)", () => {
     const disclaimer = screen.getByText(pay.disclaimer);
     expect(observation.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(box.compareDocumentPosition(disclaimer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("sends lock_view, reading_open and next_offer_click for tarot, only once the visitor allowed analytics (plan 9.2)", async () => {
+    const gtag = vi.fn();
+    window.gtag = gtag as unknown as typeof window.gtag;
+    // no consent: the lock is on screen and nothing is sent
+    seed({ ...ASKED, draw: DRAW });
+    setAccountForTests(visitor);
+    server({}, visitor);
+    await result();
+    await screen.findByRole("region", { name: tarot.result.lockTitle });
+    expect(gtag).not.toHaveBeenCalled();
+    cleanup();
+
+    chooseAnalytics("granted", false);
+    setAccountForTests(visitor);
+    server({}, visitor);
+    await result();
+    await screen.findByRole("region", { name: tarot.result.lockTitle });
+    expect(gtag.mock.calls).toEqual([["event", "lock_view", { item_id: "tarot", locale: "en" }]]);
+    cleanup();
+    gtag.mockClear();
+
+    // the purchase opens the reading: reading_open, then a click on the one next offer
+    window.sessionStorage.clear();
+    seed({ ...ASKED, draw: DRAW });
+    setAccountForTests(member([{ orderId: "o1", productId: "tarot" }]));
+    server({ "/api/tarot/reading": () => Response.json({ reading: READING, chapterToken: "chapter.token", readingId: READING_ID }) });
+    const { container } = await result({ unlock: "paid" });
+    await screen.findByText(READING.verdict);
+    expect(gtag.mock.calls.filter(([, name]) => name === "reading_open")).toEqual([["event", "reading_open", { item_id: "tarot", locale: "en" }]]);
+    // the lock was only on screen while ?unlock=paid opened the purchase: not a lock view (review N1)
+    expect(gtag.mock.calls.filter(([, name]) => name === "lock_view")).toEqual([]);
+    container.addEventListener("click", (event) => event.preventDefault());
+    fireEvent.click(container.querySelector(`a[href="${OFFER}"]`)!);
+    expect(gtag.mock.calls.at(-1)).toEqual(["event", "next_offer_click", { item_id: "tarot-deep", locale: "en" }]);
+    expect(JSON.stringify(gtag.mock.calls)).not.toMatch(/email|@/);
+    delete window.gtag;
+    window.localStorage.clear();
+  });
+
+  it("?unlock=paid: no lock_view while the purchase is being opened, one when none is found; reading_open once per reading id (review N1, S5)", async () => {
+    const gtag = vi.fn();
+    window.gtag = gtag as unknown as typeof window.gtag;
+    chooseAnalytics("granted", false);
+    const named = (name: string) => gtag.mock.calls.filter(([, event]) => event === name);
+    try {
+      // opened twice (the same account copy answered both times): counted once, and the lock never counted as viewed
+      for (let round = 0; round < 2; round += 1) {
+        window.sessionStorage.clear();
+        seed({ ...ASKED, draw: DRAW });
+        setAccountForTests(member([{ orderId: "o1", productId: "tarot" }]));
+        server({ "/api/tarot/reading": () => Response.json({ reading: READING, chapterToken: "chapter.token", readingId: READING_ID }) });
+        await result({ unlock: "paid" });
+        await screen.findByText(READING.verdict);
+        cleanup();
+      }
+      expect(named("lock_view")).toEqual([]);
+      expect(named("reading_open")).toEqual([["event", "reading_open", { item_id: "tarot", locale: "en" }]]);
+      // back from the checkout with no purchase in the account: the buyer is looking at the lock
+      window.sessionStorage.clear();
+      seed({ ...ASKED, draw: DRAW });
+      setAccountForTests(member());
+      server({}, member());
+      await result({ unlock: "paid" });
+      await screen.findByRole("region", { name: tarot.result.lockTitle });
+      await waitFor(() => expect(named("lock_view")).toEqual([["event", "lock_view", { item_id: "tarot", locale: "en" }]]));
+    } finally {
+      delete window.gtag;
+      window.localStorage.clear();
+    }
   });
 
   it("takes follow-up questions under the opened reading: each answer shows, the count goes down and the next one asks with the new token, until none are left", async () => {

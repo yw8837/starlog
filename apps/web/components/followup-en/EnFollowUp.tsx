@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
-import { Chip } from "@/components/ui/Chip";
+import { EnChip as Chip } from "@/components/ui/Chip.en";
 import { CrisisContactsEn } from "@/components/ui/CrisisContacts.en";
 import { formatMessage } from "@/lib/i18n/format";
 import type followup from "@/lib/i18n/messages/en/followup.json";

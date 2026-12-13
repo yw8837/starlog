@@ -94,6 +94,8 @@ function productClosed(product: Product, owner: boolean, now: number): Response 
  * pass or the review account count as the owner, as in the Korean check above); priced for `intl` by the provider that takes
  * it (STARLOG_INTL_PROVIDER: dollars through Dodo, won through Toss), PAY_UNAVAILABLE without one; it comes back under its
  * own language's pages only. The Android app's Google Play is Korean only.
+ * Toss (task 10.1, design B6): the Korean price in won through the Korean Toss path, the order still `locale` en; the answer
+ * adds the English successUrl and failUrl the widget returns to.
  * Dodo (task 3.5): right after the insert, a checkout session for the order; its id is kept in orders.provider_ref and its
  * URL answered as `redirectUrl`. A session that cannot be made closes the order `failed` (CHECKOUT_FAILED): PAY_FAILED.
  */
@@ -121,7 +123,10 @@ async function intlOrder(ctx: AccountContext, session: Session, body: z.infer<ty
     sale: { amount: price.amount, currencyCode: price.currencyCode, provider: price.provider, market: "intl", locale },
   });
   console.info(JSON.stringify({ evt: "pay.order_created", orderId: order.id, productId: product.id, locale, provider: price.provider }));
-  let redirect: { redirectUrl: string } | Record<string, never> = {};
+  // Toss (task 10.1): the widget sends the buyer back to the English success and fail pages, which confirm through
+  // /api/pay/confirm (the order's own won amount checked there) like the Korean ones.
+  let redirect: { redirectUrl: string } | { successUrl: string; failUrl: string } | Record<string, never> =
+    price.provider === "toss" ? { successUrl: `${origin}${prefix}/pay/success`, failUrl: `${origin}${prefix}/pay/fail` } : {};
   if (dodo) {
     try {
       const checkout = await dodo.checkout(order, origin);
@@ -186,7 +191,11 @@ export async function GET(request: Request): Promise<Response> {
         }
       }
     }
-    return json({ orderId: order.id, productId: order.product_id, status: order.status, returnTo: order.return_to, signedIn: ctx.session?.user.id === order.user_id });
+    // An English order also says what it was sold for (the English success pages' purchase event, plan 2026-12-07 task 9.2):
+    // `amount` in the smallest unit of `currencyCode`. A Korean order's answer is as it was.
+    // Shown without a session on purpose (review N5, low risk): the amount follows from the product id, and the order id is the capability.
+    const sold = order.locale === "en" ? { amount: order.amount_krw, currencyCode: order.currency_code } : {};
+    return json({ orderId: order.id, productId: order.product_id, status: order.status, returnTo: order.return_to, signedIn: ctx.session?.user.id === order.user_id, ...sold });
   }
   const session = requireSession(ctx);
   if (session instanceof Response) return session;

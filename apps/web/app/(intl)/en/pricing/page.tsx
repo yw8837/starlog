@@ -8,12 +8,14 @@ import { enCommercePages, enNotify } from "@/lib/enFlags";
 import { assertEnglishRouted, unroutedEnglishMetadata } from "@/lib/i18n/enRouted";
 import api from "@/lib/i18n/messages/en/api.json";
 import notify from "@/lib/i18n/messages/en/notify.json";
+import pay from "@/lib/i18n/messages/en/pay.json";
 import pricing from "@/lib/i18n/messages/en/pricing.json";
 import products from "@/lib/i18n/messages/en/products.json";
 import { formatMoney } from "@/lib/i18n/money";
 import { sampleEn } from "@/lib/i18n/samples.en";
 import { getT } from "@/lib/i18n/server";
 import { INTL_USD_CENTS } from "@/lib/intlPrice";
+import { shownAmount, shownCurrency } from "@/lib/intlShownPrice";
 import { NOINDEX } from "@/lib/seoMeta";
 import s from "../policy.module.css";
 
@@ -48,7 +50,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * /en/pricing (plan 2026-12-07 task 1.6, design 9.1), only in a build with NEXT_PUBLIC_EN_COMMERCE_PAGES on: the six readings
- * with their dollar prices from INTL_USD_CENTS through formatMoney (never lib/pay or the Korean price table, enLinks.test.tsx),
+ * with their prices through formatMoney as the English pages show them (lib/intlShownPrice.ts: dollars from INTL_USD_CENTS, or
+ * with Toss the won price only and "Charged in Korean won." under the lead, design B6; never lib/pay or the Korean price
+ * table, enLinks.test.tsx),
  * each row the `#sample-<id>` anchor, with its sample reading from lib/i18n/samples.en.ts after the price (task 8.1; the set has
  * none of its own: it is two of the others), the disclaimer, and the launch-notify form in a
  * build with NEXT_PUBLIC_EN_NOTIFY on. No buy button in any build: who may buy is the server's to say (design 10). No refund
@@ -58,6 +62,7 @@ export default async function EnPricingPage() {
   assertEnglishRouted();
   if (!enCommercePages()) notFound();
   const readings = IDS.map((id) => ({ id, name: products[id].name }));
+  const currency = shownCurrency();
   return (
     <div className={enPhoneBar() ? "page-shell with-tabbar" : "page-shell"}>
       <NightSky fixed moon={false} seed={23} />
@@ -68,12 +73,13 @@ export default async function EnPricingPage() {
             {pricing.title}
           </h1>
           <p className={s.meta}>{pricing.lead}</p>
+          {currency === "KRW" ? <p className={s.meta}>{pay.checkout.chargedInWon}</p> : null}
           <ul aria-label={pricing.listLabel}>
             {IDS.map((id) => (
               <li key={id} id={`sample-${id}`}>
                 <h2>{products[id].name}</h2>
                 <p>{products[id].summary}</p>
-                <p>{formatMoney(INTL_USD_CENTS[id], "USD", "en")}</p>
+                <p>{formatMoney(shownAmount(id), currency, "en")}</p>
                 <Sample id={id} />
               </li>
             ))}

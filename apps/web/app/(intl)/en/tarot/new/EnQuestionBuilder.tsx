@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { topicLabel, whenLabel, type When, type Who } from "@starlog/core";
 import { Button } from "@/components/ui/Button";
-import { Chip } from "@/components/ui/Chip";
+import { EnChip as Chip } from "@/components/ui/Chip.en";
 import type tarotCopy from "@/lib/i18n/messages/en/tarot.json";
 import { EMPTY_FLOW, NOTE_MAX, WHO_IDS, conditionsFor, findTopic, questionOf, topicsFor, updateFlow, useEnTarotFlow, whensFor, type EnTarotFlow } from "../enTarotFlow";
 import f from "../flow.module.css";

@@ -2,6 +2,8 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { trackEnReadingOpen } from "@/lib/analytics.en";
+import { chooseAnalytics } from "@/lib/analyticsConsent";
 import api from "@/lib/i18n/messages/en/api.json";
 import chapterCopy from "@/lib/i18n/messages/en/chapter.json";
 import followupCopy from "@/lib/i18n/messages/en/followup.json";
@@ -111,6 +113,65 @@ describe("/en/chapter/[id] (plan 2026-12-07 task 8.3)", () => {
     expect(await generateMetadata(pageProps(ID))).toMatchObject({ robots: { index: false, follow: false } });
     vi.stubEnv("NEXT_PUBLIC_EN_COMMERCE_PAGES", "1");
     for (const id of ["sample", "short", "ABCDEFGHIJ0123456789", `${ID}x`]) await expect(EnChapterPage(pageProps(id)), id).rejects.toHaveProperty("digest", NOT_FOUND);
+  });
+
+  it("sends reading_open when the reading shows and next_offer_click on its offer link, only once the visitor allowed analytics (plan 9.2)", async () => {
+    const gtag = vi.fn();
+    window.gtag = gtag as unknown as typeof window.gtag;
+    answer(200, { id: ID, createdAt: SAJU_EN.createdAt, chapter: SAJU_EN });
+    const first = render(await EnChapterPage(pageProps(ID)));
+    await screen.findByRole("heading", { level: 1, name: "Your reading" });
+    first.container.addEventListener("click", (event) => event.preventDefault());
+    fireEvent.click(within(first.container.querySelector("[data-next-offer]") as HTMLElement).getByRole("link"));
+    expect(gtag).not.toHaveBeenCalled();
+    cleanup();
+
+    chooseAnalytics("granted", false);
+    answer(200, { id: ID, createdAt: SAJU_EN.createdAt, chapter: SAJU_EN });
+    const { container } = render(await EnChapterPage(pageProps(ID)));
+    await screen.findByRole("heading", { level: 1, name: "Your reading" });
+    container.addEventListener("click", (event) => event.preventDefault());
+    fireEvent.click(within(container.querySelector("[data-next-offer]") as HTMLElement).getByRole("link"));
+    expect(gtag.mock.calls).toEqual([
+      ["event", "reading_open", { item_id: "saju", locale: "en" }],
+      ["event", "next_offer_click", { item_id: "match", locale: "en" }],
+    ]);
+    delete window.gtag;
+    window.localStorage.clear();
+  });
+
+  it("sends reading_open once per reading and browser: not again on a reopen, nor for a reading the tarot result already counted (review S5)", async () => {
+    const gtag = vi.fn();
+    window.gtag = gtag as unknown as typeof window.gtag;
+    chooseAnalytics("granted", false);
+    const opens = () => gtag.mock.calls.filter(([, name]) => name === "reading_open");
+    try {
+      for (let visit = 0; visit < 2; visit += 1) {
+        answer(200, { id: ID, createdAt: SAJU_EN.createdAt, chapter: SAJU_EN });
+        render(await EnChapterPage(pageProps(ID)));
+        await screen.findByRole("heading", { level: 1, name: "Your reading" });
+        cleanup();
+      }
+      expect(opens()).toEqual([["event", "reading_open", { item_id: "saju", locale: "en" }]]);
+      // another reading counts on its own
+      const OTHER = "zyxwvutsrq9876543210";
+      answer(200, { id: OTHER, createdAt: SAJU_EN.createdAt, chapter: SAJU_EN });
+      render(await EnChapterPage(pageProps(OTHER)));
+      await screen.findByRole("heading", { level: 1, name: "Your reading" });
+      cleanup();
+      expect(opens()).toHaveLength(2);
+      // the tarot result opened this one and counted it (EnTarotResult: trackEnReadingOpen with the same account id)
+      const OPENED = "openedbytarot0123456";
+      expect(trackEnReadingOpen(OPENED, "tarot")).toBe(true);
+      answer(200, { id: OPENED, createdAt: SAJU_EN.createdAt, chapter: SAJU_EN });
+      render(await EnChapterPage(pageProps(OPENED)));
+      await screen.findByRole("heading", { level: 1, name: "Your reading" });
+      expect(opens()).toHaveLength(3);
+      expect(opens().at(-1)).toEqual(["event", "reading_open", { item_id: "tarot", locale: "en" }]);
+    } finally {
+      delete window.gtag;
+      window.localStorage.clear();
+    }
   });
 
   it("renders an English saju reading from the account: At a glance first, the sections, the disclaimer and exactly one offer, compatibility", async () => {

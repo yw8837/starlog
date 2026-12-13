@@ -1,0 +1,15 @@
+{
+  "label": "Sign in",
+  "back": "Back",
+  "title": "Sign in",
+  "note": "This sign-in is only for the account used to review our payments.",
+  "rabbit": "Sajuju, the white rabbit librarian",
+  "id": "ID",
+  "password": "Password",
+  "submit": "Sign in",
+  "missing": "Please enter your ID and password.",
+  "wrong": "That ID or password doesn't match.",
+  "tooMany": "Too many sign-in attempts. Please try again in 15 minutes.",
+  "failed": "We couldn't sign you in right now. Please try again in a moment.",
+  "network": "The connection is unstable. Please try again in a moment."
+}

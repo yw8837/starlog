@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
-import { INTL_USD_CENTS } from "@/lib/intlPrice";
+import { describe, expect, it, vi } from "vitest";
+import { INTL_USD_CENTS, intlPriceCurrencyFor } from "@/lib/intlPrice";
+import { INTL_KRW, shownAmount, shownCurrency, shownPrice } from "@/lib/intlShownPrice";
 import { PRODUCTS, productById, type ProductId } from "./catalog";
 import { priceFor, unitPrice } from "./price";
 
@@ -11,6 +12,41 @@ describe("prices by market (design 3.2)", () => {
   it("has one dollar price per catalog product, and no other", () => {
     expect(Object.keys(INTL_USD_CENTS).sort()).toEqual(PRODUCTS.map((product) => product.id).sort());
     expect(INTL_USD_CENTS).toEqual(USD_CENTS);
+  });
+
+  it("repeats the Korean price table in won for the English pages exactly (task 10.1): what Toss charges is what they show", () => {
+    expect(Object.keys(INTL_KRW).sort()).toEqual(PRODUCTS.map((product) => product.id).sort());
+    for (const id of IDS) expect(INTL_KRW[id], id).toBe(productById(id)!.krw);
+    for (const id of IDS) expect(INTL_KRW[id], id).toBe(priceFor(id, "intl", "toss")!.amount);
+  });
+
+  it("shows English prices in the build's currency (review S2): won only in a build for Toss, dollars otherwise (design B6)", () => {
+    for (const value of [undefined, "", "dodo", "DODO", "stripe"]) {
+      const env = { STARLOG_INTL_PROVIDER: value } as unknown as NodeJS.ProcessEnv;
+      expect(intlPriceCurrencyFor(env), String(value)).toBe("USD");
+    }
+    for (const value of ["toss", " Toss "]) expect(intlPriceCurrencyFor({ STARLOG_INTL_PROVIDER: value } as unknown as NodeJS.ProcessEnv), value).toBe("KRW");
+    try {
+      // the build's NEXT_PUBLIC_INTL_PRICE_CURRENCY (next.config.ts): unset, or anything but KRW, is dollars, as before
+      for (const value of [undefined, "", "USD", "krw"]) {
+        vi.stubEnv("NEXT_PUBLIC_INTL_PRICE_CURRENCY", value);
+        expect(shownCurrency(), String(value)).toBe("USD");
+        expect(shownAmount("tarot")).toBe(399);
+        expect(shownPrice("tarot")).toBe("$3.99");
+      }
+      // the runtime secret alone never changes what a page shows
+      vi.stubEnv("NEXT_PUBLIC_INTL_PRICE_CURRENCY", undefined);
+      vi.stubEnv("STARLOG_INTL_PROVIDER", "toss");
+      expect(shownPrice("tarot")).toBe("$3.99");
+      vi.stubEnv("NEXT_PUBLIC_INTL_PRICE_CURRENCY", "KRW");
+      vi.stubEnv("STARLOG_INTL_PROVIDER", "dodo");
+      expect(shownCurrency()).toBe("KRW");
+      expect(shownAmount("tarot")).toBe(productById("tarot")!.krw);
+      expect(shownPrice("set-2027")).toBe(`₩${productById("set-2027")!.krw.toLocaleString("en-US")}`);
+      expect(shownPrice("tarot", "USD")).toBe("$3.99");
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("sells the set for 299 cents less than its readings bought one by one", () => {

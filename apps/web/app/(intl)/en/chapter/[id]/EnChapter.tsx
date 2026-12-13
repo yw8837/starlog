@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { trackEnReadingOpenWhenReady } from "@/lib/analytics.en";
 import type api from "@/lib/i18n/messages/en/api.json";
 import type followup from "@/lib/i18n/messages/en/followup.json";
 import { chapterView, type ChapterFrom, type ChapterKind } from "./chapterView";
@@ -28,6 +29,8 @@ export interface EnChapterProps {
 
 type Saved = { createdAt: number; chapter: Record<string, unknown> };
 type Load = { kind: "loading" } | { kind: "signIn" } | { kind: "missing" } | { kind: "failed" } | ({ kind: "ok" } & Saved);
+
+const READING_KINDS: ReadonlySet<string> = new Set(["saju", "tarot", "newyear-2027", "match", "tarot-deep"]);
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
@@ -67,6 +70,10 @@ export function EnChapter({ id, copy, names, links, from, followUpCopy, errors }
       live = false;
     };
   }, [id, round]);
+  // design 11: a reading of a kind this page shows was opened (nothing is sent without the visitor's consent), once per reading
+  // and browser: a reopening, or the tarot result that opened it, has counted it already (review S5)
+  const shownKind = state.kind === "ok" && typeof state.chapter.kind === "string" && READING_KINDS.has(state.chapter.kind) ? state.chapter.kind : null;
+  useEffect(() => (shownKind ? trackEnReadingOpenWhenReady(id, shownKind) : undefined), [shownKind, id]);
   const retry = () => {
     setState({ kind: "loading" });
     setRound((n) => n + 1);

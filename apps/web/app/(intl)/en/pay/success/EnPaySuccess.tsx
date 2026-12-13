@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { trackEnOrderPurchase } from "@/lib/analytics.en";
 import type payCopy from "@/lib/i18n/messages/en/pay.json";
 import s from "../../policy.module.css";
 
@@ -100,7 +101,10 @@ export function EnPaySuccess({
       if (!alive) return;
       const body: Record<string, unknown> = answer?.body ?? {};
       const { code, status, returnTo } = body;
-      if (answer && answer.status === 200 && status === "paid") return navigate(english(returnTo) ? returnTo : "/en");
+      if (answer && answer.status === 200 && status === "paid") {
+        await trackEnOrderPurchase(orderId);
+        return navigate(english(returnTo) ? returnTo : "/en");
+      }
       if (code === "LOGIN_REQUIRED") return setView({ kind: "signIn" });
       if (code === "PAY_FAILED") {
         const kind = status === "refunding" || status === "refunded" ? status : "failed";

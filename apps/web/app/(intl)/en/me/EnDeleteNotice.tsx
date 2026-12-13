@@ -22,13 +22,14 @@ const fill = (line: string, values: Record<string, string>) => line.replace(/\{(
  * payment records are kept, and, when the account also bought on the Korean site or holds its unused signup gift
  * (`otherLocaleGift`, forfeited by a deletion), that those are closed, refunded or removed too,
  * with the Korean account page as the way out (hrefLang="ko", data-locale-exit, as the Korean-language link makes it).
- * Amounts in dollars: /api/me?locale=en lists English orders, all of them Dodo's (USD) until another currency is sold.
+ * Each amount in its order's own currency (`currencyCode` of /api/me?locale=en: dollars through Dodo, won through Toss, plan
+ * 2026-12-07 task 10.1); an answer without one is a dollar order, as every English order was before Toss.
  */
 export function EnDeleteNotice({ user, copy, products }: EnDeleteNoticeCopy & { user: AccountUser }) {
   const nameOf = (id: string) => (Object.hasOwn(products, id) ? products[id as keyof typeof products].name : id);
-  const orders = new Map<string, { names: string[]; refund: number | null; held: boolean; refunding: boolean }>();
+  const orders = new Map<string, { names: string[]; refund: number | null; currency: "KRW" | "USD"; held: boolean; refunding: boolean }>();
   for (const item of user.unused) {
-    const order = orders.get(item.orderId) ?? { names: [], refund: null, held: false, refunding: false };
+    const order = orders.get(item.orderId) ?? { names: [], refund: null, currency: item.currencyCode ?? "USD", held: false, refunding: false };
     order.names.push(nameOf(item.productId));
     if (order.refund === null && item.refundAmount) order.refund = item.refundAmount;
     if (item.held) order.held = true;
@@ -51,7 +52,7 @@ export function EnDeleteNotice({ user, copy, products }: EnDeleteNoticeCopy & { 
                   {order.held
                     ? fill(copy.heldLine, { product })
                     : order.refund
-                      ? fill(copy.refundLine, { product, amount: formatMoney(order.refund, "USD", "en") })
+                      ? fill(copy.refundLine, { product, amount: formatMoney(order.refund, order.currency, "en") })
                       : order.refunding
                         ? fill(copy.refundingLine, { product })
                         : fill(copy.noRefundLine, { product })}

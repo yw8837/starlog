@@ -1,10 +1,11 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { POST as reviewLogin } from "@/app/api/auth/review/route";
 import { POST as ownerPost } from "@/app/api/owner/route";
 import { POST as tarotReading } from "@/app/api/tarot/reading/route";
 import { buildTarotContextEn } from "@/lib/ai/cardsIntl";
 import { TarotReadingIntlSchema } from "@/lib/ai/schemasIntl";
 import { validateTarotReadingIntl } from "@/lib/ai/validateIntl";
-import type { Browser } from "@/lib/testing/p4";
+import { browser, useTestDb, type Browser } from "@/lib/testing/p4";
 import {
   ACTIVE_EN, HANGUL, PASSIVE_EN, TAROT_INPUT_EN, buy, chapterOf, dealt, drawnOf, json, localeOf, lotsOf, member, noBudget, onTossLiveWithDodoTest,
   reservedCount, setUpIntlRoutes, tearDownIntlRoutes,
@@ -41,6 +42,28 @@ describe("English tarot reading", () => {
     expect(body.readingId).toMatch(/^[a-z0-9]{20}$/);
     expect(await localeOf(m.db, body.readingId)).toBe("en");
     expect(await lotsOf(m.db, orderId)).toEqual([{ product_id: "tarot", status: "active", units_left: 0 }]);
+  });
+
+  it("the review account opens English readings while its sign-in is set, and nothing once the secrets are removed (plan 9.1, security M1)", async () => {
+    vi.stubEnv("REVIEW_LOGIN_ID", "card-review");
+    vi.stubEnv("REVIEW_LOGIN_PASSWORD", "correct-horse-battery-staple-77");
+    const db = useTestDb();
+    const b = browser("198.51.100.249");
+    expect((await b.send(reviewLogin, "/api/auth/review", { body: { id: "card-review", password: "correct-horse-battery-staple-77" }, origin: true })).status).toBe(200);
+    const { id: userId } = (await db.prepare("SELECT id FROM users WHERE kakao_key LIKE 'review:%'").first<{ id: string }>())!;
+    const m = { db, b, userId };
+    const orders = [await buy(m, "tarot", "en", "dodo_test"), await buy(m, "tarot", "en", "dodo_test")];
+    expect((await openEn(b)).status).toBe(200);
+    const left = async () => (await Promise.all(orders.map((orderId) => lotsOf(db, orderId)))).flat().map((lot) => (lot as { units_left: number }).units_left).sort();
+    expect(await left()).toEqual([0, 1]);
+    vi.stubEnv("REVIEW_LOGIN_ID", "");
+    vi.stubEnv("REVIEW_LOGIN_PASSWORD", "");
+    const res = await openEn(b);
+    expect(res.status).toBe(409);
+    expect(await json(res)).toMatchObject({ code: "NOT_AVAILABLE" });
+    // the purchase still held is left as it was, to refund
+    expect(await left()).toEqual([0, 1]);
+    expect(await reservedCount(db)).toBe(0);
   });
 
   it("a Korean lot never opens an English reading: 402 NO_CREDIT, the lot unspent", async () => {

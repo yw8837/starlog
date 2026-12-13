@@ -32,6 +32,8 @@ export interface AccountUser {
     set?: true; otherRefunded?: true; provider?: "play";
     /** English answers only: its order is held for the operator (a dispute, a refund under review), so a deletion sets it aside unrefunded (task 7.6) */
     held?: true;
+    /** English answers only: what `refundAmount` counts in (dollars through Dodo, won through Toss: plan 2026-12-07 task 10.1) */
+    currencyCode?: "KRW" | "USD";
   }>;
   /** readings being opened right now with a purchase (its order) or the gift; [] when /api/me leaves it out */
   opening: Array<{ productId: string; currency: "paid" | "gift"; orderId: string | null }>;
@@ -77,7 +79,7 @@ function parseUser(v: unknown): AccountUser | null | undefined {
   const unused = v.unused.filter(
     (u): u is {
       orderId: string; productId: string; refundUntil?: unknown; refundAmount?: unknown; refundable?: unknown; noRefund?: unknown; set?: unknown; otherRefunded?: unknown;
-      provider?: unknown; held?: unknown;
+      provider?: unknown; held?: unknown; currencyCode?: unknown;
     } =>
       isRecord(u) && typeof u.orderId === "string" && typeof u.productId === "string",
   );
@@ -89,7 +91,7 @@ function parseUser(v: unknown): AccountUser | null | undefined {
   return {
     nickname: v.nickname,
     gift: parseGift(v.gift),
-    unused: unused.map(({ orderId, productId, refundUntil, refundAmount, refundable, noRefund, set, otherRefunded, provider, held }) => ({
+    unused: unused.map(({ orderId, productId, refundUntil, refundAmount, refundable, noRefund, set, otherRefunded, provider, held, currencyCode }) => ({
       orderId,
       productId,
       ...(typeof refundUntil === "string" ? { refundUntil } : {}),
@@ -100,6 +102,7 @@ function parseUser(v: unknown): AccountUser | null | undefined {
       ...(otherRefunded === true ? { otherRefunded } : {}),
       ...(provider === "play" ? { provider } : {}),
       ...(held === true ? { held } : {}),
+      ...(currencyCode === "KRW" || currencyCode === "USD" ? { currencyCode } : {}),
     })),
     opening,
     ...(v.review === true ? { review: true as const } : {}),

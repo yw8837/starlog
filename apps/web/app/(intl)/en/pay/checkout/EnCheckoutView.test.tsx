@@ -5,10 +5,12 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetAccountForTests, setAccountForTests, type AccountState } from "@/lib/account/client";
+import { chooseAnalytics } from "@/lib/analyticsConsent";
 import api from "@/lib/i18n/messages/en/api.json";
 import notify from "@/lib/i18n/messages/en/notify.json";
 import pay from "@/lib/i18n/messages/en/pay.json";
 import products from "@/lib/i18n/messages/en/products.json";
+import { formatMoney } from "@/lib/i18n/money";
 import { productById } from "@/lib/pay/catalog";
 import { expectScopedLinks } from "@/lib/testing/enLinks";
 import { EnCheckoutView, type EnCheckoutViewProps } from "./EnCheckoutView";
@@ -118,6 +120,32 @@ describe("the English checkout (plan 2026-12-07 task 7.1)", () => {
     fireEvent.click(payButton()!);
     await waitFor(() => expect(navigate).toHaveBeenCalledWith("https://pay.example/session/abc"));
     expect(calls[1]).toEqual(["/api/pay/orders", "POST", { productId: "tarot", returnTo: "/en/now", ack: true, locale: "en" }]);
+  });
+
+  it("sends checkout_start only after the order was made, right before the redirect, and only with consent (plan 9.2)", async () => {
+    const gtag = vi.fn();
+    window.gtag = gtag as unknown as typeof window.gtag;
+    chooseAnalytics("granted", false);
+    setAccountForTests(member);
+    let created = false;
+    api_({
+      "/api/pay/intl/status": open(true),
+      "/api/pay/orders": () => {
+        created = true;
+        return Response.json({ orderId: "order_123456", orderName: "x", amount: 399, currencyCode: "USD", redirectUrl: "https://pay.example/session/abc" });
+      },
+    });
+    const navigate = vi.fn(() => expect(gtag.mock.calls).toEqual([["event", "checkout_start", { item_id: "tarot", locale: "en" }]]));
+    view(TAROT, { navigate });
+    await waitFor(() => expect(payButton()).toBeTruthy());
+    fireEvent.click(screen.getByRole("checkbox", { name: pay.checkout.consent }));
+    expect(gtag).not.toHaveBeenCalled();
+    fireEvent.click(payButton()!);
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith("https://pay.example/session/abc"));
+    expect(created).toBe(true);
+    expect(gtag).toHaveBeenCalledTimes(1);
+    delete window.gtag;
+    window.localStorage.clear();
   });
 
   it("open for a visitor: sign in first (no pay button); a sign-in that is closed says so", async () => {
@@ -349,5 +377,279 @@ describe("a reading already held at the checkout (review B2)", () => {
       expectScopedLinks(container);
       cleanup();
     }
+  });
+});
+
+/**
+ * STARLOG_INTL_PROVIDER=toss (plan 2026-12-07 task 10.1, design B6): the status is asked with the product, the price is the
+ * won it answers (no dollar price at all) with "Charged in Korean won.", the Toss widget renders at that price, and an order
+ * goes to the widget's payment window only when it is that price in won.
+ */
+describe("the English checkout's Toss variant (task 10.1)", () => {
+  const KRW = productById("tarot")!.krw;
+  const STATUS_URL = "/api/pay/intl/status?product=tarot";
+  const TOSS_TAROT: EnCheckoutViewProps["product"] = { ...TAROT, price: null };
+  const status = (extra: Record<string, unknown> = {}, isOpen = true) => () =>
+    Response.json({ open: isOpen, price: { amount: KRW, currencyCode: "KRW" }, ...extra });
+  const KEYS = { toss: { clientKey: "test_ck_fixture_only", customerKey: "cust_fixture" } };
+  const ORDER = { orderId: "order_123456", orderName: "x", amount: KRW, currencyCode: "KRW", successUrl: "http://localhost/en/pay/success", failUrl: "http://localhost/en/pay/fail" };
+
+  /** window.TossPayments as the SDK sets it (lib/tossWidget.ts loadTossSdk uses it when present): records what the view asks. */
+  function fakeToss({ requestPayment = async () => {}, rendering }: { requestPayment?: (request: unknown) => Promise<void>; rendering?: Promise<void> } = {}) {
+    const calls = { factory: [] as unknown[], widgets: [] as unknown[], setAmount: [] as unknown[], render: [] as unknown[], requestPayment: [] as unknown[], destroyed: [] as unknown[] };
+    /** a rendered part, as the SDK answers it (WidgetPaymentMethodWidget, WidgetAgreementWidget): destroy() records its selector */
+    const part = async (options: unknown) => {
+      calls.render.push(options);
+      await rendering;
+      return { destroy: async () => void calls.destroyed.push((options as { selector: string }).selector) };
+    };
+    vi.stubGlobal("TossPayments", (clientKey: string) => {
+      calls.factory.push(clientKey);
+      return {
+        widgets: (options: unknown) => {
+          calls.widgets.push(options);
+          return {
+            setAmount: async (amount: unknown) => void calls.setAmount.push(amount),
+            renderPaymentMethods: part,
+            renderAgreement: part,
+            requestPayment: async (request: unknown) => {
+              calls.requestPayment.push(request);
+              await requestPayment(request);
+            },
+          };
+        },
+      };
+    });
+    return calls;
+  }
+
+  function tossView(navigate = vi.fn()) {
+    return {
+      navigate,
+      ...render(
+        <EnCheckoutView
+          product={TOSS_TAROT}
+          provider="toss"
+          returnTo="/en/now"
+          copy={pay}
+          errors={api}
+          links={{ terms: "/en/terms", refund: "/en/refund", signIn: "/en/login" }}
+          notify={null}
+          navigate={navigate}
+        />,
+      ),
+    };
+  }
+
+  const consentAndPay = async () => {
+    fireEvent.click(await screen.findByRole("checkbox", { name: pay.checkout.consent }));
+    await waitFor(() => expect((payButton() as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(payButton()!);
+  };
+
+  it("shows the won price only, with the won line; renders the widget at that price; orders, then opens Toss's window with the English pages", async () => {
+    setAccountForTests(member);
+    const toss = fakeToss();
+    const calls = api_({ [STATUS_URL]: status(KEYS), "/api/pay/orders": () => Response.json(ORDER) });
+    const { container, navigate } = tossView();
+    await waitFor(() => expect(container.textContent).toContain(formatMoney(KRW, "KRW", "en")));
+    expect(container.textContent).toContain("Charged in Korean won.");
+    expect(container.textContent).not.toMatch(/\$|USD/);
+    await waitFor(() => expect(toss.render).toHaveLength(2));
+    expect(toss.factory).toEqual(["test_ck_fixture_only"]);
+    expect(toss.widgets).toEqual([{ customerKey: "cust_fixture" }]);
+    expect(toss.setAmount).toEqual([{ currency: "KRW", value: KRW }]);
+    expect(toss.render).toEqual([
+      { selector: "#en-payment-methods", variantKey: "EN_METHODS" },
+      { selector: "#en-payment-agreement", variantKey: "EN_AGREEMENT" },
+    ]);
+    expect(container.querySelector("#en-payment-methods")).not.toBeNull();
+    await consentAndPay();
+    await waitFor(() => expect(toss.requestPayment).toHaveLength(1));
+    expect(toss.requestPayment[0]).toEqual({ orderId: "order_123456", orderName: products.tarot.name, successUrl: ORDER.successUrl, failUrl: ORDER.failUrl });
+    expect(calls.map(([url, method]) => [url, method])).toEqual([[STATUS_URL, "GET"], ["/api/pay/orders", "POST"]]);
+    expect(calls[1]?.[2]).toEqual({ productId: "tarot", returnTo: "/en/now", ack: true, locale: "en" });
+    expect(navigate).not.toHaveBeenCalled();
+    expect(container.innerHTML.replace(/별손님/g, "")).not.toMatch(HANGUL);
+  });
+
+  it("says the payment is taken in a payment window on this page, not on the provider's own page (review N4)", async () => {
+    setAccountForTests(member);
+    fakeToss();
+    api_({ [STATUS_URL]: status(KEYS) });
+    const { container } = tossView();
+    expect(screen.getByText(pay.processorWindow)).toBeTruthy();
+    expect(container.textContent).not.toContain(pay.processor);
+    expect(container.textContent).not.toMatch(/toss|dodo/i);
+  });
+
+  it("leaving the page destroys the rendered widget (the SDK's destroy() of each part), so a later mount renders it again (review N3)", async () => {
+    setAccountForTests(member);
+    const toss = fakeToss();
+    api_({ [STATUS_URL]: status(KEYS) });
+    const first = tossView();
+    await waitFor(() => expect(toss.render).toHaveLength(2));
+    await waitFor(() => expect(first.container.querySelector("[data-en-toss-widget]")).not.toBeNull());
+    expect(toss.destroyed).toEqual([]);
+    first.unmount();
+    await waitFor(() => expect(toss.destroyed.sort()).toEqual(["#en-payment-agreement", "#en-payment-methods"]));
+    tossView();
+    await waitFor(() => expect(toss.render).toHaveLength(4));
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("a run cleaned up while the widget is still rendering destroys what it rendered and never uses it (review N3)", async () => {
+    setAccountForTests(member);
+    let finish = () => {};
+    const toss = fakeToss({ rendering: new Promise<void>((resolve) => (finish = resolve)) });
+    api_({ [STATUS_URL]: status(KEYS) });
+    const { unmount } = tossView();
+    await waitFor(() => expect(toss.render).toHaveLength(2));
+    unmount();
+    expect(toss.destroyed).toEqual([]);
+    finish();
+    await waitFor(() => expect(toss.destroyed.sort()).toEqual(["#en-payment-agreement", "#en-payment-methods"]));
+  });
+
+  it("sends checkout_start once the order is the price shown, before Toss's window opens; not for a changed order (plan 9.2)", async () => {
+    const gtag = vi.fn();
+    window.gtag = gtag as unknown as typeof window.gtag;
+    chooseAnalytics("granted", false);
+    setAccountForTests(member);
+    const toss = fakeToss({ requestPayment: async () => expect(gtag.mock.calls).toEqual([["event", "checkout_start", { item_id: "tarot", locale: "en" }]]) });
+    api_({ [STATUS_URL]: status(KEYS), "/api/pay/orders": () => Response.json(ORDER) });
+    tossView();
+    await waitFor(() => expect(toss.render).toHaveLength(2));
+    await consentAndPay();
+    await waitFor(() => expect(toss.requestPayment).toHaveLength(1));
+    expect(gtag).toHaveBeenCalledTimes(1);
+    cleanup();
+    gtag.mockClear();
+    setAccountForTests(member);
+    const changed = fakeToss();
+    api_({ [STATUS_URL]: status(KEYS), "/api/pay/orders": () => Response.json({ ...ORDER, amount: KRW + 1000 }) });
+    tossView();
+    await waitFor(() => expect(changed.render).toHaveLength(2));
+    await consentAndPay();
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toBe(pay.checkout.priceChanged));
+    expect(gtag).not.toHaveBeenCalled();
+    delete window.gtag;
+    window.localStorage.clear();
+  });
+
+  it("an order that is not the price shown in won never opens the payment window", async () => {
+    for (const changed of [{ amount: KRW + 1000 }, { currencyCode: "USD" }]) {
+      setAccountForTests(member);
+      const toss = fakeToss();
+      api_({ [STATUS_URL]: status(KEYS), "/api/pay/orders": () => Response.json({ ...ORDER, ...changed }) });
+      tossView();
+      await waitFor(() => expect(toss.render).toHaveLength(2));
+      await consentAndPay();
+      await waitFor(() => expect(screen.getByRole("alert").textContent).toBe(pay.checkout.priceChanged));
+      expect(toss.requestPayment).toEqual([]);
+      cleanup();
+    }
+  });
+
+  it("the buyer closes Toss's window: stays quietly, the button back; another failure says the window could not open", async () => {
+    setAccountForTests(member);
+    fakeToss({ requestPayment: async () => Promise.reject(Object.assign(new Error("closed"), { code: "USER_CANCEL" })) });
+    api_({ [STATUS_URL]: status(KEYS), "/api/pay/orders": () => Response.json(ORDER) });
+    tossView();
+    await consentAndPay();
+    await waitFor(() => expect((payButton() as HTMLButtonElement).disabled).toBe(false));
+    expect(screen.queryByRole("alert")).toBeNull();
+    cleanup();
+    setAccountForTests(member);
+    fakeToss({ requestPayment: async () => Promise.reject(Object.assign(new Error("boom"), { code: "UNKNOWN" })) });
+    api_({ [STATUS_URL]: status(KEYS), "/api/pay/orders": () => Response.json(ORDER) });
+    tossView();
+    await consentAndPay();
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toBe(pay.checkout.windowError));
+  });
+
+  it("a widget without a client key cannot load: the error line, and the pay button stays off", async () => {
+    setAccountForTests(member);
+    const toss = fakeToss();
+    api_({ [STATUS_URL]: status({ toss: { clientKey: "", customerKey: "cust_fixture" } }) });
+    tossView();
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toBe(pay.checkout.widgetError));
+    expect(toss.factory).toEqual([]);
+    fireEvent.click(screen.getByRole("checkbox", { name: pay.checkout.consent }));
+    expect((payButton() as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("the mock (no client key): no widget, the test-payment line, and the success page with a mock payment", async () => {
+    setAccountForTests(member);
+    const toss = fakeToss();
+    api_({ [STATUS_URL]: status({ toss: { clientKey: null, customerKey: "cust_fixture" } }), "/api/pay/orders": () => Response.json(ORDER) });
+    const { container, navigate } = tossView();
+    await screen.findByText(pay.checkout.testPayment);
+    expect(container.querySelector("#en-payment-methods")).toBeNull();
+    await consentAndPay();
+    await waitFor(() => expect(navigate).toHaveBeenCalledTimes(1));
+    const url = new URL(navigate.mock.calls[0]![0] as string);
+    expect(`${url.origin}${url.pathname}`).toBe(ORDER.successUrl);
+    expect(Object.fromEntries(url.searchParams)).toEqual({ paymentType: "NORMAL", orderId: "order_123456", paymentKey: "mock_order_123456", amount: String(KRW) });
+    expect(toss.factory).toEqual([]);
+  });
+
+  it("closed: the won price and its line, no dollar, no widget and no pay button", async () => {
+    setAccountForTests(member);
+    const toss = fakeToss();
+    api_({ [STATUS_URL]: status({}, false) });
+    const { container } = tossView();
+    await waitFor(() => expect(screen.getByText("English readings are not on sale yet.")).toBeTruthy());
+    expect(container.textContent).toContain(formatMoney(KRW, "KRW", "en"));
+    expect(container.textContent).toContain(pay.checkout.chargedInWon);
+    expect(container.textContent).not.toMatch(/\$/);
+    expect(payButton()).toBeNull();
+    expect(toss.factory).toEqual([]);
+  });
+
+  it("the won price the page sends shows, with its line, before the status answers (design B6)", async () => {
+    setAccountForTests(member);
+    fakeToss();
+    vi.stubGlobal("fetch", () => new Promise<Response>(() => {}));
+    const { container } = render(
+      <EnCheckoutView
+        product={{ ...TAROT, price: formatMoney(KRW, "KRW", "en") }}
+        provider="toss"
+        returnTo="/en/now"
+        copy={pay}
+        errors={api}
+        links={{ terms: "/en/terms", refund: "/en/refund", signIn: "/en/login" }}
+        notify={null}
+      />,
+    );
+    expect(container.textContent).toContain(formatMoney(KRW, "KRW", "en"));
+    expect(container.textContent).toContain(pay.checkout.chargedInWon);
+    expect(container.textContent).not.toMatch(/\$/);
+  });
+
+  it("the page of a build for Toss (NEXT_PUBLIC_INTL_PRICE_CURRENCY=KRW, review S2) sends no dollar price and asks the status for the product", async () => {
+    vi.stubEnv("NEXT_PUBLIC_INTL_PRICE_CURRENCY", "KRW");
+    setAccountForTests(member);
+    fakeToss();
+    const calls = api_({ [STATUS_URL]: status(KEYS) });
+    const { container } = render(await EnCheckoutPage({ params: Promise.resolve({}), searchParams: Promise.resolve({ product: "tarot" }) } as PageProps<"/en/pay/checkout">));
+    expect(container.textContent).not.toMatch(/\$/);
+    expect(container.textContent).toContain(formatMoney(KRW, "KRW", "en"));
+    await waitFor(() => expect(container.textContent).toContain(formatMoney(KRW, "KRW", "en")));
+    expect(calls[0]?.[0]).toBe(STATUS_URL);
+  });
+
+  it("the page of a dollar build is the Dodo checkout even while the runtime secret says toss (its status then answers closed, review S2)", async () => {
+    vi.stubEnv("STARLOG_INTL_PROVIDER", "toss");
+    setAccountForTests(member);
+    const toss = fakeToss();
+    const calls = api_({ "/api/pay/intl/status": open(false) });
+    const { container } = render(await EnCheckoutPage({ params: Promise.resolve({}), searchParams: Promise.resolve({ product: "tarot" }) } as PageProps<"/en/pay/checkout">));
+    expect(container.textContent).toContain("$3.99");
+    expect(container.textContent).not.toContain("₩");
+    await screen.findByText(pay.notOnSale);
+    expect(calls.map(([url]) => url)).toEqual(["/api/pay/intl/status"]);
+    expect(payButton()).toBeNull();
+    expect(toss.factory).toEqual([]);
   });
 });

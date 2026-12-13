@@ -3,7 +3,7 @@
 import { TOPICS_BY_WHO, topicLabel, topicQuestion, whenLabel, type TopicDef, type When, type Who } from "@starlog/core";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { Chip } from "@/components/ui/Chip";
+import { EnChip as Chip } from "@/components/ui/Chip.en";
 import type tarotCopy from "@/lib/i18n/messages/en/tarot.json";
 import { NOTE_MAX, WHO_IDS, conditionsFor, whensFor } from "../tarot/enTarotFlow";
 import s from "./premium.en.module.css";

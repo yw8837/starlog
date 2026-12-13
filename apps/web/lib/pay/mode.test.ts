@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { intlPriceCurrencyFor } from "@/lib/intlPrice";
 import { dodoMode, dodoProductIds, intlPayMode, intlProvider, intlSalesOpen, loginOpen, payConfigProblems, payKeyMode, payProvider, paymentsMode, paymentsUnbacked, salesOpen, tossClientKey, tossConfigProblems } from "./mode";
 
 const env = (vars: Record<string, string>) => vars as unknown as NodeJS.ProcessEnv;
@@ -74,8 +75,8 @@ describe("English sales (design 5.3, 10)", () => {
   /** Korean payments on (an English purchase needs the sign-in they open, design 5.3) unless a case says otherwise. */
   const prod = (vars: Record<string, string>) => env({ NODE_ENV: "production", STARLOG_PAYMENTS: "on", ...vars });
   const dev = (vars: Record<string, string>) => env({ NODE_ENV: "development", STARLOG_PAYMENTS: "on", ...vars });
-  /** [an ordinary account, the owner device or the review account] */
-  const buyers = (e: NodeJS.ProcessEnv) => [intlSalesOpen(e, false), intlSalesOpen(e, true)];
+  /** [an ordinary account, the owner device or the review account], on a build made with the same STARLOG_INTL_PROVIDER unless `built` says otherwise */
+  const buyers = (e: NodeJS.ProcessEnv, built = intlPriceCurrencyFor(e)) => [intlSalesOpen(e, false, built), intlSalesOpen(e, true, built)];
 
   it("reads the sales switch STARLOG_INTL_PAY: off unless owner or on", () => {
     expect(intlPayMode(env({}))).toBe("off");
@@ -124,6 +125,45 @@ describe("English sales (design 5.3, 10)", () => {
     expect(buyers(prod({ ...DODO_TEST, STARLOG_INTL_PAY: "on" }))).toEqual([false, true]);
     expect(buyers(prod({ STARLOG_INTL_PAY: "on" }))).toEqual([false, true]);
     expect(buyers(dev({ ...DODO_TEST, STARLOG_INTL_PAY: "on" }))).toEqual([true, true]);
+  });
+
+  it("sells to nobody, the owner included, while the runtime provider charges another currency than the build shows, and logs it (review S2)", () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    const tossLive = { STARLOG_INTL_PAY: "on", STARLOG_INTL_PROVIDER: "toss", NEXT_PUBLIC_TOSS_CLIENT_KEY: "live_gck_a", TOSS_SECRET_KEY: "live_gsk_b" };
+    const dodoLive = { ...DODO_LIVE, STARLOG_INTL_PAY: "on", STARLOG_INTL_PROVIDER: "dodo" };
+    // match: a won build with Toss, a dollar build with Dodo
+    expect(buyers(prod(tossLive), "KRW")).toEqual([true, true]);
+    expect(buyers(prod(dodoLive), "USD")).toEqual([true, true]);
+    expect(logged).not.toHaveBeenCalled();
+    // a dollar build with Toss's secret, a won build with Dodo's: closed, the owner too, `owner` mode too
+    expect(buyers(prod(tossLive), "USD")).toEqual([false, false]);
+    expect(buyers(prod({ ...tossLive, STARLOG_INTL_PAY: "owner" }), "USD")).toEqual([false, false]);
+    expect(buyers(prod(dodoLive), "KRW")).toEqual([false, false]);
+    expect(buyers(dev(dodoLive), "KRW")).toEqual([false, false]);
+    expect(logged.mock.calls.map(([line]) => JSON.parse(String(line)))).toContainEqual({ evt: "pay.intl_currency_mismatch", built: "USD", provider: "toss", charged: "KRW" });
+    expect(logged.mock.calls.map(([line]) => JSON.parse(String(line)))).toContainEqual({ evt: "pay.intl_currency_mismatch", built: "KRW", provider: "dodo", charged: "USD" });
+    // sales off: nothing to close, nothing logged
+    logged.mockClear();
+    expect(buyers(prod({ ...tossLive, STARLOG_INTL_PAY: "off" }), "USD")).toEqual([false, false]);
+    expect(logged).not.toHaveBeenCalled();
+    logged.mockRestore();
+  });
+
+  it("the build's currency by default: NEXT_PUBLIC_INTL_PRICE_CURRENCY, dollars when unset, so a Dodo deploy is as before (review S2)", () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    const dodoLive = prod({ ...DODO_LIVE, STARLOG_INTL_PAY: "on", STARLOG_INTL_PROVIDER: "dodo" });
+    const tossLive = prod({ STARLOG_INTL_PAY: "on", STARLOG_INTL_PROVIDER: "toss", NEXT_PUBLIC_TOSS_CLIENT_KEY: "live_gck_a", TOSS_SECRET_KEY: "live_gsk_b" });
+    try {
+      for (const unset of [undefined, "", "USD", "usd"]) {
+        vi.stubEnv("NEXT_PUBLIC_INTL_PRICE_CURRENCY", unset);
+        expect([intlSalesOpen(dodoLive, false), intlSalesOpen(tossLive, true)], String(unset)).toEqual([true, false]);
+      }
+      vi.stubEnv("NEXT_PUBLIC_INTL_PRICE_CURRENCY", "KRW");
+      expect([intlSalesOpen(dodoLive, true), intlSalesOpen(tossLive, false)]).toEqual([false, true]);
+    } finally {
+      vi.unstubAllEnvs();
+      logged.mockRestore();
+    }
   });
 
   it("sells to nobody, the owner included, while payments are paused (owner decision 2026-12-07: one switch stops both languages)", () => {

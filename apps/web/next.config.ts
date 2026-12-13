@@ -2,6 +2,7 @@ import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 import type { NextConfig } from "next";
 import { hostHeaders, hostRedirects, hostRewrites, movedGuideRedirects } from "./lib/hostRoutes";
 import { unroutedLocaleRewrites } from "./lib/i18n/locales";
+import { intlPriceCurrencyFor } from "./lib/intlPrice";
 import { noindexHeaders } from "./lib/robots";
 
 /** HSTS: https only for two years (browsers ignore it on http://localhost). */
@@ -68,6 +69,10 @@ const nextConfig: NextConfig = {
   },
   // @starlog/core is resolved through tsconfig "paths" (D: is exFAT, so pnpm cannot symlink it).
   transpilePackages: ["@starlog/core"],
+  // The currency the English pages show (design B6, review S2), baked from this build's STARLOG_INTL_PROVIDER: KRW for toss,
+  // USD otherwise (unset included). Inlined wherever it is read (lib/intlPrice.ts builtIntlCurrency, English code only); the
+  // runtime secret closes English sales when it takes another currency (lib/pay/mode.ts intlSalesOpen).
+  env: { NEXT_PUBLIC_INTL_PRICE_CURRENCY: intlPriceCurrencyFor(process.env) },
   images: { unoptimized: true },
   // The root domain's HSTS entry comes last: of the entries that match, the last one wins a header.
   headers() {

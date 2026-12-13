@@ -31,7 +31,8 @@ import { signingSecret } from "@/lib/security/sign";
  *   left, each kept 5 years after a deletion.
  * `?locale=en` (plan 2026-12-07 task 2.13): the purchases, readings being opened and `paymentRecords` of English orders only, and
  * `otherLocaleRecords: true` when the account holds an order made in another language, `held: true` on an unopened purchase held
- * for the operator and `otherLocaleGift: true` on a Google account holding the unused signup gift (task 7.6); `ko` (the default)
+ * for the operator, `currencyCode` on each unopened purchase (what its `refundAmount` counts in, task 10.1), and
+ * `otherLocaleGift: true` on a Google account holding the unused signup gift (task 7.6); `ko` (the default)
  * the Korean ones, as before.
  * Without a session cookie it never touches D1, so the site works with no database. Rate-limited per
  * network (ME_LIMITER, generous: every page with an account line asks it).
@@ -132,7 +133,7 @@ export async function GET(request: Request): Promise<Response> {
           ? { status: "unused", until: gift.expiresAt === null ? null : new Date(gift.expiresAt).toISOString() }
           : gift,
       unused: held.unused.map((item) => {
-        const { orderId, productId, paidAt, refundable, noRefund, set, otherRefunded } = item;
+        const { orderId, productId, paidAt, refundable, noRefund, set, otherRefunded, currencyCode } = item;
         return {
           ...(playPart(item)
             ? { orderId, productId, refundable: false, noRefund: "play-part" }
@@ -143,6 +144,8 @@ export async function GET(request: Request): Promise<Response> {
           ...(otherRefunded ? { otherRefunded } : {}),
           ...(onPlay.has(orderId) ? { provider: "play" } : {}),
           ...(heldOrders.has(orderId) ? { held: true } : {}),
+          // an English order's refund counts in its own currency (task 10.1: won through Toss, dollars through Dodo); never on a Korean one
+          ...(currencyCode ? { currencyCode } : {}),
         };
       }),
       opening: held.opening,

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { EnFooter } from "@/components/layout/Footer.en";
-import { EnLock } from "@/components/pay/EnLock";
 import { NightSky } from "@/components/sky/NightSky";
 import { assertEnglishRouted, unroutedEnglishMetadata } from "@/lib/i18n/enRouted";
 import { formatMessage, type MessageValues } from "@/lib/i18n/format";
@@ -12,6 +12,13 @@ import { lookup, type Leaves } from "@/lib/i18n/shape";
 import { NOINDEX } from "@/lib/seoMeta";
 import { ChartOnlyView, type ChartScreenCopy } from "./ChartOnlyView";
 import s from "./chartScreen.module.css";
+
+/**
+ * The lock through next/dynamic: its styles still arrive with this page (prerendered, in an English-only chunk), but the CSS
+ * chunking no longer counts them on this route; a plain import moved the chart screen's rules inside the shared chunk the
+ * Korean pages load (the Stage 8 gate's Korean HTML diff, measured 2026-12-13).
+ */
+const EnLock = dynamic(() => import("@/components/pay/EnLock").then((m) => m.EnLock));
 
 const PATH = "/saju/chart";
 /** The copy, handed to the view as props with chart.json until the namespaces are registered (a client file may not import them). */

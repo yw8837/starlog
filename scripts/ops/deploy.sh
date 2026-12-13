@@ -26,7 +26,7 @@ step "remote D1 pending migrations: $(grep -cE '^[│| ]*[0-9]{4}_' "$LOG/migrat
 grep -qi "no migrations" "$LOG/migrations.log" || { step "STOP: pending migrations or unknown state — apply them first"; exit 2; }
 
 rm -rf .open-next .next/dev; [ -e .open-next ] && { step "STOP: .open-next still locked"; exit 9; }
-unset STARLOG_AI STARLOG_PAY NEXT_PUBLIC_SAJU_TOPICS NEXT_PUBLIC_LOCALES NEXT_PUBLIC_LOCALES_PREVIEW NEXT_PUBLIC_SAJU_ABROAD NEXT_PUBLIC_EN_COMMERCE_PAGES NEXT_PUBLIC_EN_NOTIFY NEXT_PUBLIC_EN_SALES
+unset STARLOG_AI STARLOG_PAY STARLOG_INTL_PROVIDER NEXT_PUBLIC_INTL_PRICE_CURRENCY NEXT_PUBLIC_SAJU_TOPICS NEXT_PUBLIC_LOCALES NEXT_PUBLIC_LOCALES_PREVIEW NEXT_PUBLIC_SAJU_ABROAD NEXT_PUBLIC_EN_COMMERCE_PAGES NEXT_PUBLIC_EN_NOTIFY NEXT_PUBLIC_EN_SALES
 # LOCALES_PREVIEW=en routes the English preview (noindex, out of the sitemap) with the birthplaces abroad, as gate3-lite.sh
 # does (plan 2026-12-02); without it English stays closed. Never from a shell export: only from this variable.
 if [ -n "${LOCALES_PREVIEW:-}" ]; then export NEXT_PUBLIC_LOCALES_PREVIEW="$LOCALES_PREVIEW" NEXT_PUBLIC_SAJU_ABROAD=1; fi
@@ -44,6 +44,13 @@ if [ -n "${EN_SALES:-}" ]; then
   case ",$(printf %s "${LOCALES_PREVIEW:-}" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')," in *,en,*) ;; *) step "STOP: EN_SALES on a build that routes no English (LOCALES_PREVIEW must name en)"; exit 7;; esac
   export NEXT_PUBLIC_EN_SALES="$EN_SALES" NEXT_PUBLIC_SAJU_ABROAD=1
 fi
+# Who takes English payments shapes the prices the English pages show (lib/intlShownPrice.ts, design B6: won only with Toss):
+# INTL_PROVIDER=dodo|toss, the same value as the Worker's STARLOG_INTL_PROVIDER secret. next.config.ts bakes it into the
+# build as NEXT_PUBLIC_INTL_PRICE_CURRENCY (KRW|USD); a secret of the other currency closes English sales at run time
+# (lib/pay/mode.ts intlSalesOpen, logged pay.intl_currency_mismatch). Never from a shell export.
+case "${INTL_PROVIDER:-}" in ""|dodo|toss) ;; *) step "STOP: INTL_PROVIDER takes dodo, toss or nothing (got '${INTL_PROVIDER}')"; exit 7;; esac
+if [ -n "${INTL_PROVIDER:-}" ]; then export STARLOG_INTL_PROVIDER="$INTL_PROVIDER"; fi
+step "english prices shown for: ${INTL_PROVIDER:-dodo or none (dollars)} (a STARLOG_INTL_PROVIDER secret of the other currency closes english sales)"
 step "english flags: commerce pages=${EN_COMMERCE_PAGES:-off} notify=${EN_NOTIFY:-off} sales=${EN_SALES:-off} births abroad=${NEXT_PUBLIC_SAJU_ABROAD:-off}"
 export NEXT_PUBLIC_SPLIT_HOSTS=1 NEXT_PUBLIC_FEATURE_BONDS=1 NEXT_PUBLIC_BUILD_ID="$BUILD_ID"
 # 주제별 사주 is live (saju starts with the topic list): on unless TOPICS says otherwise. A build without it

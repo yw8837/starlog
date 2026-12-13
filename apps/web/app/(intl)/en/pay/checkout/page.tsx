@@ -13,6 +13,7 @@ import { formatMoney } from "@/lib/i18n/money";
 import { hrefIn } from "@/lib/i18n/scope";
 import { getT } from "@/lib/i18n/server";
 import { INTL_USD_CENTS } from "@/lib/intlPrice";
+import { shownCurrency, shownPrice } from "@/lib/intlShownPrice";
 import { NOINDEX } from "@/lib/seoMeta";
 import { EnCheckoutView } from "./EnCheckoutView";
 import { SET_PARTS } from "./setParts";
@@ -41,6 +42,9 @@ function englishReturnTo(value: unknown): string {
  * price from INTL_USD_CENTS through formatMoney (never lib/pay, enLinks.test.tsx), the copy of messages/en/pay.json; whether
  * the visitor may buy is asked by the view (EnCheckoutView), and so is whether this account already holds the reading unopened
  * (then it says so, with Open to the reading's start page, lib/enStart.ts; review B2). No tab bar or footer, as on the Korean checkout.
+ * In a build for Toss (task 10.1, design B6: the won currency baked from the build's STARLOG_INTL_PROVIDER, lib/intlPrice.ts
+ * builtIntlCurrency) no dollar price is sent at all: the won price (lib/intlShownPrice.ts) until the status route answers with
+ * the one the order is charged, with the Toss widget. A runtime provider of the other currency closes sales (the status route).
  */
 export default async function EnCheckoutPage({ searchParams }: PageProps<"/en/pay/checkout">) {
   assertEnglishRouted();
@@ -50,12 +54,13 @@ export default async function EnCheckoutPage({ searchParams }: PageProps<"/en/pa
   if (!id) notFound();
   const returnTo = englishReturnTo(query.returnTo);
   const start = enStartPath(id);
+  const toss = shownCurrency() === "KRW";
   const here = `${hrefIn("en", PATH)}?${new URLSearchParams({ product: id, returnTo })}`;
   const product = {
     id,
     name: products[id].name,
     summary: products[id].summary,
-    price: formatMoney(INTL_USD_CENTS[id], "USD", "en"),
+    price: toss ? shownPrice(id) : formatMoney(INTL_USD_CENTS[id], "USD", "en"),
     includes: id === "set-2027" ? SET_PARTS.map((part) => products[part].name) : [],
   };
   return (
@@ -66,6 +71,7 @@ export default async function EnCheckoutPage({ searchParams }: PageProps<"/en/pa
           product={product}
           returnTo={returnTo}
           openHref={start ? hrefIn("en", start) : null}
+          {...(toss ? { provider: "toss" as const } : {})}
           copy={pay}
           errors={api}
           links={{ terms: hrefIn("en", "/terms"), refund: hrefIn("en", "/refund"), signIn: hrefIn("en", `/login?next=${encodeURIComponent(here)}`), account: hrefIn("en", "/me") }}

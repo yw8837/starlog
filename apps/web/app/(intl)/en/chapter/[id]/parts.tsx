@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
+import { trackEn } from "@/lib/analytics.en";
 import { formatMessage } from "@/lib/i18n/format";
 import type chapterCopy from "@/lib/i18n/messages/en/chapter.json";
 import s from "./chapter.en.module.css";
@@ -85,7 +86,7 @@ export function NextOffer({ copy, offer }: { copy: ChapterCopy; offer: Offer | n
       </h2>
       <p className={s.subTitle}>{name}</p>
       <p>{copy.next[id]}</p>
-      <Button href={href} variant="secondary" block trailing="→">
+      <Button href={href} variant="secondary" block trailing="→" onClick={() => trackEn("next_offer_click", { item_id: id })}>
         {copy.next.action}
       </Button>
     </section>

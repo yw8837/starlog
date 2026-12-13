@@ -1,0 +1,37 @@
+/*
+ * The English chip's own copy of the Chip rules in ui.module.css (unchanged). An English page importing a Korean CSS module
+ * regrouped the CSS chunks and changed the Korean pages (6a097e3d; Stage 8 again through components/ui/Chip).
+ */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  margin: 0;
+  border: 1px solid var(--glass-line);
+  border-radius: 22px;
+  background: var(--glass);
+  color: var(--ink);
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: var(--fs-body);
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.chipSelected {
+  border-color: var(--gold);
+  background: var(--surface-light);
+  color: var(--gold);
+}

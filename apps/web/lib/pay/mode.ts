@@ -1,5 +1,5 @@
 import "server-only";
-import { INTL_USD_CENTS } from "@/lib/intlPrice";
+import { INTL_USD_CENTS, builtIntlCurrency, intlPriceCurrencyFor, intlProviderOf, type CurrencyCode } from "@/lib/intlPrice";
 
 /**
  * Feature flags for accounts and payments (spec section 12):
@@ -110,8 +110,7 @@ export function intlPayMode(env: NodeJS.ProcessEnv = process.env): IntlPayMode {
 export type IntlProvider = "dodo" | "toss";
 
 export function intlProvider(env: NodeJS.ProcessEnv = process.env): IntlProvider | null {
-  const value = env.STARLOG_INTL_PROVIDER?.trim().toLowerCase();
-  return value === "dodo" || value === "toss" ? value : null;
+  return intlProviderOf(env);
 }
 
 /** The Dodo keys this deploy runs with, as payments.mode records them: by DODO_ENV, and null without a key. */
@@ -181,12 +180,27 @@ export function backedModes(env: NodeJS.ProcessEnv = process.env, tossMode: PayK
  * `ctx.owner || isReviewer(...)` as the Korean order route. Everyone only while `on`, and on a production deploy only with
  * the live keys of the provider that takes the payment (STARLOG_INTL_PROVIDER), never another's: test keys charge nobody
  * (M1, as salesOpen), and without a provider or its key there is nothing to sell yet.
+ * Never, the owner included, while the runtime provider takes another currency than the one this build's English pages show
+ * (`built`, lib/intlPrice.ts builtIntlCurrency; review S2): a page built for won with Dodo's secret, or for dollars with
+ * Toss's, would show one price and charge another. Logged once per Worker isolate and direction (pay.intl_currency_mismatch):
+ * the status route asks this on every checkout visit.
  */
-export function intlSalesOpen(env: NodeJS.ProcessEnv, owner: boolean): boolean {
+/** The mismatches already logged in this isolate, as `built>charged` (intlSalesOpen). */
+const mismatchLogged = new Set<string>();
+
+export function intlSalesOpen(env: NodeJS.ProcessEnv, owner: boolean, built: CurrencyCode = builtIntlCurrency()): boolean {
   const mode = intlPayMode(env);
   // The outage switch stops both languages (owner decision 2026-12-07): the two share one ledger. Off, nobody signs in to buy.
   const korean = paymentsMode(env);
   if (mode === "off" || korean === "paused" || korean === "off") return false;
+  const charged = intlPriceCurrencyFor(env);
+  if (charged !== built) {
+    if (!mismatchLogged.has(`${built}>${charged}`)) {
+      mismatchLogged.add(`${built}>${charged}`);
+      console.error(JSON.stringify({ evt: "pay.intl_currency_mismatch", built, provider: intlProvider(env) ?? "none", charged }));
+    }
+    return false;
+  }
   if (owner) return true;
   if (mode !== "on") return false;
   if (env.NODE_ENV !== "production") return true;

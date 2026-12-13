@@ -1,8 +1,10 @@
 "use client";
 
+import { useEffect } from "react";
 import { methodFor } from "@/app/(intl)/en/premium/openMethod";
 import { Button } from "@/components/ui/Button";
 import { useAccount } from "@/lib/account/client";
+import { trackEnWhenReady } from "@/lib/analytics.en";
 import s from "./EnLock.module.css";
 
 /**
@@ -25,6 +27,8 @@ export function EnLockAction({
   copy: { cta: string; open: string; held: string; onHold: string };
 }) {
   const account = useAccount();
+  // design 11: the lock was on screen (nothing is sent without the visitor's consent, lib/analytics.en.ts)
+  useEffect(() => trackEnWhenReady("lock_view", { item_id: product }), [product]);
   if (account && methodFor(account, product) === "paid") {
     return (
       <>
