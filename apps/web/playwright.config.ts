@@ -50,6 +50,26 @@ function chromiumExecutable(): string | undefined {
 
 const executablePath = chromiumExecutable();
 
+/**
+ * E2E_EN_COMMERCE=1: the English sales e2e (e2e/en-commerce.spec.ts, plan 2026-12-07 task 11.2; scripts/ops/gate3-lite.sh
+ * EN_COMMERCE=1). English routed with its three commerce flags, English sales open to the owner pass through the in-memory
+ * Dodo (STARLOG_PAY=mock below), the Google sign-in mock, and premium for the owner pass. Unset, the server is as before.
+ */
+const EN_COMMERCE_ENV: Record<string, string> =
+  process.env.E2E_EN_COMMERCE === "1"
+    ? {
+        NEXT_PUBLIC_LOCALES_PREVIEW: "en",
+        NEXT_PUBLIC_SAJU_ABROAD: "1",
+        NEXT_PUBLIC_EN_COMMERCE_PAGES: "1",
+        NEXT_PUBLIC_EN_NOTIFY: "1",
+        NEXT_PUBLIC_EN_SALES: "1",
+        STARLOG_INTL_PAY: "owner",
+        STARLOG_INTL_PROVIDER: "dodo",
+        STARLOG_GOOGLE: "mock",
+        STARLOG_PREMIUM: "owner",
+      }
+    : {};
+
 export default defineConfig({
   testDir: "./e2e",
   // Compiles every route once before the tests (see e2e/global-setup.ts).
@@ -102,6 +122,8 @@ export default defineConfig({
           STARLOG_OWNER_CODE: process.env.E2E_OWNER_CODE ?? "owner-code-for-e2e-0000001",
           // 카카오톡으로 보내기 shows (e2e/share.spec.ts mocks the SDK and checks the feed template; nothing loads Kakao).
           NEXT_PUBLIC_KAKAO_JS_KEY: process.env.NEXT_PUBLIC_KAKAO_JS_KEY ?? "e2e-kakao-key",
+          // E2E_EN_COMMERCE=1 only (above): nothing otherwise.
+          ...EN_COMMERCE_ENV,
         },
       },
 });

@@ -6,6 +6,10 @@ step() { echo "[$(date +%H:%M:%S)] $*" | tee -a "$LOG/summary.log"; }
 # Locale flags come from LOCALES_PREVIEW below only, never from a shell export (as deploy.sh:28 does).
 unset STARLOG_INTL_PROVIDER NEXT_PUBLIC_LOCALES NEXT_PUBLIC_LOCALES_PREVIEW NEXT_PUBLIC_SAJU_ABROAD NEXT_PUBLIC_EN_COMMERCE_PAGES NEXT_PUBLIC_EN_NOTIFY NEXT_PUBLIC_EN_SALES
 BRANCH="${BRANCH:-feat/p1-foundation}"   # the branch the clone moves to (the English work, plan 2026-12-02, is on feat/en-routes)
+# EN_COMMERCE=1 with LOCALES_PREVIEW naming en: the third mode, English sales (plan 2026-12-07 task 11.2). The build has the three
+# English commerce flags, and after the dev run below next dev runs e2e/en-commerce.spec.ts. Without EN_COMMERCE=1 nothing changes.
+EN_COMMERCE_MODE=$([ "${EN_COMMERCE:-}" = 1 ] && echo 1)
+if [ -n "$EN_COMMERCE_MODE" ]; then case ",$(printf %s "${LOCALES_PREVIEW:-}" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')," in *,en,*) ;; *) step "STOP: EN_COMMERCE=1 needs LOCALES_PREVIEW naming en"; exit 8;; esac; fi
 source "$(dirname "$0")/preclean.sh"; preclean
 # stale previews/dev servers from earlier gates would answer on ${PREVIEW_PORT:-8787}/3100 with an old build
 for port in ${PREVIEW_PORT:-8787} 3100; do for p in $(netstat -ano | grep -E "[:.]$port[[:space:]].*LISTENING" | awk '{print $NF}' | sort -u); do [ "$p" != "0" ] && taskkill //F //T //PID $p > /dev/null 2>&1; done; done
@@ -22,6 +26,7 @@ export NEXT_PUBLIC_FEATURE_BONDS=1 NEXT_PUBLIC_BUILD_ID=$(git rev-parse --short=
 export NEXT_PUBLIC_KAKAO_JS_KEY="$(grep -E '^NEXT_PUBLIC_KAKAO_JS_KEY=' /d/Money/apps/saju-tarot/apps/web/.env.local | cut -d= -f2- | tr -d '\r\"')"
 # LOCALES_PREVIEW=en builds the English preview with its flags (plan 2026-12-02); without it the build is Korean only.
 if [ -n "${LOCALES_PREVIEW:-}" ]; then export NEXT_PUBLIC_LOCALES_PREVIEW="$LOCALES_PREVIEW" NEXT_PUBLIC_SAJU_ABROAD=1; step "locales preview: $LOCALES_PREVIEW (NEXT_PUBLIC_SAJU_ABROAD=1)"; fi
+if [ -n "$EN_COMMERCE_MODE" ]; then export NEXT_PUBLIC_EN_COMMERCE_PAGES=1 NEXT_PUBLIC_EN_NOTIFY=1 NEXT_PUBLIC_EN_SALES=1; step "english commerce mode: NEXT_PUBLIC_EN_COMMERCE_PAGES=1 NEXT_PUBLIC_EN_NOTIFY=1 NEXT_PUBLIC_EN_SALES=1"; fi
 pnpm cf:build > "$LOG/build.log" 2>&1; step "cf:build exit=$?"
 # Pages that read a runtime setting must not be prerendered: a build without the setting froze /login as a 404 (10/14),
 # and the premium pages and the tarot bridge as 404/redirect with STARLOG_PREMIUM off (10/17); the premium flows and the
@@ -56,6 +61,7 @@ probe() { local path="$1" want="$2" f="$LOG/probe$((PROBES += 1))$(printf %s "$1
   step "english $path exit=$([ -z "$miss" ] && echo 0 || echo 1) (want $want $*)${miss:+ ->$miss}"; }
 if [ -n "$EN_PREVIEW" ]; then
   probe /en 200 '+<html[^>]*[[:space:]]lang="en"' "$NOINDEX"; probe /fr 404 "$KO" "$NOINDEX"
+  [ -n "$EN_COMMERCE_MODE" ] && probe /en/pricing 200 '+<html[^>]*[[:space:]]lang="en"'
 else
   for path in /en /en/x /EN /%65n /e%6E/x; do probe "$path" 404 "$KO" "$NOINDEX" '-<html[^>]*[[:space:]]lang="en"' '-told in tarot cards'; done   # the tagline of lib/i18n/messages/en/common.json
   code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -H 'RSC: 1' "$B/en?_rsc=1"); step "english /en?_rsc=1 (RSC: 1) exit=$([ "$code" = 404 ] && echo 0 || echo 1) (want 404, got $code)"
@@ -65,7 +71,8 @@ step "info /nonexistent: $(curl -s -o /dev/null -D - --max-time 20 "$B/nonexiste
 SPECS=$(ls e2e/*.spec.ts | grep -v pay-flow | grep -v saju-topics | grep -vx 'e2e/en.spec.ts' | tr '\n' ' ')
 # The English e2e runs on the English preview only (LOCALES_PREVIEW naming en, as above). A commit with the English pages
 # (app/(intl)/en) but no e2e/en.spec.ts fails the run (it would pass with no English test); one with neither says so and goes on.
-if [ -n "$EN_PREVIEW" ]; then
+if [ -n "$EN_COMMERCE_MODE" ]; then step "e2e en: not run in the English commerce mode (e2e/en.spec.ts expects /en/pricing to be the 404; e2e/en-commerce.spec.ts runs on next dev below)"
+elif [ -n "$EN_PREVIEW" ]; then
   if [ -f e2e/en.spec.ts ]; then
     SPECS="$SPECS e2e/en.spec.ts"
     # /en must answer 200 here: en.spec.ts fails instead of skipping itself. For the preview run below only (unset after it).
@@ -88,13 +95,16 @@ sleep 3
 # next dev's memory commit jumps to about 10 GB for a few seconds when the first browser page loads (Turbopack compiling the
 # client chunks), then settles at 2-2.5 GB. With less free commit the dev server died ("memory allocation of N bytes failed",
 # exit -1073740791) and every later test was refused (11/12). Free commit (KB from Windows) is checked every 20 s for 5 minutes.
-for w in $(seq 0 20 300); do
-  [ "$w" -gt 0 ] && sleep 20
-  read -r FREE COMMIT <<< "$(powershell -NoProfile -Command "\$o = Get-CimInstance Win32_OperatingSystem; '{0} {1}' -f [int](\$o.FreePhysicalMemory / 1024), [int](\$o.FreeVirtualMemory / 1024)" | tr -d '\r')"
-  [ "$w" -eq 0 ] && step "memory before the dev e2e: free $FREE MB, commit free $COMMIT MB"
-  [ "${COMMIT:-0}" -ge 12000 ] && { [ "$w" -gt 0 ] && step "memory before the dev e2e: free $FREE MB, commit free $COMMIT MB after waiting $w s"; break; }
-done
-[ "${COMMIT:-0}" -ge 12000 ] || { step "STOP: not enough memory for the dev e2e (commit free ${COMMIT:-?} MB < 12000): the dev server needs about 10 GB for a few seconds when the first page loads. Close other apps and run the gate again."; exit 6; }
+wait_for_commit() {
+  for w in $(seq 0 20 300); do
+    [ "$w" -gt 0 ] && sleep 20
+    read -r FREE COMMIT <<< "$(powershell -NoProfile -Command "\$o = Get-CimInstance Win32_OperatingSystem; '{0} {1}' -f [int](\$o.FreePhysicalMemory / 1024), [int](\$o.FreeVirtualMemory / 1024)" | tr -d '\r')"
+    [ "$w" -eq 0 ] && step "memory before the dev e2e: free $FREE MB, commit free $COMMIT MB"
+    [ "${COMMIT:-0}" -ge 12000 ] && { [ "$w" -gt 0 ] && step "memory before the dev e2e: free $FREE MB, commit free $COMMIT MB after waiting $w s"; break; }
+  done
+  [ "${COMMIT:-0}" -ge 12000 ] || { step "STOP: not enough memory for the dev e2e (commit free ${COMMIT:-?} MB < 12000): the dev server needs about 10 GB for a few seconds when the first page loads. Close other apps and run the gate again."; exit 6; }
+}
+wait_for_commit
 # Each e2e run has its own results folder: Playwright empties its folder when a run starts, and the dev run used to take the
 # preview run's traces with it (the [narrow] @screens "Target page ... closed" failure, twice with no trace).
 # The dev server (mock Kakao, owner mode): all of pay-flow, and every test tagged @login (오픈 기념 무료 logged in, owner 2026-10-27).
@@ -103,6 +113,15 @@ LOGIN_SPECS="e2e/pay-flow.spec.ts $(grep -l '@login' e2e/*.spec.ts | grep -v pay
 # fresh D1 the preview pinned the .dev.vars one, next dev fell back to its dev secret, and every account route answered
 # 503 PAY_UNAVAILABLE (11/04: 96 failed). next dev gets the preview's secret (never printed); Playwright passes it through.
 STARLOG_ACCOUNT_SECRET="$(grep -E '^STARLOG_ACCOUNT_SECRET=' .dev.vars | cut -d= -f2- | tr -d '\r\"')" STARLOG_AI=mock pnpm e2e $LOGIN_SPECS --grep "pay-flow|@login" --workers=1 --project=desktop --project=mobile --output=test-results/dev --reporter=line > "$LOG/e2e-pay.log" 2>&1; step "e2e pay-flow + @login exit=$? $(grep -E '[0-9]+ (passed|failed|skipped|flaky)' "$LOG/e2e-pay.log" | tr '\n' ' ')$(grep -q 'memory allocation of' "$LOG/e2e-pay.log" && echo ' (the dev server ran out of memory)')"
+# The third mode: English sales end to end on next dev (mock Dodo and mock Google need it; the preview refuses both). The dev run
+# above may leave its server on 3100, which Playwright would reuse without E2E_EN_COMMERCE's settings (playwright.config.ts).
+if [ -n "$EN_COMMERCE_MODE" ]; then
+  for p in $(netstat -ano | grep -E "[:.]3100[[:space:]].*LISTENING" | awk '{print $NF}' | sort -u); do [ "$p" != "0" ] && taskkill //F //T //PID $p > /dev/null 2>&1; done; sleep 3
+  if [ -f e2e/en-commerce.spec.ts ]; then
+    wait_for_commit
+    STARLOG_ACCOUNT_SECRET="$(grep -E '^STARLOG_ACCOUNT_SECRET=' .dev.vars | cut -d= -f2- | tr -d '\r\"')" E2E_EN_COMMERCE=1 STARLOG_AI=mock pnpm e2e e2e/en-commerce.spec.ts --workers=1 --project=desktop --output=test-results/dev-en --reporter=line > "$LOG/e2e-en-commerce.log" 2>&1; EN_RC=$?; { grep -qi 'skipped' "$LOG/e2e-en-commerce.log" || ! grep -q 'passed' "$LOG/e2e-en-commerce.log"; } && EN_RC=1; step "e2e en-commerce exit=$EN_RC $(grep -E '[0-9]+ (passed|failed|skipped|flaky)' "$LOG/e2e-en-commerce.log" | tr '\n' ' ')$(grep -q 'memory allocation of' "$LOG/e2e-en-commerce.log" && echo ' (the dev server ran out of memory)')"
+  else step "e2e en-commerce exit=1 (EN_COMMERCE=1 but e2e/en-commerce.spec.ts is not in this commit)"; fi
+fi
 step "DONE"
 # A failed step used to end the script with 0 (11/06: "e2e preview exit=1", and the shell saw success).
 if grep -qE ' exit=[1-9]' "$LOG/summary.log"; then step "FAILED: $(grep -cE ' exit=[1-9]' "$LOG/summary.log") step(s) did not pass"; exit 1; fi

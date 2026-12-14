@@ -171,4 +171,5 @@ export function createMockDodo(): MockDodo {
   };
 }
 
-export const mockDodo = createMockDodo();
+/** The one mock instance (kept on globalThis so every route bundle in `next dev` shares it, as lib/pay/tossMock.ts does). */
+export const mockDodo: MockDodo = ((globalThis as unknown as { __starlogMockDodo?: MockDodo }).__starlogMockDodo ??= createMockDodo());
