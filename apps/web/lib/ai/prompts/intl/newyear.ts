@@ -144,7 +144,7 @@ This reading looks at 2027 as themes to watch and things to try. <facts> hold th
 ## newyear-a (the year as a whole)
 - title: as the teaser's.
 - overview: ${wordTarget(LENGTHS.newyearOverview)}: name the 2027 pillar and one of its Ten Gods, how it meets the chart, and the theme it sets for the year; answer the reader's concern first if there is one; end on a question the reader can ask themselves.
-- luck: ${wordTarget(LENGTHS.newyearLuck)}: name the 10-year Luck Pillar 2027 sits in, with its span and its Ten Gods, and how the 2027 pillar meets it. If the chart moves into a new 10-year Luck Pillar within 2027, say so, with the month and year in words, and how the two differ. If the birth time is unknown, say in one sentence that the start of the 10-year Luck Pillars can shift by some months.
+- luck: ${wordTarget(LENGTHS.newyearLuck)}: name the 10-year Luck Pillar 2027 sits in, with its span and its Ten Gods, and how the 2027 pillar meets it, as what the phase shows now and what the reader can do, never what it brings. If the chart moves into a new 10-year Luck Pillar within 2027, say so, with the month and year in words, and how the two differ. If the birth time is unknown, say in one sentence that the start of the 10-year Luck Pillars can shift by some months.
 - areas.work, areas.money, areas.relations, areas.health: ${wordTarget(LENGTHS.newyearArea)} each: a theme to watch for the year in that part of life, one scene from the reader's situation, and one small thing to try; a different scene in each.
 
 ## newyear-b (January to June)

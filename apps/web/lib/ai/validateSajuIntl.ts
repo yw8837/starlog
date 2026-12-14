@@ -320,12 +320,15 @@ export function plainWordViolationsIntl(texts: readonly string[], out: string[])
 }
 
 const UNSURE = new Set(unsureWords("en").map((w) => w.toLowerCase()));
+/** A status the reading shows in other words: "In a relationship" as the reader's partner (pilot 2026-12-14). */
+const STATUS_SHOWN: Readonly<Record<string, RegExp>> = { "In a relationship": /\byour\s+partner\b/i };
+const shows = (text: string, status: string) => EN.mentions(text, status, 0.5) || STATUS_SHOWN[status]?.test(text) === true;
 
 /** KV-104 (soft): the reader's love and work status, their one-line concern and, when it applies, marriage show in the reading. */
 export function profileUseViolationsIntl(text: string, facts: SajuFactsIntl, out: string[]): void {
   const p = facts.profile;
   if (!p) return;
-  const missing = [p.loveStatus, p.workStatus].filter((v): v is string => Boolean(v) && !UNSURE.has(v!.toLowerCase()) && !EN.mentions(text, v!, 0.5));
+  const missing = [p.loveStatus, p.workStatus].filter((v): v is string => Boolean(v) && !UNSURE.has(v!.toLowerCase()) && !shows(text, v!));
   if (p.concern && !EN.mentions(text, p.concern, 0.3)) missing.push("the one-line concern");
   if (facts.marriage && !MARRIAGE.test(text)) missing.push("marriage (a sentence or two, to fit the love status)");
   if (missing.length) out.push(soft("KV-104", `What the reader told us does not show: ${missing.join(", ")}. Choose scenes and experiments for their situation.`));

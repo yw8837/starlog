@@ -729,3 +729,21 @@ describe("the fourth review's lines (review vf4)", () => {
     }
   });
 });
+
+describe("the English pilot's first drafts (2026-12-14): a stage denied as anything the other person feels", () => {
+  const kp10 = (line: string) => matchAs("friend", "Arif")(line).filter((v) => v.startsWith("[KP-10]"));
+  it("KP-10: \"not anything Arif feels or does\" denies a feeling", () => {
+    expect(kp10("A phase in its last stretch can carry a sense of wrapping things up, though that describes a stage, not anything Arif feels or does.")).toEqual([]);
+    for (const line of ["Arif feels you are pulling away.", "Arif feels that the friendship is wrapping up, though that describes a stage."]) expect(kp10(line), line).not.toEqual([]);
+    // review M1: only "not anything <name> feels or does / thinks" is a denial
+    expect(kp10("You are not anything Arif misses.")).not.toEqual([]);
+    // second review: "or does" is part of the denial
+    for (const line of ["You are not anything Arif thinks about.", "That is not anything Arif feels lightly."]) expect(kp10(line), line).not.toEqual([]);
+  });
+  it("NP-01, NP-02: the pilot's compatibility sentences read as temperament and mood", () => {
+    const np = (line: string) => matchAs("friend", "Arif")(line).filter((v) => /^\[NP-0[1-5]\]/.test(v));
+    expect(np("Two Metal-heavy people tend to hold their positions cleanly and expect the other to see the sense of it.")).toEqual([]);
+    expect(np("After a full workweek in your job, you might arrive at the weekend with a firm picture of how it should go, and Arif might arrive with a firm picture too, just a different one.")).toEqual([]);
+    expect(np("Arif will arrive angry.")).not.toEqual([]);
+  });
+});

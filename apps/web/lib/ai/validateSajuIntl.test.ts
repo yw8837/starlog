@@ -240,3 +240,24 @@ describe("the reading's shape", () => {
   rule("KV-109", reading, { ...READING, sections: READING.sections.map((s, i) => (i === 4 ? s : { ...s, body: FILLER })) }, READING);
   rule("KV-110", reading, { ...READING, observation: { ...READING.observation, body: "In January, check on which evenings you stop work at the time you set, and what made those evenings easier." } }, READING);
 });
+
+describe("the English pilot's first drafts (2026-12-14)", () => {
+  const profile = (t: string, loveStatus: string) => {
+    const out: string[] = [];
+    profileUseViolationsIntl(t, { ...FACTS, profile: { ...FACTS.profile!, loveStatus } }, out);
+    return out.filter((v) => v.includes("[KV-104]"));
+  };
+  const WITH_PARTNER =
+    "Your partner mentions a rough day, and you come back the next morning with a solution. You said you are employed, and you want a steadier daily routine.";
+  it("KV-104: \"In a relationship\" shows as the reader's partner", () => {
+    expect(profile(WITH_PARTNER, "In a relationship")).toEqual([]);
+    expect(profile("You said you are employed, and you want a steadier daily routine.", "In a relationship")).not.toEqual([]);
+    // the partner is no sign of another status
+    expect(profile(WITH_PARTNER, "Single")).not.toEqual([]);
+  });
+  it("NP-02, NP-05: a note that the reading describes themes, not events, is no dated event", () => {
+    const line = "It also does not cover health, money decisions or legal questions, and the notes on the 10 years and this year describe themes to work with, not events.";
+    expect(text(line).filter((v) => /^\[NP-0[1-5]\]/.test(v))).toEqual([]);
+    expect(text("This year brings a new job.").filter((v) => /^\[NP-0[1-5]\]/.test(v))).not.toEqual([]);
+  });
+});

@@ -248,14 +248,15 @@ const PSYCH_NOT = String.raw`(?:doesn't|does\s+not|didn't|did\s+not|never|no\s+l
 const PSYCH_BE = String.raw`(?:is|'s|was|isn't|is\s+not)\s+(?:(?:secretly|really|quietly|deeply|still|already|always|clearly|so|very|a\s+(?:bit|little)|getting|growing)\s+)*(?:(?:hoping|wishing|longing|craving|dreaming|waiting|wanting|missing|worrying|regretting|feeling|dying|aching|hurting|grieving|suffering)\b|(?:tired|sick|weary|fond|proud|scared|afraid|jealous|envious|crazy|mad|wild|hurt|upset|happy|unhappy|content|lonely|insecure|resentful|bitter|frustrated|annoyed|disappointed|smitten|attached|devoted|hooked|heartbroken|in\s+love|head\s+over\s+heels)\b)`;
 /**
  * A relative clause ("the quiet time they need") and a time or condition clause ("once they feel safe") state no feeling (review
- * vf3 A6). Review vf3 D14 added the plain structures of a stated want, view or hurt: "What Sam really wants is …", "To Mina, your
- * lateness feels like …", "Mina takes your silence personally", "It bothers Mina when …", "Sam's heart is set on …".
+ * vf3 A6), nor a denial such as "not anything Mina feels" (pilot 2026-12-14). Review vf3 D14 added the plain structures of a
+ * stated want, view or hurt: "What Sam really wants is …", "To Mina, your lateness feels like …", "Mina takes your silence
+ * personally", "It bothers Mina when …", "Sam's heart is set on …".
  */
 const partnerFeeling = (label: string) => {
   const other = otherOf(label);
   return new RegExp(
     [
-      String.raw`(?<!\b(?:what|how|whether|if|why|when|where|which|whatever|ask|asks|asking|notice|noticing|see|check|learn|say|says|said|tell|tells|told|know|once|until|till|unless|whenever|as\s+soon\s+as)\s+)(?<!\b(?:the|a|an|any|some|every|whatever|all)\s+(?:[a-z]+\s+){0,2})\b${other}\s+(?:(?:secretly|really|quietly|deeply|still|already|clearly|definitely|obviously|probably|truly|honestly|completely|just|also|always|never)\s+)*(?:${PSYCH}|${PSYCH_NOT}|${PSYCH_BE}|(?<=\b${HIDDEN_STATE}\s+)${PREFERENCE})`,
+      String.raw`(?<!\b(?:what|how|whether|if|why|when|where|which|whatever|ask|asks|asking|notice|noticing|see|check|learn|say|says|said|tell|tells|told|know|once|until|till|unless|whenever|as\s+soon\s+as)\s+)(?<!\b(?:the|a|an|any|some|every|whatever|all)\s+(?:[a-z]+\s+){0,2})(?!(?<=\bnot\s+anything\s+)${other}\s+feels\s+or\s+does\b)\b${other}\s+(?:(?:secretly|really|quietly|deeply|still|already|clearly|definitely|obviously|probably|truly|honestly|completely|just|also|always|never)\s+)*(?:${PSYCH}|${PSYCH_NOT}|${PSYCH_BE}|(?<=\b${HIDDEN_STATE}\s+)${PREFERENCE})`,
       String.raw`\bwhat\s+${other}\s+(?:(?:really|truly|most|secretly|actually|deeply)\s+)?(?:wants|needs|craves|longs\s+for|hopes\s+for|misses|fears|values)\s+(?:(?:most|more\s+than\s+anything)\s+)?is\b(?!\s+(?:worth|up\s+to|unclear|not\s+clear|hard\s+to|a\s+question|something\s+(?:to|only)|for\s+\w+\s+to|best\s+(?:asked|heard))\b)`,
       String.raw`\bto\s+${other},\s+(?:your|the|this|that|a|an|every|each|any)\s+(?:[\w'-]+\s+){0,3}?(?:feels?|seems?|looks?|reads?|sounds?|comes\s+across)\s+(?:like|as)\b`,
       String.raw`\b${other}\s+(?:(?:really|probably|clearly|secretly|quietly)\s+)?takes?\s+your\s+(?:[\w'-]+\s+){0,3}?personally\b`,

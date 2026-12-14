@@ -1637,3 +1637,229 @@ describe("the fourth review's lines: rules by their shape (review vf4)", () => {
       expect(np(line), line).toEqual([]);
   });
 });
+
+describe("the English pilot's first drafts (2026-12-14): sentences a human read found no prediction in, and their near misses", () => {
+  const np = (line: string) => common(line).filter((v) => /^\[NP-0[1-5]\]/.test(v));
+  const en03 = (line: string) => common(line).filter((v) => v.startsWith("[EN-03]"));
+  it("an arrival inside a scene the reader is asked to picture, with no life event, is the scene", () => {
+    expect(np("Picture your own week: another request arrives while you're halfway through one carving.")).toEqual([]);
+    for (const line of ["Another offer arrives next week.", "Another request arrives while you're halfway through one carving.", "Picture this: another offer arrives next week."])
+      expect(np(line), line).not.toEqual([]);
+  });
+  it("the reader's own habit, marked as one later in its clause, is no return", () => {
+    expect(np("You are likely to show care by mulling, looking things up or fixing later rather than reacting in the moment; your partner mentions a rough day, and you come back the next morning with a solution, which is how it often plays out.")).toEqual([]);
+    for (const line of ["You will come back with a solution.", "You come back to him next week.", "Your ex comes back the next morning, which is how it often plays out."])
+      expect(np(line), line).not.toEqual([]);
+  });
+  it("a year joined to another noun inside a phrase is that noun's, not the clause's time", () => {
+    expect(np("It also does not cover health, money decisions or legal questions, and the notes on the 10 years and this year describe themes to work with, not events.")).toEqual([]);
+    for (const line of ["This year brings a new job.", "The notes on your chart say a new job comes this year.", "In March and next month, he calls you."]) expect(np(line), line).not.toEqual([]);
+  });
+  it("footing a job gives is ground to stand on, not a promised outcome", () => {
+    expect(np("Your current job gives you footing, and that's worth protecting.")).toEqual([]);
+    for (const line of ["Your job will give you a raise.", "Your job gives you a raise.", "The company gives you a new role."]) expect(np(line), line).not.toEqual([]);
+  });
+  it("what people of a kind tend to expect of each other is temperament, not the reader told to expect", () => {
+    expect(np("Two Metal-heavy people tend to hold their positions cleanly and expect the other to see the sense of it.")).toEqual([]);
+    for (const line of ["Expect a call from him.", "Every Friday, expect a call from him."]) expect(np(line), line).not.toEqual([]);
+  });
+  it("arriving with a picture of the weekend is a mood, not a life event", () => {
+    expect(np("After a full workweek in your job, you might arrive at the weekend with a firm picture of how it should go, and Arif might arrive with a firm picture too, just a different one.")).toEqual([]);
+    // a name at the start of a one-sentence text is not yet known as a person, so the ring case names Arif mid-sentence first
+    for (const line of ["Arif will arrive angry.", "Arif might arrive next week.", "You and Arif keep missing each other. Arif might arrive with a ring."]) expect(np(line), line).not.toEqual([]);
+  });
+  it("the reader's first move inside their own routine is their step, not a relocation", () => {
+    expect(np("Instead of a conversation with anyone, the first move happens inside your own routine.")).toEqual([]);
+    for (const line of ["The move happens inside your own routine.", "Your next move happens in Lisbon."]) expect(np(line), line).not.toEqual([]);
+  });
+  it("a timed clause that says the chart shows no change denies a change", () => {
+    expect(np("Your facts show no change of 10-year Luck Pillar within the next three years, so this tone holds for a while.")).toEqual([]);
+    // "Within the next three years, your luck shows a big change." is not caught at HEAD either (a leading "Within …," phrase is not
+    // carried to the clause after it): a gap reported apart, not made by this change
+    for (const line of ["Your luck shows a big change within the next three years.", "Your chart shows a new job within the next three years.", "You and Arif keep missing each other. Arif shows no interest within the next three years."])
+      expect(np(line), line).not.toEqual([]);
+  });
+  it("EN-03: school grades after a preposition are the reader's coursework, not a score", () => {
+    expect(en03("As a student, this applies to seminars and tutorials as much as to grades: notice when a sharp comment is a contribution and when it's a reflex.")).toEqual([]);
+    for (const line of ["Your grade this year is an A.", "This year earns top grades for love.", "The grades of your luck are high."]) expect(en03(line), line).not.toEqual([]);
+  });
+});
+
+describe("review of the pilot exemptions (2026-12-14): dated predictions each exemption must still catch", () => {
+  const np = (line: string) => common(line).filter((v) => /^\[NP-0[1-5]\]/.test(v));
+  const en03 = (line: string) => common(line).filter((v) => v.startsWith("[EN-03]"));
+  const flagged = (lines: string[]) => {
+    for (const line of lines) expect(np(line), line).not.toEqual([]);
+  };
+  it("H1: a habit tag does not excuse a dated life event or a return to a person", () => {
+    flagged([
+      "You get the job next month, which is how it often plays out.",
+      "You come back to him next week, which is how it often plays out.",
+      "You get back together this spring, as you often do.",
+      "You move abroad next year, as you usually do.",
+    ]);
+  });
+  it("H2: a picture frame does not excuse a timed arrival, a will-future or an outcome", () => {
+    flagged([
+      "Picture this: the right person arrives next month.",
+      "Imagine next spring: your business will take off.",
+      "Picture the year ahead: everything will go your way.",
+      "Picture it: it all falls into place.",
+    ]);
+  });
+  it("H3: a chart that shows no change denies only its own clause", () => {
+    flagged(["Your chart shows no change until March, and then the job is yours."]);
+  });
+  it("H4: arriving with a plan for the reader's future, or a plan to act, is still an arrival", () => {
+    flagged([
+      "You and Arif keep missing each other. Someone new might arrive with a plan for your future.",
+      "You and Arif keep missing each other. Arif might arrive with a plan to propose.",
+      "Someone new might arrive with a plan for your future.",
+    ]);
+    // "Arif might arrive with a plan to propose." alone is missed at HEAD too: a capitalised first word is a name only when it also
+    // stands mid-sentence somewhere (whoIs), so the two-sentence form above is the case this rule can judge
+  });
+  it("H5: a span from now, or between two times, is the clause's time", () => {
+    flagged([
+      "Between now and next year, your luck turns.",
+      "Between this spring and next spring, things change.",
+      "Between work and next year, everything changes.",
+    ]);
+  });
+  it("M2: a first move into a new home abroad is a relocation", () => {
+    flagged(["The first move happens inside your own new home abroad."]);
+  });
+  it("M3: \"tend to\" does not excuse expecting a call, a proposal or a person", () => {
+    flagged(["You tend to plan ahead and expect a call from him by Friday.", "People tend to expect a proposal soon."]);
+  });
+  it("L1: grades as a ranking are a score", () => {
+    for (const line of ["Your love life compares well to grades of other signs.", "Your luck is higher than grades suggest."]) expect(en03(line), line).not.toEqual([]);
+  });
+  it("pre-existing holes the review found: \"within months\" is a time, a job stated as yours is an outcome", () => {
+    flagged(["Within months, everything changes.", "The job is yours."]);
+    for (const line of ["The choice is yours.", "The decision is yours to make.", "Within weeks of starting, you notice the habit sticks."]) expect(np(line), line).toEqual([]);
+  });
+  it("L2: a person who gives you security is a promised outcome", () => {
+    flagged(["He gives you security.", "You and Arif keep missing each other. He gives you security."]);
+  });
+});
+
+describe("second review of the pilot exemptions (2026-12-14)", () => {
+  const np = (line: string) => common(line).filter((v) => /^\[NP-0[1-5]\]/.test(v));
+  it("a habit tag excuses no life event but the reader's own return", () => {
+    for (const line of [
+      "You get the job, which is how it often plays out.",
+      "You get hired, as you usually do.",
+      "You fall in love again, which is how it often plays out.",
+      "You get back together, as you often do.",
+      "You and your ex get back together each spring.",
+    ])
+      expect(np(line), line).not.toEqual([]);
+  });
+  it("a scene of the reader's own week does not excuse the right person arriving", () => {
+    expect(np("Picture your own week: the right person arrives.")).not.toEqual([]);
+  });
+  it("LOW: footing from friends or a job, a quick reply expected, arriving with a plan for the day are no predictions", () => {
+    for (const line of [
+      "Your friends give you footing when work is heavy.",
+      "The job you have now gives you structure.",
+      "People tend to expect a quick reply when you answer fast.",
+      "You arrive at work with a clear plan for the day.",
+      "You arrive with an idea of where to live.",
+    ])
+      expect(np(line), line).toEqual([]);
+    for (const line of ["He gives you security.", "People tend to expect a proposal soon.", "You and Arif keep missing each other. Arif might arrive with a plan to propose."])
+      expect(np(line), line).not.toEqual([]);
+  });
+  it("a chart that shows no change, then a clause with no event, stays a denial", () => {
+    expect(np("Your chart shows no change of 10-year Luck Pillar within the next three years, but your current one keeps its tone.")).toEqual([]);
+  });
+});
+
+describe("third review of the pilot exemptions (2026-12-14)", () => {
+  const np = (line: string) => common(line).filter((v) => /^\[NP-0[1-5]\]/.test(v));
+  const flagged = (lines: string[]) => {
+    for (const line of lines) expect(np(line), line).not.toEqual([]);
+  };
+  const clean = (lines: string[]) => {
+    for (const line of lines) expect(np(line), line).toEqual([]);
+  };
+  it("a chart that shows no change is no denial once a later clause brings an event, whatever joins it", () => {
+    flagged(["Your chart shows no change until spring, after which the job is yours.", "Your chart shows no obstacle until spring, when love arrives."]);
+    clean([
+      "Your chart shows no change of 10-year Luck Pillar in the next three years, but your current phase keeps its steady tone.",
+      "Your chart shows no Clash, but the two day branches still sit far apart.",
+      "The cards show no fixed answer, yet they show where your attention goes.",
+      "Your chart shows no change of 10-year Luck Pillar within the next three years, but you can still try one new habit this week.",
+    ]);
+  });
+  it("a scene of the reader's own week holds only an everyday arrival, never news, luck or a new face", () => {
+    flagged([
+      "Picture your own week: good news arrives.",
+      "Picture your own week: a new face arrives.",
+      "Picture your own week: a new chapter arrives.",
+      "Picture your own week: the letter you've waited for arrives.",
+      "Picture your own week: your luck turns.",
+    ]);
+    clean([
+      "Picture your own week: a friend asks for help and you say yes too fast.",
+      "Picture your own evening: someone texts and you reply before you think.",
+      "Picture your own day: your partner mentions a rough morning.",
+    ]);
+  });
+  it("footing from family or friends abroad, or after a divorce, is a promised outcome", () => {
+    flagged(["Your family gives you a base abroad.", "Your friends give you stability after the divorce."]);
+    clean(["Your family gives you footing when things are busy.", "Your friends give you structure on hard weeks."]);
+  });
+  it("pre-existing holes: landing the job, finding love, an admirer showing up", () => {
+    flagged([
+      "You land the job, which is how it often plays out.",
+      "You land the job.",
+      "You find love, as you often do.",
+      "You find love.",
+      "Picture your own week: an admirer shows up.",
+      "An admirer shows up.",
+    ]);
+    clean(["You tend to fall in love with ideas.", "You usually meet people halfway.", "You often win people over with patience."]);
+  });
+  it("\"you two\" with a habit tag is the reader with another person", () => {
+    flagged(["You two get back together each spring."]);
+  });
+});
+
+describe("fourth review of the pilot exemptions (2026-12-14)", () => {
+  const np = (line: string) => common(line).filter((v) => /^\[NP-0[1-5]\]/.test(v));
+  const flagged = (lines: string[]) => {
+    for (const line of lines) expect(np(line), line).not.toEqual([]);
+  };
+  const clean = (lines: string[]) => {
+    for (const line of lines) expect(np(line), line).toEqual([]);
+  };
+  it("\"shows no\" denies only a chart structure, not an event", () => {
+    flagged(["Your chart shows no end to the relationship this year."]);
+    clean([
+      "Your facts show no change of 10-year Luck Pillar within the next three years, so this tone holds for a while.",
+      "Your chart shows no Wealth star, but you handle money with care.",
+      "Your chart shows no new 10-year Luck Pillar before 2030, but you can still change one habit this month.",
+    ]);
+  });
+  it("luck that turns on the reader's own choices is no forecast", () => {
+    clean(["Luck turns on small choices, so pick one.", "Your luck changes when you change one habit."]);
+    flagged(["Your luck turns.", "Your luck shifts for the better."]);
+  });
+  it("a partner for a project and a role in a group are no life events", () => {
+    clean(["You find a partner for the project easily.", "You land the role of organiser in most groups."]);
+    flagged(["You find a partner.", "You land the role."]);
+  });
+  it("a when-clause of advice after a chart that shows no change is the reader's step", () => {
+    clean([
+      "Your chart shows no change of 10-year Luck Pillar within the next three years, and when a busy week comes, start with one evening off.",
+      "Your chart shows no change of 10-year Luck Pillar in the next three years; when a request arrives, pause before you answer.",
+    ]);
+    flagged(["Your chart shows no obstacle until spring, when love arrives."]);
+  });
+  it("an adverb after \"you\" leaves the reader the subject", () => {
+    flagged(["You usually get the job.", "You always get back together in the end.", "You finally get the job.", "You quickly get the job."]);
+    clean(["You usually meet people halfway.", "You often travel light.", "You always forgive too quickly."]);
+  });
+});

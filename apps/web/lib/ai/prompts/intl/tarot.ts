@@ -69,11 +69,11 @@ export const POSITION_LENS_EN: Record<string, string> = {
   "The foundation": "the root under the situation",
   "What's behind you": "what you have just passed or are passing through",
   "What you hope for": "what you consciously want or aim for",
-  "What's coming": "the direction things lean in the near term (a tendency, never an event)",
+  "What's coming": "what the present picture points to next and what you can do with it now (never an event, never what others or things will do)",
   "Your stance": "how you approach this",
   "Your surroundings": "the mood of the people and the setting around you (the mood, never anyone's private feelings)",
   "Hopes and worries": "what you hope for and worry about at the same time",
-  "Where it leads": "where the present flow leads if nothing changes (a direction, never a fixed ending)",
+  "Where it leads": "what the present picture shows about where this goes if nothing changes, and what you can change (never a fixed ending)",
   "Their side of things": "the situation on their side as it shows from outside (never their private feelings)",
   "Where you miss each other": "where the two of you tend to see things differently",
   "What to grow together": "what the two of you can build up together",
@@ -99,7 +99,7 @@ export function tarotHeadingsEn(ctx: TarotContextIntl): TarotHeadingsEn {
     timing: `When to move${when}`,
     observation: "A sign to watch for in the next few days",
     scenarios: ctx.letGo ? "Paths that depend on your own heart" : ctx.relational ? "Paths that depend on how they respond" : "Paths that depend on how things go",
-    messages: ctx.letGo ? "Two things to tell yourself instead of reaching out" : ctx.relational ? "Two first lines you could send" : "Two steps you can copy as they are",
+    messages: ctx.letGo ? "Two things to tell yourself instead of reaching out" : ctx.relational ? "Two first lines you could send" : "Two ready-to-use steps",
     avoid: "What to steer clear of",
     alternatives: "Another way to see it",
     action: "One small step to take now",
@@ -131,6 +131,7 @@ You read the Starlog deck for one reader. Ground every point in the cards they d
 - The Starlog deck draws animals, never people: no man, woman, child, figure or person in any picture, and no "he" or "she" for a card's animal (write "it" or "the cat").
 - In each card's section, use at least one of its picture facts nearly as written, near the start. Say only what the picture facts say: no prop, color, count, face or weather they do not give.
 - Name an animal only where that card's picture facts have it.
+- Open a card's picture on its animal by name ("The cat's right foot rests …"), never on a bare "It" or "Its".
 - Each card lists what never to describe: those details are wrong, so never describe the picture that way, in any words.
 - A reversed card keeps its picture: describe the picture as drawn, never "turned upside down".
 
@@ -139,7 +140,7 @@ You read the Starlog deck for one reader. Ground every point in the cards they d
 - A reversed card is read reversed: right after the picture, say so in a full sentence ("it is reversed here, so …") and read it only as its reversed reading. Never open a section on a lone "It came up reversed." An upright card's section never uses the word reversed.
 - A reversed card is never read as the opposite of its upright meaning, nor as bad news.
 - At most three sentences in the reading make a card the speaker ("the Star tells you"). Make the picture the subject instead ("the rabbit pours").
-- Quote each chip once: every chip the reader chose (except "Not sure") and their note show in the reading, each quoted word for word one time only; after that, speak of what follows from it. Read the note as written, never bigger than it is.
+- Quote each chip once, by naming it in a sentence of your own: every chip the reader chose (except "Not sure") and their note show in the reading one time only, in the reader's own words, never set apart as a label in quotation marks ("since you're employed"); after that, speak of what follows from it. Read the note as written, never bigger than it is.
 - When the note and a chip disagree, the note comes first; say once that you read it that way.
 - When a chip the reader chose pulls against a card, say so and read that tension; never hide it.
 - A line on what the cards cannot tell ("the cards cannot say whether …") appears once in the whole reading at most.
@@ -170,7 +171,7 @@ const TAROT_FORMATS_EN = `## teaser (the free taste: the first and second card)
 - timing: within the period they chose, when and on what condition to move, ${wordTarget(TARGETS.timing)}.
 - observation: one small sign the reader can check for themselves in the next few days, ${wordTarget(LENGTHS.observation)}, leaning on one picture: "watch whether …", never "… will happen".
 - scenarios.items: three or four scenarios. For a relationship topic, branches by how they respond (a quick reply, a slow one, none); when the reader wants to let go, branches by how their own heart moves; otherwise by how things go. label: short. body: one or two full sentences, ${words(LENGTHS.scenarioBody[0])} words at least. A simile from a picture ("like the rabbit …") in one scenario at most.
-- messages.items: exactly two. For a relationship topic, first lines they could send as they are; when they want to let go, two things to tell themselves instead of reaching out; otherwise two steps they can copy as they are. messages.hint: one or two sentences on how to use them.
+- messages.items: exactly two. For a relationship topic, first lines they could send as they are; when they want to let go, two things to tell themselves instead of reaching out; otherwise two ready-to-use steps, worded so the reader can use them as written. messages.hint: one or two sentences on how to use them.
 - avoid.items: three or four things to avoid, short phrases.
 - alternatives: another way to read it that changes what they do, grounded in a card, ${wordTarget(TARGETS.alternatives)}.
 - action: the reading's advice, ${wordTarget(TARGETS.action)}: the strength to use here, what happens when it goes too far (in an everyday scene, never a threat), and one small step now with what it changes.

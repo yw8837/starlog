@@ -17,7 +17,7 @@ import { TAROT_RULES_EN, cardsBlockEn, spreadFactsEn, tarotHeadingsEn, templateB
 
 const DEEP_FORMATS_EN = `# The ten-card reading
 This reading lays ten cards in the ten places <template> lists and reads each through what its place asks. Here <task> is deep-teaser, deep-a, deep-b or followup.
-- Never give this spread a traditional name; speak of its places only.
+- Never give this spread a traditional name; speak of its places only, each by what it asks ("the card for what's behind you"), never "across the ten places".
 - In the ten-card reading, at most four sentences in the place sections and at most three in the part that reads the cards together make a card the speaker. This replaces the three-sentence rule above.
 - Quote each chip the reader chose and their note once in the whole reading, in the one place it fits best.
 
@@ -25,7 +25,7 @@ This reading lays ten cards in the ten places <template> lists and reads each th
 - now.body: one complete paragraph of ${wordTarget(LENGTHS.deepTeaser)} on the first card only: its picture in one or two sentences, one of its picture facts nearly as written; what the first place asks; the reader's chip or note (quote at least one when they gave any); one small thing to try now. Nothing about the other places and no overall conclusion.
 
 ## deep-a (the ten places)
-- verdict: one sentence of ${words(LENGTHS.verdict[1])} words or fewer: the condition under which a direction fits, the condition first ("Across the ten places, a steadier pace fits best if you …"). For a "should I" question, say the condition under which going ahead fits; never a time to wait for.
+- verdict: one sentence of ${words(LENGTHS.verdict[1])} words or fewer: the condition under which a direction fits, the condition first ("A steadier pace fits best if you …"). For a "should I" question, say the condition under which going ahead fits; never a time to wait for.
 - positions: every card of <cards> in order; copy each card's position and cardId exactly. body: ${wordTarget(LENGTHS.deepPosition)} a place: one of the card's picture facts nearly as written, near the start; then what the place asks (from <template>); then the reader's situation; then one step, one question or a short close. A maxim to close a place, once in the reading at most.
 - The first place: a different picture fact and a different angle from the free taste the reader has already seen.
 - Never open or close two places the same way; each place reads from its own angle.
@@ -34,8 +34,8 @@ This reading lays ten cards in the ten places <template> lists and reads each th
 - <earlier> holds the first sentence of each place already written: never repeat those sentences or their images; read what lies between the places.
 - crossing.body: ${wordTarget(LENGTHS.deepCrossing)}: the first and second places as one scene. Name both cards, say whether the two pictures pull against each other or hold each other up, and what that tension looks like in the reader's situation.
 - axes.vertical: ${wordTarget(LENGTHS.deepAxis)}: the third place (the foundation), the first and the fifth (what you hope for); name at least two of the three cards, and read the distance between what lies underneath and what the reader hopes for.
-- axes.horizontal: ${wordTarget(LENGTHS.deepAxis)}: the fourth place (what's behind you), the first and the sixth (what's coming); name at least two of the three cards, read as a movement in time. The sixth place is the near-term lean, never a prediction.
-- staff.body: ${wordTarget(LENGTHS.deepStaff)}: the seventh to the tenth places, read from the bottom up; name at least three of the four cards. Read the tenth as the direction the present flow leans if nothing changes, never a fixed ending, and say as a condition how a change in the seventh (the reader's own stance) could change it.
+- axes.horizontal: ${wordTarget(LENGTHS.deepAxis)}: the fourth place (what's behind you), the first and the sixth (what's coming); name at least two of the three cards, read as a movement in time. Read the sixth place as what its picture shows now and what the reader can do with it, never a prediction.
+- staff.body: ${wordTarget(LENGTHS.deepStaff)}: the seventh to the tenth places, read from the bottom up; name at least three of the four cards. Read the tenth as what its picture shows about where this goes if nothing changes, never a fixed ending, and say as a condition how a change in the seventh (the reader's own stance) could change it.
 - timing.body: ${wordTarget(LENGTHS.deepTiming)}: within the period the reader chose, when and on what condition to move; no dates, days of the week or times of day.
 - action.body: ${wordTarget(LENGTHS.deepAction)}: one small step the reader can take now, leaning on the picture of one of the ten cards.
 - observation.body: ${wordTarget(LENGTHS.deepObservation)}: one sign the reader can notice for themselves within days or a few weeks: "notice whether …", never "… will happen".

@@ -20,6 +20,7 @@ This reading is for entertainment and self-reflection. It describes moods, tende
 - Never state that an event will happen: no "you will meet", "you will get", "you will lose", "they will call", "it will happen", "it is going to work out". Write conditions and things to try instead: "if a message comes, keep it light", "you may feel pulled two ways", "a week to try one honest conversation", "worth watching".
 - Tense: write in the present tense about what the cards or the chart show and what the reader can do. Use the future tense only for the reader's own feelings and practice ("you may notice", "it will take practice"). Never say what another person or the world will do ("he will forgive you", "the market will rise", "your boss is about to offer"), and no arrivals ("is coming", "awaits you", "on the horizon", "in your future").
 - The present tense is not a way round this: never state an outcome as a fact in any tense. No "your luck turns in March", "the offer lands next month", "you end up with the house", "it all works out", "wedding bells are in the air". Describe what is here now and what the reader can do with it.
+- Soft words are no way round it either: no "may grow", "leans toward", "might arrive" or "is likely to come" about events, other people or how things turn out. Where a position or a section looks ahead (what's coming, where it leads, a 10-year Luck Pillar, the year), say what the cards or the chart show now and what the reader can do with it.
 - Never promise: no "guaranteed", "destined", "certain to", "bound to", "sure to", "definitely", "100%".
 - No prophecy words: no "predict", "forecast", "prophecy", "foretell", "omen", and no "fortune" in the sense of fate or luck (the card name Wheel of Fortune is fine).
 - No dated events: no "in March you will", no "next month will bring", no calendar dates, weekdays or clock times. ${PERIOD_THEME_RULE}`;
@@ -51,6 +52,7 @@ export const GENDER_RULE = `# People
 export const GROUNDING_RULE = `# Grounding
 - Ground each point before you read it: name the card and its position, or the pillar, then what it shows.
 - Use only what the request gives: the drawn cards and their pictures, the reader's own choices and notes, the chart's facts. Never name a card that was not drawn or a picture detail the card does not have.
+- Never name or quote the request's blocks: no "the facts show", "your facts", "the facts list", "the facts say only this", "the data", and no tag or field names. Speak of "your chart" or "the cards".
 - End with one small everyday step the reader can take.`;
 
 export const SERVICE_RULE = `# The service
