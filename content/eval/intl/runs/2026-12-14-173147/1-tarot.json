@@ -1,0 +1,130 @@
+{
+  "product": "tarot",
+  "inputId": "work-overload",
+  "task": "tarot-reading",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "maxTokens": 16000,
+  "worstUsd": 0.452485,
+  "serverFallback": "off",
+  "status": "sent",
+  "skipReason": null,
+  "tokens": {
+    "input": 2349,
+    "output": 6286,
+    "cacheRead": 0,
+    "cacheWrite": 6721
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "usd": 0.168721,
+  "usageKnown": true,
+  "stopReason": "end_turn",
+  "truncated": false,
+  "latencyMs": 62916,
+  "error": null,
+  "output": {
+    "verdict": "If you can sort the projects you already carry and set a pace you can keep before saying yes to more, holding on where you are fits this month.",
+    "cards": [
+      {
+        "position": "Where things stand",
+        "cardId": "pentacles-08",
+        "heading": "Eight of Pentacles: a steady hand that keeps finishing",
+        "body": "The cat carves a pentacle with a hammer and chisel in front of a wooden workbench, and on the wooden post at the right, five finished pentacles hang one after another. Without stopping its work, it looks toward the front and smiles. This is the heart of where you stand. You are \"Employed\", and your work shows the same steady hand, piece after piece, each one finished before the next. Your note says \"New projects keep landing on my desk,\" and the picture offers one plain reason: new pieces tend to go to whoever has a post full of finished ones. Far off, the town and its stone bridge sit at a distance while the sun hangs low, so this is a stretch for building skill a little apart from the noise. Picture your own week: another request arrives while you're halfway through one carving. The cat finishes the pentacle in its paws first. Check your current list now and mark which projects are truly finished and which are only started."
+      },
+      {
+        "position": "What's stuck",
+        "cardId": "swords-08",
+        "heading": "Eight of Swords: the cloth is starting to slip",
+        "body": "A cat stands blindfolded with a white cloth, its upper body and front paws wrapped, eight swords stuck in the ground around it. Yet the swords are at the sides, the way in front is not blocked, and its hind paws are free. It is reversed here, so the thoughts that bound you are loosening, and an exit starts to show. You named the snag as \"Too much work\", and the picture places the catch less in the pile itself and more in the cloth over the eyes: a belief that every new project has to be accepted, at once, by you. That thought is easing. Picture a request landing in your inbox and, before saying yes, you notice there is room to ask about timing or priority. That gap was there all along, right in front of the cat. The puddles in the muddy ground show messy footing, not a trap. Ask yourself this week which of these projects you agreed to only because saying no felt impossible."
+      },
+      {
+        "position": "The way forward",
+        "cardId": "major-14-temperance",
+        "heading": "Temperance: pouring work at a pace the cups can hold",
+        "body": "Water is poured between two gold cups, the stream flowing from the cup at the upper right to the cup at the lower left. Its right foot rests on a rock and its left foot is dipped in the water, while large wings spread behind it. The direction here is mixing two things in the right measure. You chose \"Hold on where I am\", and this picture suits that wish, since nothing in it runs off; the winged one stays where it is and adjusts the flow. One cup can stand for the work you already carry, the other for the new projects arriving. The task is to pour between them at a rate the cups can hold, so neither overflows. The foot on the rock is your steady footing in the role, and the foot in the water is the part of you that stays flexible. At the back left a path winds toward the mountains, a goal reached by going slowly. Block one stretch of time this week for your main project only, and let the new ones wait outside it."
+      }
+    ],
+    "connection": {
+      "heading": "Reading the three cards together",
+      "body": "The first two pictures share the number eight, and both show a cat with eight things around it: finished pentacles in one, swords in the other. That echo matters for you. What you've built through skill and the weight you feel come from the same place, a lot of work held close. The careful making in the workshop and the tight, worried thinking under the cloth rub against each other here, which shows up as the sense that being good at your job keeps producing more job. The middle picture loosens that knot: the cloth is slipping and the way ahead is open. From there the thinking feeds straight into the third picture, where the flow between two cups is measured and calm. So the line runs from steady making, through a belief that starts to ease, toward a pace you set yourself. Holding on where you are fits this, as long as holding on means pouring with care rather than catching every drop that falls."
+    },
+    "timing": {
+      "heading": "When to move, this month",
+      "body": "Early this month, the reading leans toward sorting rather than adding. The Eight of Pentacles shows finished work hanging up before more begins, so the first days are for taking stock of what is done and what is half done. Once the list is clear, the loosening in the Eight of Swords gives you room to talk about priorities, ideally before the next project arrives rather than after. Later in the month, if things feel steadier, try the Temperance pace: one main project in the front cup, new ones poured in slowly. If the pile keeps growing faster than you can sort it, take that as your cue to raise the workload sooner instead of holding it in."
+    },
+    "scenarios": {
+      "heading": "Paths that depend on how things go",
+      "items": [
+        {
+          "label": "The list settles",
+          "body": "If sorting shows most projects are close to done, you can finish them one by one and the pile shrinks to a size you can hold."
+        },
+        {
+          "label": "More keeps arriving",
+          "body": "If new requests land faster than you finish, a short talk about which project comes first gives you back some say over the pace."
+        },
+        {
+          "label": "A clear answer on priority",
+          "body": "If asking about timing gets a clear reply, you can set one main project and let the others queue, like the water moving from cup to cup."
+        },
+        {
+          "label": "You take it all on quietly",
+          "body": "If you accept everything without asking, the cloth stays over your eyes a while longer, and simply noticing that is already a step."
+        }
+      ]
+    },
+    "messages": {
+      "heading": "Two steps you can copy as they are",
+      "items": [
+        "Before I take this on, could we check which of my current projects should come first?",
+        "At the end of today, list every open project and mark each one done, nearly done or not started."
+      ],
+      "hint": "Use the first line the next time a project lands on your desk. Use the second at the close of a working day, so the next morning starts with a clear view of what is already finished."
+    },
+    "avoid": {
+      "heading": "What to steer clear of",
+      "items": [
+        "Saying yes before checking your load",
+        "Starting something new while three pieces sit half carved",
+        "Treating every request as urgent",
+        "Reading a heavy pile as proof you're falling short"
+      ]
+    },
+    "alternatives": {
+      "heading": "Another way to see it",
+      "body": "Another way to see the Eight of Swords: the cloth may be the idea that holding on means doing everything. Read that way, the open path in front of the cat is less about speaking up at work and more about quietly changing your own rules, such as finishing before starting, or keeping one afternoon free of new tasks. Temperance supports this too, since the winged one adjusts the flow without leaving its spot. That changes what you do. Instead of a conversation with anyone, the first move happens inside your own routine. If you'd rather not raise the workload with others yet, this version gives you something to try on your own first, and you can still have that talk later with a clearer list in hand."
+    },
+    "action": {
+      "heading": "One small step to take now",
+      "body": "Your strength here is the steady hand of the Eight of Pentacles: you finish things well, and it shows. When that goes too far, it looks like a late evening at your desk carving a fifth project while the first three still wait for their last touches, smiling through it because that's what a good worker does. The small step now is to tidy your project list into three groups: finished, in progress and not yet started. Hang the finished ones up in your mind as done. That one sort changes how the pile feels, because you can see how much is already on the post, and it gives you something concrete to point to when the next request lands."
+    },
+    "observation": {
+      "heading": "A sign to watch for in the next few days",
+      "body": "Watch whether, when the next new project lands, you pause before answering. In the Eight of Swords the way in front of the cat is open the whole time. If you notice even a short gap between the request and your yes, that gap is the exit showing. If the yes comes out on its own, notice that too, without judging it."
+    },
+    "followUps": [
+      "How do I bring up my workload without sounding like I can't cope?",
+      "What if I can't tell which project matters most right now?"
+    ]
+  },
+  "rawText": null,
+  "validator": {
+    "pass": false,
+    "wouldRegenerate": true,
+    "hard": [
+      "[NP-02] Do not say what another person or the world will do (he will forgive you, an offer is coming, prices will rise). Write in the present tense what the cards or the chart show and what the reader can do. (\"another request arrives while you're halfway through one car\")"
+    ],
+    "soft": [],
+    "noPrediction": [
+      "[NP-02] Do not say what another person or the world will do (he will forgive you, an offer is coming, prices will rise). Write in the present tense what the cards or the chart show and what the reader can do. (\"another request arrives while you're halfway through one car\")"
+    ]
+  },
+  "validatorError": null,
+  "promptChars": {
+    "system": 16807,
+    "shared": 0,
+    "user": 6690
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "product": "saju",
+  "inputId": "singapore-morning",
+  "task": "saju-reading",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "maxTokens": 16000,
+  "worstUsd": 0.46953,
+  "serverFallback": "off",
+  "status": "sent",
+  "skipReason": null,
+  "tokens": {
+    "input": 4185,
+    "output": 10839,
+    "cacheRead": 0,
+    "cacheWrite": 6740
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "usd": 0.26722,
+  "usageKnown": true,
+  "stopReason": "end_turn",
+  "truncated": false,
+  "latencyMs": 105382,
+  "error": null,
+  "output": {
+    "sections": [
+      {
+        "heading": "Your nature: what your birth season gives you",
+        "body": "When a day fills up with other people's plans, do you notice your energy coming back only once you get a task you can finish with your own hands? Your Day Master is Yang Metal (庚), the image of rock and raw iron, and you were born in the month autumn begins, where that metal stands on its own footing (Coming of Age, 建祿), so your birth season backs you instead of asking you to borrow strength. You tend to refuel by doing, and you are likely to feel drained mostly when you're stuck waiting on someone else's call. A meeting that ends with nothing settled can leave you flatter than a long stretch of plain, hands-on work, and that is the usual pattern. That steady footing can grow into the kind of reliability people lean on without needing to ask. Taken too far, it looks like quietly carrying the whole load, then feeling a little alone at the end of the day because nobody saw it in time to offer a hand. The next time you reach for a task someone else started, ask yourself, \"Am I taking this because it's faster, or because I don't want to wait?\", and the answer shows which kind of tired you're signing up for."
+      },
+      {
+        "heading": "Strong and scarce elements: how the five elements sit",
+        "body": "When someone shows you a plan, do you tend to spot the weak joint before you say what you like about it? Metal (金) shows up four times among the eight characters counted in your chart, half of the whole, so the sorting, cutting, deciding side of you sits right at the center. You tend to judge quickly and say it plainly, and in a meeting you're often the one who says \"that won't hold\" while others are still being polite; that's where it shows most. This gives you a clear eye that can save a group hours of going in circles. Pushed too far, people start bringing you only finished things, or they stop running half-formed ideas past you at all, and you lose the early look you'd actually want to have. Before you comment on the next draft or idea someone hands you, name one part you'd keep first, and notice whether the person leans in or braces; that small shift shows you how your directness is landing. If you're more the kind who keeps opinions to yourself, you can let this part pass, though with that much Metal the judging is likely still running inside even when you don't voice it."
+      },
+      {
+        "heading": "What drives you: the two forces you use most",
+        "body": "Do you ever find yourself wanting to go your own way on a shared task while also itching to point out what the group is getting wrong? In saju, the pillar of your birth month carries your own kind of Metal both on top and underneath, which is called peer strength (Companion, 比肩), and the top of your year pillar adds a pull toward saying things your own way, past the usual rules. You tend to hold your ground among equals and speak up when something feels off; in a group chat, you might post the blunt fix before anyone asks and then feel the conversation go quiet, which is a familiar moment for you. It's less about wanting to win and more about trusting your own measure. Those two pulls together make you good at standing beside peers as an equal while still bringing a fresh angle nobody else offered. When they run hot, side-by-side work turns into a quiet contest over whose way wins, and your sharp line lands as a challenge even when you meant it as help. Try opening with \"here's one way, what's yours?\" before you post your fix, and watch whether the replies come back as ideas or as defenses."
+      },
+      {
+        "heading": "You with the people close to you",
+        "body": "When your partner is going through something, do you tend to go quiet and think it through on your own before you offer anything? The branch under your Day Master, the spot in your chart closest to you, holds a kind of learning you dig into alone (Indirect Resource, 偏印), sitting in a slow, nurturing phase, so closeness for you often runs through private thought first. You are likely to show care by mulling, looking things up or fixing later rather than reacting in the moment; your partner mentions a rough day, and you come back the next morning with a solution, which is how it often plays out. That can grow into a deep, considered kind of care that holds up over time. If it stretches too far, the silence may be all that shows from the outside, and the gap can feel wider than you meant it to. If marriage is part of what you and your partner are weighing, this reading doesn't say whether or when; it does show that those talks may go easier if you share your thinking while it's still half-done. Say one sentence out loud, like \"I'm still turning this over,\" and notice whether the next stretch of quiet feels lighter for both of you."
+      },
+      {
+        "heading": "At work and at rest: two scenes to check against",
+        "body": "At work, when a task lands on you with unclear instructions, do you push ahead on your own guess, or wait for someone to spell it out? And at rest, do you find it hard to switch off unless you're learning something that feels useful? The top of your hour pillar holds support and learning that hold you up (Direct Resource, 正印), a steadier, take-it-in quality sitting beside all your Metal. You tend to work best with a solid reference, such as a clear brief or someone experienced to check with, and you're likely to rest best when that same steadiness comes in a gentle form, like a book you picked purely for fun. Since you're employed, this shows up as a pull to keep learning on the job, and over time that can turn into real depth people come to rely on. When it goes too far, rest becomes one more course or one more chapter of work reading, and you sit back down at your desk without feeling you ever stopped. Pick one evening activity that has no lesson in it at all, and see whether your next workday starts with a little more room in your head."
+      },
+      {
+        "heading": "Your 10 years and this year",
+        "body": "Over the past while, have you caught yourself saying the thing others hold back, or turning a small skill into something people now come to you for? Around 2027 your chart moves into the next 10-year Luck Pillar, the Yang Wood Rat (甲子), so the stretch you're in now is near its close. Your current 10 years, the Yin Water Pig (癸亥) pillar until around 2027, lean on putting your talents to use (Eating God, 食神) and speaking in your own voice, while the Yang Fire Horse (丙午) year adds a feeling of outside duty and expectations to answer. You are likely to feel a tug between doing your craft your way and meeting a standard someone else set; a manager's request landing right as you'd planned to polish your own approach is the kind of moment where it shows. The skill here is shaping what you're good at so others can use it within the frame they've given you. Overdone, you may push back on every outside rule and spend more energy on the pushing than on the work itself. Since these 10 years are in their last stretch, list the skills you've built since around 2017 and circle the one you most want to carry forward; that makes your next choices clearer."
+      },
+      {
+        "heading": "How this was worked out: what was not read and what could differ",
+        "body": "Labels that differ by school, such as a strong or weak Day Master, a useful god or the chart's structure, were not applied. The Year and Month Pillars come from comparing the moment of birth with the time the solar term changed. The Day and Hour Pillars use the local mean solar time at your birthplace in Singapore, so the clock time was moved about 65 minutes earlier; the equation of time isn't applied. Your birth time is known, so all four pillars, eight characters in all, are read here, including the hour pillar. The element count takes only the characters you can see in the stems and branches, and the hidden stems inside each branch aren't counted; a count that included them would come out differently. The Ten Gods of a branch use its main hidden stem. The Twelve Life Stages are counted from the Day Master, with yang stems forward and yin stems backward, and schools differ on the yin stems, so the phases named above could be read differently elsewhere. Gender was used only to set the direction of the 10-year Luck Pillars, which here run forward and began in 1997. The symbolic stars are not read in this reading. It also does not cover health, money decisions or legal questions, and the notes on the 10 years and this year describe themes to work with, not events."
+      }
+    ],
+    "observation": {
+      "heading": "A sign to check in the coming weeks",
+      "body": "In the month that opens at Major Snow (大雪), the Yang Metal Rat (庚子) month, your own kind of Metal shows up again on top, so notice whether you're treating shared tasks with colleagues like a quiet race. Once you're in the month that opens at Minor Cold (小寒), the Yin Metal Ox (辛丑) month, check whether leaning on someone steadier makes those same tasks feel lighter, or whether you still reach to do them alone."
+    },
+    "glance": {
+      "goesWell": "You do well when you can stand on your own footing, judge things clearly and finish work with your own hands among peers you respect.",
+      "watchOut": "Quick, blunt judgment and quietly carrying the load alone can leave the people around you, your partner included, unsure how to help.",
+      "remedy": "Before giving feedback, name one part you'd keep, and say out loud when you're still thinking something through.",
+      "thisYear": "In the Yang Fire Horse (丙午) year, you may feel outside expectations pressing on the way you like to do your craft.",
+      "thisYearAction": "Pick one skill you've built and ask a colleague where it could help them."
+    },
+    "followUps": [
+      "How might the move into the Yang Wood Rat (甲子) 10-year pillar shift the way I approach work?",
+      "How can I share my half-finished thinking with my partner without feeling rushed?"
+    ]
+  },
+  "rawText": null,
+  "validator": {
+    "pass": false,
+    "wouldRegenerate": true,
+    "hard": [
+      "[NP-01] Do not say what will happen to the reader (you will meet, get, hear back; expect a call). Write in the present tense what the cards or the chart show and what the reader can do; the future only for the reader's own feelings and practice. (\"and you come back the next morning with a solution, which is\")",
+      "[NP-02] Do not say what another person or the world will do (he will forgive you, an offer is coming, prices will rise). Write in the present tense what the cards or the chart show and what the reader can do. (\"and the notes on the 10 years and this year describe themes \")",
+      "[NP-05] Do not put an event on a date, a month, a season or a numbered window. A period may carry a theme and a step to try. (\"It also does not cover health, money decisions or legal ques\")"
+    ],
+    "soft": [
+      "[style] [KV-104] What the reader told us does not show: In a relationship. Choose scenes and experiments for their situation."
+    ],
+    "noPrediction": [
+      "[NP-01] Do not say what will happen to the reader (you will meet, get, hear back; expect a call). Write in the present tense what the cards or the chart show and what the reader can do; the future only for the reader's own feelings and practice. (\"and you come back the next morning with a solution, which is\")",
+      "[NP-02] Do not say what another person or the world will do (he will forgive you, an offer is coming, prices will rise). Write in the present tense what the cards or the chart show and what the reader can do. (\"and the notes on the 10 years and this year describe themes \")",
+      "[NP-05] Do not put an event on a date, a month, a season or a numbered window. A period may carry a theme and a step to try. (\"It also does not cover health, money decisions or legal ques\")"
+    ]
+  },
+  "validatorError": null,
+  "promptChars": {
+    "system": 18117,
+    "shared": 0,
+    "user": 8789
+  }
+}

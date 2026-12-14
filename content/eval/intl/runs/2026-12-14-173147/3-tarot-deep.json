@@ -1,0 +1,100 @@
+{
+  "product": "tarot-deep",
+  "inputId": "career-new-path",
+  "task": "deep-tarot-part",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "maxTokens": 24000,
+  "worstUsd": 0.677265,
+  "serverFallback": "off",
+  "status": "sent",
+  "skipReason": null,
+  "tokens": {
+    "input": 13,
+    "output": 9621,
+    "cacheRead": 0,
+    "cacheWrite": 12838
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "usd": 0.256662,
+  "usageKnown": true,
+  "stopReason": "end_turn",
+  "truncated": false,
+  "latencyMs": 88787,
+  "error": null,
+  "output": {
+    "verdict": "Across the ten places, exploring the smaller team's invitation fits best if you look at it with open eyes, loosen your grip on what feels safe, and gather one real fact before you decide.",
+    "positions": [
+      {
+        "position": "You right now",
+        "cardId": "wands-01",
+        "body": "Eight leaves fall around the wand, while a white furry paw comes out of a white cloud on the right and grips it upright. It is reversed here, so the wish to start something is real, but the spark is slow to catch. Where you stand now, you're \"Employed\" and the drive to move is there, yet it keeps flaring and settling again before it turns into a plan. The castle with pointed roofs on the far hill shows how distant the result can feel from your desk right now. That distance doesn't mean the idea is wrong. It means the fire needs dry wood: something concrete to burn on. A loose wish to change can sputter for weeks; a specific question tends to hold a flame. The green leaves still sprout at the tip of the wand, so the possibility hasn't withered. It's just young. If you notice yourself daydreaming about leaving and then feeling flat by evening, that's this slow catch, not a lack of ability. Pick one thread this week, small enough to finish in an hour, and follow it to the end. What would count as one spark actually catching?"
+      },
+      {
+        "position": "What stands in the way",
+        "cardId": "major-02-high-priestess",
+        "body": "A black pillar marked B stands on the left and a white pillar marked J on the right, and a cat sits between them. What tests you now is this quiet sitting between. You wrote, \"A smaller team asked me to join them,\" and it's easy to picture the two pillars as your current role and that invitation, with you watching both and choosing neither. The trouble starts when watching becomes the whole plan. The navy curtain behind the cat is covered in red pomegranates and green leaves, and it hides what lies past it: in your case, what the smaller team's work is really like from week to week and what the role would ask of you. You can't see behind that curtain by thinking harder at home. Intuition helps you notice a pull, but it needs facts to stand on. If you catch yourself replaying the invitation without learning anything new, the cat's patience has turned into a stall. Ask the team one plain question about a normal week of their work, and let the answer, not the guessing, move you."
+      },
+      {
+        "position": "The foundation",
+        "cardId": "pentacles-04",
+        "body": "Its two hind paws stand on two pentacles, and the cat hugs one pentacle tightly to its chest with both front paws. It is reversed here, so the root under all this is worry that makes you grip tighter and give less of yourself. You described it as \"I feel stuck, not growing,\" and the picture shows why stuck is the right word: when the feet are holding something down, they can't step anywhere. Your current job gives you footing, and that's worth protecting. But anxiety can turn protection into clutching, holding the familiar routine and the reputation you've built so hard that there's no paw free to try anything. Behind the cat are a walled city with spires and flags bearing a lily emblem, and a stone bridge, and the cat sits with its back to that wider world. If you notice yourself holding back effort at work too, saving energy as if it might run out, that's the same grip. Loosening it doesn't mean giving up security. List what you'd truly need to keep if you moved, and what you're only holding out of habit."
+      },
+      {
+        "position": "What's behind you",
+        "cardId": "major-17-star",
+        "body": "A white rabbit sits on the grassy bank with the tip of its right foot in the water, pouring from two navy jars with star patterns, one into the pond and one onto the ground. What you've just passed through looks like a quiet refilling. Something in recent months may have let you recover a little: a steadier stretch, a sense that you're good at what you do, the first soft hope that more is possible. The water poured on the ground splits into five streams that run down into the pond, so nothing is wasted; what you gave to daily life fed your inner reserves as well. That matters now, because a restless wish for change often grows out of exactly this kind of rest. Once the pond is full again, standing still feels smaller. One large gold star with eight rays floats above, steady and unshowy, the kind of light that lasts. The hope you carry isn't a flash. It has been building slowly, and you can lean on it rather than doubt it. Look back over the last few weeks and name one moment at work when you felt that quiet lift."
+      },
+      {
+        "position": "What you hope for",
+        "cardId": "swords-02",
+        "body": "A cat sits on a stone base with its eyes covered by a white cloth, its two front paws crossed in front of its chest and two swords raised over its shoulders. What you consciously aim for is \"Explore a new path,\" yet the picture shows a hope held very carefully, in balance, with the eyes closed. That tension is worth naming. Exploring means looking, and this cat isn't looking. Part of what you want could be the safety of not having to decide yet: keeping both options raised and level so neither can fall. That's understandable when one choice touches your livelihood. A crescent moon hangs in the upper right of the sky, a moon not yet full, so some information truly isn't in yet. Still, the cloth is something the cat can lift. If exploring stays only an idea, the swords get heavy to hold. Exploring can be small: a conversation, a look at what the smaller team builds, an hour on a skill you'd want in a new role. Lift one corner of the cloth in the next few days by gathering one fact you've been avoiding."
+      },
+      {
+        "position": "What's coming",
+        "cardId": "cups-03",
+        "body": "Two white rabbits and a cat gather and raise gold cups high in a toast, with a heap of harvest in front of them: pumpkins, grapes, apples and pears. In the near term, things lean toward connection and shared effort rather than going it alone. The picture is small and close: three animals, one arch of white flowering vines, a gathering of companions who know each other. That shape sits nearer to a small team than a large one, though the cards can't say whether joining them is the right move. What the picture shows is a tendency, and it's a warm one. The cat in the middle stands facing forward and holds its cup highest, fully part of the group and still visible as itself. If you explore this invitation, notice whether you'd be one of the cups raised, someone whose work is seen, or a pair of hands kept in the background. Ask, too, where the harvest comes from: what the team has already made together, and how the credit gets shared. Share a coffee or a call with someone who works in a small team, and listen for what they enjoy."
+      },
+      {
+        "position": "Your stance",
+        "cardId": "major-10-wheel-of-fortune",
+        "body": "A large gold wheel in the middle carries the letters T, A, R, O alternating with Hebrew letters, and on top of it sits a cat in an Egyptian headdress, holding a sword upright. This is the stance open to you: seeing that your work life is turning, and meeting the turn with a clear head instead of bracing against it. A gold snake goes downward along the left side of the wheel while a red beast in a star-patterned cloak climbs up on the right. Both ride the same wheel. Feeling flat in your current role and feeling a pull toward something new can be two parts of one movement, not a sign that something has gone wrong. The cat on top doesn't spin the wheel; it keeps its balance and its sword steady. On clouds in the four corners, a winged rabbit, an eagle, a bull and a lion each hold an open book, still learning while everything moves. You can take that as your approach: keep learning in place even as you weigh a move. Block one hour this week for a skill or some reading that serves the path you're curious about."
+      },
+      {
+        "position": "Your surroundings",
+        "cardId": "pentacles-13",
+        "body": "The cat holds a large pentacle in both front paws on its lap, in front of its chest, and it looks toward the front and smiles. The mood around you leans practical and warm. Around this cat there's plenty: a vine with red roses in bloom overhead, a basket at the lower left with apples and grapes, fields and a village under a yellow sky. Your setting seems to hold support of the everyday kind, a place that values things working and the day getting done. That's a comfort, and it can also feel like gentle gravity, a place so well tended that leaving it seems ungrateful. You don't have to judge that mood. Seeing it clearly is enough for now. In the grass at the lower right sits a white rabbit wearing a star-patterned cloak, a small sign of vitality close to ordinary life. The steadiness around you can be a base for exploring rather than a reason to stay put. Check who around you gives sound, grounded advice, and bring them one specific question about the choice in front of you."
+      },
+      {
+        "position": "Hopes and worries",
+        "cardId": "major-00-fool",
+        "body": "A cat at the edge of a rocky cliff lifts one foot and steps forward, a navy bundle with star and crescent patterns hanging from a brown wooden stick over its shoulder. This one picture holds both your hope and your worry. The hope is the step itself: curiosity, lightness, a fresh start before every answer is in. The worry is the cliff. Both are true at once, which is why the thought of changing jobs can thrill and unsettle you within the same minute. Look closely and the cat isn't falling; it looks straight ahead and smiles, holding a single white rose at its chest. Behind on the left, a white rabbit in a star-patterned cloak runs up with its front paws raised, and you can read it either way: an instinct cheering you on, or a nudge to look once more. Let it be both. A good first step is light, and it's also seen. If you're tempted to leap all at once or freeze completely, try the in-between. Picture the worst realistic outcome and the best one, then ask which you could live with."
+      },
+      {
+        "position": "Where it leads",
+        "cardId": "wands-03",
+        "body": "With its back turned, the cat looks down at the sea from a rocky hill, gripping the middle one of three wands planted in the ground. If nothing changes, the present flow leans toward this view: a footing set and a wider horizon in sight. Three sailboats float on the gold sea, things already sent out, and the cat stays rooted while it watches. That's a direction, not an ending. The lean here is toward the slow spark you began with growing into a broader outlook, as long as you keep hold of what supports you and still turn your face outward. The cat grips the middle wand, not all three, which leaves room to choose. For you, that could mean keeping your current base while you send out a few small ships: a conversation with the team that invited you, a question about the role, a skill you start building on the side. The sea is wide and gold, and the sun hangs near the horizon on the right, so there's light to see by. Send one of those small ships in the next few days, then watch what comes back."
+      }
+    ]
+  },
+  "rawText": null,
+  "validator": {
+    "pass": false,
+    "wouldRegenerate": true,
+    "hard": [
+      "[NP-02] Do not say what another person or the world will do (he will forgive you, an offer is coming, prices will rise). Write in the present tense what the cards or the chart show and what the reader can do. (\"Your current job gives you footing,\")"
+    ],
+    "soft": [],
+    "noPrediction": [
+      "[NP-02] Do not say what another person or the world will do (he will forgive you, an offer is coming, prices will rise). Write in the present tense what the cards or the chart show and what the reader can do. (\"Your current job gives you footing,\")"
+    ]
+  },
+  "validatorError": null,
+  "promptChars": {
+    "system": 17361,
+    "shared": 19073,
+    "user": 19
+  }
+}

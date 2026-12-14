@@ -1,0 +1,66 @@
+{
+  "product": "newyear-2027",
+  "inputId": "singapore-student",
+  "task": "newyear-part",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "maxTokens": 24000,
+  "worstUsd": 0.665915,
+  "serverFallback": "off",
+  "status": "sent",
+  "skipReason": null,
+  "tokens": {
+    "input": 14,
+    "output": 4700,
+    "cacheRead": 0,
+    "cacheWrite": 14853
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "usd": 0.168321,
+  "usageKnown": true,
+  "stopReason": "end_turn",
+  "truncated": false,
+  "latencyMs": 52106,
+  "error": null,
+  "output": {
+    "title": "A year for making things you can point to",
+    "overview": {
+      "body": "2027 runs on the Yin Fire Goat (丁未) pillar, and for your Day Master, Yin Wood (乙), its stem is putting your talents to use (Eating God, 食神). Your Day Master is pictured as grass and climbing vines. Fire is what that green growth feeds, so this is the part of you that makes, shows and shares. You didn't name a particular worry, so the year's main theme comes first: making things and letting people see them. As a student, that might be the project you keep postponing, a piece of work you'd actually put your name on, or a club role where you produce something instead of only showing up. The same Yin Fire (丁) already sits in your year stem, so this is a familiar voice in your chart turned up a little. It also pulls toward the Yang Water (壬) in your month stem, a pairing your birth chart already holds, and the year repeats that pull. In plain terms, your urge to create and your urge to study lean toward each other. You may notice that learning feels most alive when you use it to build something, and flat when it stays on the page. The year's branch, the Goat (未), points to a wide-ranging money sense: spotting side resources and things you can trade your time for. It faces off head-on with the Ox (丑) in your year branch, and the pair also form part of a punishment pattern. Both are Earth, so this describes how the chart is arranged around resources and routines you grew up with. It can show up as friction between the way you were taught to manage time and money and the way you want to manage them now. So the theme for 2027 is steady output with an eye on its worth. If you open too many things at once, that Goat and Ox friction may feel like restlessness. If you finish one, it may feel like traction instead. Keep the scale small and the finish line visible. What is one thing you could make this year that you'd be glad to show someone?"
+    },
+    "luck": {
+      "body": "You're in the Yin Earth Pig (己亥) 10-year Luck Pillar, which runs from July 2026 to July 2036, so 2027 sits near its start. Its stem carries a wide-ranging money sense, the same Ten God as the 2027 branch, and its branch carries support and learning that hold you up (Direct Resource, 正印). Picture open ground with a spring under it: a field to work, with water reaching the roots. One view reads the first five years, up to July 2031, as led by the Earth stem, which keeps practical choices and resources near the front. The Pig (亥) pulls together with both Tigers (寅) in your chart while also forming a break with them, and it faces off head-on with your day branch, the Snake (巳). That describes a decade where support and your own way of speaking up sit across from each other, so courses, mentors and structure can feel both steadying and a bit tight. The facts list no direct relation between the 2027 pillar and this Luck Pillar, so the year sits on top of the decade without tangling with it. The Fire of 2027 gives the decade's Earth something to work with: what you make can turn into what you manage. No new 10-year Luck Pillar begins within 2027. Labels that depend on the school, such as a strong or weak Day Master, weren't applied here. Ask one teacher or older student how they turned a skill into a steady habit."
+    },
+    "areas": {
+      "work": {
+        "body": "Picture a group project where everyone has ideas and nobody wants to do the boring middle part. Your day branch, the Snake (巳), carries expression beyond the rules (Hurting Officer, 傷官), and it sits in a harm and punishment pattern with both Tigers (寅) in your chart, which carry sharing through rivalry. That arrangement describes someone who sees a better way to do the task and says so, sometimes faster than the room is ready for, while peers stand close enough to compete for the same credit. With the 2027 stem putting your talents to use, your studies are a place to show what you can make, and the theme to watch is how you voice it. If you push your version through, you may get the work done and lose some goodwill. If you offer it as one option and do the dull part well too, people tend to listen the second time. As a student, this applies to seminars and tutorials as much as to grades: notice when a sharp comment is a contribution and when it's a reflex. Choose one assignment this year to treat as a showcase, finish it a little early, and ask for feedback before you hand it in."
+      },
+      "money": {
+        "body": "Think of the small things that add up for a student: a part-time shift here, a design job for a friend there, and then supplies, food out and subscriptions you forgot about. The 2027 branch, the Goat (未), carries a wide-ranging money sense, and so does the stem of your current 10-year Luck Pillar. That points to noticing side resources and small openings. Your hour stem, Yang Earth (戊), carries steady saving and housekeeping, and the Goat's clash with the Ox (丑) in your year branch sits right in this area. The tendency to watch is the gap between spotting a chance and keeping track of it. You may be good at finding ways to earn a little or stretch a little, and less keen on checking where it went. Family habits around money may also rub against the habits you're building on your own. This reading doesn't cover investing, loans or what sums to expect; it looks only at flow and habits. If money comes in irregularly, a simple routine matters more than a clever plan. Check your spending once a week for a month, sorting it into what helped your studies, what helped you rest, and what you'd skip next time."
+      },
+      "relations": {
+        "body": "Picture a shared table in the library, or a class where the same few faces keep turning up. Wood (木) is the most common element in your chart, with three of eight, and both Tiger (寅) branches carry peer strength in the form of sharing through rivalry. That arrangement describes someone who feels at home among equals, likes friends who push them a little, and can slip into quiet comparison without meaning to. With 2027 leaning toward making and showing, your social life may grow around what you're working on: a study group, a club, people who build things alongside you. Since you're single, this is simply a year where shared projects can be an easy way to get to know people, with no pressure on where it goes. The theme to watch is comparison. If a friend's success stings, notice it before it turns into distance. If you catch yourself keeping score, try saying something kind about their work out loud. Marriage isn't something this reading covers. Invite one classmate you'd like to know better to work on something together, even a short study session, and let the task carry the conversation."
+      },
+      "health": {
+        "body": "Picture a stretch of term where you're absorbed in making something, and dinner slides later while the screen stays on past the point of usefulness. The 2027 stem is Yin Fire (丁), a warm, steady flame, and it doubles the Yin Fire already in your year stem. That describes a year where focus and output can run long, with plenty of drive to keep going and less instinct to stop. Metal (金) doesn't appear among the visible glyphs in your chart; it only sits hidden in two branches, so firm edges and clean stopping points may not come naturally to you. The theme to watch is rhythm: sleep, regular meals, moving your body, and real rest between bursts of work. If late nights become your default, you may notice your mornings losing their sharpness. If you stop while you still have a little left, the next day's work often goes smoother. A short walk between study blocks or a proper meal away from your desk can do more than one extra hour of effort. Close your laptop at a set point each evening this year, and use the last stretch before sleep for something slow and screen-free."
+      }
+    }
+  },
+  "rawText": null,
+  "validator": {
+    "pass": false,
+    "wouldRegenerate": true,
+    "hard": [
+      "[EN-03] No scores, ratings, grades, stars or percentages. (\"grades\")"
+    ],
+    "soft": [],
+    "noPrediction": []
+  },
+  "validatorError": null,
+  "promptChars": {
+    "system": 15689,
+    "shared": 18472,
+    "user": 22
+  }
+}

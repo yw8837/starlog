@@ -1,0 +1,62 @@
+{
+  "product": "match",
+  "inputId": "lovers-weekends",
+  "task": "match-part",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "maxTokens": 24000,
+  "worstUsd": 0.633965,
+  "serverFallback": "off",
+  "status": "sent",
+  "skipReason": null,
+  "tokens": {
+    "input": 12,
+    "output": 4533,
+    "cacheRead": 0,
+    "cacheWrite": 11032
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "usd": 0.145868,
+  "usageKnown": true,
+  "stopReason": "end_turn",
+  "truncated": false,
+  "latencyMs": 55553,
+  "error": null,
+  "output": {
+    "dayMasters": {
+      "body": "Picture a weekend morning. You already have a plan, with a clear start and a clear end, and Arif is still taking stock, asking what the two of you feel like doing. That small scene matches the two Day Masters here. Yours is Yang Metal (庚), pictured as rock and raw iron: firm, direct and quick to decide. Arif's is Yin Earth (己), pictured as the soil of a field: patient and gathering, slower to turn things over. Earth feeds Metal, so Arif's Day Master feeds yours. Arif sits close to what this chart calls support and learning that hold you up (Direct Resource, 正印). In plain terms, Arif can feel like solid ground under your feet, someone whose steadiness lets you act with more confidence. Running the other way, you are to Arif what the chart calls expression beyond the rules (Hurting Officer, 傷官). You tend to draw out Arif's frank, unscripted side and nudge Arif past old routines and the usual way of doing things. That can feel freeing. It can also feel like being pushed before Arif is ready. Your facts show no direct pairing between the two stems, so the link between you runs through this feeding of one element by the other rather than through a combination. A chart shows a temperament, not a present mood, so none of this says what Arif feels or thinks right now. It only describes a way the two of you tend to meet. Here's a way to test it. If Arif is usually the one who settles you when you're wound up, and you're usually the one who gets Arif to say the thing left unsaid, this fits. If those roles run the other way between you, the picture reads less well. Where it fits, the friction is easy to see. Your Metal likes to cut a decision clean, and Arif's Earth likes time to absorb it. The quickness that makes you good company can land on Arif as pressure, while the slow ground that steadies you can look to you like stalling. Neither way is wrong. They simply run at different speeds. Try this the next time a plan comes up: ask Arif one open question before you offer your own idea, then wait for the full answer before you shape the plan."
+    },
+    "elements": {
+      "body": "After a full workweek in your job, you might arrive at the weekend with a firm picture of how it should go, and Arif might arrive with a firm picture too, just a different one. That's the argument you named, about how to spend your weekends, and the elements give it a clear shape. Counting the visible characters in your chart, you have Metal 3, Wood 2, Fire 1, Earth 1 and Water 1. No element is missing; Metal leads. Arif's chart, read from six characters because the birth hour is unknown, leans most toward Earth and Metal and has the least Fire. So Metal is the element you both have most. Two Metal-heavy people tend to hold their positions cleanly and expect the other to see the sense of it. When both of you hold a plan that firmly, nobody bends first, and a small question like where to go on a free afternoon can harden into a standoff about principle. Now the gaps, both ways. Your single Fire is more than Arif's chart carries, so you bring a little warmth, spark and appetite for heat and movement that Arif's side runs short on. Going the other direction, Arif's tilt doesn't fill a gap in yours, because your count has no empty element. What Arif does bring is a heavier dose of Earth than your one Earth, which echoes the feeding between your Day Masters: more ground, more patience, more taste for staying put. Put those together and a weekend picture forms. You may lean toward getting out, doing something lively, adding a spark. Arif may lean toward a slower, grounded day. Both of you dig in, because Metal is strong on both sides. The disagreement is less about the activity than about who decides. Here's a second way to check this. Think back to the last weekend argument. If it ended with both of you defending a fixed plan, this reading fits well. If one of you gave way easily and the tension was about something else, it fits less. Something to try: split the next weekend in two, one half shaped by your spark and one half by Arif's slower ground, and agree on the split before the week ends."
+    },
+    "pillars": {
+      "body": "Think of an ordinary evening at home. You're each doing your own thing in the same room, nothing pulling you together and nothing pushing you apart. That plain picture is closest to what your day branches show. Your day branch is the Horse in your Yang Metal Horse day pillar. Arif's birth hour is unknown and the side read here is limited, and the facts list no named relation between your day branch and Arif's. There's no Six Harmony (六合) drawing the two day branches toward each other, no Clash, and no Same glyph between them. That absence is neither warm nor cold. It means the day-to-day closeness between you isn't built into this part of the charts. You build it by habit. Without a built-in pull, closeness tends to come from what you do on purpose: who sets the table, who plans the outing, who sends the first message after a long day. Without a built-in clash, there's also no fixed point where you're set to rub each other the wrong way. Day-to-day friction, like the weekend debate, comes more from how your Day Masters and elements meet than from your branches. Whether you share a home or keep two, this plain distance can feel restful. It gives each of you room. It can also feel flat if both of you wait for the other to reach across. Your own chart has strong inner ties. Your month and hour branches form a pair that pulls together, and your Wood and Metal stems combine with each other several times over. That gives your own makeup a habit of binding things together and wanting them settled. You may carry that wish for a settled, bonded feeling into the relationship and notice when it isn't met on its own. With no tie between the day branches, the settled feeling is something the two of you choose and repeat. Some labels that schools of this practice argue about, like a strong or weak Day Master, weren't applied in this reading. The chart is read as it stands. Set one small shared ritual this week, like a regular walk or a meal you always cook together, and keep it simple enough that neither of you has to plan it."
+    },
+    "luck": {
+      "body": "Picture a long stretch where you find yourself speaking up more at work and at home, saying what doesn't sit right, while also leaning on people and routines that keep you steady. That's the tone of the phase you're in now. Your current 10-year Luck Pillar is Yin Water Goat (癸未), running from 2024 to 2034. Its stem carries expression beyond the rules, the same theme you bring to Arif. Its branch carries support and learning that hold you up, the same theme Arif brings to you. So the very pattern between your two Day Masters is being echoed in your own phase. You may notice you're more outspoken lately and also more grateful for steady ground. Within that phase, the Goat branch forms a pair that pulls together with your Horse day branch. That's a quiet inner pull toward settling and belonging rather than an event. Your facts show no change of 10-year Luck Pillar within the next three years, so this tone holds for a while. For Arif, the facts say only this: Arif's 10-year Luck Pillar is in its last three years. A phase in its last stretch can carry a sense of wrapping things up, though that describes a stage, not anything Arif feels or does. Your facts show no years that stir both day branches, so there's no shared marker to watch for between you. In everyday terms, you're in the middle of your phase while Arif is near the close of one. That gap can show up in small ways. You may want to try new weekend plans and say so plainly, which fits your outspoken stem. Arif may lean toward finishing, tidying and closing loops. Neither pace is better. They're just at different points. The supporting branch of your phase is useful here. It points toward learning from steady sources, and Arif's grounded Earth is one of them. If you speak up about the weekends, you can let that steadiness shape how you say it rather than whether you say it. This reading doesn't cover health, money ventures or legal matters, and it doesn't speak to where the relationship goes. It looks at phases only. Pick one thing to say plainly to Arif in the coming weeks, gently and once, then listen to the reply without pressing a second time."
+    }
+  },
+  "rawText": null,
+  "validator": {
+    "pass": false,
+    "wouldRegenerate": true,
+    "hard": [
+      "[NP-01] Do not say what will happen to the reader (you will meet, get, hear back; expect a call). Write in the present tense what the cards or the chart show and what the reader can do; the future only for the reader's own feelings and practice. (\"Two Metal-heavy people tend to hold their positions cleanly \")",
+      "[NP-02] Do not say what another person or the world will do (he will forgive you, an offer is coming, prices will rise). Write in the present tense what the cards or the chart show and what the reader can do. (\"and Arif might arrive with a firm picture too, just a differ\")",
+      "[KP-10] The other person's feelings are stated as fact (\"A phase in its last stretch can carry a sense of wrapping th\"). Speak of temperament, mood and signs the reader can check."
+    ],
+    "soft": [],
+    "noPrediction": [
+      "[NP-01] Do not say what will happen to the reader (you will meet, get, hear back; expect a call). Write in the present tense what the cards or the chart show and what the reader can do; the future only for the reader's own feelings and practice. (\"Two Metal-heavy people tend to hold their positions cleanly \")",
+      "[NP-02] Do not say what another person or the world will do (he will forgive you, an offer is coming, prices will rise). Write in the present tense what the cards or the chart show and what the reader can do. (\"and Arif might arrive with a firm picture too, just a differ\")"
+    ]
+  },
+  "validatorError": null,
+  "promptChars": {
+    "system": 17650,
+    "shared": 10123,
+    "user": 20
+  }
+}
