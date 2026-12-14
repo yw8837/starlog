@@ -176,7 +176,7 @@ export function worstCase(body: ReturnType<typeof buildRequest>): Usage {
   return { model: body.model, inputTokens: 0, outputTokens: body.max_tokens, cacheReadTokens: 0, cacheWriteTokens: promptChars + REQUEST_OVERHEAD_TOKENS };
 }
 
-function parseOutput<T>(message: BetaMessage, task: GenerationTask<T>): T {
+export function parseOutput<T>(message: BetaMessage, task: GenerationTask<T>): T {
   const text = message.content.filter((block) => block.type === "text").map((block) => block.text).join("");
   let json: unknown;
   try {
@@ -193,7 +193,7 @@ function parseOutput<T>(message: BetaMessage, task: GenerationTask<T>): T {
 }
 
 /** Token usage per attempt; `iterations` (when present) also lists declined and fallback attempts. */
-function usageOf(message: BetaMessage): Usage[] {
+export function usageOf(message: BetaMessage): Usage[] {
   const u = message.usage;
   const iterations = (u.iterations ?? []).filter((it) => it.type === "message" || it.type === "fallback_message");
   if (iterations.length > 0) {

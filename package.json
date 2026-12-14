@@ -20,6 +20,7 @@
     "kb:runtime": "node scripts/build-kb-runtime.mjs",
     "kb:i18n": "node scripts/build-kb-i18n.mjs && node scripts/build-kb-starlog-en.mjs",
     "ai:smoke": "vitest run -c vitest.smoke.config.ts scripts/ai-smoke.test.ts",
+    "ai:eval:intl": "vitest run -c vitest.smoke.config.ts scripts/intl-eval.test.ts",
     "ai:check:saju-topics": "vitest run -c vitest.smoke.config.ts scripts/saju-topics-real.test.ts",
     "ai:premium": "vitest run -c vitest.premium.config.ts",
     "grade:table": "vitest run -c vitest.grade.config.ts scripts/saju-grade-report.test.ts",
