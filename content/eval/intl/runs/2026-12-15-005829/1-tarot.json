@@ -1,0 +1,131 @@
+{
+  "product": "tarot",
+  "inputId": "work-overload",
+  "task": "tarot-reading",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "maxTokens": 16000,
+  "worstUsd": 0.456445,
+  "serverFallback": "off",
+  "status": "sent",
+  "skipReason": null,
+  "tokens": {
+    "input": 2348,
+    "output": 3740,
+    "cacheRead": 0,
+    "cacheWrite": 6988
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "usd": 0.119132,
+  "usageKnown": true,
+  "stopReason": "end_turn",
+  "truncated": false,
+  "latencyMs": 40493,
+  "error": null,
+  "output": {
+    "verdict": "If you can sort the new projects into what you finish, what you hand back and what waits, steady work where you are fits this month, without carrying every task at once.",
+    "cards": [
+      {
+        "position": "Where things stand",
+        "cardId": "pentacles-08",
+        "heading": "Eight of Pentacles: skilled work, piece by piece",
+        "body": "The cat carves a pentacle with a hammer and chisel in front of a wooden workbench, and on the wooden post at the right, five finished pentacles hang one after another. The cat doesn't stop its work, yet it looks toward the front and smiles. This is where you stand now: in a stretch of real, careful output, with results built up one by one. Since you're employed, that row of finished pieces is your track record in the job you already have. It shows skill, and people can see it. Far off on the left, a town with a tower and a stone bridge sits under a low sun, so the cat works a little apart from the bustle. Picture your own desk: one task done well, then the next picked up before the first one has even been noticed. The care is there. Count the pieces you actually finished this week, not the ones still open, and let that number be the start of how you talk about your load."
+      },
+      {
+        "position": "What's stuck",
+        "cardId": "swords-08",
+        "heading": "Eight of Swords: the bind is loosening",
+        "body": "A cat stands blindfolded with a white cloth, its upper body and front paws wrapped in cloth, with eight swords stuck in the ground around it. The swords are at the sides, and the way in front of the cat is not blocked. It is reversed here, so the thoughts that bound you start to loosen and an exit begins to show. You named too much work as what's in the way, and you wrote that new projects keep landing on my desk. The catch sits less in the projects themselves and more in the quiet rule that each one must be accepted, at full speed, with no question. The cloth wraps only the upper body, and the cat's hind paws are free. You have more room to move than the pile suggests: room to ask about priority, about deadlines, about what can drop. Ask yourself which of the current projects you took on because no one said otherwise, and which you took on because they truly matter."
+      },
+      {
+        "position": "The way forward",
+        "cardId": "major-14-temperance",
+        "heading": "Temperance: pour, don't flood",
+        "body": "Water is poured between two gold cups, the stream flowing from the cup at the upper right to the cup at the lower left. The winged pourer keeps its right foot on a rock and its left foot dipped in the water. The direction here is measure: mixing two things in the right amount to make a new balance. You said you want to hold on where I am, and this card fits that wish well. Staying doesn't mean taking everything. It means pouring work from one cup to the other at a pace the cups can hold, with one foot on solid ground. At the back left, a path winds toward the mountains under a high sun, a goal reached by going slowly. In your week, that could look like keeping your core work steady while the new projects enter one at a time. Block one fixed slot this week that belongs only to your main work, and see how the rest arranges around it."
+      }
+    ],
+    "connection": {
+      "heading": "Reading the three cards together",
+      "body": "Start with the workbench. The cat has a skill and a row of finished pieces, and that skill is the reason more keeps arriving: careful work tends to draw more work. Then comes the blindfold. Tied in cloth at the top but free at the hind paws, the second cat stands in the habit of saying yes before looking. Both of these cards carry the number eight, and together they show the same pattern from two sides: steady effort, and the feeling of being boxed in by it. Because that second card is reversed, the cloth is already slipping and the open way in front is starting to show. The two gold cups take it from there. Instead of more effort or a bigger escape, the pouring shows a third option: moving work between cups at a measured pace. Your wish to stay put and the loosening bind don't fight each other here. Staying fits once the flow into your days has a rate you choose, rather than one set by whatever lands next on your desk."
+    },
+    "timing": {
+      "heading": "When to move, this month",
+      "body": "The early part of the month is for seeing clearly. Like the cat taking the cloth off its eyes, list what you hold now before you say yes to anything new. Once you can see the whole load, the middle of the month suits one plain conversation about priorities, if you have someone to raise it with. Choose a calm moment, not right after a new task has been handed over. Toward the end of the month, look at the pouring again: has the flow slowed enough that your main work gets proper hours? If yes, keep that rhythm. If projects still pile up faster than you finish them, that's the condition for a second talk, this time about what moves off your plate."
+    },
+    "scenarios": {
+      "heading": "Paths that depend on how things go",
+      "items": [
+        {
+          "label": "Priorities get named",
+          "body": "If you ask which projects come first and get a clear answer, you can let the lower ones wait without guilt and keep your skilled work at its usual standard."
+        },
+        {
+          "label": "Answers stay vague",
+          "body": "If the reply is fuzzy, set your own order, share it in one short line, and work from it until someone changes it."
+        },
+        {
+          "label": "Another project lands anyway",
+          "body": "If a new project arrives right after you've sorted the list, ask where it fits in the order before starting, rather than simply stacking it on top."
+        },
+        {
+          "label": "The load eases",
+          "body": "If things settle, keep the slower pace like the water moving steadily between the two cups, and resist filling the gap straight away."
+        }
+      ]
+    },
+    "messages": {
+      "heading": "Two ready-to-use steps",
+      "items": [
+        "\"I've got these projects open right now. Could you help me rank them so the most important ones get my best time?\"",
+        "Before accepting any new project this month, reply: \"Happy to look at it. Let me check where it fits with what I'm already carrying and come back to you.\""
+      ],
+      "hint": "Use the first once, early, with whoever assigns your work. Keep the second ready for every new request, so the pause becomes a habit rather than a refusal."
+    },
+    "avoid": {
+      "heading": "What to steer clear of",
+      "items": [
+        "Saying yes on the spot to every new project",
+        "Measuring your worth by how much you hold",
+        "Quietly working late to hide the overload",
+        "Deciding to quit while the blindfold still feels tight"
+      ]
+    },
+    "alternatives": {
+      "heading": "Another way to see it",
+      "body": "The Eight of Pentacles can also be read as a sign that the pile isn't only a burden. The cat at the workbench looks toward the front and smiles, so part of you may enjoy being the one who gets things done. If that's true, the problem to solve shifts. It isn't how to escape the projects, it's how to choose the ones that use your craft and let the rest go to others. That changes what you do: rather than asking for less work in general, you ask for the work that matches your skill. That's a different conversation, and often an easier one to start."
+    },
+    "action": {
+      "heading": "One small step to take now",
+      "body": "Your strength here is careful, skilled work, the kind that fills a post with finished pieces. Pushed too far, it looks like a desk where nothing gets finished because everything was accepted, and evenings spent catching up. Tidy your list now: put every open project on one page, mark three as your main work, and mark the rest as waiting. Write it down where you'll see it each morning. That single page turns a vague sense of too much into something you can point to, and it gives you the words to use the next time a new project arrives."
+    },
+    "observation": {
+      "heading": "A sign to watch for in the next few days",
+      "body": "Watch whether you hesitate, even for a second, before accepting the next task. That small pause is the cat noticing its hind paws are free. If the pause comes, the bind is loosening and you have room to ask a question first. If you still say yes instantly, notice what you feared in that moment."
+    },
+    "followUps": [
+      "How do I raise my workload with my manager without sounding like I'm complaining?",
+      "What does the Temperance card suggest about balancing new projects with my main work?"
+    ]
+  },
+  "rawText": null,
+  "validator": {
+    "pass": false,
+    "wouldRegenerate": true,
+    "hard": [
+      "[KV-75] Do not grade a period (a good, bad, lucky or dangerous year, month or day). Say what the period is good for. (\"best time\")",
+      "[NP-02] Do not say what another person or the world will do (he will forgive you, an offer is coming, prices will rise). Write in the present tense what the cards or the chart show and what the reader can do. (\"Let me check where it fits with what I'm already carrying an\")"
+    ],
+    "soft": [],
+    "noPrediction": [
+      "[NP-02] Do not say what another person or the world will do (he will forgive you, an offer is coming, prices will rise). Write in the present tense what the cards or the chart show and what the reader can do. (\"Let me check where it fits with what I'm already carrying an\")"
+    ]
+  },
+  "validatorError": null,
+  "promptChars": {
+    "system": 17611,
+    "shared": 0,
+    "user": 6678
+  }
+}

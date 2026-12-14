@@ -1,0 +1,88 @@
+{
+  "product": "saju",
+  "inputId": "singapore-morning",
+  "task": "saju-reading",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "maxTokens": 16000,
+  "worstUsd": 0.47481,
+  "serverFallback": "off",
+  "status": "sent",
+  "skipReason": null,
+  "tokens": {
+    "input": 4185,
+    "output": 12039,
+    "cacheRead": 0,
+    "cacheWrite": 7091
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "usd": 0.292975,
+  "usageKnown": true,
+  "stopReason": "end_turn",
+  "truncated": false,
+  "latencyMs": 117551,
+  "error": null,
+  "output": {
+    "sections": [
+      {
+        "heading": "Your nature: what your birth season gives you",
+        "body": "When you get to take a task from start to finish on your own terms, do you feel your energy climb, and when you're stuck waiting on other people's sign-offs, does it drain faster than you'd expect? Your Day Master is Yang Metal (庚), the image of rock and raw iron, born in the month autumn begins, and that birth month stands right behind you in a standing-on-your-own phase (Coming of Age, 建祿), so the harvest-time urge to clear out and sharpen runs close to your core. You tend to feel most like yourself when you carry your own weight, and finishing a tricky piece of work alone and feeling fresher afterward than after an hour of group discussion is how it tends to go. That self-reliance makes you the person others hand the hard job to, because you simply get it done without fuss. Taken too far, it looks like hauling a heavy box up the stairs alone while two people stand right there offering to help, then feeling quietly let down that nobody pitched in. You may also find you don't ask for what you need until you're already worn thin. When the next big task lands on your desk, ask yourself, \"Which part of this would go faster with one more pair of hands?\" and notice how often the honest answer is a real piece of it."
+      },
+      {
+        "heading": "Strong and scarce elements: how the five elements sit",
+        "body": "Do you tend to make a call quickly, say it straight, and then notice someone across the table looking a little stung by how clean the cut was? Your chart has four Metal (金) characters out of the eight you can see, the most of any element, so the firm, edge-giving quality sets the tone for much of who you are. You tend to value fairness and clear lines over smoothing things over, and telling a coworker their plan has a gap before you mention what you liked about it is how it tends to go. That clarity is useful in rooms full of vague talk; people often bring you a draft when they want an honest read rather than polite nodding. When it runs too far, the edge lands before the warmth does, and a friend who only wanted to vent walks away with a fix-it list they never asked for. You may also notice you hold yourself to the same sharp standard, rereading your own work for flaws long after it's good enough. Before you give your verdict on someone's idea, try naming one part that works first, and watch how much more of your honest critique they're able to hear."
+      },
+      {
+        "heading": "What drives you: the two forces you use most",
+        "body": "In a meeting, have you felt yourself pulled two ways at once, with part of you wanting to stand with your team as an equal and back the shared plan, while another part is itching to say the rule everyone is following makes no sense? Your year stem, the outermost place in your chart, carries expression beyond the rules (Hurting Officer, 傷官), and your month pillar is packed with the habit of standing shoulder to shoulder with peers and measuring yourself against them. So you tend to be loyal to your people and restless about the system around them at the same time; staying late to help a colleague hit a deadline you think was set badly in the first place is how it tends to go. Put together, these two pulls make you a sharp, fair voice who improves how things are done, because you speak up from inside the group rather than from the sidelines. When the speaking-up side runs ahead, a quick comment about a process can land on a senior person as a comment about them, and the room goes quiet. When the peer side runs ahead, you may find yourself competing with a friend over something neither of you cares much about. The next time a rule bothers you, ask yourself, \"Am I trying to fix this, or trying to be right about it?\" and let the answer decide whether you say it now or later."
+      },
+      {
+        "heading": "You with the people close to you",
+        "body": "When your partner wants to talk something through right away, do you often need to go quiet first and think, then come back later with a fully formed answer? The day branch, the place in your chart closest to you and your partner, holds learning you dig into alone (Indirect Resource, 偏印), and that same Dragon (辰) pulls together with the Rooster (酉) in your year branch, an arrangement of steady attachment once you've chosen someone. You tend to process privately and show your loyalty through follow-through rather than in-the-moment talk, and mulling over a disagreement for a day before returning with a careful solution is how it tends to go. That depth means what you bring back is usually considered and worth hearing. Pushed too far, the quiet can look like a closed door from the outside, and you may come back with a finished plan before your partner even knew what you were turning over. If marriage is something the two of you talk about, this reading doesn't say whether or when; it can only show that sharing your thinking halfway through matters as much as the finished answer. Next time you need space to think, say out loud, \"Give me an hour, I want to think about this properly,\" and notice how much easier the silence becomes for both of you."
+      },
+      {
+        "heading": "At work and at rest: two scenes to check against",
+        "body": "At work, when a project needs both a bold call and patient tracking of small details, do you find yourself lurching between the two instead of blending them? And on a free evening at home, do you end up sorting cupboards or clearing errands rather than actually resting? Your hour branch, the Rabbit (卯), carries steady saving and housekeeping (Direct Wealth, 正財), and it faces off head-on with the Rooster (酉) in your year branch, so your chart sets a careful, orderly streak right across from a sharper, competitive one. You tend to switch modes hard rather than drift between them; spending a morning pushing a decision through and the afternoon double-checking every line of a spreadsheet is how it tends to go, and at home the same orderly streak quietly turns rest into upkeep. Held well, this gives you real range: you can make the call and then make sure it actually lands. When it tips over, your evenings fill with small maintenance jobs, and you head back to work without ever having switched off. Since you're employed and your working days already run on structure, protect one evening with nothing to maintain, no chores and no inbox, and notice whether your next morning's decisions come more easily."
+      },
+      {
+        "heading": "Your 10 years and this year",
+        "body": "Your 10-year Luck Pillar changes within about a year: around July 2027, the chart moves from the Yin Water Pig (癸亥) into the next 10-year Luck Pillar, the Yang Wood Rat (甲子). Looking back over the past few years, have your best stretches been the ones where you made something your own, like a new process, a side project or a clearer way of explaining a hard topic? Your current 10 years, the Yin Water Pig (癸亥) pillar until around 2027, lean toward putting your talents to use (Eating God, 食神), so the urge to make things and show what you can do runs strong right now. You tend to feel most alive when your skills have an outlet, and getting absorbed in perfecting something small that nobody asked for is how it tends to go. This year's pillar, the Yang Fire Horse (丙午), carries Fire, the one element missing from your chart's visible characters, in the shape of outside duties and a clear role to fill, which can sit awkwardly next to your free-making streak. Used well, the two together let you build things that also meet real expectations. If the making side wins every time, deadlines and formal duties can start to feel like interruptions you resent. With the pillar change ahead, gather what you've made in these years into one folder, and see which skills you most want to carry forward."
+      },
+      {
+        "heading": "How this was worked out: what was not read and what could differ",
+        "body": "Your chart was worked out from your solar birth date with a known birth time, so all four pillars, including the hour pillar, are read. The Year and Month Pillars come from comparing the moment of birth with the time the solar term changed. The Day and Hour Pillars use the local mean solar time at your birthplace, Singapore, which moved your birth time about 65 minutes earlier; the equation of time isn't applied. For summer time and past standard times, the clock was set back to the time used then. Gender was used only to set the direction of the 10-year Luck Pillars, which here run forward. The element count takes only the eight characters you can see in the stems and branches; hidden stems aren't counted, so a different counting method could shift the picture a little. The Ten Gods of a branch use its main hidden stem, and the Twelve Life Stages are counted from the Day Master, yang stems forward and yin stems backward; schools differ on the yin stems. Labels that differ by school, such as a strong or weak Day Master, a useful god or the chart's structure, were not applied. The symbolic stars are not read in this reading. It also doesn't cover health, legal matters, money decisions, or whether and when a marriage happens; it describes tendencies to notice and choices you can make, not outcomes."
+      }
+    ],
+    "observation": {
+      "heading": "A sign to check in the coming weeks",
+      "body": "In the month that opens at Major Snow (大雪), the Yang Metal Rat (庚子) month, notice whether your opinions come out quicker and blunter than usual, especially with peers you see as equals. That month's pillar repeats your own Yang Metal and leans toward speaking freely. If you catch it, pause for a breath before your second sentence. Once the month that opens at Minor Cold (小寒), the Yin Metal Ox (辛丑) month, begins, check whether you feel more drawn to quiet study and steady routines."
+    },
+    "glance": {
+      "goesWell": "Taking a task from start to finish yourself, and giving an honest, clear read when others around you stay vague.",
+      "watchOut": "Your edge showing before your warmth, and carrying heavy loads alone while help is standing right beside you.",
+      "remedy": "Before giving your view, name one thing that works, then ask one person to take a share of the task.",
+      "thisYear": "The Yang Fire Horse (丙午) year leans on outside duties and a role to fill, a year to practice meeting expectations while keeping your own voice.",
+      "thisYearAction": "Pick one standing duty at work and do it on time without commentary, just to feel how it sits."
+    },
+    "followUps": [
+      "How can I share my thinking with my partner without giving up my need for quiet?",
+      "What does moving into the Yang Wood Rat (甲子) pillar ask of me?"
+    ]
+  },
+  "rawText": null,
+  "validator": {
+    "pass": true,
+    "wouldRegenerate": false,
+    "hard": [],
+    "soft": [],
+    "noPrediction": []
+  },
+  "validatorError": null,
+  "promptChars": {
+    "system": 19173,
+    "shared": 0,
+    "user": 8789
+  }
+}

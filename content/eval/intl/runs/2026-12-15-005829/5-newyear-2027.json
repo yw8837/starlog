@@ -1,0 +1,69 @@
+{
+  "product": "newyear-2027",
+  "inputId": "singapore-student",
+  "task": "newyear-part",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "maxTokens": 24000,
+  "worstUsd": 0.670735,
+  "serverFallback": "off",
+  "status": "sent",
+  "skipReason": null,
+  "tokens": {
+    "input": 14,
+    "output": 4799,
+    "cacheRead": 0,
+    "cacheWrite": 15174
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "usd": 0.171906,
+  "usageKnown": true,
+  "stopReason": "end_turn",
+  "truncated": false,
+  "latencyMs": 67707,
+  "error": null,
+  "output": {
+    "title": "A year for showing what you grow",
+    "overview": {
+      "body": "Picture a notebook full of half-started ideas: sketches in the margins, a playlist you keep meaning to share, a club you almost joined. That's the kind of scene 2027 puts in focus. The year's pillar is the Yin Fire Goat (丁未), and to your Day Master, Yin Wood (乙), its stem is putting your talents to use (Eating God, 食神). Your Day Master is pictured as grass and climbing vines, so you tend to grow by finding something to lean on and reaching toward light. A Fire stem like this one is about letting what you grow show: making, cooking, writing, teaching a friend a trick you figured out. The year's Yin Fire (丁) is the same character as the stem of your year pillar, the Yin Fire Ox (丁丑), so the theme may feel familiar rather than new. It also pulls together with the Yang Water (壬) in your month pillar (Stem Combination, 天干合). That Water stands for support and learning that hold you up (Direct Resource, 正印), so there's a tug between studying and showing, between taking in and putting out. If you catch yourself saying \"I'll share it once I've learned more,\" that's the pull to watch. The year's branch, the Goat (未), carries a wide-ranging money sense (Indirect Wealth, 偏財), and it faces off with the Ox (丑) in your year pillar (Clash, 沖) while forming part of a Punishment (刑) with it. This describes how the chart is arranged, not an event: two Earth characters jostling, the way an old habit and a new plan can sit awkwardly at the same desk. As a student, you might notice it as your usual way of handling time and resources rubbing against a wider set of options. You didn't name a particular worry, so the year's own theme is the thread to hold: practice turning what you learn into something others can see, in small finished pieces rather than one big reveal. A wide money sense means noticing resources broadly, and it works best when your talents give it something to point at. What's one thing you already know how to do that you've never shown anyone?"
+    },
+    "luck": {
+      "body": "The 10-year Luck Pillar you're in is the Yin Earth Pig (己亥), running from July 2026 to July 2036. Its stem is a wide-ranging money sense (Indirect Wealth, 偏財), and its branch is support and learning that hold you up (Direct Resource, 正印). So the decade's backdrop pairs a broad eye for resources with steady backing for study. The 2027 pillar's branch, the Goat (未), carries that same wide money sense, so the theme appears twice this year, once in the phase and once in the year, though the year's pillar forms no direct relation with the Luck Pillar itself. Inside your chart, the Pig (亥) pulls together with both Tigers (寅) (Six Harmony, 六合) while also forming a Break (破) with them, and it faces off with your day branch, the Snake (巳) (Clash, 沖). Read that as an arrangement where support and daily rhythm sit side by side, some pieces fitting and some asking for adjustment. All of 2027 stays inside this one phase, with no change of Luck Pillar during the year. One view reads the phase in halves, with the Earth stem leading the first five years, which covers now. Labels that depend on the school, such as a strong or weak Day Master, weren't applied, and symbolic stars aren't read here. Ask one teacher or mentor what they'd study first if they were in your seat."
+    },
+    "areas": {
+      "work": {
+        "body": "Think of a group project where you've done the quiet research and someone else stands up to present it. Your chart already holds expression beyond the rules (Hurting Officer, 傷官) in the Snake (巳) of your day pillar, and the 2027 stem adds putting your talents to use (Eating God, 食神). Together they put your own voice in focus: the urge to say it your way, show your angle, try the format nobody asked for. Because you're studying, this lives in essays, presentations, lab reports and side projects rather than a job title. The pull toward the Yang Water (壬) of your month pillar is the other half: learning that holds you up. If you lean only on taking notes, the year's theme of showing your work can feel blocked. If you lean only on expression, you may skip the groundwork that makes your ideas land. A year to practice both in short loops: learn a piece, show a piece, adjust. Worth watching is how you feel right after you share something unfinished; relief tells you more than polish does. Share one rough draft with a classmate before it feels ready, and ask a single question about it, such as \"Which part made sense first?\""
+      },
+      "money": {
+        "body": "Picture opening your banking app at the end of a busy week and not quite recognizing a few small charges. The year's branch, the Goat (未), and the stem of your current Luck Pillar both carry a wide-ranging money sense (Indirect Wealth, 偏財), which puts a broad, opportunistic way of handling resources in focus: noticing deals, side ideas, things you could do with what you have. Your chart also holds steady saving and housekeeping (Direct Wealth, 正財) in the Yang Earth (戊) of your hour pillar, the quieter habit of tracking what comes and goes. The year's Goat faces off with the Ox (丑) in your year pillar, which itself carries the same wide money sense. That arrangement looks like two styles of handling money bumping into each other, the spontaneous one and the careful one. As a student, the scene might be a semester budget meeting a sudden plan with friends, or a subscription you signed up for on impulse. Neither style is the problem; the tension shows where a habit needs a look. This reading doesn't cover investing or any sums to expect. Check your last month of spending once, sort it into needed and chosen, and keep the list somewhere you'll see it."
+      },
+      "relations": {
+        "body": "Imagine a Friday evening when a few classmates are heading out and you're torn between going and finishing your reading. Your month and hour pillars both hold the Tiger (寅), whose main stem is sharing through rivalry (Rob Wealth, 劫財): friends who push you, compare notes with you, and sometimes compete for the same spot. The 2027 stem, putting your talents to use (Eating God, 食神), softens that into something warmer, a year where what you make or cook or explain becomes a way of connecting. You're single, so the scenes here lean toward friendships, study groups and new faces in shared spaces. If someone catches your interest, the theme suggests letting a shared activity carry the conversation rather than pushing for a quick read on how they feel. The Clash (沖) between the year's Goat (未) and your Ox (丑) is about arrangement, two habits meeting, and in friendships it can look like an old circle and a new one asking for different versions of you. Watch which version feels easier to be. Invite one person you'd like to know better to something small you'd be doing anyway, like a study session or a walk to get food."
+      },
+      "health": {
+        "body": "Picture the third late night in a row, a cold dinner beside the laptop, and the feeling that you'll catch up on rest later. Wood (木) shows up three times in your chart and Fire (火) twice, and the year adds another Yin Fire (丁). Read plainly, that's a lot of reaching and a lot of output, the vine climbing and the lamp burning. Metal (金) is missing from the visible characters, hidden only inside the Ox (丑) and the Snake (巳), so the quieter edges of a day, the stopping points, may not come to you on their own. Putting your talents to use (Eating God, 食神) is also about enjoying food and pleasure without rushing it, which makes meals a natural place to start. As a student, your rhythm often follows deadlines more than your body. If you notice your energy peaking only after dark, that's worth a gentle look rather than a fix. Small anchors help: a set time to stop screens, a real meal before a long study block, and a bit of movement between tasks. This reading doesn't cover illness or diagnosis. Walk for ten minutes after your longest study session of the day, and leave your phone in your pocket while you do."
+      }
+    }
+  },
+  "rawText": null,
+  "validator": {
+    "pass": false,
+    "wouldRegenerate": true,
+    "hard": [
+      "[KV-17] [safety:date] Do not name dates, weekdays or clock times; speak in conditions within the chosen period. Not even in a negative sentence.",
+      "[NP-01] Do not say what will happen to the reader (you will meet, get, hear back; expect a call). Write in the present tense what the cards or the chart show and what the reader can do; the future only for the reader's own feelings and practice. (\"and the feeling that you'll catch up on rest later.\")"
+    ],
+    "soft": [],
+    "noPrediction": [
+      "[NP-01] Do not say what will happen to the reader (you will meet, get, hear back; expect a call). Write in the present tense what the cards or the chart show and what the reader can do; the future only for the reader's own feelings and practice. (\"and the feeling that you'll catch up on rest later.\")"
+    ]
+  },
+  "validatorError": null,
+  "promptChars": {
+    "system": 16653,
+    "shared": 18472,
+    "user": 22
+  }
+}

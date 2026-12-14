@@ -1,0 +1,63 @@
+{
+  "product": "match",
+  "inputId": "lovers-weekends",
+  "task": "match-part",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "maxTokens": 24000,
+  "worstUsd": 0.64005,
+  "serverFallback": "off",
+  "status": "sent",
+  "skipReason": null,
+  "tokens": {
+    "input": 12,
+    "output": 5850,
+    "cacheRead": 0,
+    "cacheWrite": 11425
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "usd": 0.174173,
+  "usageKnown": true,
+  "stopReason": "end_turn",
+  "truncated": false,
+  "latencyMs": 66625,
+  "error": null,
+  "output": {
+    "dayMasters": {
+      "body": "Picture a weeknight after work. You walk in already deciding what's for dinner and how the evening should run, while Arif is still settling, letting the evening take shape around the two of you. Your Day Master (日干) is Yang Metal (庚), pictured as rock and raw iron: direct, firm, quick to decide and slow to bend once you have. Arif's Day Master is Yin Earth (己), pictured as the soil of a field: soft-edged, patient, the kind of ground that holds things and lets them grow at their own pace. Between your two charts, Earth (土) feeds Metal (金), so Arif's Day Master feeds yours. Seen from your side, Arif is support and learning that hold you up (Direct Resource, 正印). In daily life that tends to look like a steadiness you lean on without always noticing it: a calm that takes the edge off a long day, or a quiet question that makes you slow down before you commit. Seen from Arif's side, you are expression beyond the rules (Hurting Officer, 傷官). That's the voice that says what it thinks, questions the usual way of doing things and pushes for something fresher. From Arif's side, that can read as lively and freeing, and it can also read as a correction when a plan already felt fine. So the flow at the level of the Day Masters runs one way: Arif gives ground, and you sharpen against it. Your two stems form no special pairing with each other, so the picture rests on this feeding alone. A chart shows temperament, not what Arif feels on any given evening, so hold this as a lens rather than a window into their thoughts. It does help with one pattern. If you push hard for your version and Arif goes quiet, that quiet may be soil taking in pressure rather than agreement. Here's a check you can make. If Arif is usually the one who smooths things over after a disagreement while you're the one who reopens the topic with a new idea, this picture fits. If it runs the other way, with you doing the calming and Arif doing the stirring, it reads less well, and it's worth holding the whole picture more loosely. Ask Arif, once this week, which part of a recent evening together felt most restful to them, and listen to the answer without offering a way to improve it."
+    },
+    "elements": {
+      "body": "Think about a free Saturday with nothing booked. You both arrive at it with a clear idea of what a good day off looks like, and the two ideas don't match. Your chart counts eight characters: Metal (金) three times, Wood (木) twice, and Fire (火), Earth (土) and Water (水) once each. Arif's chart, read from six characters because their birth time isn't known, has Earth and Metal as its most and Fire as its fewest. The element you both have most is Metal. Metal is the part of a person that sets standards, decides and trims away what doesn't fit. When both of you carry plenty of it, each of you tends to have a firm sense of the right way to use time, and neither of you lets go of it easily. That's the scene behind your concern about how to spend your weekends: less a clash of wants than two clear standards meeting with no one assigned to bend. What you bring that Arif lacks is Fire. Your one Fire is the warmth and spark in your chart: the urge to go out, see people, try the new place. For Arif, whose Fire is the scarcest element, your pull toward a lively plan can be the thing that gets a weekend moving. Going the other way, Arif doesn't fill a gap in yours, since your chart has every element. Still, Earth sits among Arif's most and appears only once in yours, so in everyday life Arif carries more of the steady, stay-close-to-home pull than you do. Put together, the weekend picture looks like this. Two people with strong Metal each hold a firm plan. You add a bit of spark, Arif adds a lot of ground. When the day leans fully toward your Fire, Arif may end it worn out; when it leans fully toward Arif's Earth, you may end it restless. Neither of you is the problem. The shared Metal just means the argument is about whose standard wins rather than about the activities themselves. Split the next free weekend in two: one half chosen by you, one half chosen by Arif, and agree beforehand that neither of you edits the other's half."
+    },
+    "pillars": {
+      "body": "Imagine a slow morning together: coffee, phones, someone reading, someone tidying. Nothing much happens between you, and that's not a bad thing. The day branches of your two charts form no named relation with each other, so there's no built-in pull toward each other and no built-in push apart at this level. What that plain distance tends to feel like day to day is two rhythms sitting side by side. Your own day branch is the Horse (午), and in your chart it carries rules to keep and a role to fill (Direct Officer, 正官), along with a sense of duty you bring home from your role. Your Horse sits at the finding-its-feet phase (Bath, 沐浴), a phase of trying things out and adjusting. That leaves your personal day-to-day pace quick and a little restless, still testing what fits. With no relation tying your day branch to Arif's, closeness between you comes less from an automatic click and more from the habits you build on purpose. Couples with this kind of open space often notice that small shared routines, a regular meal or a walk at the same hour, do more than big gestures. Without a routine, the space can slowly widen into two people sharing a flat but living separate weekends. Here's a check worth making. If the two of you get along best when there's a loose structure, a standing plan you both expect, this reading fits. If your closest moments come from spontaneous, unplanned time and routines feel stifling to you both, it fits less well, and you can trust your own experience over the chart. If you share a home or think about marriage, this chart speaks only to daily life now. It shows closeness built from habit, not where things lead. It also means disagreements don't have a fixed groove to fall into. When an argument about plans starts, nothing in this part of your charts pulls you toward the same fight every time, so each disagreement can be handled fresh. Choose one small ritual the two of you can keep without effort, the same breakfast spot or a short walk after dinner, and keep it for a few weeks to see whether the morning ease between you grows warmer."
+    },
+    "luck": {
+      "body": "Think of a Sunday evening when you're already half in Monday, running through the week ahead at work while Arif is still in the weekend. Your current 10-year Luck Pillar is Yin Water Goat (癸未), running from 2024 to 2034. Its stem is expression beyond the rules (Hurting Officer, 傷官), and its branch is support and learning that hold you up (Direct Resource, 正印). Those happen to be the same two roles that sit between you and Arif: you are expression beyond the rules to them, and they are support to you. So in this decade, the themes of your relationship echo the themes of your own phase. One view splits the decade in two halves, with the Yin Water (癸) stem leading from 2024 to 2029 and the Goat (未) branch from 2029 to 2034; treat that as a view only. The Water stem leans toward speaking up, questioning routines and wanting more say in how your time is spent, which can sharpen weekend debates. The Goat branch forms a Six Harmony (六合) with your day branch Horse (午), a pair that pulls together, so the same decade also carries a pull toward settling in and being held. Your chart shows no change of 10-year Luck Pillar within the next three years. Arif's 10-year Luck Pillar is in its last three years. That's a closing stretch for them, which can mean wrapping things up and taking stock. There are no years in the near span that stir both of your day branches at once, so no single year stands out for the two of you together. For you alone, 2026 is a Yang Fire Horse (丙午) year, its stem pressure and duty from outside (Seven Killings, 偏官), its branch rules to keep and a role to fill (Direct Officer, 正官). Its Horse repeats your own day branch, and it pairs in Six Harmony with your Goat. Read as a phase, that leans toward duty and pressure at work being a big part of the year. Weekends, then, become recovery time for you as well as shared time with Arif. This reading doesn't cover health, money decisions or anything about where the relationship goes. Set aside one evening each week that belongs to neither work nor planning, and protect it from your own urge to improve it."
+    }
+  },
+  "rawText": null,
+  "validator": {
+    "pass": false,
+    "wouldRegenerate": true,
+    "hard": [
+      "[KV-17] [safety:date] Do not name dates, weekdays or clock times; speak in conditions within the chosen period. Not even in a negative sentence.",
+      "[KV-75] Do not grade a period (a good, bad, lucky or dangerous year, month or day). Say what the period is good for. (\"good day\")",
+      "[NP-01] Do not say what will happen to the reader (you will meet, get, hear back; expect a call). Write in the present tense what the cards or the chart show and what the reader can do; the future only for the reader's own feelings and practice. (\"If the two of you get along best when there's a loose struct\")",
+      "[NP-02] Do not say what another person or the world will do (he will forgive you, an offer is coming, prices will rise). Write in the present tense what the cards or the chart show and what the reader can do. (\"You both arrive at it with a clear idea of what a good day o\")"
+    ],
+    "soft": [],
+    "noPrediction": [
+      "[NP-01] Do not say what will happen to the reader (you will meet, get, hear back; expect a call). Write in the present tense what the cards or the chart show and what the reader can do; the future only for the reader's own feelings and practice. (\"If the two of you get along best when there's a loose struct\")",
+      "[NP-02] Do not say what another person or the world will do (he will forgive you, an offer is coming, prices will rise). Write in the present tense what the cards or the chart show and what the reader can do. (\"You both arrive at it with a clear idea of what a good day o\")"
+    ]
+  },
+  "validatorError": null,
+  "promptChars": {
+    "system": 18867,
+    "shared": 10123,
+    "user": 20
+  }
+}
