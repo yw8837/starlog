@@ -1,4 +1,5 @@
 import { CONSTELLATIONS, type SignId } from "../bonds/constellations";
+import { BRANCHES, STEMS } from "../saju/labels";
 import { getCard, type Suit } from "../tarot/cards";
 import { TEMPLATES, type ConditionDef, type TopicDef, type When, type Who } from "../tarot/templates";
 import enData from "./data/en.json";
@@ -17,6 +18,23 @@ type Foreign = Exclude<CoreLocale, "ko">;
 
 export const TEN_GOD_KEYS = ["비견", "겁재", "식신", "상관", "편재", "정재", "편관", "정관", "편인", "정인"] as const;
 export const STAGE_KEYS = ["장생", "목욕", "관대", "건록", "제왕", "쇠", "병", "사", "묘", "절", "태", "양"] as const;
+
+/**
+ * 12운성: the branch each stem's 장생 stands on (양간 count on from it, 음간 back; 戊己 follow 丙丁). 三命通會 卷二 論天干陰陽生死
+ * ("乙木生於午地" …, all ten agree). 학당귀인 (HAKDANG in saju/sinsal.ts) is this table.
+ */
+export const STAGE_START: Readonly<Record<string, string>> = { 甲: "亥", 乙: "午", 丙: "寅", 丁: "酉", 戊: "寅", 己: "酉", 庚: "巳", 辛: "子", 壬: "申", 癸: "卯" };
+
+/** The 12운성 stage of a branch for a stem, both as hanja ("癸", "亥" → "제왕"). Throws on a letter that is neither. */
+export function twelveStageOf(stem: string, branch: string): (typeof STAGE_KEYS)[number] {
+  const s = STEMS.indexOf(stem as (typeof STEMS)[number]);
+  const b = BRANCHES.indexOf(branch as (typeof BRANCHES)[number]);
+  if (s < 0 || b < 0) throw new Error(`Unknown stem or branch: ${stem}${branch}`);
+  const start = BRANCHES.indexOf(STAGE_START[stem]! as (typeof BRANCHES)[number]);
+  const steps = s % 2 === 0 ? b - start : start - b;
+  return STAGE_KEYS[((steps % 12) + 12) % 12]!;
+}
+
 export const ELEMENT_KEYS = ["목", "화", "토", "금", "수"] as const;
 export const SAJU_TERM_KEYS = ["saju", "dayMaster", "tenGods", "stages", "luck", "manseryeok", "stems", "branches", "elements"] as const;
 

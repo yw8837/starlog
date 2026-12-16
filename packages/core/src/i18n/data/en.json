@@ -111,7 +111,7 @@
   "saju": {
     "terms": { "saju": "Four Pillars (Saju)", "dayMaster": "Day Master", "tenGods": "Ten Gods", "stages": "Twelve Life Stages", "luck": "10-year Luck Pillar", "manseryeok": "perpetual calendar", "stems": "Heavenly Stems", "branches": "Earthly Branches", "elements": "Five Elements" },
     "tenGods": { "비견": "Companion", "겁재": "Rob Wealth", "식신": "Eating God", "상관": "Hurting Officer", "편재": "Indirect Wealth", "정재": "Direct Wealth", "편관": "Seven Killings", "정관": "Direct Officer", "편인": "Indirect Resource", "정인": "Direct Resource" },
-    "stages": { "장생": "Birth", "목욕": "Bath", "관대": "Crown", "건록": "Coming of Age", "제왕": "Peak", "쇠": "Decline", "병": "Sickness", "사": "Death", "묘": "Tomb", "절": "Extinction", "태": "Conception", "양": "Nurture" },
+    "stages": { "장생": "Birth", "목욕": "Bath", "관대": "Preparation", "건록": "Arrival", "제왕": "Peak", "쇠": "Decline", "병": "Sickness", "사": "Death", "묘": "Tomb", "절": "Extinction", "태": "Conception", "양": "Nurture" },
     "elements": { "목": "Wood", "화": "Fire", "토": "Earth", "금": "Metal", "수": "Water" },
     "stems": { "甲": "Yang Wood", "乙": "Yin Wood", "丙": "Yang Fire", "丁": "Yin Fire", "戊": "Yang Earth", "己": "Yin Earth", "庚": "Yang Metal", "辛": "Yin Metal", "壬": "Yang Water", "癸": "Yin Water" },
     "branches": { "子": "Rat", "丑": "Ox", "寅": "Tiger", "卯": "Rabbit", "辰": "Dragon", "巳": "Snake", "午": "Horse", "未": "Goat", "申": "Monkey", "酉": "Rooster", "戌": "Dog", "亥": "Pig" }

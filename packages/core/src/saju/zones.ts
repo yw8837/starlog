@@ -1,5 +1,5 @@
 import type { ResolvedCivilTime } from "./policy";
-import { ZONE_TABLES } from "./zoneTables";
+import { ZONE_TABLES, type ZoneTable } from "./zoneTables";
 
 /**
  * Civil time for births outside Korea (P6 spec §8), from the runtime's IANA tzdata through Intl
@@ -8,6 +8,8 @@ import { ZONE_TABLES } from "./zoneTables";
  */
 
 const DAY_MS = 86_400_000;
+/** ZONE_TABLES, plus the zones registerZoneTable adds (saju/west.ts, which only the English code paths load). */
+const pinnedTables = new Map(ZONE_TABLES);
 const formatters = new Map<string, Intl.DateTimeFormat>();
 
 function formatter(timeZone: string): Intl.DateTimeFormat {
@@ -21,7 +23,7 @@ function formatter(timeZone: string): Intl.DateTimeFormat {
 
 /** UTC offset (ms, LMT seconds included) in `timeZone` at `instantMs`. */
 export function zoneOffsetMsAt(instantMs: number, timeZone: string): number {
-  const pinned = ZONE_TABLES.get(timeZone);
+  const pinned = pinnedTables.get(timeZone);
   if (pinned) {
     const seconds = Math.floor(instantMs / 1000);
     let offset = pinned.initial;
@@ -59,21 +61,32 @@ const YEAR_SECONDS = 365 * 86_400;
  * a summer period (Hong Kong's 1941 +08:30 after its +09:00 summer, both summer time in tz). Any other period is standard
  * time and sets the standard: the occupation's +09:00, Singapore's 1941 +07:30, Taipei's 1945 return to +08:00.
  */
-const PINNED_STANDARDS: ReadonlyMap<string, readonly (readonly [number, number])[]> = new Map(
-  [...ZONE_TABLES].map(([zone, table]) => {
-    const periods: (readonly [number, number])[] = [[-Infinity, table.initial], ...table.transitions];
-    let standard = table.initial;
-    let previousSummer = false;
-    const standards = periods.map(([at, offset], i) => {
-      const next = periods[i + 1];
-      const summer = next !== undefined && offset > standard && next[0] - at < YEAR_SECONDS && (next[1] < offset || previousSummer);
-      if (!summer) standard = offset;
-      previousSummer = summer;
-      return [at, standard] as const;
-    });
-    return [zone, standards];
-  }),
-);
+function standardsOf(table: ZoneTable, longSummer?: LongSummer): readonly (readonly [number, number])[] {
+  const periods: (readonly [number, number])[] = [[-Infinity, table.initial], ...table.transitions];
+  let standard = table.initial;
+  let previousSummer = false;
+  return periods.map(([at, offset], i) => {
+    const next = periods[i + 1];
+    const summer = next !== undefined && offset > standard && ((next[0] - at < YEAR_SECONDS && (next[1] < offset || previousSummer)) || longSummer?.(periods, i, standard) === true);
+    if (!summer) standard = offset;
+    previousSummer = summer;
+    return [at, standard] as const;
+  });
+}
+
+const PINNED_STANDARDS = new Map([...ZONE_TABLES].map(([zone, table]) => [zone, standardsOf(table)] as const));
+
+/** A registered zone's summer time the shape misses: whether period `i` of `periods` (above `standard`) is summer time too. */
+export type LongSummer = (periods: readonly (readonly [number, number])[], i: number, standard: number) => boolean;
+
+/**
+ * Pins `zone` to `table` from now on, as ZONE_TABLES pins its zones, its standard offsets read as above plus `longSummer`.
+ * Called by saju/west.ts, which only the English code paths load, so the Korean pages ship none of those tables.
+ */
+export function registerZoneTable(zone: string, table: ZoneTable, longSummer?: LongSummer): void {
+  pinnedTables.set(zone, table);
+  PINNED_STANDARDS.set(zone, standardsOf(table, longSummer));
+}
 
 /**
  * The standard offset (summer time removed) under the offset in force at `instantMs`: PINNED_STANDARDS for the pinned

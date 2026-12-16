@@ -5,6 +5,6 @@
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
-  "exports": { ".": "./src/index.ts" },
+  "exports": { ".": "./src/index.ts", "./west": "./src/saju/west.ts" },
   "dependencies": { "manseryeok": "2.0.0" }
 }

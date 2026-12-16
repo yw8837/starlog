@@ -62,3 +62,17 @@ it("builds Traditional Chinese card names from their parts and knows the common 
   expect(cardAliasesIn("pentacles-03", "en")).toContain("Three of Coins");
   expect(cardAliasesIn("major-20-judgement", "en")).toContain("Judgment");
 });
+
+it("names 冠帶 Preparation and 建祿 Arrival in English, labels no English BaZi source gives another stage (pilot 2026-12-16)", () => {
+  // English sources disagree on these two: Wikibooks Ba Zi/Life Cycle has Attire, Coming-of-Age; fengshuied.com has Preparation,
+  // Arrival; "Coming of Age" names the 冠帶 rite as well, so it is ambiguous, and "Crown" sits close to 帝旺 (Peak).
+  const stages = sajuGlossary("en").stages;
+  expect(stages["관대"]).toBe("Preparation");
+  expect(stages["건록"]).toBe("Arrival");
+  expect(Object.values(stages)).not.toContain("Coming of Age");
+  expect(Object.values(stages)).not.toContain("Crown");
+  expect(new Set(Object.values(stages)).size).toBe(STAGE_KEYS.length);
+  // the Korean glossary is the keys themselves, untouched
+  expect(sajuGlossary("ko").stages["관대"]).toBe("관대");
+  expect(sajuGlossary("ko").stages["건록"]).toBe("건록");
+});

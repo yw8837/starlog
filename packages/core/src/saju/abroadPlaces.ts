@@ -1,22 +1,24 @@
 import type { CoreLocale } from "../i18n";
+import type { WesternZone } from "./west";
 
 /** Asia/Kuching is Sabah's zone too: tz gives Sabah and Sarawak the same history. */
 export const ABROAD_ZONES = ["Asia/Tokyo", "Asia/Taipei", "Asia/Hong_Kong", "Asia/Singapore", "Asia/Kuala_Lumpur", "Asia/Kuching"] as const;
 
 export interface AbroadPlace {
   id: string;
-  country: "JP" | "TW" | "HK" | "SG" | "MY";
-  timeZone: (typeof ABROAD_ZONES)[number];
+  /** US, GB, CA, AU: WESTERN_PLACES (saju/west.ts, English code paths only) */
+  country: "JP" | "TW" | "HK" | "SG" | "MY" | "US" | "GB" | "CA" | "AU";
+  timeZone: (typeof ABROAD_ZONES)[number] | WesternZone;
   /** degrees east, city centre */
   longitude: number;
   names: Record<CoreLocale, string>;
 }
 
-const p = (id: string, country: AbroadPlace["country"], timeZone: AbroadPlace["timeZone"], longitude: number, ko: string, en: string, ja: string, zh: string): AbroadPlace =>
+const p = <Z extends AbroadPlace["timeZone"]>(id: string, country: AbroadPlace["country"], timeZone: Z, longitude: number, ko: string, en: string, ja: string, zh: string): AbroadPlace & { timeZone: Z } =>
   ({ id, country, timeZone, longitude, names: { ko, en, ja, "zh-hant": zh } });
 
-/** Birthplaces abroad in P6 Phase A (spec §8); solar dates only. */
-export const ABROAD_PLACES: readonly AbroadPlace[] = Object.freeze([
+/** Birthplaces abroad in P6 Phase A (spec §8); solar dates only. Asian zones only: the western ones are WESTERN_PLACES. */
+export const ABROAD_PLACES: readonly (AbroadPlace & { timeZone: (typeof ABROAD_ZONES)[number] })[] = Object.freeze([
   p("jp-tokyo", "JP", "Asia/Tokyo", 139.692, "도쿄", "Tokyo", "東京", "東京"),
   p("jp-osaka", "JP", "Asia/Tokyo", 135.502, "오사카", "Osaka", "大阪", "大阪"),
   p("jp-nagoya", "JP", "Asia/Tokyo", 136.907, "나고야", "Nagoya", "名古屋", "名古屋"),

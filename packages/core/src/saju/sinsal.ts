@@ -5,6 +5,7 @@
 // Sources, read on zh.wikisource 2026-11-11, cross-checks and school differences: docs/research/saju-tables-sources-2026-11.md.
 // 三命通會 = 萬民英, 明 (zh.wikisource.org/wiki/三命通會/卷二, /卷三).
 
+import { STAGE_START } from "../i18n";
 import type { PillarKey, SajuChart } from "./chart";
 
 /** The order a screen lists them in: the three 귀인, then 도화, 역마, 화개. */
@@ -52,7 +53,7 @@ export const MUNCHANG: Readonly<Record<string, string>> = { 甲: "巳", 乙: "�
  * 三命通會 卷二 論天干陰陽生死's ("乙木生於午地" …, all ten agree). School difference: 三命通會 卷三 論學堂詞館 looks 學堂 up
  * by the 납음 element's 장생 ("長生乃學堂之正位"), not by 일간.
  */
-export const HAKDANG: Readonly<Record<string, string>> = { 甲: "亥", 乙: "午", 丙: "寅", 丁: "酉", 戊: "寅", 己: "酉", 庚: "巳", 辛: "子", 壬: "申", 癸: "卯" };
+export const HAKDANG: Readonly<Record<string, string>> = STAGE_START;
 
 /**
  * 도화·역마·화개 by the 삼합 a 연지 or 일지 belongs to. 三命通會 卷二 論咸池 (도화 = 咸池: "寅午戌卯" …), 卷三 論驛馬
