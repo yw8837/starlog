@@ -17,6 +17,8 @@ duringOpening();
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
+/** 5 s, not the default 1 s: under the full gate run the 오픈 기념 무료 button took 1030 ms once (2026-12-16). */
+const SLOW_RENDER = { timeout: 5000 };
 
 const CARDS = [
   { position: "지금의 나", cardId: "major-09-hermit", orientation: "upright" as const },
@@ -320,7 +322,7 @@ describe("FreeResult and 오픈 기념 무료 (the free first tarot reading)", (
     stub({ me: [MEMBER], reading: () => Response.json({ reading: TAROT_SAMPLE.paid, chapterToken: "t1" }) });
     render(<FreeResult instant />);
     expect(await screen.findByText("11월 30일까지 로그인한 계정마다 타로 전체 풀이 한 번을 무료로 열 수 있어요(오픈 기념 무료, 같은 기기에서는 한 번). 내 기록에 보관돼요(이어서 물어보기 제외).")).toBeTruthy();
-    fireEvent.click(await screen.findByRole("button", { name: /^전체 풀이 보기\s*·\s*오픈 기념 무료$/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /^전체 풀이 보기\s*·\s*오픈 기념 무료$/ }, SLOW_RENDER));
     await waitFor(() => expect(router.push).toHaveBeenCalled());
     // Read and kept on this device only: the record shows no follow-up box or share button.
     expect(listChapters()).toMatchObject([{ opening: true }]);
@@ -357,7 +359,7 @@ describe("FreeResult and 오픈 기념 무료 (the free first tarot reading)", (
     let answer = Response.json({ code: "BETA_LIMIT", scope: "network", resetsAt: "2099-01-01T15:00:00.000Z", message: "x" }, { status: 429 });
     stub({ me: [MEMBER], reading: () => answer });
     render(<FreeResult instant />);
-    fireEvent.click(await screen.findByRole("button", { name: /^전체 풀이 보기\s*·\s*오픈 기념 무료$/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /^전체 풀이 보기\s*·\s*오픈 기념 무료$/ }, SLOW_RENDER));
     expect(await screen.findAllByText("같은 네트워크(와이파이·회사·학교)에서 오늘 열 수 있는 횟수를 다 썼어요")).not.toHaveLength(0);
     answer = Response.json({ code: "BETA_LIMIT", scope: "first", message: "x" }, { status: 429 });
     fireEvent.click(screen.getByRole("button", { name: /^전체 풀이 보기\s*·\s*오픈 기념 무료$/ }));
@@ -371,7 +373,7 @@ describe("FreeResult and 오픈 기념 무료 (the free first tarot reading)", (
     const USED = () => Response.json({ payments: true, login: true, owner: false, user: user({ openingUsed: true }) });
     stub({ me: [() => Response.json(meBody()), USED], reading: () => Response.json({ code: "BETA_LIMIT", scope: "account", message: "x" }, { status: 429 }) });
     render(<FreeResult instant />);
-    fireEvent.click(await screen.findByRole("button", { name: /^전체 풀이 보기\s*·\s*오픈 기념 무료$/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /^전체 풀이 보기\s*·\s*오픈 기념 무료$/ }, SLOW_RENDER));
     expect(await screen.findAllByText("이 계정으로는 오픈 기념 무료 풀이를 이미 받았어요")).not.toHaveLength(0);
     // The account is asked again and now says it took it: the free button goes, paying is the gold choice.
     await waitFor(() => expect(screen.queryByRole("button", { name: /오픈 기념 무료/ })).toBeNull());
@@ -394,7 +396,7 @@ describe("FreeResult and 오픈 기념 무료 (the free first tarot reading)", (
     seed();
     stub({ me: [MEMBER], reading: () => Response.json({ code: "NOT_AVAILABLE", reason: "opening", message: "x" }, { status: 409 }) });
     render(<FreeResult instant />);
-    fireEvent.click(await screen.findByRole("button", { name: /^전체 풀이 보기\s*·\s*오픈 기념 무료$/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /^전체 풀이 보기\s*·\s*오픈 기념 무료$/ }, SLOW_RENDER));
     expect(await screen.findAllByText("지금은 오픈 기념 무료를 열 수 없어요")).not.toHaveLength(0);
     expect(screen.getByText("잠시 뒤에 다시 시도해 주세요.")).toBeTruthy();
   });
@@ -403,7 +405,7 @@ describe("FreeResult and 오픈 기념 무료 (the free first tarot reading)", (
     seed();
     stub({ me: [MEMBER], reading: () => Response.json({ code: "NOT_AVAILABLE", reason: "opening-busy", message: "x" }, { status: 409 }) });
     render(<FreeResult instant />);
-    fireEvent.click(await screen.findByRole("button", { name: /^전체 풀이 보기\s*·\s*오픈 기념 무료$/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /^전체 풀이 보기\s*·\s*오픈 기념 무료$/ }, SLOW_RENDER));
     expect(await screen.findAllByText("다른 화면에서 오픈 기념 무료 풀이를 열고 있어요")).not.toHaveLength(0);
     expect(screen.queryByText("이 계정으로는 오픈 기념 무료 풀이를 이미 받았어요")).toBeNull();
   });
@@ -422,7 +424,7 @@ describe("FreeResult and 오픈 기념 무료 (the free first tarot reading)", (
     sessionStorage.removeItem("starlog.teaser.tarot"); // nothing kept: with /api/me failing, the server is asked
     stub({ me: [() => new Response("", { status: 503 })], reading: () => Response.json({ code: "LOGIN_REQUIRED", reason: "opening", message: "x" }, { status: 401 }) });
     render(<FreeResult instant />);
-    fireEvent.click(await screen.findByRole("button", { name: /^전체 풀이 보기\s*·\s*오픈 기념 무료$/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /^전체 풀이 보기\s*·\s*오픈 기념 무료$/ }, SLOW_RENDER));
     await waitFor(() => expect(router.push).toHaveBeenCalledWith("/login?next=%2Ftarot%2Fresult%3Funlock%3Dopening%26instant%3D1"));
   });
 
@@ -475,7 +477,7 @@ describe("FreeResult and 오픈 기념 무료 once sales are open (owner 2026-10
     resetAccountForTests();
     stub({ me: [() => Response.json(meBody())], reading: () => Response.json({ reading: TAROT_SAMPLE.paid, chapterToken: "t1" }) });
     render(<FreeResult instant />);
-    const first = await screen.findByRole("button", { name: /^전체 풀이 보기\s*·\s*오픈 기념 무료$/ });
+    const first = await screen.findByRole("button", { name: /^전체 풀이 보기\s*·\s*오픈 기념 무료$/ }, SLOW_RENDER);
     expect(first.className).toMatch(/primary/);
     fireEvent.click(first);
     await waitFor(() => expect(router.push).toHaveBeenCalled());
@@ -550,7 +552,7 @@ describe("FreeResult and the 감질맛 teaser (owner 2026-10-14)", () => {
     seed({ secondCard: SECOND, seal: "SEALED_teaser-1" });
     stub({ me: [() => Response.json(meBody())], reading: () => Response.json({ reading: TAROT_SAMPLE.paid, chapterToken: "t1" }) });
     render(<FreeResult instant />);
-    fireEvent.click(await screen.findByRole("button", { name: /^전체 풀이 보기\s*·\s*오픈 기념 무료$/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /^전체 풀이 보기\s*·\s*오픈 기념 무료$/ }, SLOW_RENDER));
     await waitFor(() => expect(router.push).toHaveBeenCalled());
     const sent = vi.mocked(fetch).mock.calls.find(([url]) => url === "/api/tarot/reading");
     expect(JSON.parse(String((sent?.[1] as RequestInit | undefined)?.body))).toMatchObject({ seal: "SEALED_teaser-1" });
@@ -560,7 +562,7 @@ describe("FreeResult and the 감질맛 teaser (owner 2026-10-14)", () => {
     seed();
     stub({ me: [() => Response.json(meBody())], reading: () => new Promise<Response>(() => {}) });
     render(<FreeResult instant />);
-    fireEvent.click(await screen.findByRole("button", { name: /^전체 풀이 보기\s*·\s*오픈 기념 무료$/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /^전체 풀이 보기\s*·\s*오픈 기념 무료$/ }, SLOW_RENDER));
     const cards = await screen.findByRole("region", { name: "기다리는 동안 읽을거리" });
     const shown = () => within(cards).getByRole("group");
     expect(within(shown()).getByText("지금 적는 중")).toBeTruthy();

@@ -4,7 +4,7 @@
 
 - 비밀값은 이름만 적는다. 값, 구매자 이메일, 결제 화면 캡처 속 이메일은 채팅·커밋·메모에 남기지 않는다.
 - D1 읽기: `apps/web`에서 `npx wrangler d1 execute starlog --remote --command "<SQL>"`(`docs/runbook-payments.md` 머리말). 아래 SQL은 전부 읽기 전용이다. D1을 손으로 고치는 일은 이 걷기에 없다.
-- 도메인은 지금 `https://starlog.yeolmaeapps.kr`다. 영어판 도메인이 바뀌면 웹훅 주소와 `return_url`을 새 도메인으로 다시 맞춘다.
+- 영어판 주소는 `https://starlog.studioyeolmae.com`(12-15 결정)이다. 웹훅 주소와 `return_url`도 이 주소 기준으로 맞춘다(옛 `starlog.yeolmaeapps.kr/en`은 새 주소로 넘어감).
 - 표의 "누가": 사장님 = owner만 가능, 에이전트 = 읽기·확인은 에이전트도 가능(단 비밀값과 지갑 화면 제외).
 
 ## 0. 시작 전에 맞아야 하는 것

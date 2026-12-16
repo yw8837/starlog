@@ -167,7 +167,7 @@ describe("scripts/ops: the English host (owner decision 2026-12-15, lib/i18n/enH
     expect(gate).toContain('[ -n "${EN_HOST:-}" ] && { step "english host mode: $KO_HTML/last left as it was"; exit 0; }');
     expect(gate.indexOf("left as it was")).toBeLessThan(gate.indexOf('mv "$KO_HTML/run" "$KO_HTML/last"'));
     // and every probe of the English host
-    for (const probe of ["probe_en / 200", "probe_en /now 200", "probe_en /en/now 308", "probe_en /guide/tarot 404", "probe_en /robots.txt 200", "probe_en /sitemap.xml 200", "probe_en /llms.txt 200"]) expect(gate, probe).toContain(probe);
+    for (const probe of ["probe_en / 200", "probe_en /now 200", "probe_en /en/now 308", "probe_en /guide/tarot 200", "probe_en /robots.txt 200", "probe_en /sitemap.xml 200", "probe_en /llms.txt 200"]) expect(gate, probe).toContain(probe);
     // wrangler dev answers as the first route whatever the Host header says (2026-12-16): the English host has its own preview
     expect(gate).toContain('npx opennextjs-cloudflare preview --port $EN_PORT --local-upstream "$EN_HOST"');
     expect(gate).not.toContain('-H "Host: $EN_HOST"');

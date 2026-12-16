@@ -2,7 +2,7 @@
 
 신청(O4) 전에 사장님이 제출할 것과, 신청 전에 사이트가 보여 줘야 할 것을 한 장에 모은다. 근거는 `docs/superpowers/specs/2026-12-07-starlog-english-paid-design.md`(§2.1, §3.1, §9, §14 Q12), 같은 날 계획서(11.1, O1~O4), `docs/handoff/2026-12-15-en-launch-status.md`, `docs/ops/dodo-api-notes.md`다. 코드는 2026-12-15 워킹트리를 읽었다. 테스트·빌드·라이브 접속은 하지 않았다.
 
-- 신청서에 적는 도메인은 최종 도메인이어야 한다. 영어판 도메인이 별도 일반 최상위 도메인으로 옮겨질 수 있고(결정 대기 중) 옮기면 아래 주소 열을 전부 새 도메인으로 바꾼다. 지금 표의 주소는 `https://starlog.yeolmaeapps.kr` 기준이다.
+- 신청서에 적는 도메인은 최종 도메인이어야 한다. 12-15 결정: 영어판은 `https://starlog.studioyeolmae.com`(`docs/seo/en-domain-decision-2026-12-15.md`). 루트 `studioyeolmae.com`은 사장님 포트폴리오라 쓰지 않는다.
 - 상태: ✅ 코드·문구 확인됨, ❌ 안 됨 또는 없음, owner 사장님만 할 수 있음. 라이브는 영어 플래그(`NEXT_PUBLIC_EN_COMMERCE_PAGES`)가 꺼진 배포(294adc32)라서 `/en/pricing`, `/en/refund`, `/en/contact`가 404다(핸드오프 §3 11.5, 마케팅 문서 §1 기준. 이번에 직접 열어 보지는 않았다). 그래서 "코드 ✅"여도 신청 전에 플래그를 켠 배포로 실제 화면을 한 번 걸어야 한다(계획 11.1).
 - 증거 경로는 별도 표기가 없으면 `D:/Money/apps/saju-tarot/` 아래다.
 
@@ -24,7 +24,7 @@
 
 ## 2. 사이트에 보여야 할 페이지
 
-주소는 도메인 뒤에 붙는다(`https://starlog.yeolmaeapps.kr` + 경로). 영어판은 지금 `noindex`라서 검색에는 안 잡히지만 열린다(설계 `:644`).
+주소는 영어 주소 뒤에 붙는다(`https://starlog.studioyeolmae.com` + 경로, `/en` 접두사 없이). 옛 `starlog.yeolmaeapps.kr/en/...`은 새 주소로 넘어간다(`lib/hostRoutes.ts` enHostRedirects). 영어판은 지금 `noindex`라서 검색에는 안 잡히지만 열린다(설계 `:644`).
 
 | 항목 | 어디에 | 상태 | 증거 |
 |---|---|---|---|
@@ -41,7 +41,7 @@
 
 | 항목 | 어디에 | 상태 | 증거 |
 |---|---|---|---|
-| 자체 도메인 | `https://starlog.yeolmaeapps.kr/en` | ✅ 현재 도메인 / owner 최종 도메인 결정 | 설계 `:637`. 별도 일반 최상위 도메인으로 옮길 수 있음: 옮기면 신청서·이 표·도도 웹훅 주소(`/api/pay/dodo/webhook`)·`return_url`을 같이 바꾼다 |
+| 자체 도메인 | `https://starlog.studioyeolmae.com` | ✅ 12-15 결정 | `docs/seo/en-domain-decision-2026-12-15.md`. 라우트는 `apps/web/wrangler.jsonc`(`a7be389b`), 배포는 `EN_HOST` 지정 필수(`scripts/ops/deploy.sh`). |
 | 운영 중인 상품이 보임(영어 상품 이름·설명) | `/en/pricing` | ✅ 코드 / ❌ 라이브 | 이름·요약 `apps/web/lib/i18n/messages/en/products.json` 전체, 원어민 검수 O7 대기(핸드오프 O7) |
 
 상품 목록(도도 대시보드에도 같은 금액으로 만든다. 한 상품, 일회성, 세금 포함, USD, 할인 코드 끔, 적응형 통화 끔 — `docs/runbook-payments.md` 13절 "Products"):
@@ -112,6 +112,6 @@
 4. **플래그를 켠 배포로 실제 화면 걷기**: `/en/pricing`, `/en/refund`, `/en/contact`, 결제 화면, 풀이 화면에서 고지 한 줄을 눈으로 확인하고 캡처(§4.1).
 5. **`.tsx`에 박힌 영어 문자열과 풀이 표본의 예측·결과 주장 읽기**(§4.2).
 6. **원어민 검수(O7)**: 상품 이름·결제 문구·환불 문구가 판매 게이트.
-7. **최종 도메인 결정**: 정해지면 신청서와 이 표의 주소를 같이 고친다.
+7. **도메인**: 12-15에 `starlog.studioyeolmae.com`으로 정해졌다. 신청서 웹사이트 칸에 이 주소를 쓴다(사장님).
 8. **심사 계정 비밀값·테스트 키(O3)**와 사장님 신분증·계좌(신청 화면에서 직접).
 9. 신청 순서: 법무 승인 → `/en/terms`·`/en/privacy`·`/en/refund` 게시 → 이 표의 ❌ 해소 → 신청(O4). 거절되면 이의는 1회(설계 `:744`).

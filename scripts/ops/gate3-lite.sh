@@ -109,7 +109,7 @@ if [ -n "${EN_HOST:-}" ]; then
   probe_en / 200 '+<html[^>]*[[:space:]]lang="en"' '+^x-robots-tag: noindex' '-adsbygoogle'
   probe_en /now 200 '+<html[^>]*[[:space:]]lang="en"'
   probe_en /en/now 308 '+^location: /now'
-  probe_en /guide/tarot 404 '-^location:'
+  probe_en /guide/tarot 200 '+<html[^>]*[[:space:]]lang="en"' "+rel=\"canonical\" href=\"https://$EN_HOST/guide/tarot\"" '-^location:' '-adsbygoogle'   # the English tarot guide (English articles since 56c39180), never the Korean guide host
   probe_en /robots.txt 200 "+^Sitemap: https://$EN_HOST/sitemap.xml" '-DaumWebMasterTool'
   probe_en /sitemap.xml 200 '-<url>'
   probe_en /llms.txt 200 '+^# Starlog'
