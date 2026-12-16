@@ -35,7 +35,7 @@ const SHARED_PATH = "/s/:id";
 /** Each English page by its /en path. */
 const PAGES = EN_PATHS.filter((path) => path !== SHARED_PATH).map((path) => (path === "/" ? "/en" : `/en${example(path)}`));
 /** Paths outside the English scope, each the English 404 (plan 1.8: hidden features are not reachable by URL either). */
-const NOT_FOUND = ["/en/x", "/en/today", "/en/guide/tarot", "/en/pricing"];
+const NOT_FOUND = ["/en/x", "/en/today", "/en/faq", "/en/pricing"];
 
 let enStatus: Promise<number> | undefined;
 test.beforeEach(async ({ request }) => {

@@ -9,7 +9,7 @@
   },
   "rows": {
     "label": "Start here",
-    "birthCard": { "title": "Your birth card", "body": "Your birth date points to one of the 22 Major Arcana. It only takes addition.", "cta": "Find my birth card" },
+    "birthCard": { "title": "Your birth card", "body": "Your birth date leads to one of the 22 Major Arcana. It only takes addition.", "cta": "Find my birth card" },
     "saju": { "title": "Your Four Pillars (Saju)", "body": "Your chart from the date, time and place you were born.", "cta": "See my Four Pillars chart" },
     "grade": { "title": "This year's grade card", "body": "A grade worked out by fixed rules: how evenly this year fills the five elements in your chart.", "cta": "Find my grade" }
   },

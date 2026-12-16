@@ -31,7 +31,7 @@ describe("useLocaleRouter", () => {
   it("throws for a page outside it, before the router moves", () => {
     const nav = routerIn("en");
     expect(() => nav.push("/today")).toThrow(/EN_PATHS/);
-    expect(() => nav.replace("/guide/tarot")).toThrow(/EN_PATHS/);
+    expect(() => nav.replace("/faq")).toThrow(/EN_PATHS/);
     expect(router.push).not.toHaveBeenCalled();
     expect(router.replace).not.toHaveBeenCalled();
   });

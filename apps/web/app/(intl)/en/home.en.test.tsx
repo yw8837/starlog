@@ -117,7 +117,7 @@ describe("the English home (plan 2026-12-02 Stage 1.5)", () => {
     const { container } = render(<EnHome />);
     const cards = [...within(rowList() as HTMLElement).getAllByRole("link")].map((a) => [a.querySelector("strong")?.textContent, a.getAttribute("href"), a.querySelector("[data-card-body]")?.textContent, a.querySelector("[data-card-go]")?.textContent]);
     expect(cards).toEqual([
-      ["Your birth card", "/en/birth-card", "Your birth date points to one of the 22 Major Arcana. It only takes addition.", "Find my birth card"],
+      ["Your birth card", "/en/birth-card", "Your birth date leads to one of the 22 Major Arcana. It only takes addition.", "Find my birth card"],
       ["Your Four Pillars (Saju)", "/en/saju/new", "Your chart from the date, time and place you were born.", "See my Four Pillars chart"],
       ["This year's grade card", "/en/saju/grade", "A grade worked out by fixed rules: how evenly this year fills the five elements in your chart.", "Find my grade"],
     ]);

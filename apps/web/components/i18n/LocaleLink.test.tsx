@@ -39,7 +39,7 @@ it("goes through the English scope: a page in it gets /en, the API and files pas
 });
 
 it("throws on an English page for a page outside the scope, string or object href", () => {
-  for (const href of ["/today", { pathname: "/guide/tarot" }]) {
+  for (const href of ["/today", { pathname: "/faq" }]) {
     expect(() =>
       render(
         <LocaleProvider locale="en" messages={{}}>

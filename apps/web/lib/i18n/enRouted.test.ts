@@ -125,11 +125,18 @@ describe("every page under app/(intl)/en, with lib/i18n/enRouted.ts swapped for 
 const SPECIAL = /^(?:page|layout|loading|not-found|error|global-error|route|template|default|forbidden|unauthorized|favicon|manifest|sitemap|robots|(?:apple-)?icon\d*|(?:opengraph|twitter)-image\d*)\./;
 
 /**
- * Special files at the root of app/(intl)/en with their own closed-build guard, each allowed only beside the named test
+ * Special files under app/(intl)/en (at its root or deeper) with their own closed-build guard, each allowed only beside the named test
  * that renders it in a build without the locale flags (nothing English) and with them: not-found.tsx is the Korean 404 there,
  * error.tsx (a client component, which reads no flag) the Korean error screen, as the layout hands it no English messages.
  */
-const GUARDED: Readonly<Record<string, string>> = { "not-found.tsx": "not-found.test.tsx", "error.tsx": "error.test.tsx" };
+const GUARDED: Readonly<Record<string, string>> = {
+  "not-found.tsx": "not-found.test.tsx",
+  "error.tsx": "error.test.tsx",
+  // Nested ones too, each with its test beside it: the guide's layout adds nothing of its own there (only its children, the
+  // pages' Korean 404), and /llms.txt is a plain 404 without the English host, which a build that does not route English never has.
+  "guide/layout.tsx": "guide/layout.test.tsx",
+  "llms.txt/route.ts": "llms.txt/route.test.ts",
+};
 
 const CLOSED_CASE_RULE = 'imports the guarded file and has an it(…) or test(…) titled "… in a build that does not route English …" whose body unsets both locale flags (undefined, undefined)';
 
@@ -138,7 +145,8 @@ const CLOSED_CASE_RULE = 'imports the guarded file and has an it(…) or test(�
  * as text. A case runs from its `it(`/`test(` to the next one, so a flag set in a neighbour does not count.
  */
 function closedBuildCase(source: string, file: string): boolean {
-  const module = file.replace(/\.[jt]sx?$/, "");
+  // The test sits beside the file, so it imports it by its own name: ./layout for guide/layout.tsx.
+  const module = (file.split("/").at(-1) ?? file).replace(/\.[jt]sx?$/, "");
   if (!new RegExp(`\\bfrom\\s*["']\\./${module.replace(/[.*+?^${}()|[\]\\-]/g, "\\$&")}["']`).test(source)) return false;
   const cases = [...source.matchAll(/\b(?:it|test)\(\s*(["'`])((?:\\.|(?!\1)[^\\])*)\1/g)];
   return cases.some((match, i) => {
@@ -174,6 +182,9 @@ describe("the files under app/(intl)/en", () => {
     expect(closedBuildCase(`import EnPageError from "./error";\n${inLoop}`, "error.tsx")).toBe(true);
     // no import of the guarded file, the import of another one, no such title, or a title whose body sets a flag
     expect(closedBuildCase(korean404, "not-found.tsx")).toBe(false);
+    // a nested file is imported by its own name from the test beside it, not by its path from the root
+    expect(closedBuildCase(`import EnGuideLayout from "./layout";\n${korean404}`, "guide/layout.tsx")).toBe(true);
+    expect(closedBuildCase(`import EnGuideLayout from "./guide/layout";\n${korean404}`, "guide/layout.tsx")).toBe(false);
     expect(closedBuildCase(`import EnPageError from "./error";\n${korean404}`, "not-found.tsx")).toBe(false);
     expect(closedBuildCase('import EnNotFound from "./not-found";\nit("is English", () => {\n  build(undefined, undefined);\n});\n', "not-found.tsx")).toBe(false);
     const routed = 'it("is English, not Korean in a build that does not route English", () => {\n  build(undefined, "en");\n});\n';
