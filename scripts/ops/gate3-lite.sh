@@ -56,6 +56,9 @@ elif [ -d "$KO_HTML/last" ]; then (cd ../.. && node scripts/i18n/ko-html-diff.mj
 (cd ../.. && node scripts/check-client-bundle.mjs > "$LOG/bundle.log" 2>&1); step "bundle exit=$? $(tail -1 "$LOG/bundle.log")"
 if [ -f ../../scripts/check-worker-env.mjs ]; then (cd ../.. && node scripts/check-worker-env.mjs > "$LOG/worker-env.log" 2>&1); step "worker env exit=$? $(tail -1 "$LOG/worker-env.log")"; fi
 if grep -q '"check:worker"' package.json ../../package.json 2>/dev/null; then (cd ../.. && node scripts/check-worker-size.mjs > "$LOG/worker.log" 2>&1); step "worker size exit=$? $(tail -2 "$LOG/worker.log" | tr '\n' ' ')"; fi
+stop_previews() { kill $PREV 2>/dev/null; taskkill //F //T //PID $PREV > /dev/null 2>&1
+  powershell -NoProfile -Command "for (\$i = 0; \$i -lt 6; \$i++) { \$ps = Get-CimInstance Win32_Process -Filter \"Name='workerd.exe' or Name='node.exe' or Name='esbuild.exe'\" | Where-Object { \$_.CommandLine -and (\$_.CommandLine -like '*starlog-ops\deploy*' -or \$_.CommandLine -like '*starlog-ops/deploy*') }; if (-not \$ps) { break }; \$ps | ForEach-Object { Stop-Process -Id \$_.ProcessId -Force -ErrorAction SilentlyContinue }; Start-Sleep -Seconds 1 }"
+  for port in ${PREVIEW_PORT:-8787} $((${PREVIEW_PORT:-8787} + 1)) 3100; do for p in $(netstat -ano | grep -E "[:.]$port[[:space:]].*LISTENING" | awk '{print $NF}' | sort -u); do [ "$p" != "0" ] && taskkill //F //T //PID $p > /dev/null 2>&1; done; done; sleep 3; }
 npx opennextjs-cloudflare preview --port ${PREVIEW_PORT:-8787} > "$LOG/preview.log" 2>&1 &
 PREV=$!
 # A 200 is not enough: another app on ${PREVIEW_PORT:-8787} answered one, and the e2e ran against that app (11/06: 209 false failures in an hour).
@@ -76,20 +79,33 @@ probe() { local path="$1" want="$2" f="$LOG/probe$((PROBES += 1))$(printf %s "$1
   for p in "$@"; do case "$p" in +*) grep -qE -- "${p#+}" "$f" 2>/dev/null || miss="$miss lacks ${p#+}";; -*) grep -qE -- "${p#-}" "$f" 2>/dev/null && miss="$miss has ${p#-}";; esac; done
   step "english $path exit=$([ -z "$miss" ] && echo 0 || echo 1) (want $want $*)${miss:+ ->$miss}"; }
 if [ -n "$EN_PREVIEW" ]; then
-  probe /en 200 '+<html[^>]*[[:space:]]lang="en"' "$NOINDEX"; probe /fr 404 "$KO" "$NOINDEX"
+  [ -z "${EN_HOST:-}" ] && probe /en 200 '+<html[^>]*[[:space:]]lang="en"' "$NOINDEX"; probe /fr 404 "$KO" "$NOINDEX"
   [ -n "$EN_COMMERCE_MODE" ] && probe /en/pricing 200 '+<html[^>]*[[:space:]]lang="en"'
 else
   for path in /en /en/x /EN /%65n /e%6E/x; do probe "$path" 404 "$KO" "$NOINDEX" '-<html[^>]*[[:space:]]lang="en"' '-told in tarot cards'; done   # the tagline of lib/i18n/messages/en/common.json
   code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -H 'RSC: 1' "$B/en?_rsc=1"); step "english /en?_rsc=1 (RSC: 1) exit=$([ "$code" = 404 ] && echo 0 || echo 1) (want 404, got $code)"
 fi
-# The English host mode: the preview asked as EN_HOST (Host header) serves the English pages at bare paths, sends /en/* to the
-# bare path, never sends a guide to the Korean guide host, and has its own robots, sitemap (empty while a preview) and llms.txt.
+# The English host mode. wrangler dev answers every request as the first route in wrangler.jsonc (the Korean host), whatever
+# the Host header says (2026-12-16: all seven Host-header probes got the Korean pages), so the Korean host is asked here to send
+# /en and /en/<path> to the English host, and the English host is probed on a second preview started with --local-upstream
+# naming it (after this one stops: memory). Its bare paths are English, /en/* goes to the bare path, a guide is no redirect,
+# and it has its own robots, sitemap (empty while a preview) and llms.txt. The e2e is not run in this mode: this preview has
+# split hosts on, so a guide link would leave for the live guide host. The plain English and Korean gates on the commit run it.
 if [ -n "${EN_HOST:-}" ]; then
-  probe_en() { local path="$1" want="$2" f="$LOG/probe$((PROBES += 1))-enhost$(printf %s "$1" | tr -c 'A-Za-z0-9' _).txt" code rc miss="" p; shift 2; rm -f "$f" "$f.head" "$f.body"
-    code=$(curl -s -D "$f.head" -o "$f.body" -w '%{http_code}' --max-time 20 -H "Host: $EN_HOST" "$B$path"); rc=$?; [ "$rc" = 0 ] || miss="$miss curl exit $rc"; [ "$code" = "$want" ] || miss="$miss status $code"
+  probe_url() { local label="$1" url="$2" want="$3" f="$LOG/probe$((PROBES += 1))-enhost$(printf %s "$2" | sed 's#^http://[^/]*##' | tr -c 'A-Za-z0-9' _).txt" code rc miss="" p; shift 3; rm -f "$f" "$f.head" "$f.body"
+    code=$(curl -s -D "$f.head" -o "$f.body" -w '%{http_code}' --max-time 20 "$url"); rc=$?; [ "$rc" = 0 ] || miss="$miss curl exit $rc"; [ "$code" = "$want" ] || miss="$miss status $code"
     cat "$f.head" "$f.body" 2>/dev/null | tr -d '\r' > "$f"; rm -f "$f.head" "$f.body"
     for p in "$@"; do case "$p" in +*) grep -qiE -- "${p#+}" "$f" 2>/dev/null || miss="$miss lacks ${p#+}";; -*) grep -qiE -- "${p#-}" "$f" 2>/dev/null && miss="$miss has ${p#-}";; esac; done
-    step "english host $path exit=$([ -z "$miss" ] && echo 0 || echo 1) (want $want $*)${miss:+ ->$miss}"; }
+    step "$label exit=$([ -z "$miss" ] && echo 0 || echo 1) (want $want $*)${miss:+ ->$miss}"; }
+  probe_url "english /en on the Korean host" "$B/en" 307 "+^location: https://$EN_HOST/?$"
+  probe_url "english /en/now on the Korean host" "$B/en/now" 307 "+^location: https://$EN_HOST/now$"
+  stop_previews
+  EN_PORT=$((${PREVIEW_PORT:-8787} + 1))
+  npx opennextjs-cloudflare preview --port $EN_PORT --local-upstream "$EN_HOST" > "$LOG/preview-enhost.log" 2>&1 &
+  PREV=$!
+  for i in $(seq 1 90); do v=$(curl -s --max-time 5 http://localhost:$EN_PORT/api/version); echo "$v" | grep -qF "$WANT" && break; sleep 2; done
+  echo "$v" | grep -qF "$WANT" || { step "english host preview exit=1 (:$EN_PORT is not this build: $(echo "$v" | head -c 200 | tr -d '\r\n'))"; }
+  probe_en() { local path="$1"; shift; probe_url "english host $path" "http://localhost:$EN_PORT$path" "$@"; }
   probe_en / 200 '+<html[^>]*[[:space:]]lang="en"' '+^x-robots-tag: noindex' '-adsbygoogle'
   probe_en /now 200 '+<html[^>]*[[:space:]]lang="en"'
   probe_en /en/now 308 '+^location: /now'
@@ -97,6 +113,11 @@ if [ -n "${EN_HOST:-}" ]; then
   probe_en /robots.txt 200 "+^Sitemap: https://$EN_HOST/sitemap.xml" '-DaumWebMasterTool'
   probe_en /sitemap.xml 200 '-<url>'
   probe_en /llms.txt 200 '+^# Starlog'
+  stop_previews
+  step "e2e: not run in the english host mode (split hosts on; the plain English and Korean gates on this commit run it)"
+  step "DONE"
+  if grep -qE ' exit=[1-9]' "$LOG/summary.log"; then step "FAILED: $(grep -cE ' exit=[1-9]' "$LOG/summary.log") step(s) did not pass"; exit 1; fi
+  [ -n "${EN_HOST:-}" ] && { step "english host mode: $KO_HTML/last left as it was"; exit 0; }
 fi
 # On record only, never a failed step: what a URL no route matches answers with (a reviewer suspects its cache header changed).
 step "info /nonexistent: $(curl -s -o /dev/null -D - --max-time 20 "$B/nonexistent" | tr -d '\r' | grep -iE '^(HTTP/|cache-control:|x-nextjs-cache:)' | tr '\n' ' ')"
