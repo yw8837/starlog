@@ -138,6 +138,10 @@ describe("the chart's facts", () => {
   rule("KV-78", text, "Your Direct Officer keeps you in line.", "Your Seven Killings (七殺) brings steady pressure.");
   rule("KV-79", text, "Your Fire stands at its Peak (帝旺) here.", "Your Fire is in its first phase (Birth, 長生).");
   rule("KV-79", text, "This pillar is in its Coming of Age phase.", "This pillar is in its first phase of growth.");
+  // the English name of 建祿 since the pilot 2026-12-16 is caught as "Coming of Age" was, and the everyday word is not
+  rule("KV-79", text, "This pillar is in its Arrival phase.", "Arrival at a new office feels slow to you.");
+  rule("KV-79", text, "This pillar is in its Arrival stage.", "Arrival, for you, is a slow and careful thing.");
+  rule("KV-79", text, "This pillar sits in a standing-on-its-own phase (Arrival, 建祿).", "This pillar is in its first phase of growth.");
   rule("KV-80", text, "In 2031 your work shifts toward teaching.", "In 2027 your work shifts toward teaching.");
   rule("KV-81", text, "The clash between Tiger and Monkey brings a breakup.", "The clash between Tiger and Monkey shows as tension between moving and staying put.");
   rule("KV-82", text, "Marriage is a big theme in your chart.", "Marriage is not a topic this reading takes up.");
@@ -169,6 +173,9 @@ describe("the card (한눈에 보기)", () => {
   rule("KV-97", glance, { remedy: "Wear something red to balance your Fire." }, {});
   rule("KV-97", glance, { thisYearAction: "Keep a plant on the north side of your desk." }, {});
   rule("KV-98", glance, { goesWell: "Your Hurting Officer helps when work has a clear brief." }, { goesWell: "Your speaking-up side (Hurting Officer, 傷官) helps when work has a clear brief." });
+  // the stage names since the pilot 2026-12-16 are terms only as terms: "Arrival phase", "(Preparation, 冠帶)", never the everyday word
+  rule("KV-98", glance, { goesWell: "Your Arrival phase helps when work has a clear brief." }, { goesWell: "Your standing-on-its-own side (Arrival, 建祿) helps when work has a clear brief." });
+  rule("KV-98", glance, { goesWell: "Your Preparation phase helps you start work well." }, { goesWell: "Preparation at the start helps you work well." });
   rule("KV-99", glance, { thisYear: "This year's Yang Fire Horse (丙午) sits beside Yang Metal Tiger (庚寅) in your chart." }, {});
   rule("KV-100", glance, { thisYear: "This year doubles your Fire, so more people and plans reach for your time." }, {});
   rule(
@@ -228,6 +235,22 @@ describe("the reading's shape", () => {
     plainWordViolationsIntl(texts, out);
     return out;
   }, ["Your Hurting Officer speaks up at work. Later the Hurting Officer (傷官) rests."], ["Your speaking-up side (Hurting Officer, 傷官) shows at work. The Hurting Officer rests at home."]);
+  rule("KV-103", (texts: string[]) => {
+    const out: string[] = [];
+    plainWordViolationsIntl(texts, out);
+    return out;
+  }, ["Your Arrival phase shows at work. Later your steady side (Arrival, 建祿) rests."], ["Your steady side (Arrival, 建祿) shows at work. The Arrival phase rests at home."]);
+  // review 2026-12-16: the hanja-first bracket is a first appearance too, so a later bare term is no false hit
+  rule("KV-103", (texts: string[]) => {
+    const out: string[] = [];
+    plainWordViolationsIntl(texts, out);
+    return out;
+  }, ["Your Arrival phase shows at work. Later your steady side (建祿, Arrival) rests."], ["Your steady side (建祿, Arrival) shows at work. The Arrival phase rests at home."]);
+  rule("KV-103", (texts: string[]) => {
+    const out: string[] = [];
+    plainWordViolationsIntl(texts, out);
+    return out;
+  }, ["Your Preparation phase shows early. Later your careful side (冠帶, Preparation) rests."], ["Your careful side (冠帶, Preparation) shows early. The Preparation phase rests later."]);
   rule("KV-104", (t: string) => {
     const out: string[] = [];
     profileUseViolationsIntl(t, FACTS, out);

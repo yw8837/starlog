@@ -136,4 +136,26 @@ describe("the prompts never ask for what their validator refuses (review vf2 H3)
       expect(sorted(way), way).toBe(true);
     }
   });
+
+  it("the reader's first-person words and the bare chip label sort as what not to write, the chip named in a sentence and the second-person paraphrase as ways to write (review 2026-12-16)", () => {
+    const tarot = examplesOf(TAROT_SYSTEM_EN);
+    const sorted = (text: string) => tarot.find((e) => e.text === text)?.allowed;
+    for (const never of ["Hold on where I am", "Employed", "where I am, as you put it", "that reliability is part of why new projects keep landing on you"]) {
+      expect(sorted(never), never).toBe(false);
+    }
+    for (const way of ["since you're employed", "you want to hold on where you are"]) expect(sorted(way), way).toBe(true);
+  });
+});
+
+describe("the scenes name no weekday or month (pilot 2026-12-15: \"a free Saturday\", \"a Friday evening\")", () => {
+  const RULE = /A scene names no weekday, month or clock time: write "([^"]+)", never "[^"]+"/g;
+  for (const [name, { prompt }] of Object.entries(PRODUCTS)) {
+    it(name, () => {
+      expect([...prompt.matchAll(RULE)].length, name).toBeGreaterThan(0);
+    });
+  }
+  it("each product gives its own scene example, not one line copied everywhere (review LOW-10)", () => {
+    const examples = new Set(Object.values(PRODUCTS).flatMap(({ prompt }) => [...prompt.matchAll(RULE)].map((m) => m[1])));
+    expect(examples.size).toBeGreaterThanOrEqual(5);
+  });
 });

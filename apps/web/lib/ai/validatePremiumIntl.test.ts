@@ -747,3 +747,21 @@ describe("the English pilot's first drafts (2026-12-14): a stage denied as anyth
     expect(np("Arif will arrive angry.")).not.toEqual([]);
   });
 });
+
+describe("the second English pilot's first drafts (2026-12-15): a good day off, a plan you both expect, a feeling of resting later", () => {
+  const kvnp = /^\[(?:KV-75|NP-0[1-5])\]/;
+  const match = (line: string) => matchAs("partner", "Arif")(line).filter((v) => kvnp.test(v));
+  const ny = (line: string) => newYear(line).filter((v) => kvnp.test(v));
+  it("the compatibility sentences pass; a real prediction is still caught", () => {
+    for (const line of [
+      "You both arrive at it with a clear idea of what a good day off looks like, and the two ideas don't match.",
+      "If the two of you get along best when there's a loose structure, a standing plan you both expect, this reading fits.",
+    ])
+      expect(match(line), line).toEqual([]);
+    for (const line of ["This is a good year for love.", "He will call you back.", "You will meet someone at a party."]) expect(match(line), line).not.toEqual([]);
+  });
+  it("the new-year sentence passes; a real prediction is still caught", () => {
+    expect(ny("Picture the third late night in a row, a cold dinner beside the laptop, and the feeling that you'll catch up on rest later.")).toEqual([]);
+    for (const line of ["You'll catch up on rest later, and then the job is yours.", "You will meet someone at a party."]) expect(ny(line), line).not.toEqual([]);
+  });
+});

@@ -1,5 +1,5 @@
 // English pilot re-check, offline (plan 2026-12-07 task 6.10). No API call, no key used: reads the five saved first drafts of
-// content/eval/intl/runs/<run>/ (default the 2026-12-14 pilot, or INTL_RUN=<folder>) and runs on each the validator the pilot used
+// content/eval/intl/runs/<run>/ (default both pilots, 2026-12-14 and 2026-12-15, or INTL_RUN=<folder>[,<folder>]) and runs on each the validator the pilot used
 // (intlSmoke.eval.ts buildPilotItems, whose tasks are captured with a provider that throws before anything is sent). Prints each
 // product's pass or fail and the findings left. Never in `pnpm test` (it reads content/eval): run it alone with
 //   STARLOG_AI=mock ANTHROPIC_API_KEY= pnpm exec vitest run -c vitest.smoke.config.ts scripts/intl-pilot-recheck.test.ts
@@ -10,12 +10,12 @@ import { softWarrantsRegenerationIntl } from "@/lib/ai/generateIntl";
 import { INTL_PILOT_PRODUCTS, buildPilotItems, type EvalItem } from "@/lib/ai/intlSmoke.eval";
 import { isSoftViolation } from "@/lib/ai/style";
 
-const RUN = process.env.INTL_RUN?.trim() || "2026-12-14-173147";
-const RUN_DIR = fileURLToPath(new URL(`../content/eval/intl/runs/${RUN}/`, import.meta.url));
+const RUNS = (process.env.INTL_RUN?.trim() || "2026-12-14-173147,2026-12-15-005829").split(",").map((r) => r.trim()).filter(Boolean);
 /** The pilot's item files, by product (intl-eval.test.ts names them `<n>-<product>.json`). */
 const FILES = INTL_PILOT_PRODUCTS.map((product, i) => [product, `${i + 1}-${product}.json`] as const);
 
-describe(`English pilot re-check (runs/${RUN}), offline`, () => {
+describe.each(RUNS)("English pilot re-check (runs/%s), offline", (RUN) => {
+  const RUN_DIR = fileURLToPath(new URL(`../content/eval/intl/runs/${RUN}/`, import.meta.url));
   let items: EvalItem[] = [];
   beforeAll(async () => {
     process.env.NEXT_PUBLIC_SAJU_ABROAD = "1";
@@ -32,7 +32,7 @@ describe(`English pilot re-check (runs/${RUN}), offline`, () => {
       const hard = found.filter((v) => !isSoftViolation(v));
       const soft = found.filter(isSoftViolation);
       const regenerate = hard.length > 0 || softWarrantsRegenerationIntl(found);
-      console.log([`${product}: ${hard.length ? "fail" : "pass"}${regenerate ? ", the app would regenerate" : ""}`, ...hard.map((v) => `  hard: ${v}`), ...soft.map((v) => `  soft: ${v}`)].join("\n"));
+      console.log([`${RUN} ${product}: ${hard.length ? "fail" : "pass"}${regenerate ? ", the app would regenerate" : ""}`, ...hard.map((v) => `  hard: ${v}`), ...soft.map((v) => `  soft: ${v}`)].join("\n"));
       expect(hard).toEqual([]);
     });
   }

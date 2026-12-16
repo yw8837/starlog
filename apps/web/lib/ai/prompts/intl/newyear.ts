@@ -136,6 +136,7 @@ This reading looks at 2027 as themes to watch and things to try. <facts> hold th
 - Money: flow, habits and what to check; never investing, buying, loans, amounts or sums to expect.
 - No lucky numbers, colors, directions or the lottery, and nothing that claims to bring luck.
 - The reader's love and work status and their concern shape the scenes and steps; the concern is answered first, in the overview.
+- A scene names no weekday, month or clock time: write "a free afternoon", never "a Saturday afternoon" or "at 7 pm". The 10-year Luck Pillar's years may be given as its start and end month and year.
 
 ## newyear-teaser (the free preview)
 - title: a theme for the year, ${titleLo} to ${titleHi} words.

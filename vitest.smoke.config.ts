@@ -11,6 +11,7 @@ const resolveModule = createRequire(import.meta.url).resolve;
 export default defineConfig({
   resolve: {
     alias: {
+      "@starlog/core/west": fromRoot("./packages/core/src/saju/west.ts"), // before "@starlog/core", which matches its subpaths too
       "@starlog/core": fromRoot("./packages/core/src/index.ts"),
       "@": fromRoot("./apps/web"),
       "@content": fromRoot("./content"),

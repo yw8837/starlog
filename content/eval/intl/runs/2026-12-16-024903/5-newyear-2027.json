@@ -1,0 +1,34 @@
+{
+  "product": "newyear-2027",
+  "inputId": "singapore-student",
+  "task": "newyear-part",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "maxTokens": 24000,
+  "worstUsd": 0.6723,
+  "serverFallback": "off",
+  "status": "skipped: cap",
+  "skipReason": "INTL_CAP_USD: spent $0.8484 + worst case $0.6723 would pass the cap $1.5",
+  "tokens": {
+    "input": 0,
+    "output": 0,
+    "cacheRead": 0,
+    "cacheWrite": 0
+  },
+  "models": [],
+  "usd": 0,
+  "usageKnown": true,
+  "stopReason": null,
+  "truncated": false,
+  "latencyMs": null,
+  "error": null,
+  "output": null,
+  "rawText": null,
+  "validator": null,
+  "validatorError": null,
+  "promptChars": {
+    "system": 16966,
+    "shared": 18472,
+    "user": 22
+  }
+}

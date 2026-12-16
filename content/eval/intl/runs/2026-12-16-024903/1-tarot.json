@@ -1,0 +1,131 @@
+{
+  "product": "tarot",
+  "inputId": "work-overload",
+  "task": "tarot-reading",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "maxTokens": 16000,
+  "worstUsd": 0.456975,
+  "serverFallback": "off",
+  "status": "sent",
+  "skipReason": null,
+  "tokens": {
+    "input": 2348,
+    "output": 4747,
+    "cacheRead": 0,
+    "cacheWrite": 7024
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "usd": 0.139452,
+  "usageKnown": true,
+  "stopReason": "end_turn",
+  "truncated": false,
+  "latencyMs": 52096,
+  "error": null,
+  "output": {
+    "verdict": "If you can sort each new project against what's already open before saying yes, holding on where you are fits this month: steady work, a measured flow, and fewer automatic yeses.",
+    "cards": [
+      {
+        "position": "Where things stand",
+        "cardId": "pentacles-08",
+        "heading": "Eight of Pentacles: steady craft, results you can see",
+        "body": "The cat carves a pentacle with a hammer and chisel in front of a wooden workbench, and on the wooden post at the right, five finished pentacles hang one after another. Without stopping its work, the cat looks toward the front and smiles. This is the heart of where you stand. You're employed, and you're turning out real work piece by piece, with finished results lined up where they can be seen. Far off on the left, a town with a tower and a stone bridge sits in the distance, which points to a stretch of building skill a little apart from the noise around you. Picture the end of a long workday when you can name what actually got done, even while the open pile looks taller. The cat keeps carving but still glances up, and that glance is worth borrowing. List the pieces you finished this week before you look at what's next, so the finished row counts as much as the unfinished one."
+      },
+      {
+        "position": "What's stuck",
+        "cardId": "swords-08",
+        "heading": "Eight of Swords: the automatic yes loosening its grip",
+        "body": "A cat stands blindfolded with a white cloth, its upper body and front paws wrapped, and eight swords are stuck in the ground around it. It is reversed here, so the thoughts that bound you are loosening and an exit is starting to show. Look closer at the picture: the swords are at the sides, the way in front of the cat is not blocked, and its hind paws are free. You named too much work as what's in the way, and that load is real. What catches, though, is partly the story wrapped around it: that every task has to be taken the moment it appears, and that asking for a later start isn't allowed. Picture a request arriving while three others are still open, and a yes forming before you've checked anything. That reflex is the cloth. Ask yourself which of your current tasks someone actually said must come first, and which ones you ranked that way on your own."
+      },
+      {
+        "position": "The way forward",
+        "cardId": "major-14-temperance",
+        "heading": "Temperance: tuning the flow instead of taking it all",
+        "body": "Water is poured between two gold cups, the stream running from the cup at the upper right to the cup at the lower left. The right foot rests on a rock while the left foot is dipped in the water. As a next step, this shows measured mixing rather than pouring everything into one cup at once. Since you want to hold on where I am, as you put it, the direction here is to keep your place by adjusting the flow, neither leaving nor absorbing everything that lands on you. The foot on the rock is your steady ground: the job and the skill from the first card. The foot in the water is the part you test and tune. At the back left, a path winds toward the mountains, a goal reached by going slowly. Picture agreeing to a new project with a later start date, or trading one existing task for it. Check what a fair mix of old and new work looks like for you this month."
+      }
+    ],
+    "connection": {
+      "heading": "Reading the three cards together",
+      "body": "Start with the workbench. You're good at this work, and the row of finished pentacles shows it; that same reliability is probably part of why new projects keep landing on my desk, as you wrote. Both of the first two cards carry the number eight, and they make a pair: one cat building steadily, the other wrapped in cloth among swords. The craft is solid. What slows things is the thinking around it, the sense that each new piece has to be carved right now, by you, on top of the rest. The swords sit at the sides, though, and the way ahead is open. Once that thinking loosens, it feeds straight into the last picture, where water moves between two cups in a measured stream. So the flow goes from skill, through a self-made tightness, to balance. Holding on where you are fits this, as long as holding on means pacing the intake, not carving faster until the evening disappears."
+    },
+    "timing": {
+      "heading": "When to move, this month",
+      "body": "The first stretch of the month suits taking stock. Before agreeing to anything new, look at what's on the post already and what's still on the bench. The moment to act is the next time a project arrives while your current ones are unfinished: that's your cue to ask about order and timing instead of simply adding it. If the arrivals slow down on their own, use the gap to finish one open piece fully rather than starting another. Later in the month, if you've had one or two of those conversations about priorities, check how the mix feels. The Temperance path winds slowly toward the mountains, so a small adjustment that holds counts for more than a big reshuffle that doesn't."
+    },
+    "scenarios": {
+      "heading": "Paths that depend on how things go",
+      "items": [
+        {
+          "label": "The pile keeps growing",
+          "body": "If projects keep arriving at the same pace, treat each one as a question about order, and ask which current task moves back to make room."
+        },
+        {
+          "label": "A priority talk goes well",
+          "body": "If asking about sequence gets a clear answer, you have a working rule for the rest of the month and fewer decisions to carry alone."
+        },
+        {
+          "label": "Nothing changes from outside",
+          "body": "If the flow stays the same and no one sets priorities, set your own quietly and finish one piece fully before opening the next, like the cat adding one pentacle to the post at a time."
+        },
+        {
+          "label": "The load eases",
+          "body": "If things slow down, spend the slack on finishing and resting rather than volunteering for the next new thing straight away."
+        }
+      ]
+    },
+    "messages": {
+      "heading": "Two ready-to-use steps",
+      "items": [
+        "Before I take this on, could we look at which of my current projects should move back so this one gets proper attention?",
+        "Block one short window at the start of each workday to sort open tasks into finish now, schedule later, and hand back, before opening anything new."
+      ],
+      "hint": "Use the first line the next time a new project arrives, word for word or in your own phrasing. Try the second step for one week and notice whether the pile feels lighter even if it isn't smaller."
+    },
+    "avoid": {
+      "heading": "What to steer clear of",
+      "items": [
+        "Saying yes before checking your current list",
+        "Measuring your week only by what's left undone",
+        "Staying late to carve every piece yourself",
+        "Treating holding on as never asking for anything"
+      ]
+    },
+    "alternatives": {
+      "heading": "Another way to see it",
+      "body": "Look again at the five pentacles hanging on the post in the Eight of Pentacles. Another reading is that the heavy feeling comes less from the volume of work and more from never stopping to see the finished row. The cat smiles while it carves, and that ease depends partly on being able to glance at what's done. If that's closer to your situation, the first move isn't a conversation about priorities at all. It's a habit of closing things: marking a project as finished, saying so out loud to whoever needs to know, and letting it hang on the post before reaching for the next block of wood. That shifts what you do this month from pushing back on new work toward making completed work visible."
+    },
+    "action": {
+      "heading": "One small step to take now",
+      "body": "Your strength here is steady, careful work, the kind the cat shows at the bench, chisel moving, results piling up in a tidy row. When that strength goes too far, it looks like a quiet evening at home spent answering one more request because you're the one who always gets it done, and then the morning starts already tired. The Temperance cups point to a different habit: pour in measure. Tidy your task list now into two columns, what's open and what's finished, and move one item from open to finished before you take anything new. That small act changes how the next request lands, because you meet it from a clear view of your load rather than from inside the cloth."
+    },
+    "observation": {
+      "heading": "A sign to watch for in the next few days",
+      "body": "Watch whether, the next time something new arrives, you pause before answering. In the Eight of Swords, the cat's hind paws are free even while the cloth wraps the rest. If you notice even a short gap between the request and your yes, that's the freedom to move showing up in your own day."
+    },
+    "followUps": [
+      "How do I ask about priorities without sounding like I can't handle the work?",
+      "What does Temperance suggest about balancing new projects with ones I've already started?"
+    ]
+  },
+  "rawText": null,
+  "validator": {
+    "pass": false,
+    "wouldRegenerate": true,
+    "hard": [
+      "[EN-03] No scores, ratings, grades, stars or percentages. (\"ranked\")",
+      "[NP-02] Do not say what another person or the world will do (he will forgive you, an offer is coming, prices will rise). Write in the present tense what the cards or the chart show and what the reader can do. (\"Watch whether, the next time something new arrives,\")"
+    ],
+    "soft": [],
+    "noPrediction": [
+      "[NP-02] Do not say what another person or the world will do (he will forgive you, an offer is coming, prices will rise). Write in the present tense what the cards or the chart show and what the reader can do. (\"Watch whether, the next time something new arrives,\")"
+    ]
+  },
+  "validatorError": null,
+  "promptChars": {
+    "system": 17717,
+    "shared": 0,
+    "user": 6678
+  }
+}

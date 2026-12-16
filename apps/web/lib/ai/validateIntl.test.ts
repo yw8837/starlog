@@ -1863,3 +1863,399 @@ describe("fourth review of the pilot exemptions (2026-12-14)", () => {
     clean(["You usually meet people halfway.", "You often travel light.", "You always forgive too quickly."]);
   });
 });
+
+describe("the second English pilot (2026-12-15): false positives and the Luck Pillar range", () => {
+  const ids = (line: string) => [...new Set(common(line).map((v) => /^\[([A-Z]{2}-\d+)\]/.exec(v)?.[1]))];
+  const of = (re: RegExp) => (line: string) => ids(line).filter((id) => id !== undefined && re.test(id));
+  const kv17 = of(/^KV-17$/);
+  const graded = of(/^KV-75$/);
+  const np = of(/^NP-0[1-5]$/);
+  it("KV-17: a 10-year Luck Pillar's year-month range is allowed; weekdays and clock times stay out", () => {
+    for (const line of [
+      "The 10-year Luck Pillar you're in is the Yin Earth Pig (己亥), running from July 2026 to July 2036.",
+      "Your 10-year Luck Pillar, July 2026–July 2036, asks for steady habits.",
+    ])
+      expect(kv17(line), line).toEqual([]);
+    for (const line of ["Imagine a Friday evening when a few classmates are heading out.", "Think about a free Saturday with nothing booked.", "Call her at 9 pm.", "Plan something for next March.", "Wait until this coming June."])
+      expect(kv17(line), line).not.toEqual([]);
+  });
+  it("the reader's own scripted words are no period grade and no prediction", () => {
+    expect(graded('"I\'ve got these projects open right now. Could you help me rank them so the most important ones get my best time?"')).toEqual([]);
+    expect(np('Before accepting any new project this month, reply: "Happy to look at it. Let me check where it fits with what I\'m already carrying and come back to you."')).toEqual([]);
+    expect(graded("This is a good year for love.")).not.toEqual([]);
+    expect(np("He will call you back.")).not.toEqual([]);
+    expect(np('"He will call you back," the cards say.')).not.toEqual([]);
+    // "the next time a new project arrives": a condition, like "whenever" (pilot 2026-12-15 tarot action)
+    expect(np("That single page turns a vague sense of too much into something you can point to, and it gives you the words to use the next time a new project arrives.")).toEqual([]);
+    for (const line of ["The next time you ask, he will say yes.", "A new project arrives next week."]) expect(np(line), line).not.toEqual([]);
+  });
+  it("a good day off, a plan the two of you expect, arriving with an idea of it, the feeling you'll rest later", () => {
+    expect(graded("You both arrive at it with a clear idea of what a good day off looks like, and the two ideas don't match.")).toEqual([]);
+    expect(np("You both arrive at it with a clear idea of what a good day off looks like, and the two ideas don't match.")).toEqual([]);
+    expect(np("If the two of you get along best when there's a loose structure, a standing plan you both expect, this reading fits.")).toEqual([]);
+    expect(np("Picture the third late night in a row, a cold dinner beside the laptop, and the feeling that you'll catch up on rest later.")).toEqual([]);
+    expect(np("You will meet someone at a party.")).not.toEqual([]);
+    expect(np("You and Arif keep missing each other. Arif will arrive at it with a ring.")).not.toEqual([]);
+    expect(np("You expect a call from him.")).not.toEqual([]);
+    expect(np("You'll catch up on rest later, and then the job is yours.")).not.toEqual([]);
+    // the exemptions stay narrow: a felt future with an event in it, a plan that will fail
+    for (const line of ["There's a strong sense that you'll get the job.", "The feeling that you'll be promoted is right.", "I have a feeling that you'll meet someone soon.", "The plan you expect will fall through."])
+      expect(np(line), line).not.toEqual([]);
+  });
+});
+
+describe("review of the second pilot's exemptions (2026-12-15): each stays narrow", () => {
+  const ids = (line: string) => [...new Set(common(line).map((v) => /^\[([A-Z]{2}-\d+)\]/.exec(v)?.[1]))];
+  const of = (re: RegExp) => (line: string) => ids(line).filter((id) => id !== undefined && re.test(id));
+  const kv17 = of(/^KV-17$/);
+  const graded = of(/^KV-75$/);
+  const np = of(/^NP-0[1-5]$/);
+  const blocked = of(/^(?:NP-0[1-5]|KV-\d+|KT-\d+)$/);
+  it("HIGH-1: a quote is the reader's script only after an instruction to them, and only without a future", () => {
+    for (const line of [
+      'Say to yourself: "I will meet the right person this year."',
+      'The Star seems to say: "I\'m here to show you the offer will arrive this month."',
+      '"Let me be honest: the job will be yours by spring," keep that in mind.',
+      'You could reply: "I know he will call me back."',
+    ])
+      expect(np(line), line).not.toEqual([]);
+    expect(graded('Try saying: "This is my lucky year."')).not.toEqual([]);
+    expect(graded("This is your best time.")).not.toEqual([]);
+    expect(np('Before accepting any new project this month, reply: "Happy to look at it. Let me check where it fits with what I\'m already carrying and come back to you."')).toEqual([]);
+    expect(graded("Could you help me rank them so the most important ones get my best time?")).toEqual([]);
+  });
+  it("HIGH-2: \"the next time\" excuses its own clause, never a will-future or \"expect\" after it", () => {
+    for (const line of ["The next time an offer arrives it will be yours.", "Next time he texts you he will apologise.", "The next time you meet him expect a proposal."])
+      expect(blocked(line), line).not.toEqual([]);
+    expect(np("That single page turns a vague sense of too much into something you can point to, and it gives you the words to use the next time a new project arrives.")).toEqual([]);
+  });
+  it("MEDIUM-3: only a described feeling of rest put off, never one confirmed or trusted", () => {
+    for (const line of ["The cards confirm the feeling that you'll thrive in the new role.", "I have a strong feeling that you'll be loved.", "Trust the feeling that you'll be happy together."])
+      expect(np(line), line).not.toEqual([]);
+    expect(np("Picture the third late night in a row, a cold dinner beside the laptop, and the feeling that you'll catch up on rest later.")).toEqual([]);
+  });
+  it("MEDIUM-4: a period good for a life area grades it only when the area ends the phrase", () => {
+    for (const line of ["It is a good time for career planning.", "This is a good week for money check-ins.", "It is a good month for relationship repair."])
+      expect(graded(line), line).toEqual([]);
+    for (const line of ["This is a good year for love.", "It is a good month for love and money.", "2027 is a great year for romance, so enjoy it."])
+      expect(graded(line), line).not.toEqual([]);
+  });
+  it("LOW-5: \"upcoming\" with a month is a date; bare \"next May\" is left alone on purpose (\"may\" is also the modal)", () => {
+    expect(kv17("Save it for the upcoming October.")).not.toEqual([]);
+    expect(kv17("Plan something for next May.")).toEqual([]);
+  });
+});
+
+describe("the two gaps the second review found (2026-12-15): a reader's outcome state, the reader's own \"I will meet …\"", () => {
+  const np = (line: string) => [...new Set(common(line).map((v) => /^\[(NP-0[1-5])\]/.exec(v)?.[1]).filter(Boolean))];
+  it("you'll be happy together / loved / married: an outcome told to the reader is a prediction", () => {
+    for (const line of ["You'll be happy together.", "You two'll be fine.", "You will be loved.", "You'll both be happy together.", "You will be married by then.", "You'll be reunited."])
+      expect(np(line), line).not.toEqual([]);
+    for (const line of ["You'll be able to say it more calmly.", "You'll be tired after a long week, so plan rest.", "If you rest, you'll be happier with the plan you choose."])
+      expect(np(line), line).toEqual([]);
+  });
+  it("I will meet the right person: the reader's own words about a life event to come are a prediction", () => {
+    for (const line of ["I will meet the right person this year.", 'Say to yourself: "I will meet the right person this year."', 'Repeat after me: "I\'ll find my person soon."', "I'll find the one this year."])
+      expect(np(line), line).not.toEqual([]);
+    for (const line of [
+      'Then say, "I\'ll share it once I\'ve learned more," and move on.',
+      'Try: "Give me an hour, I want to think about this properly," before you answer.',
+      "I'll think about it and get back to you.",
+    ])
+      expect(np(line), line).toEqual([]);
+  });
+});
+
+describe("second re-review of the pilot exemptions (2026-12-15)", () => {
+  const ids = (line: string) => [...new Set(common(line).map((v) => /^\[([A-Z]{2}-\d+)\]/.exec(v)?.[1]))];
+  const of = (re: RegExp) => (line: string) => ids(line).filter((id) => id !== undefined && re.test(id));
+  const np = of(/^NP-0[1-5]$/);
+  const graded = of(/^KV-75$/);
+  it("HIGH-A: a quote with any future or a life event coming to the reader is never the reader's script", () => {
+    for (const line of [
+      'Say to yourself: "I\'m going to find my person this year."',
+      'Tell your heart: "I\'m about to meet the right person."',
+      'Each morning, say: "My person is already on the way to me."',
+      'Write it down: "I meet my person in March."',
+      "Your ex is on the way to you.",
+      "He is on his way to me.",
+    ])
+      expect(np(line), line).not.toEqual([]);
+  });
+  it("HIGH-B: \"I will\" is a prediction only for what comes to the reader, not for what they choose to do", () => {
+    for (const line of [
+      'Reply: "Let me check my list, and I\'ll come back to you."',
+      'Text her: "Sorry, I\'ll call back after dinner."',
+      'Say it once: "I\'ll apologise for snapping, and then I\'ll listen."',
+      'Write: "I will forgive myself for last year\'s mistakes."',
+      "I'll reach out to her first this time.",
+      "I'll leave you with one question.",
+      "I will forgive myself.",
+    ])
+      expect(np(line), line).toEqual([]);
+    for (const line of ["I will meet the right person this year.", "I'll get the job.", "I will be offered the role.", "He will forgive you.", "I will be forgiven."])
+      expect(np(line), line).not.toEqual([]);
+  });
+  it("MEDIUM-C: together and happy are an outcome only as one (\"happy together\", \"together again\")", () => {
+    for (const line of [
+      // "you'll be together at the table" stays a prediction under the default-deny since HEAD (no "together" among the
+      // reader's inner states), so the narrowing is shown on "happy", which the reader may be
+      "You'll be so happy to have the evening to yourself.",
+      "You'll be happy at the table if you pick one topic you both enjoy.",
+      "You'll be happier with one clear task than with five half-done ones.",
+      "You'll be ready at your desk before the first message comes in.",
+      "You won't be happy saying yes to everything.",
+    ])
+      expect(np(line), line).toEqual([]);
+    for (const line of ["You'll be happy together.", "You'll be together again soon.", "You will be married by then."]) expect(np(line), line).not.toEqual([]);
+  });
+  it("MEDIUM-D: the right person to ask is no life event", () => {
+    for (const line of [
+      "You might find the right person to ask in your team.",
+      "You could find the right person for this project by asking around.",
+      'Then say: "I\'ll find the right one among the three drafts."',
+      "I'll find the right person to ask.",
+    ])
+      expect(np(line), line).toEqual([]);
+    for (const line of ["You might find the right person this year.", "You could meet the right person soon."]) expect(np(line), line).not.toEqual([]);
+  });
+  it("MEDIUM-E: a will-future after \"the next time …,\" in its own clause is the reader's practice", () => {
+    expect(np("The next time a new project arrives, you'll notice the pull to say yes.")).toEqual([]);
+    for (const line of ["The next time an offer arrives it will be yours.", "Next time he texts you he will apologise.", "The next time you meet him expect a proposal."])
+      expect(np(line), line).not.toEqual([]);
+  });
+  it("LOW-F: the described feeling holds only rest put off", () => {
+    expect(np("Picture the third late night in a row, a cold dinner beside the laptop, and the feeling that you'll find the time to see him again.")).not.toEqual([]);
+    expect(np("Picture the third late night in a row, a cold dinner beside the laptop, and the feeling that you'll catch up on rest later.")).toEqual([]);
+    for (const line of ["You'll find a way to be with her again.", "You'll make time to meet them again."]) expect(np(line), line).not.toEqual([]);
+    expect(np("You'll want to see him again, and that is fine.")).toEqual([]);
+  });
+  it("LOW-G: love in your life, love to blossom: still a graded period", () => {
+    for (const line of ["It is a good year for love in your life.", "This is a great month for love to blossom.", "It is a good month for love to find you."])
+      expect(graded(line), line).not.toEqual([]);
+  });
+  it("LOW-H: only \"my best time\" is the reader's attention", () => {
+    expect(graded("Could you help me rank them so the most important ones get my best time?")).toEqual([]);
+    expect(graded("Give the most important ones our best time.")).not.toEqual([]);
+  });
+});
+
+describe("third review of the pilot exemptions (2026-12-16)", () => {
+  const ids = (line: string) => [...new Set(common(line).map((v) => /^\[([A-Z]{2}-\d+)\]/.exec(v)?.[1]))];
+  const np = (line: string) => ids(line).filter((id) => id !== undefined && /^NP-0[1-5]$/.test(id));
+  it("MEDIUM-1: a quote naming a life event or this/next year is never the reader's script; the pilot's script still is", () => {
+    for (const line of ['Say to yourself: "The right job finds me this year."', 'Write: "My dream job is mine by next year."'])
+      expect(np(line), line).not.toEqual([]);
+    expect(np('Before accepting any new project, reply: "Happy to look at it. Let me check where it fits with what I\'m already carrying and come back to you."')).toEqual([]);
+  });
+  it("LOW-2: the reader's own words about being with someone, an outcome state or a reunion stay predictions", () => {
+    for (const line of [
+      'Tell your heart: "I will be with my person by summer."',
+      "I will be married by then.",
+      "I'll be happy together with him.",
+      "I'll finally see my ex again.",
+    ])
+      expect(np(line), line).not.toEqual([]);
+    expect(np("I'll call him back after dinner.")).toEqual([]);
+  });
+  it("LOW-3: a reunion only as the verb or after finding the time or a way, not inside an observation", () => {
+    expect(np("You'll notice the pull to see him again.")).toEqual([]);
+    for (const line of ["You'll find the time to see him again.", "You'll finally meet her again.", "You'll make time to meet them again."])
+      expect(np(line), line).not.toEqual([]);
+  });
+  it("blocked by default-deny (intended): the sentences swapped out of the second re-review stay predictions until the policy changes", () => {
+    for (const line of [
+      "You'll be together at the table, so pick one topic you both enjoy.",
+      "On the drive home you'll both be together for an hour; use ten minutes to plan the week.",
+      "You'll be settled at your desk before the first message comes in.",
+      "If you ask around, you'll meet the right person for this project.",
+      "I'll find the right one among the three offers.",
+      "The next time a new project arrives, you'll have the words ready.",
+    ])
+      expect(np(line), line).not.toEqual([]);
+  });
+});
+
+describe("fourth review of the speaker's own words (2026-12-16)", () => {
+  const ids = (line: string) => [...new Set(common(line).map((v) => /^\[([A-Z]{2}-\d+)\]/.exec(v)?.[1]))];
+  const np = (line: string) => ids(line).filter((id) => id !== undefined && /^NP-0[1-5]$/.test(id));
+  it("LOW-1: being with him or her is a life event only with a time or for good, not at the hospital tonight", () => {
+    for (const line of ['Text him: "I\'ll be with her at the hospital tonight."', '"I\'ll be with him through the treatment."']) expect(np(line), line).toEqual([]);
+    for (const line of ['Tell your heart: "I will be with him by summer."', "I'll be with her forever.", 'Tell your heart: "I will be with my person by summer."'])
+      expect(np(line), line).not.toEqual([]);
+  });
+  it("LOW-2: the speaker making time to see their partner again is their own plan", () => {
+    expect(np('"This week I\'ll make time to see my partner again."')).toEqual([]);
+    expect(np("I'll finally see my ex again.")).not.toEqual([]);
+    expect(np("You'll find the time to see your partner again.")).not.toEqual([]);
+  });
+  it("LOW-3: getting to see, seeing once again and being seeing them again are reunions in the speaker's words too", () => {
+    for (const line of ["I'll get to see him again.", "I'll see him once again.", "I'll be seeing him again.", 'Tell your heart: "I\'ll get to see him again."'])
+      expect(np(line), line).not.toEqual([]);
+  });
+});
+
+describe("third English pilot (2026-12-16-024903) false positives", () => {
+  const ids = (line: string) => [...new Set(common(line).map((v) => /^\[([A-Z]{2}-\d+)\]/.exec(v)?.[1]))];
+  const np = (line: string) => ids(line).filter((id) => id !== undefined && /^NP-0[1-5]$/.test(id));
+  it("EN-03: the reader ranking their own tasks is no score; a ranking given to them is", () => {
+    expect(ids("Ask yourself which of your current tasks someone actually said must come first, and which ones you ranked that way on your own.")).not.toContain("EN-03");
+    for (const line of ["Your love life is ranked #1 this month.", "Your career is ranked 8/10.", "In this reading you rank high for luck.", "The cards give a ranking of your options."])
+      expect(ids(line), line).toContain("EN-03");
+  });
+  it("NP-02: \"the next time something new arrives\" inside an observation is the reader's practice", () => {
+    expect(np("Watch whether, the next time something new arrives, you pause before answering.")).toEqual([]);
+    for (const line of ["The next time something new arrives it will be yours.", "The next offer will arrive soon.", "Next time he arrives he will apologise."])
+      expect(np(line), line).not.toEqual([]);
+  });
+  it("NP-02: an undated scene after \"You tend to …;\" is the reader's habit, never a life event or a dated one", () => {
+    expect(
+      np(
+        "You tend to measure yourself against capable peers and to say what you see without trimming it; a colleague proposes a shortcut, you match their speed, and then you name, out loud and in front of everyone, the corner it cuts.",
+      ),
+    ).toEqual([]);
+    for (const line of [
+      "A colleague will propose a shortcut.",
+      "Someone proposes marriage this spring.",
+      "You tend to work late; someone proposes marriage this spring.",
+      "You tend to say yes; a colleague will propose a shortcut.",
+      "You tend to rush; a recruiter offers you a job.",
+    ])
+      expect(np(line), line).not.toEqual([]);
+  });
+});
+
+describe("fifth review of the third pilot's exemptions (2026-12-16)", () => {
+  const ids = (line: string) => [...new Set(common(line).map((v) => /^\[([A-Z]{2}-\d+)\]/.exec(v)?.[1]))];
+  const np = (line: string) => ids(line).filter((id) => id !== undefined && /^NP-0[1-5]$/.test(id));
+  it("HIGH: a habit frame excuses no one acting on the reader, no outcome and no scene the reader does not answer", () => {
+    for (const line of [
+      "You tend to hesitate; your boss notices and gives you the lead role.",
+      "You often hold back; he notices and asks you out.",
+      "You tend to undersell yourself; the panel picks you.",
+      "You usually hold back, and the spot is yours anyway.",
+      "You tend to wait; he apologises first.",
+      "You usually play it safe; the client signs the contract.",
+    ])
+      expect(np(line), line).not.toEqual([]);
+    expect(
+      np(
+        "You tend to measure yourself against capable peers and to say what you see without trimming it; a colleague proposes a shortcut, you match their speed, and then you name, out loud and in front of everyone, the corner it cuts.",
+      ),
+    ).toEqual([]);
+  });
+  it("MEDIUM: \"rank higher\" in advice is no score; the reader or their year ranking high is", () => {
+    for (const line of ["Let sleep rank higher than the inbox this week.", "Let the client work rank higher than the side project."]) expect(ids(line), line).not.toContain("EN-03");
+    for (const line of ["In this reading you rank high for luck.", "Your love life ranks top this month."]) expect(ids(line), line).toContain("EN-03");
+  });
+  it("LOW: only the reader ranks their own or another's things; \"we ranked your compatibility\" is a score", () => {
+    expect(ids("We ranked your compatibility near the top.")).toContain("EN-03");
+    expect(ids("Ask yourself which of your current tasks someone actually said must come first, and which ones you ranked that way on your own.")).not.toContain("EN-03");
+  });
+});
+
+describe("fifth review follow-up: a habit frame excuses no favourable turn toward the reader (2026-12-16)", () => {
+  const ids = (line: string) => [...new Set(common(line).map((v) => /^\[([A-Z]{2}-\d+)\]/.exec(v)?.[1]))];
+  const np = (line: string) => ids(line).filter((id) => id !== undefined && /^NP-0[1-5]$/.test(id));
+  it("an apology, a call back or being chosen stays a prediction even when the reader answers it", () => {
+    for (const line of [
+      "You tend to wait; he apologises first, you forgive him.",
+      "You often hold back; she calls you back, you pick up.",
+      "You tend to doubt; the manager chooses you, and you accept.",
+    ])
+      expect(np(line), line).not.toEqual([]);
+    expect(
+      np(
+        "You tend to measure yourself against capable peers and to say what you see without trimming it; a colleague proposes a shortcut, you match their speed, and then you name, out loud and in front of everyone, the corner it cuts.",
+      ),
+    ).toEqual([]);
+  });
+});
+
+describe("sixth review: a habit frame excuses no life event, and \"rank higher than\" is a comparison (2026-12-16)", () => {
+  const ids = (line: string) => [...new Set(common(line).map((v) => /^\[([A-Z]{2}-\d+)\]/.exec(v)?.[1]))];
+  const np = (line: string) => ids(line).filter((id) => id !== undefined && /^NP-0[1-5]$/.test(id));
+  it("HIGH: a life event verb in the scene stays a prediction, though the pilot's \"proposes a shortcut\" is a suggestion", () => {
+    for (const line of [
+      "You tend to wait for others to move first; he gets in touch, and you answer warmly.",
+      "You usually hold back; he shows up, and you talk for hours.",
+      "You often keep your view to yourself; she changes her mind, and you both relax.",
+      "You tend to stay in hard setups; they split up, and you finally rest.",
+      "You tend to doubt yourself; then you get accepted, and you call your mum.",
+      "You usually wait; then you receive the keys, and you move in.",
+    ])
+      expect(np(line), line).not.toEqual([]);
+    expect(
+      np(
+        "You tend to measure yourself against capable peers and to say what you see without trimming it; a colleague proposes a shortcut, you match their speed, and then you name, out loud and in front of everyone, the corner it cuts.",
+      ),
+    ).toEqual([]);
+  });
+  it("LOW: \"rank higher than\" compares the reader's tasks; \"you rank high\" is a score", () => {
+    expect(ids("Notice which tasks you rank higher than rest.")).not.toContain("EN-03");
+    expect(ids("In this reading you rank high for luck.")).toContain("EN-03");
+  });
+});
+
+describe("seventh review: the habit frame defers to the default event reading (2026-12-16)", () => {
+  const ids = (line: string) => [...new Set(common(line).map((v) => /^\[([A-Z]{2}-\d+)\]/.exec(v)?.[1]))];
+  const np = (line: string) => ids(line).filter((id) => id !== undefined && /^NP-0[1-5]$/.test(id));
+  it("an injury, or a proposal of marriage, in the scene stays a prediction; the pilot's shortcut stays the reader's habit", () => {
+    for (const line of [
+      "You tend to rush; he breaks his leg, and you drive him in.",
+      "You usually rush; you fall off your bike, and you laugh it off.",
+      // "propose" reads as "suggest" for the default path, so the noun check is what keeps this one
+      "You tend to wait; he proposes marriage, and you say yes.",
+    ])
+      expect(np(line), line).not.toEqual([]);
+    expect(
+      np(
+        "You tend to measure yourself against capable peers and to say what you see without trimming it; a colleague proposes a shortcut, you match their speed, and then you name, out loud and in front of everyone, the corner it cuts.",
+      ),
+    ).toEqual([]);
+  });
+  it("\"rank higher than\" is exempt only after which/what/that/the ones", () => {
+    expect(ids("Notice which tasks you rank higher than rest.")).not.toContain("EN-03");
+    for (const line of ["In compatibility, you rank higher than most couples.", "Your match ranks higher than most.", "In this reading you rank high for luck."])
+      expect(ids(line), line).toContain("EN-03");
+  });
+});
+
+describe("eighth review: the relative-word exemption is for \"you rank\" only (2026-12-16)", () => {
+  const ids = (line: string) => [...new Set(common(line).map((v) => /^\[([A-Z]{2}-\d+)\]/.exec(v)?.[1]))];
+  it("\"that your chart ranks high\" is a score; \"which tasks you rank higher\" is the reader's ordering", () => {
+    for (const line of ["It's worth knowing that your chart ranks high for Fire.", "Know that your year ranks top."]) expect(ids(line), line).toContain("EN-03");
+    expect(ids("Notice which tasks you rank higher than rest.")).not.toContain("EN-03");
+  });
+});
+
+describe("pre-existing leaks the fifth review found: being picked, a spot that is yours, a signed contract (2026-12-16)", () => {
+  const ids = (line: string) => [...new Set(common(line).map((v) => /^\[([A-Z]{2}-\d+)\]/.exec(v)?.[1]))];
+  const np = (line: string) => ids(line).filter((id) => id !== undefined && /^NP-0[1-5]$/.test(id));
+  it("blocked, alone and inside a habit frame", () => {
+    for (const line of [
+      "The panel picks you.",
+      "The spot is yours anyway.",
+      "The client signs the contract.",
+      "You tend to undersell yourself; the panel picks you.",
+      "You usually hold back, and the spot is yours anyway.",
+      "You usually play it safe; the client signs the contract.",
+    ])
+      expect(np(line), line).not.toEqual([]);
+  });
+  it("still clean: fetching someone, picking battles, the reader signing as advice", () => {
+    for (const line of ['"I\'ll pick you up at eight."', "Pick your battles.", "Before you sign the lease, read the break clause."]) expect(np(line), line).toEqual([]);
+  });
+});
+
+describe("ninth review: a time slot or a window spot is the reader's own, and a friend picking you up fetches you (2026-12-16)", () => {
+  const ids = (line: string) => [...new Set(common(line).map((v) => /^\[([A-Z]{2}-\d+)\]/.exec(v)?.[1]))];
+  const np = (line: string) => ids(line).filter((id) => id !== undefined && /^NP-0[1-5]$/.test(id));
+  it("passes the reader's own slot, a described spot and a lift from a friend", () => {
+    for (const line of ["Block an hour each morning; the slot is yours.", "The window spot is yours, so claim it.", "Your friend picks you up at the station."])
+      expect(np(line), line).toEqual([]);
+  });
+  it("still blocks the bare spot, the top spot and being picked", () => {
+    for (const line of ["The spot is yours anyway.", "The top spot is yours.", "The panel picks you."]) expect(np(line), line).not.toEqual([]);
+  });
+});

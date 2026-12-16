@@ -455,8 +455,8 @@ const GRIM_STAGE = /\b(?:Sickness|Death|Tomb|Extinction)\b/;
 const STAGE_LINE: Record<string, string> = {
   Birth: "a fresh start keeps showing up in how you begin things",
   Bath: "you try things on and set them down until one fits",
-  Crown: "you like to look ready before you step in",
-  "Coming of Age": "you would rather stand on your own effort and earn what you have",
+  Preparation: "you like to look ready before you step in",
+  Arrival: "you would rather stand on your own effort and earn what you have",
   Peak: "you carry a lot of force and step forward when others hold back",
   Decline: "you tend to watch before you move, and you pace yourself well",
   Conception: "ideas take shape in you long before they show",

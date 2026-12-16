@@ -153,3 +153,33 @@ describe("English lengths", () => {
     expect(wordTarget(LENGTHS.teaserCard)).toBe("150 to 210 words");
   });
 });
+
+/** The independent reader's notes on the third real-AI pilot (content/eval/intl/runs/2026-12-16-024903), fixed in the common block. */
+describe("the pilot 2026-12-16 notes", () => {
+  it("the reader's own words go inside quotation marks or into a second-person sentence, never spliced in unquoted in the first person", () => {
+    expect(STYLE_RULES_EN).toMatch(/own words go inside quotation marks or into your own second-person sentence/i);
+    expect(STYLE_RULES_EN).toMatch(/never splice their first-person words into your sentence unquoted/i);
+    expect(STYLE_RULES_EN).toContain(`"where I am, as you put it"`);
+  });
+
+  it("no guessing why other people act as they do: what the reader can see and do", () => {
+    expect(GROUNDING_RULE).toMatch(/never guess why other people act as they do[^.]*what the reader can see and do/i);
+    // review 2026-12-16: the compatibility reading reads a Day Master's temperament (match.ts: a temperament, not a present mood)
+    expect(GROUNDING_RULE).toMatch(/unless the facts ground it as a temperament[^.]*never as a present motive/i);
+    expect(GROUNDING_RULE).toContain(`"that reliability is part of why new projects keep landing on you"`);
+  });
+
+  it("no big life event or decision the reader did not raise, no guess at what they are weighing, and a grounded scene is no new topic", () => {
+    expect(GROUNDING_RULE).toMatch(/never add a big life event or decision the reader did not raise \(marriage, children, a move, a job change\)[^.]*guess what they are weighing/i);
+    expect(GROUNDING_RULE).toMatch(/a format below may ask for one/i);
+    // review 2026-12-16: money habits from a Wealth star and family scenes are chart-grounded, not new topics
+    expect(GROUNDING_RULE).not.toMatch(/a move, money, family/);
+    expect(GROUNDING_RULE).toMatch(/a scene the chart or a card grounds \(a Wealth star's money habits, a family meal for the people-close section\) is not a new topic/i);
+  });
+
+  it("section openings vary: an imagined scene leads twice at most and opens one section at most, a question opens two at most", () => {
+    // review 2026-12-16: the imperative, so it never reads against "open each card's section on the picture"
+    expect(STYLE_RULES_EN).toMatch(/The imperative Picture … or Imagine … leads a scene twice in a whole reading at most, and opens one section at most/);
+    expect(STYLE_RULES_EN).toMatch(/a question to the reader opens two sections at most/i);
+  });
+});

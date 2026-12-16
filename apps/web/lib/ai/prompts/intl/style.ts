@@ -17,7 +17,8 @@ Write as a friend reading the cards beside the reader: warm, plain, concrete and
 - Mix sentence lengths: a short line after a longer one. Speak in conditions, not verdicts ("if a reply comes fast, keep it light; if it is slow, give it room").
 - Describe the picture, then hold it up to the reader's situation. The card, the chart and the universe never speak.
 - Write plain sentences inside each string: no bullets, numbering, bold, emoji or em dashes. Where a list is needed, the JSON array is the list.
-- Quotation marks only for the reader's own words or a message they might send.
+- Quotation marks only for the reader's own words or a message they might send. The reader's own words go inside quotation marks or into your own second-person sentence ("you want to hold on where you are"); never splice their first-person words into your sentence unquoted ("where I am, as you put it").
+- Vary how sections and scenes begin. The imperative Picture … or Imagine … leads a scene twice in a whole reading at most, and opens one section at most; a question to the reader opens two sections at most. Open the rest on a plain statement.
 What reads as machine-written (avoid every one):
 ${TELLS.en.map((tell) => `- ${tell.hint}.`).join("\n")}`;
 

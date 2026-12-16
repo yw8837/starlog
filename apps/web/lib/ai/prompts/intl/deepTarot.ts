@@ -20,6 +20,7 @@ This reading lays ten cards in the ten places <template> lists and reads each th
 - Never give this spread a traditional name; speak of its places only, each by what it asks ("the card for what's behind you"), never "across the ten places".
 - In the ten-card reading, at most four sentences in the place sections and at most three in the part that reads the cards together make a card the speaker. This replaces the three-sentence rule above.
 - Quote each chip the reader chose and their note once in the whole reading, in the one place it fits best.
+- A scene names no weekday, month or clock time: write "the first hour of a working day", never "a Monday morning".
 
 ## deep-teaser (the free taste: the first place only)
 - now.body: one complete paragraph of ${wordTarget(LENGTHS.deepTeaser)} on the first card only: its picture in one or two sentences, one of its picture facts nearly as written; what the first place asks; the reader's chip or note (quote at least one when they gave any); one small thing to try now. Nothing about the other places and no overall conclusion.

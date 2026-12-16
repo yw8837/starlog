@@ -75,10 +75,16 @@ const TEN_GOD_HANJA: Record<(typeof TEN_GOD_KEYS)[number], RegExp> = {
   비견: /比肩/, 겁재: /劫財|劫财/, 식신: /食神/, 상관: /傷官|伤官/, 편재: /偏財|偏财/, 정재: /正財|正财/, 편관: /偏官|七殺|七杀/, 정관: /正官/, 편인: /偏印/, 정인: /正印|印綬|印绶/,
 };
 const TEN_GOD_EN = TEN_GOD_KEYS.map((key) => [key, new RegExp(String.raw`\b${escapeRegex(GLOSSARY.tenGods[key])}\b`)] as const);
+/**
+ * 冠帶 and 建祿 by their English names (pilot 2026-12-16), which are everyday words too: a term only before "stage" or "phase", a
+ * closing bracket ("(建祿, Arrival)") or its own hanja ("(Arrival, 建祿)"), never "Arrival, for you, is …".
+ */
+const PREPARATION_TERM = String.raw`Preparation(?=\s+(?:stage|phase)\b|\s*\)|,\s*(?:冠帶|冠带))`;
+const ARRIVAL_TERM = String.raw`Arrival(?=\s+(?:stage|phase)\b|\s*\)|,\s*(?:建祿|建禄|臨官|临官))`;
 /** The stages validate.ts checks, by hanja and by their English names where those are terms ("Birth, 長生", "Peak stage"). */
 const STAGES: ReadonlyArray<readonly [key: string, RegExp]> = [
   ["장생", /長生|长生|\bBirth\b(?=\s*(?:,|\)|stage|phase))/],
-  ["건록", /建祿|建禄|臨官|临官|\bComing of Age\b/],
+  ["건록", new RegExp(String.raw`建祿|建禄|臨官|临官|\bComing of Age\b|\b${ARRIVAL_TERM}`)],
   ["제왕", /帝旺|\bPeak\b(?=\s*(?:,|\)|stage|phase))/],
 ];
 const YEAR = /(?<!\d)(1[89]\d\d|20\d\d)(?!\d)/g;
@@ -258,8 +264,10 @@ const GLANCE_REMEDY = new RegExp(
   ].join("|"),
   "i",
 );
+/** The stage names that are everyday words too count only as a term (PREPARATION_TERM, ARRIVAL_TERM), either bracket order included. */
+const STAGE_TERMS = `${PREPARATION_TERM}|${ARRIVAL_TERM}`;
 /** The Ten God and stage names that go in brackets (prompts/intl/style.ts TERMS_RULE_EN); Day Master and the elements are plain. */
-const TERMS = new RegExp(String.raw`\b(?:${[...Object.values(GLOSSARY.tenGods), "Coming of Age"].map(escapeRegex).join("|")})\b`, "g");
+const TERMS = new RegExp(String.raw`\b(?:${[...Object.values(GLOSSARY.tenGods), "Coming of Age"].map(escapeRegex).join("|")}|${STAGE_TERMS})\b`, "g");
 /** The text with its bracketed parts (half- or full-width) blanked; nested brackets are not used. */
 const outsideBrackets = (text: string) => text.replace(BRACKETS, (m) => " ".repeat(m.length));
 const CARD_TIME = new RegExp(

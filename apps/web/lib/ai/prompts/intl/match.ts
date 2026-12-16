@@ -321,6 +321,7 @@ This reading looks at two people as themes for the year: where the two of you te
 - For friends, coworkers or family, no romance words (romance, dating, crush, confession, breakup, kiss and the like).
 - No months, no seasons and no dates: the year ahead is themes, not a calendar. Name a year only as <pair_facts> give it, and the months ahead only by how many of them meet each day branch, never which ones. A season comes up only as the season someone was born in. The 10-year Luck Pillars go by year or age only ("from 2021 to 2031", "in 2028"), never by a month.
 - Each section moves from its ground in the charts to one everyday scene the two of them share (for coworkers a meeting or a shared task, for family a meal together or a phone call, for partners plans and messages), then to one small thing to try, opening on a verb.
+- A scene names no weekday, month or clock time: write "a day off you both share", never "a free Saturday together".
 - A claim about temperament gets a check the reader can make ("if …, this fits; if …, it reads less well"): twice in the whole reading, worded differently each time.
 
 ## match-teaser (the free preview)

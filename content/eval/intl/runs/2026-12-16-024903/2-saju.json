@@ -1,0 +1,92 @@
+{
+  "product": "saju",
+  "inputId": "singapore-morning",
+  "task": "saju-reading",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "maxTokens": 16000,
+  "worstUsd": 0.475375,
+  "serverFallback": "off",
+  "status": "sent",
+  "skipReason": null,
+  "tokens": {
+    "input": 4185,
+    "output": 9425,
+    "cacheRead": 0,
+    "cacheWrite": 7132
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "usd": 0.2409,
+  "usageKnown": true,
+  "stopReason": "end_turn",
+  "truncated": false,
+  "latencyMs": 91951,
+  "error": null,
+  "output": {
+    "sections": [
+      {
+        "heading": "Your nature: what your birth season gives you",
+        "body": "After a long stretch of meetings and small talk that never lands anywhere, do you often feel most like yourself again once you finally get a task you can finish with your own hands? Your Day Master is Yang Metal (庚), the image of rock and raw iron, and you were born in the Monkey (申) month, the month autumn begins, where your Day Master sits in its Standing-on-its-own phase (Coming of Age, 建祿), so your birth season backs you directly instead of asking you to lean on something else. You tend to refill by doing rather than by being soothed, and an evening spent fixing a wobbly shelf or clearing a backlog of small jobs can leave you more rested than an evening with nothing in it. What drains you is the opposite scene: talk that circles, plans that stay vague, a day where nothing gets finished. That self-reliance is the reason people hand you the hard piece of a project and stop worrying about it once it's in your hands. Pushed too far, it looks like turning down every offer of help and then staying late with a job that two people could have closed in an hour, a little proud and a little tired. When that scene comes back, ask yourself, \"Am I doing this alone because it's better, or because asking feels slower?\""
+      },
+      {
+        "heading": "Strong and scarce elements: how the five elements sit",
+        "body": "When a plan at work stalls, do you tend to cut straight to the decision while others are still warming up to the topic? Your chart has four Metal (金) among its eight visible characters and no Fire (火) at all, so the sharp, deciding edge is well stocked while the warm, showing-how-you-feel side has little on display. You tend to say the clean, true thing first and add the softness later, if you add it at all; a friend shares a half-formed idea over coffee, and you've pointed out the weak spot before asking what excited them about it. That edge makes you the person who can end a circling discussion and get everyone moving again, and people who value straight answers often seek you out for exactly that. When it runs ahead of you, the room can go quiet, and the silence has less to do with whether you were right and more to do with nothing in your answer showing you were glad they spoke. Warmth, in your chart, is something you choose to show on purpose rather than something that leaks out on its own. Try opening with one warm, specific sentence before your next correction, and notice whether the conversation stays open longer than it usually does."
+      },
+      {
+        "heading": "What drives you: the two forces you use most",
+        "body": "In a group project, do you find yourself wanting to keep pace with the strongest person in the room while also itching to say the thing nobody else will say out loud? Your month pillar, the Yang Metal Monkey (庚申), repeats your own Day Master at both its top and its bottom, so standing shoulder to shoulder with equals, Peer strength (Companion, 比肩), is the force you reach for first, and close behind it sits a habit of speaking past the polite script, from the Yin Water (癸) at the top of your year pillar. You tend to measure yourself against capable peers and to say what you see without trimming it; a colleague proposes a shortcut, you match their speed, and then you name, out loud and in front of everyone, the corner it cuts. That's the tug-of-war in a single meeting: one pull wants to run alongside, the other wants to call it as it is. Held together, these two make you a fair rival people can trust, because you compete in the open and tell the truth while doing it. When both pull at once, it can turn into proving a point in front of the very person you meant to work beside, and the project slows while the two of you settle who was right. If you catch yourself in that moment, ask quietly, \"Do I want to win this exchange, or do I want us to finish well?\""
+      },
+      {
+        "heading": "You with the people close to you",
+        "body": "When your partner wants to talk something through at the end of a long day, do you tend to go quiet first and come back to it later with a fully thought-out answer? The place closest to you in your chart, your day branch, is the Dragon (辰), sitting in a Nurturing phase (Nurture, 養) and carrying a habit of working things out privately and in your own way, so closeness for you grows slowly and gets looked after rather than rushed. You are likely to show care by tending: remembering what was said, fixing what broke, turning up with the practical thing, and a partner who hoped for a quick \"I hear you\" may receive a well-made plan a few days later instead. Your day branch also pulls toward your year branch, the Rooster (酉), in a pair that draws together, which reads as a steady wish to fold the people you love into one shared circle of family and friends. Since you're in a relationship and marriage may be part of what you're weighing, this reading doesn't say whether or when; what it shows is that commitment, for you, tends to be built through shared routines more than big declarations. That slow tending is what makes you dependable over years. Taken too far, the quiet stretch while you think can look like distance from the outside. Try saying one line while you're still mulling, such as \"I'm still thinking about what you said, and it matters to me,\" and see how much easier the later talk becomes."
+      },
+      {
+        "heading": "At work and at rest: two scenes to check against",
+        "body": "At work, when a task lands with no clear instructions, do you go looking for the past file, the guideline or a trusted senior before you start? And on a slow day with nothing planned, do you drift toward a long article, a course or a skill you've half learned instead of lying flat? The top of your hour pillar, the Yin Earth Rabbit (己卯), carries Support and learning that hold you up (Direct Resource, 正印), so solid footing and steady learning are part of how you recharge as well as how you work. You tend to feel most settled in your job when you know the basis for what you're doing, and on a free afternoon a good explainer can rest you more than an empty couch; the same need for footing shows up in both places. Since you're employed, this habit is what makes you the colleague others check with before they sign something off, because you've read the background they skipped. If it tips over, you keep preparing and double-checking and never quite feel ready to hand the work in, and your rest quietly turns into homework you set yourself. Set one plain finish line for a task before you begin it, such as \"two drafts, then send,\" and you'll see more clearly how much of the extra checking the work needed and how much was there to calm you."
+      },
+      {
+        "heading": "Your 10 years and this year",
+        "body": "First, plainly: your current 10-year Luck Pillar hands over to the next one, the Yang Wood Rat (甲子), around 2027. Over the last few years, have you found yourself with more to say at work, more ideas you wanted to put out, and less patience for rules that don't seem to serve anyone? Your current 10 years, the Yin Water Pig (癸亥) pillar from 2017 until around 2027, lean toward expression and making things, with Expression beyond the rules (Hurting Officer, 傷官) at the top, the same character that already sits at the top of your year pillar, so speaking up and producing your own version has carried extra pull. Layered on that is the Yang Fire Horse (丙午) year, which carries the Fire your chart doesn't otherwise show and leans toward outside expectations and roles to fill. You are likely to feel the pull between wanting to do it your way and being asked to do it the agreed way; a request for the standard format after you've already drafted something you think is better is the kind of moment where it shows. Your expressive drive is what keeps your work fresh and honest, and it's worth protecting. When it presses hard against structure, it can turn into rewriting a brief nobody asked you to rewrite, and spending your energy on the argument rather than the work. Before you push back on a rule, ask yourself, \"What would make this rule worth keeping?\""
+      },
+      {
+        "heading": "How this was worked out: what was not read and what could differ",
+        "body": "Labels that differ by school, such as a strong or weak Day Master, a useful god or the chart's structure, were not applied. The Year and Month Pillars come from comparing the moment of your birth with the time the solar term changed. The Day and Hour Pillars use the local mean solar time at your birthplace, Singapore, and with that longitude correction your birth time was moved about 65 minutes earlier; the equation of time isn't applied. For summer time and past standard times, the clock is set back to the time used then. Because your birth time is known, all eight characters, including the Hour Pillar, were read. The element counts in this reading take only the characters you can see in the stems and branches, so hidden stems aren't counted; a count that includes them would look different. The Ten Gods of a branch use its main hidden stem. The Twelve Life Stages are counted from the Day Master, yang stems forward and yin stems backward, and schools differ on the yin stems; your Day Master is yang, so that debate doesn't change your stages. Gender was used only to set the direction of the 10-year Luck Pillars. The symbolic stars are not read here. This reading also doesn't cover health, money decisions or investing, legal matters, or whether or when a marriage happens. What could differ: if the recorded birth time were off enough to cross into another hour, the Hour Pillar would change, and the work-and-rest section in particular would read differently."
+      }
+    ],
+    "observation": {
+      "heading": "A sign to check in the coming weeks",
+      "body": "In the month that opens at Major Snow (大雪), the Yang Metal Rat (庚子) month, the month's stem repeats your own Day Master and its branch leans toward speaking out, so notice whether you're quicker than usual to compare yourself with peers or to say the blunt thing in a group. Then, in the month that opens at Minor Cold (小寒), the Yin Metal Ox (辛丑) month, notice whether you reach more for steady support and reliable people around you. Jotting a line about each is enough to compare."
+    },
+    "glance": {
+      "goesWell": "Finishing work with your own hands, giving honest feedback and keeping pace with capable peers tend to come easily to you.",
+      "watchOut": "Watch for correcting people before showing you're glad they spoke, and for carrying jobs alone that could easily be shared.",
+      "remedy": "Before any correction, say one warm, specific sentence about what the other person got right.",
+      "thisYear": "The Yang Fire Horse (丙午) year leans toward outside expectations and set roles meeting your habit of saying things your own way.",
+      "thisYearAction": "Pick one work rule you'd usually push against and ask its purpose before deciding."
+    },
+    "followUps": [
+      "How does the missing Fire in my chart show up in my relationship day to day?",
+      "What is worth weighing as my 10-year Luck Pillar moves to the Yang Wood Rat?"
+    ]
+  },
+  "rawText": null,
+  "validator": {
+    "pass": false,
+    "wouldRegenerate": true,
+    "hard": [
+      "[NP-02] Do not say what another person or the world will do (he will forgive you, an offer is coming, prices will rise). Write in the present tense what the cards or the chart show and what the reader can do. (\"a colleague proposes a shortcut,\")"
+    ],
+    "soft": [],
+    "noPrediction": [
+      "[NP-02] Do not say what another person or the world will do (he will forgive you, an offer is coming, prices will rise). Write in the present tense what the cards or the chart show and what the reader can do. (\"a colleague proposes a shortcut,\")"
+    ]
+  },
+  "validatorError": null,
+  "promptChars": {
+    "system": 19286,
+    "shared": 0,
+    "user": 8789
+  }
+}

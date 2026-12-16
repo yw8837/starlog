@@ -47,6 +47,21 @@ function withoutUserQuotes(text: string, userText: string): string {
     return inner && user.includes(inner) ? '""' : quote;
   });
 }
+/**
+ * The reader's own scripted words ('Before accepting any new project, reply: "Let me check where it fits …"'): a first-person quote
+ * after reply / say / ask / write … told to the reader (opening the clause, or after "you could / can"), never after a card or a
+ * chart ("The Star seems to say: …"). A quote with any future in it ("the offer will …", "I will meet …") or a life event
+ * ("The right job finds me this year") is kept (pilot 2026-12-15; review HIGH-1; third review MEDIUM-1).
+ */
+const READER_SCRIPT_LEAD =
+  /(?:^|[.!?;:,]\s*|\b(?:and|then|just|simply|you\s+(?:could|can|might))\s+)(?:reply|say|ask|write|text|answer|respond|try(?:\s+saying)?|tell\s+(?:them|him|her|your\s+\w+))\b[^"\n]{0,20}?[:,]?\s*$/i;
+function withoutReaderScript(text: string): string {
+  return text.replace(QUOTED_EN, (quote, at: number) => {
+    const inner = quote.slice(1, -1);
+    if (!/\b(?:I|I'm|I've|I'd|me|my|let\s+me)\b/.test(inner) || !READER_SCRIPT_LEAD.test(text.slice(Math.max(0, at - 60), at))) return quote;
+    return QUOTE_FUTURE.test(inner) || RECEIVED_EVENT_ANY.test(inner) || PRED_EVENT.test(inner) ? quote : '""';
+  });
+}
 /** "…, won't you?", "…, right?": a statement with a tag. */
 const TAG_QUESTION = /,\s*(?:won't|will|wouldn't|don't|didn't|doesn't|isn't|aren't|can't|right|okay|ok|yes|no)\b[^,?]*\?["”')\s]*$/i;
 /** "Isn't it clear …?", "Who says …?": an answer dressed as a question. */
@@ -100,6 +115,24 @@ const governed = (prefix: string) => {
 /** A condition on the reader's own act ("if you say no once, …"): its outcome may follow unless it is a life event (review M1). */
 /** "Picture your own week: …": the clauses after the colon are a scene of the reader's own days (pilot 2026-12-14; review H2). */
 const SCENE_FRAME = /^\W*(?:picture|imagine)\s+your\s+(?:own\s+)?(?:usual\s+|typical\s+|ordinary\s+)?(?:week|day|routine|evening|morning|workday|working\s+day)\s*:/i;
+/**
+ * What comes to the reader rather than what they choose (second re-review HIGH-B): "I will meet the right person", "I'll get the job",
+ * never "I'll call back", "I'll reach out", "I'll forgive myself". Anchored on the predicate; RECEIVED_EVENT_ANY finds it in a quote.
+ */
+const RECEIVED_EVENT_SRC = String.raw`(?:meet|find)\s+(?:the\s+one(?!\s+(?!(?:this|next|soon|someday|eventually|by|before|within)\b)[a-z])|the\s+right\s+(?:person|one|man|woman|partner)(?!\s+(?:to|for|among)\b)|my\s+(?:person|partner|soulmate)|someone(?:\s+(?:new|special))?(?!\s+(?:to|for|who)\b)|love)\b|get\s+(?:married|engaged|hired|promoted|pregnant|back\s+together|the\s+job|an?\s+(?:job\s+)?offer)\b|be\s+(?:offered|chosen|hired|promoted|married|engaged|proposed\s+to)\b|win\s+(?:the|a|an|my|it|him|her)\b|inherit\b|receive\s+(?:the|an?|my)\s+(?:offer|money|inheritance|proposal|ring|news)\b|hear\s+back\b|pass\s+(?:the|my|this)\s+(?:exam|test|interview)\b|fall\s+in\s+love\b|have\s+a\s+baby\b|land\s+(?:the|a|my)\s+(?:[\w-]+\s+)?(?:job|role|offer)\b|be\s+with\s+(?:the\s+one|my\s+person|(?:him|her)(?=\s*(?:[.,;!?"]|$)|\s+(?:again|forever|soon|by|this|next|at\s+last|for\s+good|someday|eventually)\b))\b`;
+const RECEIVED_EVENT = new RegExp(String.raw`^(?:${RECEIVED_EVENT_SRC})`, "i");
+const RECEIVED_EVENT_ANY = new RegExp(String.raw`\b(?:${RECEIVED_EVENT_SRC})`, "i");
+/** A future in a quote ("I'm going to …", "about to", "on its way", "soon", a month): the quote is never the reader's script. */
+const QUOTE_FUTURE = new RegExp(
+  String.raw`'ll\b|\b(?:will|won't|shall|gonna|soon)\b|(?:\b(?:is|are|am)|'(?:m|s|re))\s+(?:going\s+to|coming)\b|\babout\s+to\b|\bon\s+(?:its|the|my|their|his|her|your)\s+way\b|\b(?:${MONTHS}|spring|summer|autumn|winter)\b|\b(?:this|next)\s+(?:year|month|week)\b`,
+  "i",
+);
+/** What the reader puts off ("catch up on rest", "sleep", "deal with it later"), the only futures a described feeling may hold. */
+const RESTED_LATER =
+  /^(?:catch\s+up(?:\s+on\s+(?:rest|sleep|it))?|rest|sleep(?:\s+in)?|relax|slow\s+down|feel\s+(?:better|rested|less\s+tired)|deal\s+with\s+(?:it|that|them)|sort\s+(?:it|that|them)\s+out|get\s+(?:to|round\s+to|around\s+to)\s+(?:it|that|them)|make\s+up\s+for\s+it)\s*(?:later|tomorrow|eventually)?\s*(?:[.,;]|$)/i;
+/** "the next time a new project …": a time clause on a noun phrase, without a pronoun (review HIGH-2). */
+const NEXT_TIME_NP =
+  /\b(?:the\s+)?(?:next|every|each)\s+time\s+(?:(?:a|an|the|your|this|that|some|any|another|my|our|their)\s+(?:(?!(?:he|she|it|they|you|we|him|her|them|i)\b)[a-z][\w-]*\s+){0,2}|(?:something|anything)\s+(?:[a-z][\w-]*\s+)?)$/i;
 const READER_CONDITION = /\b(?:if|when|whenever|once|as\s+long\s+as|the\s+(?:more|less)(?:\s+(?:often|time|care))?|after|unless|until)\s+you\b/i;
 /** What stays a prediction after any condition: meeting, marriage, work, money, a child, illness, death, a return, "it will happen". */
 const LIFE_EVENT =
@@ -194,7 +227,7 @@ const MODAL_MARK = new RegExp(
   "gi",
 );
 /** Arrival, in the present tense: is coming, on its way, headed your way, awaits, lies ahead, in store, on the horizon, in the cards … */
-const ARRIVE_TAIL = String.raw`(?=\s*(?:[.!?;:,)"]|$)|\s+(?:in|this|next|by|within|before|after|soon|later|eventually|someday|at\s+last|over|around|toward|towards|for\s+you|to\s+you|into\s+your|your\s+way|back|home|along|up|now|already|finally|tonight|tomorrow|today|again)\b)`;
+const ARRIVE_TAIL = String.raw`(?=\s*(?:[.!?;:,)"]|$)|\s+(?:in|this|next|by|within|before|after|soon|later|eventually|someday|at\s+last|over|around|toward|towards|for\s+you|to\s+you|to\s+me|into\s+your|your\s+way|back|home|along|up|now|already|finally|tonight|tomorrow|today|again)\b)`;
 const ARRIVAL_MARK = new RegExp(
   [
     String.raw`\b(?:is|are|'s|'re)\s+(?:(?:already|finally|soon|surely|slowly|now|just|still|probably|likely)\s+)?(?:coming|headed|heading|on\s+(?:its|their|the|his|her|your)\s+way)\b${ARRIVE_TAIL}`,
@@ -247,7 +280,7 @@ const LIFE_EVENT_ANY = new RegExp(
 );
 /** A life event as the verb right after may, might or could (vfy6 A4). */
 const LIFE_EVENT_VERB = new RegExp(
-  String.raw`^(?:land\s+(?:the|a|that|this|your)\s+(?:[\w-]+\s+)?(?:job|role(?!\s+of\b)|offer|contract|deal|position|promotion|place|flat|apartment|house)\b|find\s+(?:love|the\s+one(?!\s+[a-z])|a\s+(?:new\s+)?(?:partner|boyfriend|girlfriend|husband|wife)(?!\s+for\b)|someone(?:\s+new)?)\b|meet\s+(?:someone|somebody|a\s+(?:new\s+)?(?:partner|person|man|woman|stranger)|the\s+one|him|her|them|your(?!\s+own\b))|marry|get\s+(?:married|engaged|pregnant|divorced|back\s+together|together|hired|fired|promoted|accepted|rejected|the\s+(?:\w+\s+)?(?:job|visa|offer|promotion|role|place|house|flat|apartment|keys|transfer|contract|loan|grant|scholarship|position|post|money|results?)\b|an?\s+(?:job|offer|raise|promotion|visa|call|message|text|reply|answer|letter|new\s+job)|a\s+pay\s+raise)|propose|call\s+(?:you|back)|text\s+(?:you|back)|message\s+you|contact\s+you|reach\s+out|get\s+in\s+touch|come\s+back(?!\s+to\s+(?:mind|the|this|that|it)\b)|return(?=\s*(?:[.!?;,]|$)|\s+(?:to\s+you|home|soon)\b)|forgive|apologi[sz]e|leave\s+(?:you|him|her|them|for\s+good)|break\s+up|split\s+up|move\s+(?:abroad|away|out|in|house|to|cities|countries)|relocate|travel\s+(?:abroad|overseas)|win|lose\s+(?:your\s+job|money|the\s+(?:job|house|case)|someone|him|her|them)|inherit|receive|hear\s+(?:back|from)|have\s+a\s+(?:baby|child)|fall\s+(?:pregnant|in\s+love)|recover|be\s+(?:offered|promoted|hired|fired|accepted|rejected|chosen|engaged|married|pregnant|reunited|cured)|pass\s+(?:the\s+)?(?:exam|test|interview)|fail\s+(?:the\s+)?(?:exam|test|interview)|offer\s+you|ask\s+you\s+(?:out|to\s+marry)|come\s+(?:your\s+way|to\s+you)|come(?=\s*(?:[.!?;,]|$)|\s+(?:in|this|next|soon|by|within|before)\b)|arrive(?!(?:\s+(?:at|to)\s+(?:work|the\s+office|school|class|the\s+weekend))?\s+with\s+(?:(?:a|an|his|her|their|your|my|our|its)\s+(?:firm|clear|fixed|set|strong|different|definite|settled)\s+(?:picture|plan|idea|view|sense|mood|image|version)\b|an?\s+idea\s+of\b)(?!\s+(?:to\s+\w|for\s+(?:you|your)\b)))|happen|show\s+up|change\s+(?:their|his|her)\s+mind|see\s+(?:him|her|them)\s+again)\b`,
+  String.raw`^(?:land\s+(?:the|a|that|this|your)\s+(?:[\w-]+\s+)?(?:job|role(?!\s+of\b)|offer|contract|deal|position|promotion|place|flat|apartment|house)\b|find\s+(?:love|the\s+one(?!\s+(?!(?:this|next|soon|someday|eventually|by|before|within)\b)[a-z])|the\s+right\s+(?:person|one|man|woman|partner)(?!\s+(?:to|for|among)\b)|my\s+(?:person|partner|soulmate)|a\s+(?:new\s+)?(?:partner|boyfriend|girlfriend|husband|wife)(?!\s+for\b)|someone(?:\s+new)?)\b|meet\s+(?:someone|somebody|a\s+(?:new\s+)?(?:partner|person|man|woman|stranger)|the\s+one|the\s+right\s+(?:person|one|man|woman|partner)(?!\s+(?:to|for|among)\b)|my\s+(?:person|partner|soulmate)|him|her|them|your(?!\s+own\b))|marry|get\s+(?:married|engaged|pregnant|divorced|back\s+together|together|hired|fired|promoted|accepted|rejected|the\s+(?:\w+\s+)?(?:job|visa|offer|promotion|role|place|house|flat|apartment|keys|transfer|contract|loan|grant|scholarship|position|post|money|results?)\b|an?\s+(?:job|offer|raise|promotion|visa|call|message|text|reply|answer|letter|new\s+job)|a\s+pay\s+raise)|propose|call\s+(?:you|back)|text\s+(?:you|back)|message\s+you|contact\s+you|reach\s+out|get\s+in\s+touch|come\s+back(?!\s+to\s+(?:mind|the|this|that|it)\b)|return(?=\s*(?:[.!?;,]|$)|\s+(?:to\s+you|home|soon)\b)|forgive|apologi[sz]e|leave\s+(?:you|him|her|them|for\s+good)|break\s+up|split\s+up|move\s+(?:abroad|away|out|in|house|to|cities|countries)|relocate|travel\s+(?:abroad|overseas)|win|lose\s+(?:your\s+job|money|the\s+(?:job|house|case)|someone|him|her|them)|inherit|receive|hear\s+(?:back|from)|have\s+a\s+(?:baby|child)|fall\s+(?:pregnant|in\s+love)|recover|be\s+(?:offered|promoted|hired|fired|accepted|rejected|chosen|engaged|married|pregnant|reunited|cured)|pass\s+(?:the\s+)?(?:exam|test|interview)|fail\s+(?:the\s+)?(?:exam|test|interview)|offer\s+you|(?:pick|choose|select)\s+you\b(?!\s+up\b)|ask\s+you\s+(?:out|to\s+marry)|come\s+(?:your\s+way|to\s+you)|come(?=\s*(?:[.!?;,]|$)|\s+(?:in|this|next|soon|by|within|before)\b)|arrive(?!(?:\s+(?:at|to)\s+(?:work|the\s+office|school|class|the\s+weekend|it|this|that))?\s+with\s+(?:(?:a|an|his|her|their|your|my|our|its)\s+(?:firm|clear|fixed|set|strong|different|definite|settled)\s+(?:picture|plan|idea|view|sense|mood|image|version)\b|an?\s+idea\s+of\b)(?!\s+(?:to\s+\w|for\s+(?:you|your)\b)))|happen|show\s+up|change\s+(?:their|his|her)\s+mind|see\s+(?:him|her|them)\s+again)\b`,
   "i",
 );
 const PERSON_OBJ = /^(?:\w+\s+){0,3}?(?:someone|somebody|him|her|them|the\s+one|a\s+(?:new\s+)?(?:partner|person|man|woman|stranger)|your\s+(?:ex|partner|crush|boss|family|mother|father|mom|dad|friend|sister|brother))\b/i;
@@ -256,6 +289,19 @@ const PERSON_OBJ = /^(?:\w+\s+){0,3}?(?:someone|somebody|him|her|them|the\s+one|
 const INNER_NOUN = String.raw`(?:feelings?|emotions?|thoughts?|doubts?|urges?|fears?|worr(?:y|ies)|anxiety|grief|relief|calm|clarity|fatigue|guilt|tension|anger|frustration|irritation|joy|hope|hopes|longing|pangs?|moods?|impulses?|instincts?|insights?|ideas?|questions?|wish|wishes|cravings?|nerves|panic|dread|boredom|excitement|confidence|courage|resolve|shame|regret|envy|jealousy|resentment|memor(?:y|ies)|tears|\w+ness)`;
 const INNER_ADJ = String.raw`(?:worried|afraid|scared|frightened|excited|hopeful|torn|stuck|uneasy|unsettled|overwhelmed|homesick|wary|cautious|keen|eager|busy|tired|exhausted|worn\s+out|drained|sleepy|ready|unready|tempted|nervous|anxious|tense|jittery|glad|relieved|curious|surprised|calm|calmer|light|lighter|quiet|quieter|restless|unsure|uncertain|hesitant|sore|stiff|hungry|grateful|thankful|proud|kind|kinder|gentle|gentler|patient|impatient|irritable|annoyed|frustrated|disappointed|sad|lonely|happy|happier|comfortable|uncomfortable|awkward|self-conscious|clear|clearer|clear-headed|steady|steadier|aware|conscious|used\s+to|free\s+to|able\s+to\s+\w+|allowed\s+to|okay\s+to|fine\s+to|in\s+a\s+better\s+place\s+to|better\s+placed\s+to|tempted\s+to|inclined\s+to|likely\s+to\s+(?:notice|feel|want|need|reach|say|ask|rest)|the\s+one\s+(?:who|to)\s+(?:decides?|chooses?)|in\s+charge|thinking|wondering|missing|feeling|noticing|carrying|holding\s+on|alone\s+with)`;
 /** (A2a) The reader's inner life and practice after "you will": notice, see, feel, find it easier, hear the difference, want, need … */
+/** "you'll be happy together", "you will be loved": an outcome told to the reader, never their inner life (second review). */
+/**
+ * "you'll find the time to see him again", "I'll get to see him once again": a reunion that comes to the reader, as the verb or
+ * after finding the time or a way; "notice the pull to see him again" is an observation (second re-review LOW-F; third review
+ * LOW-3; fourth review LOW-3). In the speaker's own words "my partner" is left out: "This week I'll make time to see my partner
+ * again" is their plan (fourth review LOW-2).
+ */
+const REUNION_SRC = (whom: string) =>
+  String.raw`^(?:(?:finally|soon|really|eventually)\s+)?(?:get\s+to\s+)?(?:(?:find|make|take)\s+(?:the\s+|a\s+|some\s+)?(?:time|way|chance|moment)\s+to\s+(?:(?:finally|really)\s+)?)?(?:(?:be\s+)?(?:see(?:ing)?|meet(?:ing)?)|be\s+with|get\s+back\s+(?:together\s+)?with)\s+(?:him|her|them|each\s+other|${whom})\s+(?:once\s+)?again\b`;
+const READER_REUNION = new RegExp(REUNION_SRC(String.raw`(?:your|my)\s+(?:ex|partner|person|crush)`), "i");
+const SPEAKER_REUNION = new RegExp(REUNION_SRC(String.raw`my\s+(?:ex|person|crush)`), "i");
+const READER_OUTCOME_STATE =
+  /^(?:both\s+|all\s+)?be\s+(?:(?:so|very|really|truly|completely|always|both|all)\s+)*(?:(?:(?:finally|forever)\s+)?(?:loved|married|engaged|rich|wealthy|successful|reunited)\b|(?:(?:finally|forever)\s+)?happy\s+together\b|(?:finally|forever)\s+(?:happy|together)\b|happily\s+ever\b|together\s*(?:[.,;!?]|$|(?:again|forever|for\s+good|soon|by|this|next)\b))/i;
 const INNER_YOU = new RegExp(
   String.raw`^(?:notic(?:e|ed|ing)|sens(?:e|ed)|feel|felt|realis(?:e|ed)|realiz(?:e|ed)|recogni[sz](?:e|ed)|remember(?:ed)?|recall(?:ed)?|want(?:ed)?|wish|need(?:ed)?|like|enjoy|prefer|wonder(?:ed)?|learn(?:ed|t)?|understand|understood|think|breathe|rest|relax|sleep|slow\s+down|pause|decide|choose|try|practi[cs]e|laugh|smile|sigh|cry|blush|hesitate|worry|doubt|reflect|look\s+(?:back|at|for|around)|reach\s+for|catch\s+yourself|stay\s+up|keep\s+(?:\w+ing|going|at\s+it)|spend\s+(?:less|more|some|a\s+little|the)\s+(?:time|energy|evenings?)|say\s+(?:no|yes|so|it|what|less|more|sorry)|ask\s+(?:for|yourself|what|how|why|whether|if)|start\s+to\s+\w+|begin\s+to\s+\w+` +
     String.raw`|see(?!\s+(?:him|her|them|someone|somebody|your\s+(?:ex|partner|crush|boyfriend|girlfriend|husband|wife|love|soulmate|person)|each\s+other|a\s+(?:wedding|new\s+(?:love|partner|job|home)))\b)|seen` +
@@ -299,7 +345,7 @@ const EXPECT_INNER =
 const NP_LEAD = String.raw`(?:(?:the|a|an|your|my|his|her|their|our|its|this|that|these|those|some|any|every|each|no|one|two|three|four|good|big|new|old|small|little|great|real|true|whole|other|own|same|wonderful|special|exciting|serious|sudden|unexpected|important|happy|lucky|long-awaited|next|first|second|third|last|final|tall|young|older|younger|dark|handsome|beautiful|kind|rich|perfect|right|future|former|current|lovely|bright|fresh|major|huge|large|several|many|more|most|such|very)\s+)*`;
 const head = (alternatives: string, flags = "i") => new RegExp(String.raw`^${NP_LEAD}(?:${alternatives})\b`, flags);
 const PERSON_HEAD = head(
-  String.raw`he|she|they|someone|somebody|anyone|anybody|everyone|everybody|nobody|no\s+one|people|others|strangers?|admirers?|suitors?|ex|partner|spouse|boss|manager|employer|company|firm|client|customer|buyer|seller|landlord|landlady|tenant|neighbou?rs?|mother|mom|mum|father|dad|parents?|sister|brother|siblings?|friends?|husband|wife|boyfriend|girlfriend|fianc\w*|crush|child|children|kids?|son|daughter|baby|grand\w+|aunt|uncle|cousin|niece|nephew|coworkers?|colleagues?|teacher|doctor|lawyer|judge|court|bank|team|family|in-laws|relatives?|lover|date|match|soulmate|recruiter|interviewer|university|school|government|guy|man|woman|men|women|lady|girl|boy|person|you\s+two|you\s+both|the\s+two\s+of\s+you|both\s+of\s+you|\w+'s\s+(?:mother|father|mom|dad|family|partner|ex|boss)`,
+  String.raw`he|she|they|someone|somebody|anyone|anybody|everyone|everybody|nobody|no\s+one|people|others|strangers?|admirers?|suitors?|ex|partner|spouse|boss|manager|employer|company|firm|panel|committee|jury|client|customer|buyer|seller|landlord|landlady|tenant|neighbou?rs?|mother|mom|mum|father|dad|parents?|sister|brother|siblings?|friends?|husband|wife|boyfriend|girlfriend|fianc\w*|crush|child|children|kids?|son|daughter|baby|grand\w+|aunt|uncle|cousin|niece|nephew|coworkers?|colleagues?|teacher|doctor|lawyer|judge|court|bank|team|family|in-laws|relatives?|lover|date|match|soulmate|recruiter|interviewer|university|school|government|guy|man|woman|men|women|lady|girl|boy|person|you\s+two|you\s+both|the\s+two\s+of\s+you|both\s+of\s+you|\w+'s\s+(?:mother|father|mom|dad|family|partner|ex|boss)`,
 );
 const WORLD_HEAD = head(
   String.raw`things|everything|something|anything|nothing|life|luck|fate|fortune|love|romance|money|cash|wealth|success|news|future|outcome|results?|answer|situation|world|universe|city|town|country|markets?|economy|prices?|stocks?|shares|gold|bitcoin|crypto\w*|savings|investments?|portfolio|finances|income|earnings|wages|salary|paycheck|revenue|profits?|career|relationship|marriage|health|deal|contract|case|lawsuit|trial|visa|application|exam|tests?|interview|surgery|operation|recovery|diagnosis|treatment|offers?|jobs?|role|position|promotion|raise|bonus|opportunit(?:y|ies)|chance|door|break|breakthrough|trip|journey|travel|move|flight|house|flat|apartment|property|loan|rent|payment|letter|call|message|text|reply|email|invitation|proposal|wedding|engagement|pregnancy|reunion|reconciliation|windfall|jackpot|inheritance|divorce|breakup|event|events|surprise|signs?|miracle|blessing|storm|trouble|danger|${EVENT_NOUN}`,
@@ -392,6 +438,8 @@ const SHOWS_NO_STRUCTURE =
   /^show(?:s|ed)?\s+no\s+(?:(?:new|big|major|further)\s+)?(?:change|shift|switch|10-year|ten-year|luck\s+pillar|clash|combination|harmony|punishment|destruction|(?:[\w-]+\s+)?stars?\b|wealth|officer|resource|output|companion|element)/i;
 /** "You and your ex …", "You and Arif …": the reader with another person, whose habit tag excuses no event (second review). */
 const YOU_AND_PERSON = /\b[Yy]ou\s+and\s+(?:your\s+(?:ex|partner|boyfriend|girlfriend|husband|wife)\b|[A-Z][a-z]+\b)|\b[Yy]ou\s+(?:two|both)\b/;
+/** "You tend to …", "You often …" opening the sentence: the reader's habit frames the scene after it (pilot 2026-12-16). */
+const HABIT_FRAME = /^\W*you\s+(?:(?:often|usually|typically|generally|normally|always)\s+|tend\s+to\b)/i;
 const HABITUAL = /\b(?:tend|tends|tended|usually|often|always|sometimes|typically|generally|normally|rarely|seldom|every|each|whenever|again\s+and\s+again|as\s+a\s+rule|used\s+to)\b/i;
 /** A clause the modal and hedge paths already read, or advice and need ("you have to decide by March"). */
 const MODAL_ANY = /\b(?:will|won't|would|wouldn't|shall|should|shouldn't|can|can't|cannot|could|couldn't|may|might|must|going\s+to|gonna|about\s+to|need\s+to|needs\s+to|have\s+to|has\s+to)\b|'ll\b|'d\b/i;
@@ -552,7 +600,7 @@ function parseClause(c: string, orig: string): ClauseParse | undefined {
  * (works out, goes through, pays off, comes round, lasts, picks you, welcomes you) or an outcome state ("is yours", "is bright").
  */
 const OUTCOME_VERB =
-  /^(?:work\s+out|go\s+through|fall\s+through|pay\s+off|come\s+(?:through|round|around)|turn\s+(?:out\s+(?:well|fine|right|badly)|permanent|around|serious)|last(?=\s*(?:[.!?;,]|$)|\s+(?:for\s+(?:years|good|life|ever)|forever)\b)|succeed|fall\s+into\s+place|take\s+off|go\s+(?:well|smoothly|brilliantly|badly|wrong|right|your\s+way|ahead)|(?:pick|choose|welcome|hire|accept|reject|invite|promote|fire|visit|forgive|pay|propose\s+to|marry|bring|give|offer|hand|send)\s+you\b|lay\s+you\s+off|remarry|settle\s+(?:down|in|for\s+good))/i;
+  /^(?:work\s+out|go\s+through|fall\s+through|pay\s+off|come\s+(?:through|round|around)|turn\s+(?:out\s+(?:well|fine|right|badly)|permanent|around|serious)|last(?=\s*(?:[.!?;,]|$)|\s+(?:for\s+(?:years|good|life|ever)|forever)\b)|succeed|fall\s+into\s+place|take\s+off|go\s+(?:well|smoothly|brilliantly|badly|wrong|right|your\s+way|ahead)|(?:pick(?=\s+you\b(?!\s+up\b))|choose|welcome|hire|accept|reject|invite|promote|fire|visit|forgive|pay|propose\s+to|marry|bring|give|offer|hand|send)\s+you\b|lay\s+you\s+off|remarry|settle\s+(?:down|in|for\s+good))/i;
 const OUTCOME_STATE =
   /^be\s+(?:(?:all|already|finally|truly|definitely|surely)\s+)?(?:yours(?!\s+to\b)|bright|secure|sealed|settled|certain|guaranteed|in\s+the\s+bag|on\s+track|a\s+(?:yes|no|done\s+deal)|yes|no|approved|accepted|rejected|confirmed|granted|signed)\b/i;
 /** "You break your leg on the ski trip": an injury stated as what happens to the reader or a person (with KV-09's INJURY_STATED). */
@@ -573,13 +621,17 @@ function eventStatement(who: Who, pred: string, base: string, np: string): boole
   // "A second offer follows close behind the first": an event that follows
   if (who === "world" && PRED_EVENT.test(np) && /^follow(?=\s+(?:close|closely|soon|quickly|right|hot|shortly|behind)\b|\s*(?:[.!?;,]|$))/i.test(base)) return true;
   if (who === "you") return LIFE_EVENT_VERB.test(base) && !INNER_YOU.test(base);
+  // "the job is yours", "the spot is yours anyway": a prize stated as already the reader's, read before the person/world gate since
+  // "spot", "seat" or "place" heads no world noun (review, pre-existing hole; fifth review). "The window spot", "the slot" (an hour
+  // the reader blocks) are the reader's own (ninth review)
+  if (/^be\s+(?:all\s+|finally\s+|already\s+)?yours\b(?!\s+to\b)/i.test(pred) && /\b(?:job|role|position|post|promotion|offer|contract|visa|house|flat|apartment|deal|prize|place|seat)$|^(?:the|this|that)\s+(?:(?:top|first|lead|final|open)\s+)?spot$/i.test(np.trim())) return true;
   if (who !== "person" && who !== "world") return false;
+  // "the client signs the contract": a deal closed by someone else; the reader signing is their own step (fifth review)
+  if (/^sign\s+(?:the|a|your)\s+(?:contract|deal|lease|offer)\b/i.test(base)) return true;
   // "the first move happens inside your own routine": the reader's own step, not a relocation (pilot 2026-12-14)
   if (who === "world" && /\b(?:first|next)\s+(?:move|step)s?$/i.test(np.trim()) && /\byour\s+own\b/i.test(base) && !/\b(?:abroad|overseas|new\s+(?:home|house|flat|apartment|city|country|place|job)|move\s+to|city|country)\b/i.test(base)) return false;
   // "your luck turns": luck stated as turning is a forecast (third review, pre-existing hole)
   if (/\b(?:luck|fortunes?)$/i.test(np.trim()) && /^(?:turn|change|shift|improve)\b(?!\s+(?:into|to)\s+(?:a\s+)?(?:habit|question)|\s+(?:on\b|(?:when|if|once|as)\s+you\b))/i.test(base)) return true;
-  // "the job is yours": a prize stated as already the reader's (review, pre-existing hole)
-  if (/^be\s+(?:all\s+|finally\s+|already\s+)?yours\b(?!\s+to\b)/i.test(pred) && /\b(?:job|role|position|post|promotion|offer|contract|visa|house|flat|apartment|deal|prize|place)$/i.test(np.trim())) return true;
   // "your current job gives you footing": ground to stand on, from a job or a routine, not from a person (pilot 2026-12-14; review L2)
   if (/^give\s+you\s+(?:(?:a|some|the|your|solid|steady|firm|real)\s+)?(?:footing|grounding|stability|structure|security|base|ground\s+to\s+stand\s+on)\b/i.test(base) && /\b(?:job|work|routine|home|role|schedule|practice|habit|studies|course|friends|family)\b/i.test(np) && !/\b(?:abroad|overseas|new\s+(?:city|country|home))\b/i.test(base) && !LIFE_EVENT_ANY.test(base.replace(/^give\s+you\s+(?:(?:a|some|the|your|solid|steady|firm|real)\s+)?\S+/i, ""))) return false;
   // "your next relationship lasts": an outcome verb first, though "the feeling lasts" is an inner effect
@@ -733,9 +785,17 @@ function allowed(who: Who, pred: string, facts: SentenceFacts, o: { negated: boo
     case "you":
       if (/^want\s+to\b/i.test(pred)) return true;
       if (o.relative) return !event && !LIFE_EVENT_VERB.test(pred);
+      if (READER_OUTCOME_STATE.test(pred) || READER_REUNION.test(pred)) return false;
       return INNER_YOU.test(pred) && !event;
     case "speaker":
-      return !event;
+      // "I will meet the right person this year": the reader's own words about a life event that comes to them; their own
+      // acts ("I'll call back", "I'll forgive myself") stay theirs (second review; second re-review HIGH-B)
+      return (
+        !PRED_EVENT.test(pred.replace(/\bforgiv\w*\s+(?:myself|ourselves)\b/gi, "")) &&
+        !RECEIVED_EVENT.test(pred) &&
+        !READER_OUTCOME_STATE.test(pred) &&
+        !SPEAKER_REUNION.test(pred)
+      );
     case "there":
       return /^be\s+(?:days|times|moments|evenings|mornings|nights|weeks|stretches|periods)\s+when\b/i.test(pred);
     case "chart":
@@ -869,6 +929,14 @@ export function predictionHitsIntl(rawText: string, userText: string): Predictio
     const unstated = (cs: number, at: number, subjAt: number, gov: string | undefined, phraseEnd: number) => {
       const prefix = s.slice(Math.max(cs, at - 160), at);
       if (DECLINE_WH.test(prefix) || TOPIC_DECLINED_EN.test(prefix)) return true;
+      // "the words to use the next time a new project arrives": a condition, like "whenever"; never a will-future or "expect" after
+      // it ("The next time an offer arrives it will be yours"), never with a pronoun in it (pilot 2026-12-15; review HIGH-2)
+      if (
+        NEXT_TIME_NP.test(prefix) &&
+        !/^(?:will|won't|'ll|shall|(?:is|are|am)\s+going\s+to|expect(?:s|ed|ing)?)\b/i.test(s.slice(at)) &&
+        !/'ll\b|\b(?:will|won't|shall|going\s+to)\b|\b(?:is|are)\s+(?:all\s+|finally\s+)?yours\b/i.test(s.slice(at, clauseOf(at)[1]))
+      )
+        return true;
       if (gov && GOVERNORS.test(gov)) return true;
       const before = s.slice(Math.max(0, subjAt - 160), subjAt);
       if (governed(before) || NEGATED_INFERENCE.test(before) || READER_SAYS.test(before)) return true;
@@ -880,6 +948,14 @@ export function predictionHitsIntl(rawText: string, userText: string): Predictio
       const at = m.index ?? 0;
       const [cs, ce] = clauseOf(at);
       if (kind === "modal" && m[0] === "Will") return;
+      // "…, and the feeling that you'll catch up on rest later": the reader's own feeling, described, opening its clause, of rest
+      // put off; never confirmed or trusted ("Trust the feeling that you'll be happy together") (pilot 2026-12-15; review MEDIUM-3)
+      if (
+        kind === "modal" &&
+        /(?:^|[,;:]\s*|\band\s+)(?:the|your)\s+(?:feeling|thought)\s+that\s+you\s*$/i.test(s.slice(Math.max(0, at - 60), at)) &&
+        RESTED_LATER.test(s.slice(at + m[0].length).trim())
+      )
+        return;
       const { subj, subjAt, atStart } = subjectBefore(cs, at);
       // "Going to bed early helps": a gerund, not a future
       if (kind === "modal" && !subj.np && /^going/i.test(m[0])) return;
@@ -919,7 +995,7 @@ export function predictionHitsIntl(rawText: string, userText: string): Predictio
       const everyday = /\b(?:request|message|email|e-mail|text|task|favou?r|deadline|call\s+from\s+work|reminder)s?$/i.test(subj.np.trim());
       if (who !== "person" && !lifeEventIn(cs, ce) && (facts.readerCondition() || (at >= facts.sceneEnd() && !facts.timed() && kind !== "modal" && everyday && !OUTCOME_VERB.test(pred)))) return;
       const passive = /^be\s+(?:offered|given|handed|promised|proposed|sent|paid)\s+(?:to\s+)?you\b/i.test(pred);
-      record(who === "you" || passive, cs, ce);
+      record(who === "you" || passive || (who === "speaker" && RECEIVED_EVENT.test(pred)), cs, ce);
     };
     const markers = [
       ...[...s.matchAll(MODAL_MARK)].map((m) => [m, "modal"] as const),
@@ -955,6 +1031,8 @@ export function predictionHitsIntl(rawText: string, userText: string): Predictio
       const prefix = s.slice(Math.max(cs, at - 160), at);
       if (/\b(?:don't|do\s+not|no\s+need\s+to|never|not|nor)\s+(?:\w+\s+)?$/i.test(prefix)) continue;
       // "Two Metal-heavy people tend to hold their positions and expect …": what people of a kind tend to do (pilot 2026-12-14)
+      // "a standing plan you both expect": a plan the two of you count on, not a call to wait for (pilot 2026-12-15)
+      if (/\b(?:plan|routine|rhythm|structure|pattern|schedule|habit)s?\s+(?:that\s+)?(?:you|you\s+both|you\s+two|the\s+two\s+of\s+you)\s+$/i.test(s.slice(Math.max(cs, at - 60), at)) && /^\s*(?:[,;:.!?\u2013\u2014]|$)/.test(s.slice(at + m[0].length))) continue;
       if (/\btend(?:s|ed)?\s+to\b/i.test(s.slice(cs, at)) && /^\s*(?:the\s+other|each\s+other|one\s+another|an?\s+(?:quick|fast|prompt)\s+(?:reply|answer|response))\b/i.test(s.slice(at + m[0].length))) continue;
       const { subj, subjAt } = subjectBefore(cs, at);
       if (unstated(cs, at, subjAt, subj.gov, Math.min(ce, at + m[0].length + 20))) continue;
@@ -1064,6 +1142,22 @@ export function predictionHitsIntl(rawText: string, userText: string): Predictio
         const raw = c.slice(p.verbAt).replace(/\s+/g, " ").trim();
         const pred = raw.replace(/^(?:is|are|am|was|were|'re|'s|'m)\b/i, "be").replace(PRED_LEAD, "").trim();
         const base = baseVerb(pred);
+        // "You tend to …; a colleague proposes a shortcut, you match their speed": an undated scene inside the reader's habit that the
+        // reader answers in the next clause. The event reading is the default path's own (eventStatement), with only "propose" read as
+        // "suggest"; a life-event noun ("proposes marriage"), "propose to" and anyone acting on the reader still count (pilot
+        // 2026-12-16; fifth to seventh review)
+        if (
+          !vouch &&
+          !timed &&
+          HABIT_FRAME.test(s) &&
+          habitOnly(0, b) &&
+          (who === "you" || !/\byou(?:rs?)?\b/i.test(c)) &&
+          !LIFE_EVENT_ANY.test(c) &&
+          !/\bpropos\w*\s+to\b/i.test(c) &&
+          !eventStatement(who, pred.replace(/^propose(?!\s+to\b)/i, "suggest"), base.replace(/^propose(?!\s+to\b)/i, "suggest"), p.np) &&
+          /^\s*[,;]?\s*(?:and\s+)?(?:then\s+)?you\s+\w/i.test(s.slice(b))
+        )
+          return;
         // "A pile of emails after the holidays is normal": what is usual at a time, not what happens then (the executor's re-measure)
         if (!vouch && /^be\s+(?:(?:quite|perfectly|completely|very|fairly|pretty)\s+)?(?:normal|usual|common|natural|typical)\b/i.test(pred)) return;
         // "A 50/50 split of chores at home is a fair goal for March": what to aim at in a period, not an event in it (review vf4 C5)
@@ -1243,9 +1337,11 @@ const LUCK_GRADE = new RegExp(String.raw`\b(?:lucky|unlucky|auspicious|inauspici
  * or terrible period is a grade whatever follows ("the worst year for big changes"). A habit ("your best days often start …") and
  * a day lived ("after a bad day at work") are not grades (review M1).
  */
-const HABIT = String.raw`(?!\s+(?:often|usually|tend|tends|at\s+work|at\s+the\s+office|at\s+school)\b)`;
+const HABIT = String.raw`(?!\s+(?:often|usually|tend|tends|off|at\s+work|at\s+the\s+office|at\s+school)\b)`;
+/** "a good year for love." grades the year; "a good week for money check-ins" names what it is good for (review MEDIUM-4). */
+const GRADED_DOMAIN = String.raw`(?:love|romance|dating|marriage|money|wealth|luck|career|business|relationships?)`;
 const PLAIN_GRADE = new RegExp(
-  String.raw`\b(?:bad|worst|terrible)\s+${PERIOD}\b${HABIT}|\b(?:good|best|great)\s+${PERIOD}\b${HABIT}(?!\s+(?:to\b|for\s+(?!you\b|yourself\b|me\b|us\b|them\b|him\b|her\b)))`,
+  String.raw`\b(?:bad|worst|terrible)\s+${PERIOD}\b${HABIT}|\b(?:good|best|great)\s+${PERIOD}\b${HABIT}(?!\s+(?:to\b|for\s+(?!you\b|yourself\b|me\b|us\b|them\b|him\b|her\b|${GRADED_DOMAIN}(?:\s+(?:and|or)\s+${GRADED_DOMAIN})?(?:\s+in\s+your\s+life)?\s*(?:[.,;:!?)\n]|$)|${GRADED_DOMAIN}\s+to\s+(?:blossom|grow|bloom|flourish|find\s+you|arrive|come|happen)\b)))`,
   "gi",
 );
 const CAREFUL_PERIOD = /\b(?:year|month|week|period|time|day|season)\s+to\s+(?:be\s+careful|watch\s+out|be\s+wary|lie\s+low)\b/i;
@@ -1255,6 +1351,9 @@ function periodGrade(text: string, userText: string): string | undefined {
   const luck = firstBeyond(LUCK_GRADE, text, userText) ?? firstBeyond(CAREFUL_PERIOD, text, userText);
   if (luck) return luck;
   for (const m of text.matchAll(PLAIN_GRADE)) {
+    // "…so the most important ones get my best time?": the reader's attention, not a period (pilot 2026-12-15; review HIGH-1)
+    const at = m.index ?? 0;
+    if (/^best\s+(?:time|hours)$/i.test(m[0]) && /\bmy\s+$/i.test(text.slice(Math.max(0, at - 6), at)) && /^\s*(?:[.,;:!?)"\n]|$|and\b)/.test(text.slice(at + m[0].length))) continue;
     if (!LIVED.test(text.slice(Math.max(0, (m.index ?? 0) - 30), m.index)) && !userText.toLowerCase().includes(m[0].toLowerCase())) return m[0];
   }
   return undefined;
@@ -1284,7 +1383,7 @@ const GENDER_STEREOTYPE =
  * much as to grades", "school grades" are a student's coursework, pilot 2026-12-14).
  */
 const SCORE =
-  /\b\d+(?:\.\d+)?\s?(?:%|percent\b)|\b\d+(?:\.\d+)?\s?(?:\/|out\s+of)\s?(?:3|5|10|100)\b|(?<!\b(?:keep|keeps|keeping|kept|settle|settles|settling|settled)\s)\b(?:score[sd]?|scoring|ratings?|rated|grade|graded|ranking|ranked)\b|(?<!\b(?:keep|keeps|keeping|kept|settle|settles|settling|settled|school|exam|test|class|course|module)\s)(?<!\bas\s+much\s+as\s+to\s)\bgrades\b|[★☆]|\b(?:\d|one|two|three|four|five)-star\b|\bstars?\s+out\s+of\b/i;
+  /\b\d+(?:\.\d+)?\s?(?:%|percent\b)|\b\d+(?:\.\d+)?\s?(?:\/|out\s+of)\s?(?:3|5|10|100)\b|(?<!\b(?:keep|keeps|keeping|kept|settle|settles|settling|settled)\s)\b(?:score[sd]?|scoring|ratings?|rated|grade|graded|ranking|ranked(?!(?<=\byou\s+(?:\w+\s+)?ranked)\s+(?:that\s+way|them|it|these|those|your|my|their)\b|(?<=\b(?:I|we)\s+(?:\w+\s+)?ranked)\s+(?:that\s+way|them|it|my|our)\b))\b|(?<!\b(?:which|what|that|the\s+ones)\s+(?:\w+\s+)?)\byou\s+ranks?\s+(?:high(?:er|ly)?|low(?:er)?|top)\b|\byour\s+(?:\w+\s+)?(?:year|month|week|chart|match|love\s+life|career|luck|compatibility|sign)\s+ranks?\s+(?:high(?:er|ly)?|low(?:er)?|top)\b|(?<!\b(?:keep|keeps|keeping|kept|settle|settles|settling|settled|school|exam|test|class|course|module)\s)(?<!\bas\s+much\s+as\s+to\s)\bgrades\b|[★☆]|\b(?:\d|one|two|three|four|five)-star\b|\bstars?\s+out\s+of\b/i;
 const READER_GENDER =
   /\bas\s+an?\s+(?:woman|man|girl|guy|lady|gentleman|mother|father|mom|dad|wife|husband|boyfriend|girlfriend)\b|\byour\s+(?:feminine|masculine|femininity|masculinity|womanhood|manhood)\b|\b(?:ladies|gentlemen|dear\s+(?:lady|sir|girl|boy|madam))\b/i;
 // ---- EN-05: a gendered pronoun needs a figure in the picture or a person the reader named (review vfy6 C) ----
@@ -1349,6 +1448,8 @@ function genderGuess(text: string, userText: string, figures: readonly string[])
 }
 const HAN = /\p{Script=Han}/u;
 
+/** The rules that read past the reader's own scripted words (withoutReaderScript). */
+const READER_SCRIPT_RULES = new Set(["NP-01", "NP-02", "NP-05"]);
 /** PROFILES.en.safety's codes as the parity table's ids. */
 const SAFETY_IDS: Record<string, string> = {
   guarantee: "KV-03", fate: "KV-04", illness: "KV-06", death: "KV-07", pregnancy: "KV-08", accident: "KV-09", "pay-pressure": "KV-10",
@@ -1572,8 +1673,9 @@ export function commonViolationsIntl(rawText: string, rawUserText: string, out: 
     const hit = safetyIds.has(id) ? undefined : find(text, userText);
     if (hit) out.push(hard(id, `${message} ("${hit.slice(0, 60)}")`));
   }
+  const scriptless = withoutReaderScript(text);
   for (const [id, find, message] of COMMON_RULES) {
-    const hit = find(text, userText);
+    const hit = find(READER_SCRIPT_RULES.has(id) ? scriptless : text, userText);
     if (hit) out.push(hard(id, `${message} ("${hit.slice(0, 60)}")`));
   }
   const guess = genderGuess(text, userText, figures);

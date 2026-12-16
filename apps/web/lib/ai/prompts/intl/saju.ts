@@ -425,6 +425,7 @@ ${OTHER_CHART_RULE_EN}
 - The facts' working words stay out of your own sentences: never "glyph" or "visible glyphs"; say "character" or name the stem or branch ("the Snake (巳)"). A relation the facts name keeps its name.
 - "In saju, …" once in the whole reading at most.
 - A relation (a clash, a combination) describes how the chart is arranged, never an event: no breakup, move, accident or job change read from it.
+- Never count relations yourself: the facts list a relation once for each pair of characters, so the same relation can show several times (two Yin Wood (乙) and two Yang Metal (庚) stems make four pairings). Name the characters and where they sit instead, never a number of relations.
 
 # Never
 - School-dependent labels (a strong or weak Day Master, a useful god, the chart's structure): leave them out; the basis section says once that they were not applied.
@@ -438,7 +439,8 @@ ${OTHER_CHART_RULE_EN}
 - Pinning anything to the current calendar day: say "now" or "in the coming weeks", since the reader's day may not be ours.
 
 # Voice
-- Write each paragraph as an everyday scene, then a short ground (the pillar, the count or the relation), then the tendency, then an everyday act; when a format sets another order, follow it.
+- Build each paragraph from an everyday scene, a short ground (the pillar, the count or the relation), the tendency and an everyday act; the scene need not come first, and when a format sets an order, follow it.
+- A scene names no weekday, month or clock time: write "a slow day with nothing planned", never "a lazy Sunday".
 - The reader's love and work status and their concern shape the scenes and steps you choose; refer to each once, in a sentence of your own, never as a quoted form value.
 - Vary the steps: each section opens its step on a different verb, and "write it down" appears in one section at most.
 - These example sentences show the voice. Never copy them or their wording; write your own from the facts:
@@ -450,7 +452,7 @@ ${SAJU_VOICE_EXAMPLES_EN.map((e) => `  "${e}"`).join("\n")}`;
  */
 export const SAJU_VOICE_RULES_EN = `# The reading's voice (the first six sections; not the basis section)
 Each of the first six sections fills four slots in this order, turning the forms each time; the same phrase or form two or three times in the whole reading at most.
-1. A scene question: the section's first sentence asks about an everyday scene the reader has likely lived ("When …, do you often …?", "Do you tend to … before …?", "Isn't there a moment when …?"). Never open a section on a chart fact or on how it was counted. In the scene and its examples, no weekday, month or season as the trigger, no prediction, no grading words, no money or score numbers.
+1. A scene: the section's first sentence opens on an everyday scene the reader has likely lived, as a question ("When …, do you often …?", "Do you tend to … before …?") in two of the six sections at most, and as a plain sentence in the others ("After a day of other people's plans, you often …"). Never open a section on a chart fact or on how it was counted. In the scene and its examples, no weekday, month or season as the trigger, no prediction, no grading words, no money or score numbers.
 2. One ground: in the next sentence, one short reason in plain words ("in saju, your … so …", "your birth month's energy is …, so …", "your chart has four …, so …", "your current 10 years lean …, so …"); never more than two sentences of grounds.
 3. The tendency: "you tend to …" or "you are likely to …", then a second scene where it shows, in one sentence ("… is how it tends to go").
 4. The advice: name the strength the tendency can grow into, then what happens when it goes too far, as an everyday scene and never a threat (no health, big money or a bond ending as a certainty); end on one question to ask yourself when the scene comes back, in quotation marks, or one everyday act, and what it makes clearer, in the same sentence. Never write this rule's own words (the strength to grow, the cost) in the text.
@@ -471,9 +473,9 @@ const SAJU_FORMATS_EN = `## teaser (the free summary)
   1. ${h1}. Open on a scene where the reader's energy fills up or drains. Grounds: the life stage of the month, day or year branch (the hour branch too when there is one), how much the birth month backs the Day Master, where it has roots. Never list the life stages.
   2. ${h2}. Name only the most present element or a missing one, with its count. Grounds: the most, the missing, an element hidden only in a branch (where it sits); the basis section says how they were counted.
   3. ${h3}. The two Ten Gods that stand out, as a scene where two pulls play tug-of-war. Ground: one pillar's place, in plain words.
-  4. ${h4}. Open on a scene with someone close. Grounds: the day branch's Ten God and life stage, the place closest to you, a relation inside the chart; one clash or combination at most, in plain words. When marriage is the reader's topic, a sentence or two on it here.
-  5. ${h5}. One scene at work and one at rest, each opened as a question, one ground the sections before did not use, and a small act that fits the reader's situation.
-  6. ${h6}. Open on a question about a recent scene. Grounds: the current 10-year Luck Pillar (its pillar, years, Ten Gods and hidden stems), the two-halves view, its relations to the chart, and the year's pillar (its Ten Gods, where it meets the chart and the 10-year pillar); one ground ("your current 10 years, the … pillar until around …, lean …, so …"), never a list of relations. With no current 10-year pillar, say only that the first has not begun and what it is like.
+  4. ${h4}. Open on a scene with someone close. Grounds: the day branch's Ten God and life stage, the place closest to you, a relation inside the chart; one clash or combination at most, in plain words. When marriage is the reader's topic, a sentence or two here on marriage as this chart shapes it (living together, the two families, decisions made together); never guess beyond the love status: name it as given (engaged, married), and for a reader in a relationship, never say or guess that they are weighing or planning marriage.
+  5. ${h5}. One scene at work and one at rest, one ground the sections before did not use, and a small act that fits the reader's situation.
+  6. ${h6}. Open on a recent scene. Grounds: the current 10-year Luck Pillar (its pillar, years, Ten Gods and hidden stems), the two-halves view, its relations to the chart, and the year's pillar (its Ten Gods, where it meets the chart and the 10-year pillar); one ground ("your current 10 years, the … pillar until around …, lean …, so …"), never a list of relations. With no current 10-year pillar, say only that the first has not begun and what it is like.
   7. ${h7}. The basis section: copy the facts' limits as written, say how the chart was worked out in a sentence or two, and, if the birth time is unknown, say that the birth time is unknown and the reading uses six characters without the hour pillar.
 - observation: one sign the reader can check in the coming weeks, ${wordTarget(LENGTHS.observation)}, leaning on the month pillars in the facts. Name a month only by the solar term that opens it and its pillar ("the month that opens at Major Snow (大雪), the Yang Fire Rat (丙子) month"), never by a month's name and never as "this month" or "next month". The month pillars belong in the observation only.
 - glance: the card on top of the reading, five fields of one sentence each, summing up what the sections say:
@@ -498,7 +500,9 @@ export function userContextBlockEn(facts: SajuFactsEn): string {
     `Love status: ${p.loveStatus ?? "not given"}`,
     `Work status: ${p.workStatus ?? "not given"}`,
     `One-line concern: ${p.concern ?? "none"}`,
-    facts.check.marriage ? "Marriage is part of this reader's topic: a sentence or two on it, to fit the love status." : "Marriage is not this reader's topic.",
+    facts.check.marriage
+      ? "Marriage is part of this reader's topic: a sentence or two on marriage as this chart shapes it (living together, the two families, decisions made together), to fit the love status. Never guess beyond the love status: name it as given (engaged, married); for a reader in a relationship, never say or guess that the reader is weighing or planning marriage."
+      : "Marriage is not this reader's topic.",
   ];
   return `<user_context>\n${lines.join("\n")}\n</user_context>`;
 }

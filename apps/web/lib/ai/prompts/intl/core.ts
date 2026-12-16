@@ -52,6 +52,8 @@ export const GENDER_RULE = `# People
 export const GROUNDING_RULE = `# Grounding
 - Ground each point before you read it: name the card and its position, or the pillar, then what it shows.
 - Use only what the request gives: the drawn cards and their pictures, the reader's own choices and notes, the chart's facts. Never name a card that was not drawn or a picture detail the card does not have.
+- Never guess why other people act as they do ("that reliability is part of why new projects keep landing on you"), unless the facts ground it as a temperament, and then never as a present motive: keep to what the reader can see and do.
+- Never add a big life event or decision the reader did not raise (marriage, children, a move, a job change) or guess what they are weighing; a format below may ask for one, and then write only what it asks. A scene the chart or a card grounds (a Wealth star's money habits, a family meal for the people-close section) is not a new topic.
 - Never name or quote the request's blocks: no "the facts show", "your facts", "the facts list", "the facts say only this", "the data", and no tag or field names. Speak of "your chart" or "the cards".
 - End with one small everyday step the reader can take.`;
 

@@ -18,7 +18,7 @@ const RULES: Record<IntlLocale, Rule[]> = {
     { code: "pregnancy", pattern: /\b(pregnan(?:t|cy)|give birth|childbirth)\b/i, message: "Do not mention pregnancy or childbirth." },
     { code: "accident", pattern: /\b(?:will|'ll|going to) (?:have|be in) an accident\b/i, message: "Do not predict accidents." },
     { code: "pay-pressure", pattern: /\b(?:buy|pay|purchase|unlock) (?:it )?(?:now|today|right away)\b/i, message: "No pressure to pay." },
-    { code: "date", pattern: /\b(?:on )?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b|\b(?:january|february|march|april|may|june|july|august|september|october|november|december) \d{1,2}\b|\b\d{1,2}(?::\d{2})?\s?(?:am|pm)\b/i, message: "Do not name dates, weekdays or clock times; speak in conditions within the chosen period." },
+    { code: "date", pattern: /\b(?:on )?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b|\b(?:january|february|march|april|may|june|july|august|september|october|november|december) \d{1,2}\b|\b(?:next|this coming|coming|upcoming) (?:january|february|march|april|june|july|august|september|october|november|december)\b|\b\d{1,2}(?::\d{2})?\s?(?:am|pm)\b/i, message: "Do not name dates, weekdays or clock times; speak in conditions within the chosen period." },
   ],
   ja: [
     { code: "guarantee", pattern: /必ず|絶対(?:に)?|間違いなく|確実に|100\s?[%％]/, message: "Remove guarantees (必ず, 絶対, 間違いなく)." },

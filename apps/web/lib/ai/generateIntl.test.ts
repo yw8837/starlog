@@ -1,4 +1,4 @@
-import { HIDDEN_STEMS, TEMPLATES, computeChart, type TemplateId } from "@starlog/core";
+import { HIDDEN_STEMS, TEMPLATES, computeChart, relationsWithin, type TemplateId } from "@starlog/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { toSajuInputIntl } from "@/lib/birthPlacesIntl";
 import { KB_CARDS } from "@/lib/kb";
@@ -15,7 +15,8 @@ import { mockSajuFollowUpIntl, mockSajuReadingIntl, mockSajuTeaserIntl, mockTaro
 import { CARE_PROMPT_EN, SERVICE_RULE } from "./prompts/intl/core";
 import { SAJU_VOICE_EXAMPLES_EN } from "./prompts/intl/examples";
 import {
-  SAJU_HEADINGS_EN, SAJU_LOCKED_TOC_EN, SAJU_SYSTEM_EN, buildSajuFactsIntl, glyphNameEn, sajuFollowUpPromptEn, sajuReadingPromptEn, sajuTeaserPromptEn, type SajuFactsEn,
+  SAJU_HEADINGS_EN, SAJU_LOCKED_TOC_EN, SAJU_RULES_EN, SAJU_SYSTEM_EN, buildSajuFactsIntl, glyphNameEn, sajuFollowUpPromptEn, sajuReadingPromptEn, sajuTeaserPromptEn,
+  stageEn, userContextBlockEn, type SajuFactsEn,
 } from "./prompts/intl/saju";
 import {
   TAROT_RULES_EN, TAROT_SYSTEM_EN, cardBriefEn, tarotFollowUpPromptEn, tarotHeadingsEn, tarotReadingPromptEn, tarotTeaserPromptEn, type TarotCardIntl,
@@ -200,6 +201,12 @@ describe("the English tarot prompts", () => {
     for (const [rule, re] of rules) expect(TAROT_RULES_EN, rule).toMatch(re);
   });
 
+  it("a chip or note in the first person goes into \"you\" or whole inside quotation marks, never spliced in unquoted (pilot 2026-12-16)", () => {
+    expect(TAROT_RULES_EN).toMatch(/written in the first person[^.]*is turned into "you"[^.]*or kept whole inside quotation marks/i);
+    expect(TAROT_RULES_EN).toMatch(/Never splice a chip or note written in the first person \("Hold on where I am"\) into your sentence unquoted \("where I am, as you put it"\)/);
+    expect(TAROT_RULES_EN).not.toMatch(/never set apart as a label in quotation marks/);
+  });
+
   it("cardBriefEn gives each picture fact's Starlog symbol reading beside it, the ones rewritten for the animals' picture first (review H2)", () => {
     const card = starlogCardEn("Where things stand", "swords-02");
     const glosses = starlogGlossesEn("swords-02");
@@ -294,7 +301,7 @@ describe("the English saju prompts", () => {
       ["4: the day branch", /^\s*4\. You with the people close to you[^\n]*day branch/im],
       ["5: one scene at work, one at rest", /^\s*5\. At work and at rest[^\n]*one scene at work and one at rest/im],
       ["6: the 10-year pillar and the year's pillar", /^\s*6\. Your 10 years and this year[^\n]*10-year Luck Pillar[^\n]*year's pillar/im],
-      ["slot 1: a scene question", /scene question[^.]*first sentence/i],
+      ["slot 1: a scene opener", /A scene: the section's first sentence opens on an everyday scene/i],
       ["slot 2: one ground", /one ground[^.]*next sentence/i],
       ["slot 3: the tendency and a second scene", /tendency[^.]*second scene/i],
       ["slot 4: the strength and what goes too far", /strength[^.]*goes too far/i],
@@ -327,6 +334,30 @@ describe("the English saju prompts", () => {
     for (const h of current!.hidden) expect(h.tenGod).toMatch(/\(.+\)/);
     expect(facts.prompt.elements.glyphCount).toBe(8);
     expect(SAJU.noTime!().prompt.elements.glyphCount).toBe(6);
+  });
+
+  it("pilot 2026-12-16: a scene opens as a question in two sections at most, the paragraph order is loose, relations are never counted, marriage is never guessed", () => {
+    expect(SAJU_SYSTEM_EN).toMatch(/^1\. A scene: the section's first sentence opens on an everyday scene[^\n]*as a question[^\n]*in two of the six sections at most[^\n]*as a plain sentence in the others/m);
+    expect(SAJU_SYSTEM_EN).not.toMatch(/each opened as a question/);
+    expect(SAJU_SYSTEM_EN).not.toMatch(/Open on a question about a recent scene/);
+    expect(SAJU_RULES_EN).not.toMatch(/Write each paragraph as an everyday scene, then/);
+    expect(SAJU_RULES_EN).toMatch(/the scene need not come first/i);
+    expect(SAJU_RULES_EN).toMatch(/Never count relations yourself[^.]*once for each pair of characters/i);
+    // review 2026-12-16: an engaged or married reader's status is named as given; only "In a relationship" is never read as weighing marriage
+    expect(SAJU_SYSTEM_EN).toMatch(/^\s*4\. You with the people close to you[^\n]*never guess beyond the love status: name it as given \(engaged, married\)[^\n]*in a relationship[^\n]*weighing or planning marriage/im);
+    expect(userContextBlockEn(SAJU.noTime!())).toMatch(/never guess beyond the love status: name it as given \(engaged, married\)[^.]*in a relationship[^.]*never say or guess that the reader is weighing or planning marriage/i);
+    expect(userContextBlockEn(SAJU.noTime!())).not.toMatch(/wanting to marry/);
+    expect(userContextBlockEn(SAJU.singapore!())).toContain("Marriage is not this reader's topic.");
+  });
+
+  it("the engine lists a relation once per pair of characters: the pilot chart's two Yin Wood and two Yang Metal stems give four Stem Combination entries", () => {
+    const stems = ([["乙", "year stem"], ["庚", "month stem"], ["庚", "day stem"], ["乙", "hour stem"]] as const).map(([glyph, at]) => ({ glyph, at }));
+    expect(relationsWithin(stems, []).filter((r) => r.type.includes("天干合"))).toHaveLength(4);
+  });
+
+  it("names 冠帶 and 建祿 by the glossary's English terms (pilot 2026-12-16)", () => {
+    expect(stageEn("관대")).toBe("Stepping-out phase (Preparation, 冠帶)");
+    expect(stageEn("건록")).toBe("Standing-on-its-own phase (Arrival, 建祿)");
   });
 });
 
