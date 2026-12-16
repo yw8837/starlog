@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { BRANCHES, BRANCHES_KO, BRANCH_ELEMENTS, HAKDANG, SIX_CLASH, SIX_COMBINE, STEMS, STEMS_KO, STEM_ELEMENTS, computeChart } from "@starlog/core";
+import { BRANCHES, BRANCHES_KO, BRANCH_ELEMENTS, ELEMENT_CONTROLS, ELEMENT_GENERATES, HAKDANG, SIX_CLASH, SIX_COMBINE, STEMS, STEMS_KO, STEM_ELEMENTS, computeChart, type SajuElement } from "@starlog/core";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { DATA_ARTICLES } from "@/lib/guide-articles/data-articles";
@@ -319,6 +319,54 @@ describe("a pillars diagram draws the birth its own section talks about", () => 
   });
 });
 
+describe("the 상생·상극 and 대운 diagrams read the engine (review 2026-12-17)", () => {
+  it("five-elements: the circle walks the engine's 상생 from 목, and the star is its 상극", () => {
+    const svg = svgOf(show({ kind: "diagram", name: "five-elements" }));
+    const walk: SajuElement[] = ["목"];
+    while (walk.length < 5) walk.push(ELEMENT_GENERATES[walk.at(-1)!]);
+    expect([...svg.querySelectorAll("g[data-el]")].map((g) => g.querySelector("text")?.textContent)).toEqual(walk);
+    expect(new Set(walk).size).toBe(5);
+    const desc = descOf(svg);
+    for (const element of walk) {
+      expect(desc).toContain(`${element}에서 ${ELEMENT_GENERATES[element]}`);
+      expect(desc).toContain(`${element}에서 ${ELEMENT_CONTROLS[element]}`);
+      expect(ELEMENT_CONTROLS[element]).toBe(ELEMENT_GENERATES[ELEMENT_GENERATES[element]]);
+    }
+    expectAccessible(svg);
+  });
+
+  it("luck: the bands are the engine's first four 대운 of the made-up birth, each with the age it starts", () => {
+    const birth = { year: 1995, month: 8, day: 20, hour: 12 };
+    const svg = svgOf(show({ kind: "diagram", name: "luck", birth }));
+    const chart = exampleChart(birth);
+    const shown = chart.luck.pillars.slice(0, 4);
+    expect(shown).toHaveLength(4);
+    const desc = descOf(svg);
+    expect(desc).toContain(exampleNote(birth));
+    expect(desc).toContain(chart.input.gender === "female" ? "여성의 대운" : "남성의 대운");
+    expect(desc).toContain(`월주 ${chart.pillars.month.ko}(${chart.pillars.month.stem}${chart.pillars.month.branch})에서 ${chart.luck.forward ? "순행" : "역행"}`);
+    expect(desc).toContain(`대운수는 ${chart.luck.startAge}`);
+    // The daewoon and new-year-fortune articles walk this birth: a woman born 1995, 순행, 대운수 6, 정해 from 26 (2021).
+    expect(chart.luck.forward).toBe(true);
+    expect(shown.map((pillar) => `${pillar.startAge}세 ${pillar.ko}`)).toEqual(["6세 을유", "16세 병술", "26세 정해", "36세 무자"]);
+    expect(desc).toContain("대운수는 6이라");
+    for (const pillar of shown) {
+      expect(desc).toContain(`${pillar.startAge}세 ${pillar.ko}(${pillar.ganzhi})`);
+      expect(svg.textContent).toContain(pillar.ko);
+      expect(svg.textContent).toContain(`${pillar.startAge}세`);
+    }
+    expect(svg.querySelectorAll("[data-band]")).toHaveLength(4);
+    expect(desc).not.toMatch(/좋은|나쁜|길|흉|점수/);
+    expectAccessible(svg);
+  });
+
+  it("no article draws the old generic 대운 band", () => {
+    const names = ALL_GUIDE_ARTICLES.flatMap((article) => article.sections.flatMap((section) => (section.blocks ?? []).flatMap((block) => (block.kind === "diagram" ? [block.name as string] : []))));
+    expect(names).not.toContain("daewoon");
+    expect(names.filter((name) => name === "luck")).toHaveLength(2);
+  });
+});
+
 describe("the saju articles show one diagram each", () => {
   const dataSlugs = new Set(DATA_ARTICLES.map((article) => article.slug));
   const articles = ALL_GUIDE_ARTICLES.filter((article) => article.category === "saju" && !dataSlugs.has(article.slug));
@@ -339,6 +387,8 @@ describe("the saju articles show one diagram each", () => {
     expect(svgs, article.slug).toHaveLength(1);
     expectAccessible(svgs[0] as SVGSVGElement);
     expect(container.textContent).not.toMatch(/베타/);
+    // No score, grade, 길흉 or good/bad luck in the drawing itself (review 2026-12-17).
+    expect(svgs[0]!.textContent, article.slug).not.toMatch(/점수|등급|길흉|대길|흉하|좋은 운|나쁜 운|행운|불운/);
     expect(container.querySelectorAll("figure svg[role='img']")).toHaveLength(1);
     cleanup();
   });

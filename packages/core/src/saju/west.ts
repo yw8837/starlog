@@ -94,6 +94,22 @@ export const WESTERN_PLACES: readonly AbroadPlace[] = Object.freeze([
   p("au-canberra", "AU", "Australia/Sydney", 149.101, "캔버라", "Canberra", "キャンベラ", "坎培拉"), // node/21674637
 ]);
 
+/**
+ * The places above read by another city's tz history (the comment on WESTERN_PLACES), with the year before which that city's
+ * clock rules may not have been the place's own: the US until its Uniform Time Act took effect in 1967, Canada until the mid
+ * 1970s, when local summer-time choices settled. The English form says so for a birth before it with a known time (review
+ * 2026-12-17); the engine still reads the zone's history. The UK keeps one history, and Canberra follows New South Wales.
+ */
+export const BORROWED_ZONE_HISTORY: Readonly<Record<string, { zoneCity: string; before: number }>> = Object.freeze({
+  "us-houston": { zoneCity: "Chicago", before: 1967 },
+  "us-seattle": { zoneCity: "Los Angeles", before: 1967 },
+  "us-san-francisco": { zoneCity: "Los Angeles", before: 1967 },
+  "us-miami": { zoneCity: "New York", before: 1967 },
+  "ca-montreal": { zoneCity: "Toronto", before: 1975 },
+  "ca-ottawa": { zoneCity: "Toronto", before: 1975 },
+  "ca-calgary": { zoneCity: "Edmonton", before: 1975 },
+});
+
 const YEAR_SECONDS = 365 * 86_400;
 const WAR_FROM = Date.UTC(1939, 8, 1) / 1000;
 const WAR_TO = Date.UTC(1946, 0, 1) / 1000;

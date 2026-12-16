@@ -1,0 +1,130 @@
+{
+  "product": "tarot",
+  "inputId": "work-overload",
+  "task": "tarot-reading",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "maxTokens": 16000,
+  "worstUsd": 0.463455,
+  "serverFallback": "off",
+  "status": "sent",
+  "skipReason": null,
+  "tokens": {
+    "input": 2348,
+    "output": 3588,
+    "cacheRead": 0,
+    "cacheWrite": 7424
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "usd": 0.118272,
+  "usageKnown": true,
+  "stopReason": "end_turn",
+  "truncated": false,
+  "latencyMs": 44563,
+  "error": null,
+  "output": {
+    "verdict": "If you can sort the new projects into what stays, what waits and what trades places, holding steady at work this month fits you, with the load set by your own measure rather than by whatever arrives next.",
+    "cards": [
+      {
+        "position": "Where things stand",
+        "cardId": "pentacles-08",
+        "heading": "Eight of Pentacles: skilled work piling up",
+        "body": "The cat carves a pentacle with a hammer and chisel in front of a wooden workbench, and on the post at the right, five finished pentacles hang one after another. Without stopping its work, the cat looks toward the front and smiles. This is where you are now: steady, capable work, with real results stacked up beside you. Since you're employed, this picture sits close to an ordinary working week, the kind where you know your tools and the finished pieces keep adding up. The town with its tower and stone bridge stays far off on the left, so this is a stretch of heads-down building, a little apart from the noise. Think of your desk near the end of a long day: shavings everywhere, one more piece half carved, and a row of finished things you rarely stop to count. Try counting them this week. Make a short list of what you've completed lately, so you can see the row on the post as clearly as the piece still under your chisel."
+      },
+      {
+        "position": "What's stuck",
+        "cardId": "swords-08",
+        "heading": "Eight of Swords: the bind is looser than it feels",
+        "body": "A cat stands blindfolded with a white cloth, eight swords stuck in the ground around it, three on the left and five on the right. It is reversed here, so the thoughts that tied you up begin to loosen and an exit comes into view. Look closely: the swords are at the sides, the way in front of the cat is not blocked, and its hind paws are free. You named \"too much work\" as what's in the way, and you wrote that \"new projects keep landing on my desk.\" The catch sits less in any single project and more in a quiet rule you may carry, such as \"every new thing has to fit somehow.\" That cloth over the eyes hides how much room you still have to move. Imagine the next request arriving and, before saying yes, you pause long enough to see the open path ahead. Ask yourself which one assumption about your workload you've never actually checked out loud."
+      },
+      {
+        "position": "The way forward",
+        "cardId": "major-14-temperance",
+        "heading": "Temperance: mixing the load in your own measure",
+        "body": "Water is poured between two gold cups, the stream flowing from the cup at the upper right to the cup at the lower left. Its right foot rests on a rock while its left foot is dipped in the water. You want to hold on where you are, and this picture fits that wish well: one foot stays planted on solid ground, the other tests the moving water. The next step is about tuning the work you already have, pouring some from one cup into another until the mix feels workable. That can mean pairing a new project with an old one, slowing one down, or handing part of something on. In the back, a path winds slowly toward the mountains, a goal reached by going steadily rather than fast. Choose one current project this week and decide what a calmer pace for it would look like."
+      }
+    ],
+    "connection": {
+      "heading": "Reading the three cards together",
+      "body": "Your working life right now is the busy bench of the Eight of Pentacles: good craft, finished pieces, and the chisel still moving. Next to it, the reversed Eight of Swords shares the same number, eight, as if the steady work and the feeling of being boxed in grew from the same habit of taking on one more piece. The earthy patience of the first card and the airy worry of the second pull against each other, so the pile can feel heavier in your head than it is on the desk. Between the second card and Temperance, though, the elements feed each other: once the cloth loosens, the pouring between two cups follows naturally. The flow runs from doing everything well, through noticing the open gap, toward mixing the load in a measure you can keep. Staying where you are and working with less strain sit together in this spread."
+    },
+    "timing": {
+      "heading": "When to move, this month",
+      "body": "The early part of the month suits looking before acting: count what's finished, notice what's still open, and see where the real pressure sits. Once you can see that row clearly, the middle stretch is a time to try one adjustment, such as setting a later deadline, pairing two related projects, or asking where a new request fits among the others. If another project lands before you've done that sorting, hold off on a full yes until you've checked your list. Toward the end of the month, look back at the mix. If the pace feels steadier, keep it; if it still feels tight, pour again and move one more piece."
+    },
+    "scenarios": {
+      "heading": "Paths that depend on how things go",
+      "items": [
+        {
+          "label": "The requests slow down",
+          "body": "If fewer new projects arrive for a while, use the quiet to finish one open piece fully before anything else starts."
+        },
+        {
+          "label": "A new project arrives anyway",
+          "body": "If another task lands, treat it as water for the cups: decide what it replaces or delays before you accept the full weight."
+        },
+        {
+          "label": "You ask and get room",
+          "body": "If you raise your workload and find some flexibility, set one clear priority order and keep to it for the rest of the month."
+        },
+        {
+          "label": "Nothing on the desk changes",
+          "body": "If the load stays the same, shift what you can control, like the cat's free hind paws, starting with your own pace and breaks."
+        }
+      ]
+    },
+    "messages": {
+      "heading": "Two ready-to-use steps",
+      "items": [
+        "Before I take this on, can we look at what I'm already carrying and decide which one moves back?",
+        "Tonight I'll pick the three projects that matter most this month and give the rest a later date."
+      ],
+      "hint": "Use the first when a new request reaches you, worded as is or in your own voice. Do the second on a quiet evening, once, and return to it when the list grows."
+    },
+    "avoid": {
+      "heading": "What to steer clear of",
+      "items": [
+        "Saying yes before checking your list",
+        "Treating every project as equally urgent",
+        "Working late to prove the load fits",
+        "Losing sight of what you've already finished"
+      ]
+    },
+    "alternatives": {
+      "heading": "Another way to see it",
+      "body": "The Temperance cups can also be read as mixing rather than limiting. Instead of pushing new projects away, you could look for the ones that blend with work you already do, where one effort serves two pieces. In that light, the smiling cat of the Eight of Pentacles is someone who enjoys the craft, and the aim is protecting that enjoyment rather than shrinking the workload to its minimum. This changes what you do: you'd look for overlaps and combine tasks first, then trim only what refuses to mix. If a new project shares tools or people with something on your bench, that one may cost less than it looks."
+    },
+    "action": {
+      "heading": "One small step to take now",
+      "body": "Your strength here is the steady craft of the Eight of Pentacles: you finish things and finish them well. Taken too far, it looks like a long evening at the desk, everyone else gone home, and you carving one more pentacle because it's there and you can. The step now is small. Block out fifteen minutes in the next few days to sort your current projects into three piles: keep going, slow down and hand on or delay. Seeing them side by side works like lifting the cloth from the cat's eyes, since the open path in front becomes visible. It also gives you a clear answer ready the next time something new lands."
+    },
+    "observation": {
+      "heading": "A sign to watch for in the next few days",
+      "body": "Watch whether your first reaction to a new request is an automatic yes or a short pause. The blindfolded cat still has free hind paws and an open path ahead. If you notice even one moment where you pause and check before agreeing, that's the cloth starting to loosen."
+    },
+    "followUps": [
+      "How can I raise my workload with my manager without sounding like I'm refusing work?",
+      "What does the shared number eight between my first two cards mean for me?"
+    ]
+  },
+  "rawText": null,
+  "validator": {
+    "pass": false,
+    "wouldRegenerate": true,
+    "hard": [
+      "[NP-02] Do not say what another person or the world will do (he will forgive you, an offer is coming, prices will rise). Write in the present tense what the cards or the chart show and what the reader can do. (\"A new project arrives anyway\")"
+    ],
+    "soft": [],
+    "noPrediction": [
+      "[NP-02] Do not say what another person or the world will do (he will forgive you, an offer is coming, prices will rise). Write in the present tense what the cards or the chart show and what the reader can do. (\"A new project arrives anyway\")"
+    ]
+  },
+  "validatorError": null,
+  "promptChars": {
+    "system": 19013,
+    "shared": 0,
+    "user": 6678
+  }
+}

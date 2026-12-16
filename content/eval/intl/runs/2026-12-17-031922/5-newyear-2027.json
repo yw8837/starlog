@@ -1,0 +1,68 @@
+{
+  "product": "newyear-2027",
+  "inputId": "singapore-student",
+  "task": "newyear-part",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "maxTokens": 24000,
+  "worstUsd": 0.67904,
+  "serverFallback": "off",
+  "status": "sent",
+  "skipReason": null,
+  "tokens": {
+    "input": 14,
+    "output": 6674,
+    "cacheRead": 0,
+    "cacheWrite": 15698
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "usd": 0.212026,
+  "usageKnown": true,
+  "stopReason": "end_turn",
+  "truncated": false,
+  "latencyMs": 67962,
+  "error": null,
+  "output": {
+    "title": "A Year for Showing What You Make",
+    "overview": {
+      "body": "Your Day Master is Yin Wood (乙), the picture of grass and climbing vines. The 2027 pillar is the Yin Fire Goat (丁未). Its stem, Yin Fire (丁), is putting your talents to use (Eating God, 食神) for you. That part of a chart is about making things, explaining them and letting what you know come out in a form other people can see. Its branch, the Goat (未), is a wide-ranging money sense (Indirect Wealth, 偏財), which points to spotting openings, resources and people beyond your usual circle. You didn't name a particular worry, so this reading looks at the year as a whole, with your life as a student in view. The Yin Fire (丁) of 2027 matches the Yin Fire (丁) already on your year stem, the same character twice, so the urge to make things that you were born with gets a second voice this year. That Yin Fire (丁) also pulls together with the Yang Water (壬) on your month stem in a Stem Combination (天干合), the same pairing your chart already carries. Yang Water (壬) there is support and learning that hold you up (Direct Resource, 正印). Put simply, the year links what you take in with what you put out. A lecture you sat through can become a short piece you write, a sketch, or a demo you show a classmate. The Goat (未) faces your year branch, the Ox (丑), in a Clash (沖), and the two also form part of a Punishment (刑). This describes how your chart is arranged, not something that happens. Both are Earth branches tied to that money sense, so the tension sits between an older, tighter way you handle time and resources and a newer, roomier one. You may notice it when a study plan you've followed for years starts to feel too tight. So the theme is output, and polish can come later. A notebook full of half-finished ideas is the scene to check: how many of them have ever left the page? The Eating God stem points toward small, finished, visible pieces rather than one perfect thing kept hidden. What is one thing you've learned lately that you could show someone in a form they can hold?"
+    },
+    "luck": {
+      "body": "Since July 2026 your chart has been in the 10-year Luck Pillar of the Yin Earth Pig (己亥), which runs to July 2036. All of 2027 sits inside it, and no new phase begins this year. Its stem, Yin Earth (己), is the same wide-ranging money sense (Indirect Wealth, 偏財) that the Goat (未) carries in 2027. Its branch, the Pig (亥), is support and learning that hold you up (Direct Resource, 正印). One view reads the first five years as led by the stem, which would put 2027 in the Yin Earth (己) half; take that as a view only. The Pig (亥) pulls together with both Tigers (寅) in your month and hour branches in a Six Harmony (六合), and it also forms a Break (破) with them. It faces off with the Snake (巳) of your day branch in a Clash (沖). The Snake (巳) is expression beyond the rules (Hurting Officer, 傷官), so in this phase your own way of saying things rubs against what you're being taught, while help and study sit close to your daily routine. The 2027 pillar forms no relation of its own with this phase, so the year's tone sits on top of it and leaves the phase itself as it is. What you can do with this now is treat teachers, textbooks and mentors as material to rework in your own voice, neither copying them nor fighting them. Labels such as a strong or weak Day Master were not applied here, and symbolic stars are not read."
+    },
+    "areas": {
+      "work": {
+        "body": "For your studies, the theme to watch is the gap between taking notes and producing work. Wood (木) shows up three times in your chart, more than any other element. Two Tigers (寅) carry sharing through rivalry (Rob Wealth, 劫財), so you tend to measure yourself against your peers and push on alone. In 2027 the Eating God (食神) stem turns that drive toward making something. Picture a group project where everyone waits for someone else to start the slides. Your Wood-heavy chart tends to step in and then quietly carry too much. That rivalry can turn into cooperation if you name your part early, and the Eating God stem gives you something to bring: a first draft, rough but real. Metal (金) is missing from the visible characters. It appears only hidden in the Ox (丑) and the Snake (巳), as pressure and duty from outside (Seven Killings, 偏官) and rules to keep and a role to fill (Direct Officer, 正官). That is why deadlines can feel abstract to you until they're close, and a small, steady structure helps. Choose one assignment in the coming weeks and give yourself a private deadline two days before the real one. Then hand the draft to one classmate or tutor and ask for a single comment."
+      },
+      "money": {
+        "body": "Money this year centers on the wide-ranging money sense (Indirect Wealth, 偏財), which shows up in the Goat (未) of 2027 and again in the Yin Earth (己) of your current 10-year Luck Pillar. It is also the main hidden stem of your Ox (丑). This side of a chart is about money that moves: spending on the spot, side gigs, treating friends, small sums going in and out that are hard to track. Against it, steady saving and housekeeping (Direct Wealth, 正財) sits on your hour stem, Yang Earth (戊). So you have the careful habit too; the question is which one leads on a given day. A scene to check: a busy stretch of term with takeaway after late study sessions, a subscription you forgot about, a friend's birthday dinner, and then a quiet moment of looking at your balance without quite knowing where it went. The Clash (沖) between the Goat (未) and the Ox (丑) describes this push and pull between loose and tight handling, never an amount. You don't need to cut everything. Make the flow visible instead. Check your spending over the past few weeks once, sort it into rough piles for needs, study and fun, and pick one pile you'd like to shape a little. This reading doesn't cover investing or borrowing."
+      },
+      "relations": {
+        "body": "With people, the theme is how much of yourself you let show. Your day branch, the Snake (巳), is expression beyond the rules (Hurting Officer, 傷官). It sits beside the two Tigers (寅) in a Harm (害) and part of a Punishment (刑). That describes how your chart is arranged: a quick, honest tongue next to a competitive streak, which can come out as a sharp joke in a moment that called for warmth. You're single right now, so the scenes here are friends, classmates and anyone new you happen to talk to. Think of a long evening with a group, when one friend shares something they're proud of. The 2027 Eating God (食神) stem leans you toward generous expression: enthusiasm, curiosity, a well-timed question. The Snake (巳) leans toward the clever remark. Both are part of you, and this year's pillar supports the first. If someone new catches your interest, let the talk stay on what you each make or study, since it's easier to be yourself there than in small talk. How anyone else feels is theirs to show, and you can notice it without guessing. Send one message now to a friend you've drifted from, and ask about something they were working on the last time you spoke."
+      },
+      "health": {
+        "body": "For your body, the theme is rhythm. Yin Wood (乙), grass and climbing vines, grows best with steady light and water rather than in bursts. Your month branch, the Tiger (寅), falls in the month spring begins. Both Tigers (寅), in your month and hour branches, sit in the Full-strength phase (Peak, 帝旺), while your day branch, the Snake (巳), is in the Finding-its-feet phase (Bath, 沐浴). These are phases, not judgments: plenty of push around the edges, with the center still settling. As a student, you'll know the scene well: an all-nighter before a deadline, cold coffee, a skipped lunch, then a whole day of feeling flat. With the 2027 pillar leaning toward making and showing things, it's tempting to pour effort out without filling back up. Treat sleep and meals as the base everything else stands on. A short walk between study blocks helps, and so does a regular point in the evening when screens go off and a real meal in place of snacks at the desk. This reading doesn't cover medical matters. Pick one evening habit, such as leaving your phone across the room before sleep, and keep it for two weeks to see how your mornings feel."
+      }
+    }
+  },
+  "rawText": null,
+  "validator": {
+    "pass": false,
+    "wouldRegenerate": true,
+    "hard": [
+      "[NP-01] Do not say what will happen to the reader (you will meet, get, hear back; expect a call). Write in the present tense what the cards or the chart show and what the reader can do; the future only for the reader's own feelings and practice. (\"you'll know the scene well:\")"
+    ],
+    "soft": [],
+    "noPrediction": [
+      "[NP-01] Do not say what will happen to the reader (you will meet, get, hear back; expect a call). Write in the present tense what the cards or the chart show and what the reader can do; the future only for the reader's own feelings and practice. (\"you'll know the scene well:\")"
+    ]
+  },
+  "validatorError": null,
+  "promptChars": {
+    "system": 18314,
+    "shared": 18472,
+    "user": 22
+  }
+}

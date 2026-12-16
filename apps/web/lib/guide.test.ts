@@ -93,7 +93,7 @@ describe("guideSectionText (llms-full, FAQ answers, length and style checks)", (
         { kind: "figure", src: "/cards/major-17-star.webp", alt: "별 카드 그림", width: 600, height: 1027, caption: "XVII 별" },
         { kind: "figure", src: "/cards/major-17-star.webp", alt: "별 카드 그림", width: 600, height: 1027 },
         { kind: "diagram", name: "five-elements", caption: "오행의 상생과 상극" },
-        { kind: "diagram", name: "daewoon" },
+        { kind: "diagram", name: "luck", birth: { year: 1990, month: 5, day: 15, hour: 12 } },
       ),
     ).toBe(["첫 문단이에요.", "두 장", "바보 · 별", "마법사 · 컵 에이스", "XVII 별", "오행의 상생과 상극"].join("\n"));
   });

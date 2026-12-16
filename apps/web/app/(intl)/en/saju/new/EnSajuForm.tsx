@@ -5,7 +5,7 @@ import { useRef, useState, type FormEvent, type RefObject } from "react";
 import { useLocaleRouter } from "@/components/i18n/navigation";
 import { Button } from "@/components/ui/Button";
 import { trackEn } from "@/lib/analytics.en";
-import { INTL_PLACE_GROUPS, sanitizeSajuFormIntl, toSajuInputIntl, type IntlCountry } from "@/lib/birthPlacesIntl";
+import { INTL_PLACE_GROUPS, borrowedClockNote, sanitizeSajuFormIntl, toSajuInputIntl, type IntlCountry } from "@/lib/birthPlacesIntl";
 import { enMonthName } from "@/lib/i18n/enMonths";
 import type { MessageValues } from "@/lib/i18n/format";
 import { MIN_BIRTH_YEAR, daysInMonth, todayInKorea, type Gender, type SajuForm } from "@/lib/sajuForm";
@@ -145,6 +145,7 @@ function Fields({ copy, profile, ready, onDone }: { copy: SajuFormCopy; profile:
   };
 
   const places = groups.find((group) => group.id === draft.country)?.places ?? [];
+  const borrowed = borrowedClockNote(draft.placeId, draft.year);
 
   // Any edit clears the field messages (they can depend on several fields); consent keeps its own until the box is ticked.
   const change = (patch: Partial<Draft>) => {
@@ -340,6 +341,11 @@ function Fields({ copy, profile, ready, onDone }: { copy: SajuFormCopy; profile:
         </div>
         {/* ODbL attribution for the longitudes (lib/birthPlacesIntl.ts), as text: an English page links only inside its scope. */}
         <p className={s.helper}>{t("place.credit")}</p>
+        {borrowed && draft.timeKnown ? (
+          <p className={s.helper} role="note">
+            {t("place.history", { city: borrowed.city, zoneCity: borrowed.zoneCity, before: String(borrowed.before) })}
+          </p>
+        ) : null}
         {fieldError("place")}
       </fieldset>
 

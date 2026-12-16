@@ -93,7 +93,9 @@ export type GuideSajuDiagramBlock =
   /** 12운성 of a stem around the branch ring. */
   | { kind: "diagram"; name: "twelve-stages"; stem: GuideStemKo; caption?: string }
   /** The five elements counted over an example birth's visible stems and branches. */
-  | { kind: "diagram"; name: "element-balance"; birth: GuideExampleBirth; caption?: string };
+  | { kind: "diagram"; name: "element-balance"; birth: GuideExampleBirth; caption?: string }
+  /** The engine's first four 대운 of a made-up birth (exampleChart, read as a woman's chart), with the age each begins. */
+  | { kind: "diagram"; name: "luck"; birth: GuideExampleBirth; caption?: string };
 
 /** Callout tones: 도움말, 참고, 주의. */
 export type GuideCalloutTone = "tip" | "note" | "caution";
@@ -115,7 +117,7 @@ export type GuideBlock =
   | { kind: "cardRow"; cards: readonly string[]; caption?: string }
   /** A whole suit at a glance: 6-14 card ids, small scans that wrap, with their names. */
   | { kind: "cardGrid"; cards: readonly string[]; caption?: string }
-  | { kind: "diagram"; name: "five-elements" | "celtic-cross" | "daewoon"; caption?: string }
+  | { kind: "diagram"; name: "five-elements" | "celtic-cross"; caption?: string }
   | { kind: "diagram"; name: "three-card"; spread: GuideThreeCardSpread; caption?: string }
   | GuideSajuDiagramBlock
   /**

@@ -199,6 +199,20 @@ describe("the English saju start", () => {
     expect(container.textContent).not.toMatch(HANGUL);
   });
 
+  it("the confirm step repeats the borrowed clock note for a saved Houston 1960 birth with a time, and shows none for Seoul (review 2026-12-17)", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SAJU_ABROAD", "1");
+    localStorage.setItem(SAJU_PROFILE_KEY, JSON.stringify({ ...BIRTH, year: 1960, month: 7, day: 15, timeKnown: true, hour: 11, minute: 30, placeId: "us-houston" }));
+    server(member([{ orderId: "o1", productId: "saju" }]), []);
+    render(<EnSajuStart {...props()} />);
+    await screen.findByText(/July 15, 1960/);
+    expect(screen.getByRole("note").textContent).toBe("This chart reads Houston births by Chicago's clock rules. Before 1967, Houston's clocks may not always have followed Chicago's, so a summer birth can come out an hour off and change the hour pillar.");
+    cleanup();
+    localStorage.setItem(SAJU_PROFILE_KEY, JSON.stringify({ ...BIRTH, timeKnown: true, hour: 8, minute: 30 }));
+    render(<EnSajuStart {...props()} />);
+    await screen.findByText(/May 4, 1990/);
+    expect(screen.queryByRole("note")).toBeNull();
+  });
+
   it("a purchase held for the operator says so: no checkout, nothing written", async () => {
     localStorage.setItem(SAJU_PROFILE_KEY, JSON.stringify(BIRTH));
     const { bodies } = server(member([{ orderId: "o1", productId: "saju", held: true }]), []);

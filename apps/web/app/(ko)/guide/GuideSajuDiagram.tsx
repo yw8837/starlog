@@ -107,7 +107,7 @@ function BranchesClock({ id, highlight, caption }: { id: string; highlight?: Gui
   const [cx, cy, radius, node] = [160, 150, 108, 25];
   const on = highlight === undefined ? -1 : branchIndexOfKo(highlight);
   const center = on < 0 ? ["12지지", "띠와 시진"] : [`${BRANCHES_KO[on]}(${BRANCHES[on]})`, `${BRANCH_ANIMALS[on]}띠 · ${branchHours(on)}`];
-  const desc = `지지 열두 글자가 시계처럼 둥글게 놓여 있어요. 자가 맨 위에서 시작해 시계 방향으로 ${BRANCHES_KO.join(", ")} 순서예요. 띠와 시간은 아래 목록에 하나씩 적혀 있어요.${on < 0 ? "" : ` ${BRANCHES_KO[on]}에 표시를 해 두었어요.`}`;
+  const desc = `지지 열두 글자가 시계처럼 둥글게 놓여 있어요. 자가 맨 위에서 시작해 시계 방향으로 ${BRANCHES_KO.join(", ")} 순서예요. 띠와 시간은 아래 목록에 하나씩 적혀 있어요. 시간은 시계 시각이 아니라 태어난 곳의 경도로 보정한 시각이에요.${on < 0 ? "" : ` ${BRANCHES_KO[on]}에 표시를 해 두었어요.`}`;
   return (
     <Figure
       id={id}
@@ -116,13 +116,16 @@ function BranchesClock({ id, highlight, caption }: { id: string; highlight?: Gui
       viewBox="0 0 320 300"
       caption={caption}
       legend={
-        <ol className={s.clockLegend} role="list">
-          {BRANCHES_KO.map((ko, i) => (
-            <li key={ko} data-on={i === on ? "" : undefined}>
-              {ko}({BRANCHES[i]}) {BRANCH_ANIMALS[i]} · {branchHours(i)}
-            </li>
-          ))}
-        </ol>
+        <>
+          <ol className={s.clockLegend} role="list">
+            {BRANCHES_KO.map((ko, i) => (
+              <li key={ko} data-on={i === on ? "" : undefined}>
+                {ko}({BRANCHES[i]}) {BRANCH_ANIMALS[i]} · {branchHours(i)}
+              </li>
+            ))}
+          </ol>
+          <p className={s.note}>시간은 태어난 곳의 경도로 보정한 시각이에요. 서울이면 시계 시각에서 약 32분을 빼서 봐요.</p>
+        </>
       }
     >
       {BRANCHES.map((branch, i) => {
@@ -640,6 +643,70 @@ function ElementBalance({ id, birth, caption }: { id: string; birth: Block<"elem
   );
 }
 
+// ---- 대운: the engine's first four 대운 of a made-up birth, each from the age it begins ----
+
+function Luck({ id, birth, caption }: { id: string; birth: Block<"luck">["birth"]; caption?: string }) {
+  const chart = exampleChart(birth);
+  const bands = chart.luck.pillars.slice(0, 4);
+  const [start, band, axis] = [60, 63, 86];
+  const gender = chart.input.gender === "female" ? "여성" : "남성";
+  const month = chart.pillars.month;
+  const way = chart.luck.forward ? "순행" : "역행";
+  const startAge = chart.luck.startAge ?? 0;
+  // 라 after a number read ending in 이·사·오·구, 이라 after one ending in a final consonant (영·일·삼·육·칠·팔·십).
+  const ira = [2, 4, 5, 9].includes(startAge % 10) ? "라" : "이라";
+  const desc = `${exampleNote(birth)}, ${gender}의 대운이에요. 월주 ${month.ko}(${month.stem}${month.branch})에서 ${way}하고, 대운수는 ${startAge}${ira} ${bands
+    .map((pillar) => `${pillar.startAge}세 ${pillar.ko}(${pillar.ganzhi})`)
+    .join(", ")} 순서로 10년마다 바뀌어요. 대운 한 칸 안에서는 세운이 해마다 바뀌어요.`;
+  return (
+    <Figure
+      id={id}
+      title="예시 명식의 대운 네 칸"
+      desc={desc}
+      viewBox="0 0 320 122"
+      caption={caption}
+      legend={
+        <div className={s.note}>
+          <p>
+            {exampleNote(birth)} · {gender}
+          </p>
+          <p>
+            대운은 월주 {month.ko}에서 {way}해요. 칸 하나는 대운 10년, 눈금 하나는 세운 1년이에요. 방향은 태어난 해와 성별로 정해져요.
+          </p>
+        </div>
+      }
+    >
+      <defs>
+        <Arrow id={`${id}-on`} className={s.arrowSheng} />
+      </defs>
+      <line x1={14} y1={axis} x2={start} y2={axis} className={s.before} />
+      <line x1={start} y1={axis} x2={314} y2={axis} className={s.flow} markerEnd={`url(#${id}-on)`} />
+      <circle cx={14} cy={axis} r={4} className={s.birth} />
+      {bands.map((pillar, i) => (
+        <g key={pillar.ganzhi} data-band="">
+          <rect x={start + band * i} y={axis - 50} width={band} height={50} className={i === 0 ? `${s.band} ${s.bandFirst}` : s.band} />
+          <text x={start + band * i + band / 2} y={axis - 28} className={s.bandName}>
+            {pillar.ko}
+          </text>
+          <text x={start + band * i + band / 2} y={axis - 10} className={s.nodeHanja}>
+            {pillar.ganzhi}
+          </text>
+          {Array.from({ length: 10 }, (_, year) => {
+            const x = round(start + band * i + (year + 0.5) * (band / 10));
+            return <line key={year} data-tick="" x1={x} y1={axis} x2={x} y2={axis + 7} className={s.tick} />;
+          })}
+          <text x={start + band * i} y={axis + 26} className={s.mark}>
+            {pillar.startAge}세
+          </text>
+        </g>
+      ))}
+      <text x={14} y={axis + 26} className={`${s.mark} ${s.markStart}`}>
+        0세
+      </text>
+    </Figure>
+  );
+}
+
 export function GuideSajuDiagram({ block, id }: { block: GuideSajuDiagramBlock; id: string }) {
   switch (block.name) {
     case "stems":
@@ -660,5 +727,7 @@ export function GuideSajuDiagram({ block, id }: { block: GuideSajuDiagramBlock; 
       return <TwelveStages id={id} stem={block.stem} caption={block.caption} />;
     case "element-balance":
       return <ElementBalance id={id} birth={block.birth} caption={block.caption} />;
+    case "luck":
+      return <Luck id={id} birth={block.birth} caption={block.caption} />;
   }
 }

@@ -1,0 +1,59 @@
+{
+  "product": "match",
+  "inputId": "lovers-weekends",
+  "task": "match-part",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "maxTokens": 24000,
+  "worstUsd": 0.64794,
+  "serverFallback": "off",
+  "status": "sent",
+  "skipReason": null,
+  "tokens": {
+    "input": 12,
+    "output": 5903,
+    "cacheRead": 0,
+    "cacheWrite": 11912
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "usd": 0.177668,
+  "usageKnown": true,
+  "stopReason": "end_turn",
+  "truncated": false,
+  "latencyMs": 66347,
+  "error": null,
+  "output": {
+    "dayMasters": {
+      "body": "Your Day Master (日干) is Yang Metal (庚), the image of rock and raw iron, and Arif's is Yin Earth (己), the soil of a field. Set side by side, they make a field with ore running under it: the soil holds and covers, and the metal gives the ground its weight and edge. Earth (土) feeds Metal (金), so Arif's Day Master feeds yours. Your two Day Masters form no stem relation of their own, so the link between you rests on this feeding line alone. From your side, Arif sits in the place of support and learning that hold you up (Direct Resource, 正印). That reads as steadiness you can lean on: a person whose calm lets you recharge and who makes home a place to set things down. From Arif's side, you sit in the place of expression beyond the rules (Hurting Officer, 傷官). In daily life that means you're the one who questions the plan, says the blunt thing out loud, and nudges Arif out of habits that have gone stale. That can bring life into a quiet room. It can also feel like ground being turned over when Arif wanted it left alone. A chart shows a temperament, never a present mood, so none of this tells you what Arif feels on a given evening. It describes leanings you can watch for. Think of a tired evening after your workday. You come home with a sharp opinion about everything that went sideways, and Arif quietly puts food out and lets you talk it through. That's the feeding at work. Then, rested, you suggest changing how the two of you handle something at home, and Arif goes still or digs in. That's the other direction: your edge pressing on their soil. Both are the same arrangement seen from two sides. Here's a check you can make. If you notice you settle faster around Arif than around almost anyone, and Arif tends to bristle when you rewrite a plan they'd already made, this fits; if the roles feel reversed between you, with Arif pushing for change and you holding things steady, it reads less well. Thank Arif once in the coming days for one specific steady thing they did, in plain words, before you offer any idea about changing something."
+    },
+    "elements": {
+      "body": "Your chart counts Metal (金) three times, Wood (木) twice, and Fire (火), Earth (土) and Water (水) once each, with nothing missing. Arif's chart leans most on Earth (土) and Metal (金) and has the least Fire (火). Lay the two side by side and one thing stands out. Your single Fire sits in the Horse (午) of your day pillar, and that small flame is the element Arif has least of. You bring warmth, a spark of spontaneity, the urge to go out and do something. Going the other way, your chart has no gap for Arif to fill, so what Arif adds is more of the ground you already stand on: weight, patience, the wish to keep things as they are. Metal (金) is the element you both have most. Two Metal-heavy people tend to know exactly how a thing should be done, decide quickly, and find it hard to be the first to give way. Neither of you lacks an element, so the friction here comes from both of you having too much of the same firmness rather than from something missing. This is where your argument about how to spend your days off fits best. Picture a free day the two of you share. You each wake with a plan already formed, and both plans feel obviously right. Arif, with Earth and Metal leading, may lean toward staying in, tidying, keeping the day slow and settled. Your one bit of Fire may tug toward getting out, seeing people, changing the scenery. Neither plan is wrong. The clash comes when two firm Metal habits meet and each waits for the other to bend. A second check: if your arguments about free time are less about the activity and more about who decided first, this reading fits; if you mostly agree on who chooses and only differ on taste, it fits less well. Split your next shared day off into two halves before it starts: one half Arif plans in full, one half you plan in full, and each of you joins the other's half without editing it. That way your Fire gets its outing and Arif's steadier ground gets its turn."
+    },
+    "pillars": {
+      "body": "Your day branch and Arif's form no named relation with each other, neither a pull nor a push. That plain distance has its own feel. Nothing in the two charts drags you toward each other, and nothing grinds between you either. Closeness here comes from the habits you build, not from something already wired in. Arif's birth time isn't known, so their side is read from six characters, without the hour pillar, and the day branch picture stays simple. Your own day branch is the Horse (午). In your chart it carries rules to keep and a role to fill (Direct Officer, 正官), and it sits in a finding-its-feet phase (Bath, 沐浴). That reads as someone who takes responsibilities seriously and is still working out, in a fresh way, how to carry them at home. Inside your own chart, several pieces lean toward each other: the Dragon (辰) and the Rooster (酉) pair up in Six Harmony (六合), and Yin Wood (乙) stems pull toward Yang Metal (庚) stems in Stem Combination (天干合). You're used to things clicking into place inside yourself. With Arif, that click doesn't happen on its own, and the space between you can feel quieter than you expect. A typical scene is two people in the same home on a slow evening, each absorbed in their own thing, comfortable and a little parallel. Nobody is upset. Nobody reaches across either. If that comfort starts to feel like drifting, it isn't a sign of a problem, only of a chart that leaves the bridge for you two to build. If the two of you share a household, or talk about the shape of a married life together, this reading looks only at the daily life you share now, the meals, the chores, the evenings, and says nothing about what lies ahead. The neutral ground can work in your favor: with no built-in friction between the day branches, small rituals tend to stick without much resistance. Choose one small shared ritual that happens most days, like a short walk after dinner or ten minutes of tea with phones away, and keep it simple enough that neither of you has to plan it."
+    },
+    "luck": {
+      "body": "Your current 10-year Luck Pillar is Yin Water Goat (癸未), running from 2024 to 2034. Its stem brings expression beyond the rules (Hurting Officer, 傷官), and its branch brings support and learning that hold you up (Direct Resource, 正印). Those are the same two roles that sit between you and Arif: Arif is your support and learning, and you are their expression beyond the rules. So this stretch of years echoes the shape of the relationship itself. One view reads the pillar in two five-year halves, with the Yin Water (癸) stem leading from 2024 to 2029 and the Goat (未) branch leading from 2029 to 2034; that's a view only, not a rule. Read that way, the first half puts more weight on speaking your mind, questioning set ways, and wanting room to try things your own way. That's worth knowing when free-time plans turn into a standoff, because the urge to push back may run a little hotter in you now. The Goat (未) also pairs with your Horse (午) day branch in Six Harmony (六合), a pair that pulls together, which reads as a phase where care and steadiness are easy for you to take in once you let them. Your 10-year Luck Pillar doesn't change within the next three years, so there's no turning point to plan around; this is a long, even stretch to settle into. Arif's 10-year Luck Pillar is in its last three years. Their phase sits near the end of a long chapter while yours sits early in one, and that difference in timing is something to be patient with rather than read into. No year in the span given stirs both of your day branches at once, so nothing here marks a shared high-pressure point. Think of a conversation over a quiet meal where you bring a bold new idea for how you two spend your time together, full of that Hurting Officer energy, and Arif needs a beat longer to take it in. Neither pace is a mistake. The phase you're in rewards saying what you want clearly and then leaving room for the support side to answer. Ask Arif, in a relaxed moment, what they'd most like to keep the same in your shared routine right now, and listen to the whole answer before suggesting any change of your own."
+    }
+  },
+  "rawText": null,
+  "validator": {
+    "pass": false,
+    "wouldRegenerate": true,
+    "hard": [
+      "[NP-02] Do not say what another person or the world will do (he will forgive you, an offer is coming, prices will rise). Write in the present tense what the cards or the chart show and what the reader can do. (\"Read that way, the first half puts more weight on speaking y\")"
+    ],
+    "soft": [],
+    "noPrediction": [
+      "[NP-02] Do not say what another person or the world will do (he will forgive you, an offer is coming, prices will rise). Write in the present tense what the cards or the chart show and what the reader can do. (\"Read that way, the first half puts more weight on speaking y\")"
+    ]
+  },
+  "validatorError": null,
+  "promptChars": {
+    "system": 20445,
+    "shared": 10123,
+    "user": 20
+  }
+}

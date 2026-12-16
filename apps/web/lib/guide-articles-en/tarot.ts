@@ -552,7 +552,7 @@ const REVERSED: GuideArticle = {
       blocks: [
         {
           kind: "p",
-          text: "The fear around reversals mostly comes from treating them as the opposite of the upright meaning: if The Sun is joy, a reversed Sun must be misery. In practice few experienced readers work that way. A reversed card still shows the same picture. It is the same person, the same lantern, the same lion, only seen from an angle that asks what is getting in the way.",
+          text: "The fear around reversals mostly comes from treating them as the opposite of the upright meaning: if The Sun is joy, a reversed Sun must be misery. Waite himself did not always read them that way, as the next section shows. A reversed card still shows the same picture. It is the same person, the same lantern, the same lion, only seen from an angle that asks what is getting in the way.",
         },
       ],
     },
@@ -566,7 +566,7 @@ const REVERSED: GuideArticle = {
         },
         {
           kind: "p",
-          text: "Waite's own meanings come from an older fortune-telling tradition and include words that sound harsh today. Modern readers tend to keep his idea that a reversal changes the strength or direction of a card, and leave the gloomier word lists aside.",
+          text: "Waite's own meanings come from an older fortune-telling tradition and include words that sound harsh today. Starlog keeps his idea that a reversal changes the strength or direction of a card, and leaves the gloomier word lists aside.",
         },
       ],
     },
@@ -681,7 +681,7 @@ const TOWER: GuideArticle = {
         },
         {
           kind: "p",
-          text: "In his short list of fortune-telling meanings he called it a card \"of unforeseen catastrophe\", which is where the frightening reputation comes from. Modern readings mostly keep his central image instead: what falls is something built on a false footing, and its fall clears the ground. You can read the full entry on [Wikisource](" + WIKISOURCE + ").",
+          text: "In his short list of fortune-telling meanings he called it a card \"of unforeseen catastrophe\", which is where the frightening reputation comes from. Starlog keeps his central image instead: what falls is something built on a false footing, and its fall clears the ground. You can read the full entry on [Wikisource](" + WIKISOURCE + ").",
         },
       ],
     },

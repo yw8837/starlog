@@ -225,3 +225,38 @@
 - dev e2e 12-14 통과도 직접 안 돌렸어.
 - 테스트 파일은 **존재만** 확인했고 통과는 안 돌렸어(통과 개수는 각 커밋 메시지에 적힌 값).
 - 검증기·프롬프트 품질, 영어 문구 품질은 평가 안 했어.
+
+## 8. 갱신 (2026-12-17)
+
+위 1~7절은 12-15 감사 그대로 두고, 이후 바뀐 것만 적어. 근거 없이 적은 칸은 없고, 확인 못 한 건 "확인 못 함"으로 남겼어.
+
+| 5절 항목 | 지금 상태 | 근거 |
+|---|---|---|
+| 1. G1 게이트 재측정 | 게이트 3종(한국어, 영어 주소, 영어 상거래) 통과 후 `9d5fca03` 배포. 이번 커밋도 같은 3종을 다시 돌림 | `C:/starlog-ops/log`, `log2`, `log3`의 `gate3` |
+| 2. 4.8 걷기 기록 | 완료. 메모리 SQLite에서 돌렸고 wrangler 로컬 D1은 아님 | `docs/ops/runbook-4.8-walk-2026-12-17.md`, 같은 이름 `.py`·`.out.txt` |
+| 3. 11.1 체크리스트 문서 | 문서 있음. 법무·지원 메일 칸은 O1·O2에 막혀 있음 | `docs/ops/dodo-application-checklist.md` (`7f2a854d`) |
+| 4. 11.4 운영 읽기 전용 점검 | ① 운영 D1 `readings`에 `locale` 열 있음, 마지막 마이그레이션 0031 ② 결제 성공 화면은 `useLayoutEffect`로 그리기 전에 쿼리를 지움. 12-17 curl 기준 영어 `/pay/success?orderId=x`·영어 홈·한국어 홈 HTML에 Cloudflare 비콘이 없음(비콘이 켜지면 순서를 다시 볼 것) | `wrangler d1 execute starlog --remote` 읽기 전용 2회(PRAGMA, d1_migrations), `app/(intl)/en/pay/success/EnPaySuccess.tsx:76-78` |
+| 5. 3.9 준비물 | 문서 있음 | `docs/ops/dodo-test-walk.md` |
+| 6. 한국어 비용 기준값 | 문서 있음 | `docs/ops/en-cost-baseline.md` |
+| 7. 계획서 체크박스 | 일부 갱신(4.8 켬). 1.8·2.14는 사장님 확인 대기 | 계획서 4.8 줄 |
+
+6.10 합격 기준(4절):
+- 첫 시도 파일럿 `content/eval/intl/runs/2026-12-17-031922`에서 나온 지적 5건은 독립 검토에서 전부 오탐으로 판정됐어.
+- 검사기는 4차까지 고쳤고, 검토 이력은 같은 폴더 `summary.md`에 있어.
+- 저장된 첫 초안을 다시 검사하면 5개 중 5개 통과야. 다만 이건 오프라인 재검사라, 새 표본으로 잰 90% 기준은 아직 측정 안 했어(돈 드는 실행이라 보류).
+
+판매 상태: 영어 결제는 사장님 전용(Toss)이고 손님에게는 닫혀 있어(`/api/pay/intl/status` → `{"open":false}`, 12-17 배포 후 확인).
+
+영어 주소를 손님에게 공개하기 전에 할 일 (12-17 독립 검토. 지금은 noindex 미리보기에 판매 꺼짐이라 막는 문제는 아니야):
+- 영어 주소의 `/llms-full.txt`, `/rss.xml`이 한국어 파일로 떨어짐(`lib/hostRoutes.ts`, 점 있는 경로는 영어로 다시 쓰지 않음).
+- `/`, `/pricing`, `/tarot/new`에 canonical이 없음.
+- 영어 `/tarot`, `/saju`가 404(`next.config.ts:97-98`).
+- 공개 모드로 배포하는 경로가 아직 없음(`scripts/ops/deploy.sh:29,64`).
+- 한국어 쪽 hreflang 짝이 없음.
+- 동의 저장이 출처(origin)별로 따로 됨.
+- 영어 미리보기 이미지(og)가 한국어 카드임. 영어 카드를 만들어야 함(사장님 그림 사용 여부 확인 필요).
+- 루트 도메인 `studioyeolmae.com/ads.txt`가 404. 영어 광고를 켜기 전에 필요하고, 루트 도메인은 사장님만 손댐.
+- 작성자 영문 표기는 사장님이 정할 일.
+- 예전 `/en/...` 주소는 307을 두 번 거침. 공개 때 308 한 번으로 바꿀 것.
+- 해외 출생지: 말레이시아 3곳(George Town, Johor Bahru, Ipoh → Kuala_Lumpur 이력)과 Kota Kinabalu(→ Kuching)도 다른 도시의 시간대 이력을 씀. 말레이반도는 연방 표준시를 함께 써서 차이가 없을 가능성이 크지만 확인은 안 했어(US-007 범위 밖).
+- 영어 검사기의 원래 구멍(12-17 5차 검토에서 발견, 파일럿 전부터 있던 것)은 고쳤어. "The chance of meeting someone will grow."처럼 chance가 주어 자체인 문장을 "Chances are …"의 끊김 단어로 읽어서 주어가 비고, 미래 예측이 통과했어. 이제 `subjectOf`가 한정사+chance(s)/odds를 주어로 잡아. of/for 구가 독자 본인의 차분함·쉼·시간 단어(INNER_OBJ와 night·weekend·pace: a calmer evening, some rest, a good night's sleep, a quiet weekend)로 끝날 때만 예전처럼 마음 상태로 두고, 나머지(good news, a reply, a second date, the deal, a fresh start, a big day, a special evening …)는 전부 세상일로 봐(6~9차 검토). chance만 주어일 때는 "Your chance will feel bigger than it is"처럼 크기 비교 뒤에 "than it is"가 붙거나, 일반 한정사나 your chance(단수) + feel + easier/lighter 류 뒤에 "at first / with practice"가 붙거나(14차: your chances는 앞일의 가능성이라 예측), "Every chance will feel a little easier"처럼 일반 한정사+feel+easier/lighter 류일 때만 허용해. 날짜가 있으면 안 돼(10·12·13차 검토 HIGH: "Your chances will look better after the interview", "Your chances will look bigger.", "… bigger than they were / with time"는 잡아야 함). "more/less"는 manageable·scary 같은 마음 상태 형용사 앞에서만 허용해(11차 HIGH: "more promising"은 예측). 소유격("your ex's chances")도 주어로 봐. 복수형은 every/each/some chances만 일반 주어로 봐(15차: "the chances"는 확률). 꼭 잡을 문장 59개와 그대로 둘 문장 31개를 테스트로 남겼어(5~16차 검토). 검토자가 함께 낸 "The odds of getting back together will rise."는 전체 검사에서 이미 KV-01(하드)로 잡혀. 현재형 "The chance of meeting someone grows."는 날짜도 will도 없는 일반 문장이라 그대로 둬.

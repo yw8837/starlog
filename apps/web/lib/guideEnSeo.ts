@@ -107,7 +107,8 @@ export const guideEnAboutCrumbs = (names: { site: string; guide: string; title: 
 export function guideEnArticleJsonLd(article: GuideArticle, names: GuideEnNames, articleSection: string) {
   const url = guideEnUrl(guideArticlePathEn(article));
   const modified = lastReviewed(article);
-  const images = [...(article.cardId ? [`${SITE.url}${cardImage(article.cardId, "lg")}`] : []), `${SITE.url}${OG_IMAGE.url}`];
+  const origin = enOrigin() ?? SITE.url;
+  const images = [...(article.cardId ? [`${origin}${cardImage(article.cardId, "lg")}`] : []), `${origin}${OG_IMAGE.url}`];
   return {
     "@context": CONTEXT,
     "@type": "Article",

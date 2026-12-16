@@ -33,7 +33,8 @@
     "legend": "태어난 곳",
     "country": { "label": "태어난 나라", "pick": "나라" },
     "city": { "label": "태어난 도시", "pick": "도시" },
-    "credit": "출생지 좌표 © OpenStreetMap 기여자 (openstreetmap.org/copyright)"
+    "credit": "출생지 좌표 © OpenStreetMap 기여자 (openstreetmap.org/copyright)",
+    "history": "{city} 출생은 {zoneCity}의 시계 규칙으로 계산해요. {before}년 전에는 {city}의 시계가 {zoneCity}와 늘 같지는 않았을 수 있어서, 여름 출생은 한 시간 어긋나 시주가 바뀔 수 있어요."
   },
   "consent": "출생 정보를 명식 계산에 쓰는 데 동의해요",
   "submit": "명식 보기",

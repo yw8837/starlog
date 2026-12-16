@@ -1,5 +1,5 @@
 import { computeChart, type SajuInput } from "../saju/chart";
-import { BRANCHES, STEMS, stemElement, type SajuElement } from "../saju/labels";
+import { BRANCHES, ELEMENT_GENERATES, STEMS, stemElement, type SajuElement } from "../saju/labels";
 
 /**
  * 인연 점수 (spec §4): symmetric, deterministic and date-only. Both people's charts are read from the
@@ -34,8 +34,6 @@ export const BOND_MIN = 55;
 export const BOND_MAX = 99;
 
 const ELEMENT_ORDER: readonly SajuElement[] = ["목", "화", "토", "금", "수"];
-/** 목→화→토→금→수→목 */
-const GENERATES: Record<SajuElement, SajuElement> = { 목: "화", 화: "토", 토: "금", 금: "수", 수: "목" };
 /** 원진: 子未 丑午 寅酉 卯申 辰亥 巳戌 (branch indexes, low-high) */
 const WONJIN = new Set(["0-7", "1-6", "2-9", "3-8", "4-11", "5-10"]);
 
@@ -65,7 +63,7 @@ function stemPart(a: string, b: string): BondPart | null {
   if (Math.abs(i - j) === 5) return { id: "stem-combine", points: 12, text: "두 분의 일간이 서로 합을 이루는 사이예요" };
   const ea = stemElement(a);
   const eb = stemElement(b);
-  if (GENERATES[ea] === eb || GENERATES[eb] === ea) return { id: "stem-generate", points: 10, text: "두 분의 일간이 서로 살려 주는 사이예요" };
+  if (ELEMENT_GENERATES[ea] === eb || ELEMENT_GENERATES[eb] === ea) return { id: "stem-generate", points: 10, text: "두 분의 일간이 서로 살려 주는 사이예요" };
   if (ea === eb) return { id: "stem-same", points: 6, text: "두 분의 일간이 같은 결이에요" };
   return null;
 }

@@ -31,3 +31,27 @@
 .notice a {
   text-decoration: underline;
 }
+
+/* /pricing: the readings as the Korean /pricing's cards, without the list's bullets and indent. */
+.plain {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A price card's sample reading: under a hairline, the browser's 40px figure indent taken off. */
+.sample {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--glass-line);
+  color: var(--ink-sub);
+  font-size: var(--fs-sub);
+  line-height: 1.7;
+}
+
+.sample figcaption {
+  color: var(--gold);
+  font-weight: 700;
+}

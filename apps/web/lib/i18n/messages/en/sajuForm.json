@@ -33,7 +33,8 @@
     "legend": "Place of birth",
     "country": { "label": "Country of birth", "pick": "Country" },
     "city": { "label": "City of birth", "pick": "City" },
-    "credit": "Birthplace coordinates © OpenStreetMap contributors (openstreetmap.org/copyright)"
+    "credit": "Birthplace coordinates © OpenStreetMap contributors (openstreetmap.org/copyright)",
+    "history": "This chart reads {city} births by {zoneCity}'s clock rules. Before {before}, {city}'s clocks may not always have followed {zoneCity}'s, so a summer birth can come out an hour off and change the hour pillar."
   },
   "consent": "I agree to my birth details being used to work out my chart",
   "submit": "See my chart",

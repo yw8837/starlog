@@ -129,8 +129,8 @@ describe("guide blocks", () => {
     expect(svg.tagName.toLowerCase()).toBe("svg");
     // Named by its title, described by its desc.
     expect(svg.getAttribute("aria-describedby")).toBe(svg.querySelector("desc")?.id);
-    expect(svg.querySelector("desc")?.textContent).toContain("목에서 화, 화에서 토, 토에서 금, 금에서 수, 수에서 다시 목");
-    expect(svg.querySelector("desc")?.textContent).toContain("목에서 토, 토에서 수, 수에서 화, 화에서 금, 금에서 다시 목");
+    expect(svg.querySelector("desc")?.textContent).toContain("목에서 화, 화에서 토, 토에서 금, 금에서 수, 수에서 목으로 살리는 상생");
+    expect(svg.querySelector("desc")?.textContent).toContain("목에서 토, 토에서 수, 수에서 화, 화에서 금, 금에서 목으로 누르는 상극");
     for (const glyph of ["목", "木", "화", "火", "토", "土", "금", "金", "수", "水"]) expect(svg.textContent).toContain(glyph);
     expect(texts(root.querySelectorAll("figure > ul > li"))).toEqual(["상생: 살리는 관계", "상극: 누르는 관계"]);
     expect(root.querySelector("figcaption")?.textContent).toBe("오행의 상생과 상극");
@@ -153,14 +153,13 @@ describe("guide blocks", () => {
     expect(texts(root.querySelectorAll("figure > ol > li"))).toEqual(CELTIC_CROSS_POSITIONS.map((name, i) => `${i + 1}${name}`));
   });
 
-  it("diagram daewoon: generic 10-year bands with yearly ticks, no personal data", () => {
-    const root = show({ kind: "diagram", name: "daewoon" });
-    const svg = screen.getByRole("img", { name: "대운과 세운" });
-    expect(svg.textContent).toContain("첫 대운");
-    expect(svg.querySelectorAll("[data-tick]")).toHaveLength(30);
-    expect(texts(root.querySelectorAll("figure > ul > li"))).toEqual(["칸 하나: 대운 10년", "눈금 하나: 세운 1년"]);
-    // No birth year, age or ganzhi of anyone: only the generic marks.
-    expect(svg.textContent).not.toMatch(/\d{4}|[甲乙丙丁戊己庚辛壬癸]/);
+  it("diagram luck: four 10-year bands of a made-up birth with yearly ticks, marked as an example (review 2026-12-17)", () => {
+    const root = show({ kind: "diagram", name: "luck", birth: { year: 1995, month: 8, day: 20, hour: 12 } });
+    const svg = screen.getByRole("img", { name: "예시 명식의 대운 네 칸" });
+    expect(svg.querySelectorAll("[data-band]")).toHaveLength(4);
+    expect(svg.querySelectorAll("[data-tick]")).toHaveLength(40);
+    expect(root.querySelector("figure")?.textContent).toContain("가상의 예시 · 1995년 8월 20일 낮 12시 서울 출생 · 여성");
+    expect(root.querySelector("figure")?.textContent).toContain("월주 갑신에서 순행해요");
   });
 
   it("keeps every id unique when one section shows several diagrams and tables", () => {

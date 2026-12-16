@@ -1,4 +1,4 @@
-import { TEMPLATES } from "@starlog/core";
+import { ELEMENT_CONTROLS, ELEMENT_GENERATES, TEMPLATES, type SajuElement } from "@starlog/core";
 import type { GuideBlock } from "@/lib/guideMeta";
 import s from "./GuideBlocks.module.css";
 import { Arrow, Figure, round } from "./GuideDiagramParts";
@@ -17,13 +17,31 @@ export const CELTIC_CROSS_POSITIONS = ["지금의 분위기", "걸림돌", "목�
 
 // ---- 오행: 상생 around the circle, 상극 as the star inside ----
 
-const ELEMENTS = [
-  { ko: "목", hanja: "木", el: "wood" },
-  { ko: "화", hanja: "火", el: "fire" },
-  { ko: "토", hanja: "土", el: "earth" },
-  { ko: "금", hanja: "金", el: "metal" },
-  { ko: "수", hanja: "水", el: "water" },
-] as const;
+const ELEMENT_LOOK: Readonly<Record<SajuElement, { hanja: string; el: string }>> = {
+  목: { hanja: "木", el: "wood" },
+  화: { hanja: "火", el: "fire" },
+  토: { hanja: "土", el: "earth" },
+  금: { hanja: "金", el: "metal" },
+  수: { hanja: "水", el: "water" },
+};
+
+type ElementTable = Readonly<Record<SajuElement, SajuElement>>;
+
+/** The five elements met walking a table from 목: the 상생 circle for ELEMENT_GENERATES, the 상극 star for ELEMENT_CONTROLS. */
+const walk = (table: ElementTable): SajuElement[] => {
+  const out: SajuElement[] = ["목"];
+  while (out.length < 5) out.push(table[out[out.length - 1]!]);
+  return out;
+};
+/** The circle, walked from 목 along the engine's 상생 table (@starlog/core ELEMENT_GENERATES). */
+const CYCLE: readonly SajuElement[] = walk(ELEMENT_GENERATES);
+const ELEMENTS = CYCLE.map((ko) => ({ ko, ...ELEMENT_LOOK[ko] }));
+/** "목에서 화, …, 수에서 목으로": the walk as pairs, with 로 after a vowel or ㄹ and 으로 after any other final. */
+const pairs = (table: ElementTable) => {
+  const steps = walk(table);
+  const final = (table[steps[4]!].charCodeAt(0) - 0xac00) % 28;
+  return `${steps.map((from) => `${from}에서 ${table[from]}`).join(", ")}${final === 0 || final === 8 ? "로" : "으로"}`;
+};
 
 function FiveElements({ id, caption }: { id: string; caption?: string }) {
   const cx = 160;
@@ -39,10 +57,10 @@ function FiveElements({ id, caption }: { id: string; caption?: string }) {
     const [x2, y2] = point(angle(i + 1) - gap);
     return `M${round(x1)} ${round(y1)}A${radius} ${radius} 0 0 1 ${round(x2)} ${round(y2)}`;
   });
-  // Chords from each element to the one two steps on: the 상극 star.
-  const chords = ELEMENTS.map((_, i) => {
+  // Chords from each element to the one it checks (the engine's ELEMENT_CONTROLS): the 상극 star.
+  const chords = ELEMENTS.map((element, i) => {
     const [ax, ay] = point(angle(i));
-    const [bx, by] = point(angle(i + 2));
+    const [bx, by] = point(angle(CYCLE.indexOf(ELEMENT_CONTROLS[element.ko])));
     const length = Math.hypot(bx - ax, by - ay);
     const [ux, uy] = [(bx - ax) / length, (by - ay) / length];
     return `M${round(ax + ux * (node + 4))} ${round(ay + uy * (node + 4))}L${round(bx - ux * (node + 8))} ${round(by - uy * (node + 8))}`;
@@ -67,7 +85,7 @@ function FiveElements({ id, caption }: { id: string; caption?: string }) {
     <Figure
       id={id}
       title="오행의 상생과 상극"
-      desc="목·화·토·금·수가 둥글게 놓여 있어요. 바깥 화살표는 목에서 화, 화에서 토, 토에서 금, 금에서 수, 수에서 다시 목으로 살리는 상생이고, 안쪽 별 모양 점선 화살표는 목에서 토, 토에서 수, 수에서 화, 화에서 금, 금에서 다시 목으로 누르는 상극이에요."
+      desc={`${CYCLE.join("·")}가 둥글게 놓여 있어요. 바깥 화살표는 ${pairs(ELEMENT_GENERATES)} 살리는 상생이고, 안쪽 별 모양 점선 화살표는 ${pairs(ELEMENT_CONTROLS)} 누르는 상극이에요.`}
       viewBox="0 0 320 280"
       legend={legend}
       caption={caption}
@@ -187,56 +205,6 @@ function CelticCross({ id, caption }: { id: string; caption?: string }) {
   );
 }
 
-// ---- 대운: 10-year bands from the 대운수, yearly 세운 ticks inside (generic, no one's chart) ----
-
-function Daewoon({ id, caption }: { id: string; caption?: string }) {
-  const [start, band, axis] = [64, 72, 78];
-  const bands = ["첫 대운", "둘째 대운", "셋째 대운"];
-  const marks = ["대운수", "+10년", "+20년", "+30년"];
-  return (
-    <Figure
-      id={id}
-      title="대운과 세운"
-      desc="첫 대운은 대운수의 나이에 시작되고, 그 뒤로 10년마다 다음 대운으로 바뀌어요. 대운 한 칸 안에서는 세운이 해마다 바뀌어요."
-      viewBox="0 0 300 112"
-      legend={
-        <ul className={s.legend}>
-          <li>칸 하나: 대운 10년</li>
-          <li>눈금 하나: 세운 1년</li>
-        </ul>
-      }
-      caption={caption}
-    >
-      <defs>
-        <Arrow id={`${id}-on`} className={s.arrowSheng} />
-      </defs>
-      <line x1={14} y1={axis} x2={start} y2={axis} className={s.before} />
-      <line x1={start} y1={axis} x2={294} y2={axis} className={s.flow} markerEnd={`url(#${id}-on)`} />
-      <circle cx={14} cy={axis} r={4} className={s.birth} />
-      {bands.map((name, i) => (
-        <g key={name}>
-          <rect x={start + band * i} y={axis - 30} width={band} height={30} className={i === 0 ? `${s.band} ${s.bandFirst}` : s.band} />
-          <text x={start + band * i + band / 2} y={axis - 10} className={s.bandName}>
-            {name}
-          </text>
-          {Array.from({ length: 10 }, (_, year) => {
-            const x = round(start + band * i + (year + 0.5) * (band / 10));
-            return <line key={year} data-tick="" x1={x} y1={axis} x2={x} y2={axis + 7} className={s.tick} />;
-          })}
-        </g>
-      ))}
-      <text x={14} y={axis + 26} className={`${s.mark} ${s.markStart}`}>
-        0세
-      </text>
-      {marks.map((mark, i) => (
-        <text key={mark} x={start + band * i} y={axis + 26} className={s.mark}>
-          {mark}
-        </text>
-      ))}
-    </Figure>
-  );
-}
-
 export function GuideDiagram({ block, id }: { block: DiagramBlock; id: string }) {
   switch (block.name) {
     case "five-elements":
@@ -245,8 +213,6 @@ export function GuideDiagram({ block, id }: { block: DiagramBlock; id: string })
       return <ThreeCard id={id} spread={block.spread} caption={block.caption} />;
     case "celtic-cross":
       return <CelticCross id={id} caption={block.caption} />;
-    case "daewoon":
-      return <Daewoon id={id} caption={block.caption} />;
     default:
       // The saju diagrams (2026-12-15) live in GuideSajuDiagram: they are computed from the engine, so they take props.
       return <GuideSajuDiagram block={block} id={id} />;

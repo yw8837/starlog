@@ -1,0 +1,60 @@
+seeded: 4 orders, 4 payments (dodo_test), 6 lots, 3 provider_refunds (1 pending, 2 dashboard partials), 1 open dispute
+
+-- 13.1 step 1: test orders to refund
+SELECT o.id FROM orders o JOIN payments p ON p.order_id = o.id WHERE p.mode = 'dodo_test' AND o.status = 'paid'
+   rows: [('o_paid',), ('o_set1',), ('o_set2',)]
+
+-- 13.1 step 2a (must be empty before the swap)
+SELECT id, fail_code FROM orders WHERE provider = 'dodo' AND status = 'refunding'
+   rows: [('o_ref', None)]
+
+-- 13.1 step 2b
+SELECT id, order_id, status, basis FROM provider_refunds WHERE status IN ('sending', 'pending', 'review') OR needs_review = 1 OR (status = 'failed' AND basis = 'payment')
+   rows: [('r_send', 'o_ref', 'pending', 'order'), ('r_p1', 'o_set1', 'succeeded', 'order'), ('r_p2', 'o_set2', 'succeeded', 'order')]
+
+-- 13.1 step 2c
+SELECT id, order_id, status FROM disputes WHERE status IN ('opened', 'challenged', 'expired')
+   rows: [('d1', 'o_paid', 'opened')]
+
+-- 13.2 partial refund made in the dashboard: find
+SELECT r.id, r.order_id, r.refund_ref, r.amount, r.status, o.status AS order_status FROM provider_refunds r JOIN orders o ON o.id = r.order_id WHERE r.needs_review = 1 AND r.origin = 'provider'
+   rows: [('r_p1', 'o_set1', 'ref_1', 1000, 'succeeded', 'paid'), ('r_p2', 'o_set2', 'ref_2', 1000, 'succeeded', 'paid')]
+
+-- 13.2 outcome 1, keep the reading (r_p1)
+UPDATE provider_refunds SET needs_review = 0, updated_at = 1797400000000 WHERE id = 'r_p1' AND needs_review = 1
+   changes: 1
+
+-- 13.2 outcome 2, take it back: look (o_set2)
+SELECT id, product_id, status, units_left, units_total FROM credit_lots WHERE order_id = 'o_set2'
+   rows: [('l_d1', 'newyear-2027', 'active', 0, 1), ('l_d2', 'match', 'active', 1, 1)]
+
+-- 13.2 outcome 2, take it back: the four (lot l_d2, row r_p2)
+UPDATE credit_lots SET units_left = 0, status = 'refunding' WHERE id = 'l_d2' AND order_id = 'o_set2' AND status = 'active' AND units_left = units_total; INSERT INTO ledger (user_id, currency, kind, units, lot_id, order_id, idem_key, created_at) SELECT user_id, currency, 'refund', units_total, id, order_id, 'refund:' || id, 1797400000000 FROM credit_lots WHERE id = 'l_d2' AND status = 'refunding'; UPDATE credit_lots SET status = 'refunded' WHERE id = 'l_d2' AND status = 'refunding'; UPDATE provider_refunds SET needs_review = 0, updated_at = 1797400000000 WHERE id = 'r_p2' AND needs_review = 1 AND EXISTS (SELECT 1 FROM credit_lots WHERE id = 'l_d2' AND status = 'refunded')
+   changes: 1
+   changes: 1
+   changes: 1
+   changes: 1
+
+-- 13.2 outcome 2 again (must change nothing: 0,0,0,0)
+UPDATE credit_lots SET units_left = 0, status = 'refunding' WHERE id = 'l_d2' AND order_id = 'o_set2' AND status = 'active' AND units_left = units_total; INSERT INTO ledger (user_id, currency, kind, units, lot_id, order_id, idem_key, created_at) SELECT user_id, currency, 'refund', units_total, id, order_id, 'refund:' || id, 1797400000000 FROM credit_lots WHERE id = 'l_d2' AND status = 'refunding'; UPDATE credit_lots SET status = 'refunded' WHERE id = 'l_d2' AND status = 'refunding'; UPDATE provider_refunds SET needs_review = 0, updated_at = 1797400000000 WHERE id = 'r_p2' AND needs_review = 1 AND EXISTS (SELECT 1 FROM credit_lots WHERE id = 'l_d2' AND status = 'refunded')
+   changes: 0
+   changes: 0
+   changes: 0
+   changes: 0
+
+-- after: lots and ledger
+SELECT id, status, units_left FROM credit_lots WHERE order_id IN ('o_set1','o_set2'); SELECT kind, units, lot_id, idem_key FROM ledger
+   rows: [('l_c1', 'active', 1), ('l_c2', 'active', 1), ('l_d1', 'active', 0), ('l_d2', 'refunded', 0)]
+   rows: [('refund', 1, 'l_d2', 'refund:l_d2')]
+
+-- 13.1 step 3: revoke test purchases still active
+UPDATE credit_lots SET status = 'revoked' WHERE status = 'active' AND currency = 'paid' AND order_id IN (SELECT order_id FROM payments WHERE mode = 'dodo_test')
+   changes: 4
+
+-- after step 3
+SELECT id, status FROM credit_lots ORDER BY id
+   rows: [('l_a', 'revoked'), ('l_b', 'refunding'), ('l_c1', 'revoked'), ('l_c2', 'revoked'), ('l_d1', 'revoked'), ('l_d2', 'refunded')]
+
+-- 13.1 step 2b after the partials were settled
+SELECT id, order_id, status, basis FROM provider_refunds WHERE status IN ('sending', 'pending', 'review') OR needs_review = 1 OR (status = 'failed' AND basis = 'payment')
+   rows: [('r_send', 'o_ref', 'pending', 'order')]

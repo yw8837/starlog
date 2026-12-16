@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { INTL_PLACES } from "@/lib/birthPlacesIntl";
+import { INTL_PLACES, borrowedClockNote } from "@/lib/birthPlacesIntl";
 import { formatMessage } from "@/lib/i18n/format";
 import { apiLine } from "@/lib/i18n/apiLine.en";
 import type api from "@/lib/i18n/messages/en/api.json";
@@ -96,6 +96,8 @@ export function EnSajuStart({ copy, form, errors, links, sale, shown, from, navi
       </section>
     );
   }
+  // The note the form shows for a city read by another city's clock rules, repeated before anything is spent (review 2026-12-17).
+  const borrowed = chosen.timeKnown ? borrowedClockNote(chosen.placeId, chosen.year) : null;
   if (!confirmed) {
     return (
       <section className={s.card} aria-labelledby="saju-start-confirm">
@@ -106,6 +108,11 @@ export function EnSajuStart({ copy, form, errors, links, sale, shown, from, navi
         <p className={s.meta} data-birth-summary>
           {birthSummary(chosen, copy.saju, form)}
         </p>
+        {borrowed ? (
+          <p className={s.note} role="note">
+            {formatMessage(form.place.history, { city: borrowed.city, zoneCity: borrowed.zoneCity, before: String(borrowed.before) }, "en")}
+          </p>
+        ) : null}
         <p className={s.note}>{copy.saju.opened}</p>
         <Button block trailing="→" onClick={() => setConfirmed(true)}>
           {copy.submit}

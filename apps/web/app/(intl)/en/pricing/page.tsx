@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { EnFooter } from "@/components/layout/Footer.en";
+import legal from "@/components/legal/legal.module.css";
 import { EnTabBar, enPhoneBar } from "@/components/layout/TabBar.en";
 import { EnNotifyForm } from "@/components/notify/NotifyForm.en";
 import { NightSky } from "@/components/sky/NightSky";
@@ -29,7 +30,7 @@ function Sample({ id }: { id: ProductId }) {
   const sample = sampleEn(id);
   if (!sample) return null;
   return (
-    <figure>
+    <figure className={s.sample}>
       <figcaption>{sample.label}</figcaption>
       <p>{sample.setup}</p>
       {sample.paragraphs.map((paragraph) => (
@@ -56,7 +57,8 @@ export async function generateMetadata(): Promise<Metadata> {
  * each row the `#sample-<id>` anchor, with its sample reading from lib/i18n/samples.en.ts after the price (task 8.1; the set has
  * none of its own: it is two of the others), the disclaimer, and the launch-notify form in a
  * build with NEXT_PUBLIC_EN_NOTIFY on. No buy button in any build: who may buy is the server's to say (design 10). No refund
- * summary until the English refund policy is approved (task 1.7). The policy pages' styles, no stylesheet of its own.
+ * summary until the English refund policy is approved (task 1.7). The policy pages' styles and the Korean /pricing's glass
+ * cards and gold price (components/legal/legal.module.css), no stylesheet of its own.
  */
 export default async function EnPricingPage() {
   assertEnglishRouted();
@@ -74,12 +76,12 @@ export default async function EnPricingPage() {
           </h1>
           <p className={s.meta}>{pricing.lead}</p>
           {currency === "KRW" ? <p className={s.meta}>{pay.checkout.chargedInWon}</p> : null}
-          <ul aria-label={pricing.listLabel}>
+          <ul aria-label={pricing.listLabel} className={`${legal.cards} ${s.plain}`}>
             {IDS.map((id) => (
-              <li key={id} id={`sample-${id}`}>
-                <h2>{products[id].name}</h2>
-                <p>{products[id].summary}</p>
-                <p>{formatMoney(shownAmount(id), currency, "en")}</p>
+              <li key={id} id={`sample-${id}`} className={legal.card}>
+                <h2 className={legal.cardTitle}>{products[id].name}</h2>
+                <p className={legal.cardSub}>{products[id].summary}</p>
+                <p className={legal.price}>{formatMoney(shownAmount(id), currency, "en")}</p>
                 <Sample id={id} />
               </li>
             ))}

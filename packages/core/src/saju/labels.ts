@@ -7,6 +7,11 @@ export const STEMS = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "�
 export const STEMS_KO = ["갑", "을", "병", "정", "무", "기", "경", "신", "임", "계"] as const;
 export const STEM_ELEMENTS: readonly SajuElement[] = ["목", "목", "화", "화", "토", "토", "금", "금", "수", "수"];
 
+/** 상생: the element each one feeds (五行大義 卷二 論相生, "木生火。火生土"). */
+export const ELEMENT_GENERATES: Readonly<Record<SajuElement, SajuElement>> = Object.freeze({ 목: "화", 화: "토", 토: "금", 금: "수", 수: "목" });
+/** 상극: the element each one checks (五行大義 卷二 論相剋), two steps on along the 상생 circle. */
+export const ELEMENT_CONTROLS: Readonly<Record<SajuElement, SajuElement>> = Object.freeze({ 목: "토", 토: "수", 수: "화", 화: "금", 금: "목" });
+
 export const BRANCHES = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"] as const;
 export const BRANCHES_KO = ["자", "축", "인", "묘", "진", "사", "오", "미", "신", "유", "술", "해"] as const;
 export const BRANCH_ELEMENTS: readonly SajuElement[] = ["수", "토", "목", "목", "토", "화", "화", "토", "금", "금", "토", "수"];

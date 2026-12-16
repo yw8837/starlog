@@ -78,7 +78,7 @@ const FOUR_PILLARS: GuideArticle = {
   sections: [
     {
       heading: "What BaZi and Saju mean",
-      body: "BaZi (八字) is Chinese for \"eight characters\", and Saju (四柱) is Korean for \"four pillars\". They name the same thing from two angles: a birth moment written as four pillars, each pillar made of two characters. The English name, Four Pillars of Destiny, is a translation that stuck, though most modern readers treat the chart as a description of tendencies rather than a fixed plan.",
+      body: "BaZi (八字) is Chinese for \"eight characters\", and Saju (四柱) is Korean for \"four pillars\". They name the same thing from two angles: a birth moment written as four pillars, each pillar made of two characters. The English name, Four Pillars of Destiny, is a translation that stuck; Starlog reads the chart as a description of tendencies rather than a fixed plan.",
       blocks: [
         {
           kind: "p",
@@ -351,7 +351,7 @@ const READ_A_CHART: GuideArticle = {
       body: "Each of the eight characters carries one element. Counting them gives a quick sense of what is plentiful and what is absent.",
       blocks: [
         elementChart("Elements in the fictional chart (8 characters)", ex.elements),
-        { kind: "table", caption: "Element count, fictional chart", head: ["", "Wood", "Fire", "Earth", "Metal", "Water"], rows: [["Characters", ...elementCells(ex.elements)]] },
+        { kind: "table", caption: "Element count, fictional chart", head: ["Count", "Wood", "Fire", "Earth", "Metal", "Water"], rows: [["Characters", ...elementCells(ex.elements)]] },
         {
           kind: "p",
           text: "Fire and Metal have three characters each, Earth and Water one each, and Wood none. In the five-element cycles, Fire controls Metal and Earth feeds it. A reader would notice that the Day Master's own element is well represented but sits alongside an equal amount of the element that controls it, with only one Earth character linking the two. No Wood is a feature to notice and nothing to worry about; the count leaves out the hidden stems inside branches, which some readers add in.",
@@ -468,7 +468,7 @@ const FIVE_ELEMENTS: GuideArticle = {
         {
           kind: "table",
           caption: "The fictional May 15, 1990 chart, with and without the birth hour",
-          head: ["", "Wood", "Fire", "Earth", "Metal", "Water"],
+          head: ["Chart", "Wood", "Fire", "Earth", "Metal", "Water"],
           rows: [
             ["With hour (8 characters)", ...elementCells(ex.elements)],
             ["Without hour (6 characters)", ...elementCells(EXAMPLE_NO_TIME_ELEMENTS)],
@@ -487,7 +487,7 @@ const FIVE_ELEMENTS: GuideArticle = {
         elementChart("Elements in the fictional chart for August 20, 1995, 12:00 (8 characters)", EXAMPLE_2_CHART.elements),
         {
           kind: "p",
-          text: "Here every element appears: Wood 2, Fire 1, Earth 2, Metal 1, Water 2. An even spread like this is less common than a lopsided one, but it is not better. A chart with strong concentrations has clear themes; an even chart has many smaller ones.",
+          text: `Here every element appears: Wood 2, Fire 1, Earth 2, Metal 1, Water 2. An even spread like this is the less common case (of the ${MISSING_2027.days} noon charts of 2027 counted below, ${MISSING_2027.days - MISSING_2027.any} have all five elements), but it is not better. A chart with strong concentrations has clear themes; an even chart has many smaller ones.`,
         },
         {
           kind: "p",
@@ -664,12 +664,12 @@ const COMPATIBILITY: GuideArticle = {
     "BaZi compatibility sets two charts side by side and looks at how the Day Masters relate, which elements each person brings, and which characters combine or clash across the two charts. It shows where two people's patterns meet and where they pull apart. It does not give a score or a verdict, and Starlog does not turn it into one.",
   keyPoints: [
     "Compare Day Masters first, then elements, then cross-chart relations.",
-    "The fictional pair here has 18 named links, from combinations to clashes.",
+    `The fictional pair here has ${PAIR_RELATIONS.length} named relations, from combinations to clashes.`,
     "No score: a clash is something to talk about, not a reason to part.",
   ],
   madeHow: {
     short: "Drafted with AI tools; both fictional charts and every cross-chart relation recomputed with the app's chart engine",
-    long: "This article was drafted with AI tools. The two fictional charts, their element counts and all 18 relations between them were computed with Starlog's chart engine, and an automated test recomputes them and fails if the article ever differs.",
+    long: `This article was drafted with AI tools. The two fictional charts, their element counts and all ${PAIR_RELATIONS.length} relations between them were computed with Starlog's chart engine, and an automated test recomputes them and fails if the article ever differs.`,
   },
   related: ["day-master-bazi", "how-to-read-a-bazi-chart", "five-elements-in-bazi", "four-pillars-of-destiny-bazi-saju"],
   sections: [
@@ -730,7 +730,7 @@ const COMPATIBILITY: GuideArticle = {
         {
           kind: "table",
           caption: "Element counts of the fictional pair",
-          head: ["", "Wood", "Fire", "Earth", "Metal", "Water"],
+          head: ["Person", "Wood", "Fire", "Earth", "Metal", "Water"],
           rows: [
             ["Person A", ...elementCells(pa.elements)],
             ["Person B", ...elementCells(pb.elements)],

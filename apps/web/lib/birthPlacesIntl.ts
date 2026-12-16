@@ -1,6 +1,6 @@
 import { ABROAD_PLACES, sajuAbroadEnabled, type AbroadPlace, type SajuInput } from "@starlog/core";
 // Also pins the US, UK, Canadian and Australian zones for computeChart (packages/core/src/saju/west.ts): English code only.
-import { WESTERN_PLACES } from "@starlog/core/west";
+import { BORROWED_ZONE_HISTORY, WESTERN_PLACES } from "@starlog/core/west";
 import { LEGACY_PLACE_IDS } from "./birthPlaces";
 import { BIRTH_PLACE_GROUPS, findPlace, sanitizeSajuForm, toSajuInput, type BirthPlace, type SajuForm } from "./sajuForm";
 
@@ -75,6 +75,17 @@ const abroadPlace = (id: string): AbroadPlace | undefined => ABROAD.find((place)
 /** A Korean id as the Korean form reads it (lib/sajuForm.ts findPlace), else a place abroad, whatever the flag. */
 export function findAnyPlace(id: string): BirthPlace | AbroadPlace | undefined {
   return findPlace(id) ?? abroadPlace(id);
+}
+
+/**
+ * The note for a birth in a city read by another city's clock rules (@starlog/core/west BORROWED_ZONE_HISTORY), before the
+ * year those rules may not have been its own; null otherwise. English names, for the English form (review 2026-12-17).
+ */
+export function borrowedClockNote(placeId: string, year: number | null): { city: string; zoneCity: string; before: number } | null {
+  const borrowed = BORROWED_ZONE_HISTORY[placeId];
+  const city = WESTERN_PLACES.find((place) => place.id === placeId)?.names.en;
+  if (!borrowed || !city || year === null || year >= borrowed.before) return null;
+  return { city, zoneCity: borrowed.zoneCity, before: borrowed.before };
 }
 
 /**

@@ -577,7 +577,7 @@ export const SAJU_ARTICLES: readonly GuideArticle[] = [
         heading: "10년씩 이어지는 흐름",
         body: "대운은 사주에서 10년 단위로 바뀌는 흐름을 말해요. 타고난 명식이 평생 그대로인 지도라면 대운은 그 지도 위로 10년마다 바뀌어 드는 계절에 가까워요.",
         blocks: [
-          { kind: "diagram", name: "daewoon" },
+          { kind: "diagram", name: "luck", birth: { year: 1995, month: 8, day: 20, hour: 12 }, caption: "가상의 예시 명식에서 엔진이 계산한 대운 네 칸" },
           { kind: "p", text: "대운도 간지 두 글자로 이뤄져 있어서 명식의 글자들과 같은 방식으로 관계를 읽죠. 대운은 태어난 달의 기둥인 월주에서 출발해요. 월주의 다음 간지로 한 칸씩 나아가거나 이전 간지로 한 칸씩 거슬러 올라가며 10년마다 하나씩 이어져요." },
           {
             kind: "table",
@@ -1313,7 +1313,7 @@ export const SAJU_ARTICLES: readonly GuideArticle[] = [
               { title: "지금의 대운과 함께", text: "마지막으로 지금 지나고 있는 대운과 함께 봐요. [대운](/guide/daewoon)이 10년의 계절이라면 세운은 그해의 날씨라서 같은 정미년이라도 어떤 대운 속에 있느냐에 따라 읽기가 달라져요. 대운이 바뀌는 시기와 겹친 해라면 그 점을 먼저 살펴보는 게 좋아요." },
             ],
           },
-          { kind: "diagram", name: "daewoon" },
+          { kind: "diagram", name: "luck", birth: { year: 1995, month: 8, day: 20, hour: 12 }, caption: "대운 한 칸 안에서 세운이 해마다 바뀌어요" },
         ],
       },
       {

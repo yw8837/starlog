@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ABROAD_PLACES, SajuError, ZONE_LONGITUDE_RANGE, computeChart, zoneOffsetMsAt, zoneWallClockInstants, type SajuChart, type SajuInput, type SajuNoteFact } from "../src/index";
 // Importing west.ts registers the western zones (zones.ts registerZoneTable) and their longitude ranges, as the English code does.
-import { WESTERN_LONGITUDE_RANGE, WESTERN_PLACES, WESTERN_ZONES } from "../src/saju/west";
+import { BORROWED_ZONE_HISTORY, WESTERN_LONGITUDE_RANGE, WESTERN_PLACES, WESTERN_ZONES } from "../src/saju/west";
 import { ZONE_TABLES } from "../src/saju/zoneTables";
 import { ZONE_TABLES_WEST, ZONE_TABLES_WEST_LAST_YEAR, ZONE_TABLES_WEST_TZ_VERSION } from "../src/saju/zoneTablesWest";
 
@@ -314,6 +314,27 @@ describe("places in the US, the UK, Canada and Australia", () => {
     expect(ABROAD_PLACES).toHaveLength(20);
     expect(ABROAD_PLACES.filter((p) => ["US", "GB", "CA", "AU"].includes(p.country))).toEqual([]);
     for (const zone of WESTERN_ZONES) expect((ZONE_LONGITUDE_RANGE as Readonly<Record<string, unknown>>)[zone], zone).toBe(WESTERN_LONGITUDE_RANGE[zone]);
+  });
+});
+
+describe("cities read by another city's clock rules (review 2026-12-17)", () => {
+  const letters = (name: string) => name.toLowerCase().replace(/[^a-z]/g, "");
+  const zoneCity = (zone: string) => zone.split("/").pop()!.replace(/_/g, " ");
+
+  it("lists only western places, each with the city its zone is named after", () => {
+    for (const [id, entry] of Object.entries(BORROWED_ZONE_HISTORY)) {
+      const place = WESTERN_PLACES.find((p) => p.id === id);
+      expect(place, id).toBeDefined();
+      expect(entry.zoneCity, id).toBe(zoneCity(place!.timeZone));
+      expect(letters(entry.zoneCity), id).not.toBe(letters(place!.names.en));
+      expect(entry.before, id).toBe(place!.country === "US" ? 1967 : 1975);
+    }
+  });
+
+  it("names every western city on another city's zone, except Britain's (one history) and Canberra (New South Wales)", () => {
+    const borrowing = WESTERN_PLACES.filter((p) => letters(zoneCity(p.timeZone)) !== letters(p.names.en) && p.country !== "GB" && p.id !== "au-canberra");
+    expect(borrowing.map((p) => p.id).sort()).toEqual(Object.keys(BORROWED_ZONE_HISTORY).sort());
+    expect(borrowing).toHaveLength(7);
   });
 });
 

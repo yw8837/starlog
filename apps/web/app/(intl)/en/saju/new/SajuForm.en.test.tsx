@@ -191,6 +191,31 @@ describe("the English Four Pillars form (plan 2026-12-02 5.1)", () => {
     expect(nav.push).toHaveBeenCalledExactlyOnceWith("/en/saju/chart", undefined);
   });
 
+  it("notes the borrowed clock rules for a city read by another city's tz history, before 1967 (US) or 1975 (Canada), when the time is known (review 2026-12-17)", () => {
+    renderForm();
+    const note = () => screen.queryByRole("note")?.textContent ?? null;
+    press("I know it");
+    choose("Country of birth", "US");
+    choose("City of birth", "us-houston");
+    pickDate("1960", "7", "15");
+    expect(note()).toBe("This chart reads Houston births by Chicago's clock rules. Before 1967, Houston's clocks may not always have followed Chicago's, so a summer birth can come out an hour off and change the hour pillar.");
+    expect(note()).not.toMatch(HANGUL);
+    pickDate("1967", "7", "15");
+    expect(note()).toBeNull();
+    pickDate("1960", "7", "15");
+    choose("City of birth", "us-chicago");
+    expect(note()).toBeNull();
+    choose("Country of birth", "CA");
+    choose("City of birth", "ca-calgary");
+    expect(note()).toContain("Calgary births by Edmonton's clock rules. Before 1975,");
+    press("I don't know");
+    expect(note()).toBeNull();
+    press("I know it");
+    choose("Country of birth", "GB");
+    choose("City of birth", "gb-manchester");
+    expect(note()).toBeNull();
+  });
+
   it("offers the US, the UK, Canada and Australia first, each with its cities, and saves a New York birth as us-new-york (2026-12-15)", () => {
     renderForm();
     expect(optionTexts("Country of birth").slice(0, 5)).toEqual(["Country", "United States", "United Kingdom", "Canada", "Australia"]);

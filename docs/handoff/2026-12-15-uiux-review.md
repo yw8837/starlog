@@ -37,3 +37,18 @@
 | 15 | 영어 `/now` `/birth-card` `/saju/new` `/saju/grade` `/refund` `/contact` `/login` | 200, lang=en (같은 창에서 fetch) | — | 없음 | — |
 | 16 | 영어 전 화면 | 방문 통계 동의창이 화면 절반을 가림(1차 7번 그대로) | 오른쪽 아래 작은 창 | 동의 버튼은 사장님 대신 누르지 않음 | 사장님 확인 목록 |
 | 17 | 한국어 `/pricing` | — | scrollWidth 1265 | 세트 문장이 새 문장으로 바뀜("한 번 결제로 신년운세와 궁합 풀이를 모두 볼 수 있어요") | 2차 11번 해결 |
+
+## 4차 점검 (2026-12-17 오전, 실서비스 9d5fca037303, 앱 브라우저 tab-10)
+
+폭별 증거가 빠졌던 화면을 375·1280에서 다시 열었어. 측정은 `javascript_tool`(scrollWidth, 32px보다 낮은 버튼·링크 수, 보이는 한글 수), 스크린샷은 대화 기록.
+
+| # | 화면 | 375 | 1280 | 발견 | 조치 |
+|---|---|---|---|---|---|
+| 18 | 영어 `/now` | scrollWidth 375, 낮은 버튼 0개, h1 "One card for right now" | scrollWidth 1265 | 보이는 한글 38자는 전부 바닥글 사업자 정보(`lang="ko"` `data-i18n-allow`, 법정 표기) | 없음 |
+| 19 | 영어 `/birth-card` | scrollWidth 375, 제출 버튼 이름 "Find my card", 연도 선택 목록 정상 | scrollWidth 1265 | 낮은 링크 1개(바닥글 밖) | 낮음, 기록만 |
+| 20 | 영어 `/saju/new` | scrollWidth 375, 나라 목록에 United States·United Kingdom·Canada·Australia | scrollWidth 1265 | 없음 | — |
+| 21 | 영어 `/saju/grade` | scrollWidth 375, 예시 카드(B, Crescent Moon Sajuju) | scrollWidth 1265 | 본문 안 글자 링크 3개("See the rules", "See the full rules →", "Learn more")가 높이 19~20px | 낮음. 본문 링크라 터치 영역 기준(버튼) 밖, 기록만 |
+| 22 | 한국어 `/now` 결과(한 장 펼친 뒤) | scrollWidth 375, 신년운세 14,900원·세트 18,900원 카드 보임, 링크 `/premium/newyear-2027`·`/pay/checkout?product=set-2027…` | scrollWidth 1265, 두 카드 보임 | 없음 | — |
+| 23 | 한국어 `/birth-card/hermit` | scrollWidth 375, 두 카드와 링크 같음 | scrollWidth 1265, 두 카드 보임 | 없음 | — |
+| 24 | 한국어 `/2027-keyword/gap-ja` | scrollWidth 375, 두 카드 보임 | scrollWidth 1265, 두 카드 보임 | 없음 | — |
+| 25 | 사주 가이드(`yeolmaeapps.kr/guide/...`) | `/guide/saju` 목록의 사주 글 35개를 fetch: 원본 자료 글 4개를 뺀 31개 모두 `svg[role=img]` 정확히 1개(원본 자료 글은 자체 차트: `manseryeok-engine-comparison` 2개, 나머지 3개는 1개), `/guide/five-elements` 도표 287×251, 이름 "오행의 상생과 상극", 가로 넘침 없음 | — | 없음 | — |
