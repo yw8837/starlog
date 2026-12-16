@@ -26,3 +26,14 @@
 | 11 | `/pricing` | scrollWidth 375 | scrollWidth 1265 | 세트 문구가 아직 옛 문장("두 풀이가 하나씩 열려요"). 고친 문장은 `a7be389b`에 있고 다음 배포에 들어감 | 배포 뒤 다시 확인 |
 
 영어 화면(`/en`, `/en/now`, `/en/birth-card`, `/en/saju/new`, `/en/saju/grade`)은 새 영어 주소(`starlog.studioyeolmae.com`)로 배포한 뒤 같은 방식으로 다시 본다(12-16 실서비스 `/en/now` 1280 점검은 progress.txt 22:20 기록).
+
+## 3차 점검 (2026-12-17 3시대, 실서비스 9d5fca037303, 영어 주소 첫 배포 직후)
+
+| # | 화면 | 375 | 1280 | 발견 | 조치 |
+|---|---|---|---|---|---|
+| 12 | 영어 `/` (`starlog.studioyeolmae.com`) | scrollWidth 375, lang=en, 본문 한글 0 | scrollWidth 1265 | 1차 1번(링크 4줄 첫 화면)은 해결: 큰 "Pull one card, free" 버튼, 도구 카드 4개, 가격 6줄 | 없음 |
+| 13 | 영어 `/pricing` | scrollWidth 375, 원화 6개(₩2,900~₩18,900) | scrollWidth 1265 | 글머리 기호 목록에 예시 풀이가 그대로 길게 이어져 밋밋하고 길다. 일반 방문자에겐 구매 버튼 없음(사장님 전용 설정과 맞음) | 중간. 카드형 배치는 다음 디자인 작업 |
+| 14 | 영어 `/pay/checkout?product=tarot` | scrollWidth 375 | — | 일반 방문자: "English readings are not on sale yet." 표시(`/api/pay/intl/status` = `{"open":false}`) | 맞음. 사장님 로그인 상태는 사장님 확인 |
+| 15 | 영어 `/now` `/birth-card` `/saju/new` `/saju/grade` `/refund` `/contact` `/login` | 200, lang=en (같은 창에서 fetch) | — | 없음 | — |
+| 16 | 영어 전 화면 | 방문 통계 동의창이 화면 절반을 가림(1차 7번 그대로) | 오른쪽 아래 작은 창 | 동의 버튼은 사장님 대신 누르지 않음 | 사장님 확인 목록 |
+| 17 | 한국어 `/pricing` | — | scrollWidth 1265 | 세트 문장이 새 문장으로 바뀜("한 번 결제로 신년운세와 궁합 풀이를 모두 볼 수 있어요") | 2차 11번 해결 |

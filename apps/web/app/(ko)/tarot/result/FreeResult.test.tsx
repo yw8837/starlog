@@ -17,8 +17,8 @@ duringOpening();
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
-/** 5 s, not the default 1 s: under the full gate run the 오픈 기념 무료 button took 1030 ms once (2026-12-16). */
-const SLOW_RENDER = { timeout: 5000 };
+/** 4 s, not the default 1 s: under the full gate run the 오픈 기념 무료 button took 1030 ms once (2026-12-16); under the 5 s test limit. */
+const SLOW_RENDER = { timeout: 4000 };
 
 const CARDS = [
   { position: "지금의 나", cardId: "major-09-hermit", orientation: "upright" as const },

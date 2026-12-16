@@ -3,8 +3,8 @@
 사장님 결정(12-16 밤): 글로벌판 결제는 "사장님만 먼저 열기". 달러 결제(Dodo)는 운영 비밀값 4개(`DODO_PAYMENTS_API_KEY`, `DODO_PAYMENTS_WEBHOOK_KEY`, `DODO_PRODUCT_IDS`, `DODO_ENV`)가 아직 없어서, 지금 있는 토스 키로 원화 결제를 먼저 연다. 누구나 사는 건 아니고 사장님 확인(또는 검토 계정)만 살 수 있다.
 
 ## 켜진 상태 (배포 뒤)
-- 빌드: `EN_HOST=starlog.studioyeolmae.com EN_COMMERCE_PAGES=1 EN_SALES=1 INTL_PROVIDER=toss` (`scripts/ops/deploy.sh`).
-- 워커 비밀값: `STARLOG_INTL_PROVIDER=toss`(빌드와 같아야 함, 다르면 판매가 닫힘: `lib/pay/mode.ts` intlSalesOpen), `STARLOG_INTL_PAY=owner`(비면 아무도 못 삼, `owner`면 사장님 확인과 검토 계정만, `on`이면 누구나: `app/api/pay/intl/status.int.test.ts:67-91`).
+- 빌드: `LOCALES_PREVIEW=en EN_HOST=starlog.studioyeolmae.com EN_COMMERCE_PAGES=1 EN_SALES=1 INTL_PROVIDER=toss` (`scripts/ops/deploy.sh`; `LOCALES_PREVIEW=en`이 없으면 `:44`·`:64`에서 멈춤).
+- 워커 비밀값: `STARLOG_INTL_PROVIDER=toss`(빌드와 같아야 함, 다르면 판매가 닫힘: `lib/pay/mode.ts` intlSalesOpen), `STARLOG_INTL_PAY=owner`(비면 아무도 못 삼, `owner`면 사장님 확인과 검토 계정만, `on`이면 누구나, 단 운영에서는 토스 키가 live일 때만: `lib/pay/mode.ts` intlSalesOpen 마지막 줄, `app/api/pay/intl/status.int.test.ts:67-91`).
 - 가격은 한국어판과 같은 원화(`lib/pay/price.ts:28`). 제일 싼 건 타로 전체 풀이 2,900원(`lib/config.ts:51`).
 
 ## 사장님이 할 일 (5분)
