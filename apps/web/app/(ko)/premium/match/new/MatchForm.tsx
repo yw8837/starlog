@@ -15,6 +15,7 @@ import { MATCH_CONCERN_MAX, MATCH_RELATION_OPTIONS, PARTNER_LABEL_MAX, useMatchF
 import { PREMIUM } from "@/lib/premium/products";
 import type { SajuContext } from "@/lib/reading/types";
 import { saveSajuProfile, useSajuContext, useSajuProfile } from "@/lib/sajuFlow";
+import { useFreshForm } from "@/lib/useFreshForm";
 
 type Step = "me" | "partner" | "relation";
 
@@ -32,15 +33,27 @@ const statusOf = (context: SajuContext): MatchFlow["meStatus"] => {
  */
 export function MatchForm() {
   const router = useRouter();
-  const { profile } = useSajuProfile();
-  const sajuContext = useSajuContext();
-  const { flow, setFlow } = useMatchFlow();
+  const { profile: savedProfile } = useSajuProfile();
+  const savedContext = useSajuContext();
+  const { flow: savedFlow, setFlow: saveFlow } = useMatchFlow();
+  // `?fresh=1` (가족·친구 것도 보기): both people from empty fields, without the saved profile, chips or the tab's pair,
+  // until this form saves its first part (from then on the tab's flow is the one it wrote). Nothing is erased.
+  const fresh = useFreshForm();
+  const [wrote, setWrote] = useState(false);
+  const blank = fresh === true && !wrote;
+  const profile = blank ? null : savedProfile;
+  const sajuContext = blank ? {} : savedContext;
+  const flow: MatchFlow | undefined = blank && savedFlow !== undefined ? {} : savedFlow;
+  const setFlow = (next: MatchFlow) => {
+    setWrote(true);
+    saveFlow(next);
+  };
   const [step, setStep] = useState<Step | null>(null);
   const [label, setLabel] = useState("");
   const [relation, setRelation] = useState<MatchRelationId | undefined>();
   const [concern, setConcern] = useState("");
   const [ack, setAck] = useState(false);
-  const loaded = flow !== undefined && profile !== undefined;
+  const loaded = flow !== undefined && profile !== undefined && fresh !== undefined;
   const me = flow?.me ?? profile ?? null;
 
   // Where to start once the tab's flow and the saved profile are read: the first part not given yet.

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Modal } from "@/components/ui/Modal";
 import { loginHref, refreshAccount } from "@/lib/account/client";
+import { trackKo, trackKoPurchaseSoon } from "@/lib/analytics.ko";
 import { withQuery } from "@/lib/account/returnTo";
 import { callNative, nativeCode } from "@/lib/app/bridge";
 import { SITE, sajuTopicsMode, won } from "@/lib/config";
@@ -203,6 +204,11 @@ export function CheckoutView({ productId, returnTo, navigate = (url) => window.l
   };
 
   const requestPayment = async (checkout: CheckoutInfo, order: OrderInfo) => {
+    try {
+      trackKo("checkout_start", { item_id: checkout.productId, value: order.amount, currency: "KRW", transport_type: "beacon" });
+    } catch {
+      // analytics never stands in the payment's way
+    }
     if (checkout.provider === "play") return payOnPlay(order);
     if (checkout.provider === "mock") {
       navigate(`${order.successUrl}?${new URLSearchParams({ paymentType: "NORMAL", orderId: order.orderId, paymentKey: `mock_${order.orderId}`, amount: String(order.amount) })}`);
@@ -259,8 +265,10 @@ export function CheckoutView({ productId, returnTo, navigate = (url) => window.l
     const target = withQuery(paid.returnTo, { unlock: "paid" });
     if (paid.signedIn === false) return navigate(loginHref(target));
     const sent = trackMetaPurchase(paid.orderId, amount);
+    // GA's purchase, as /pay/success sends it for Toss (only with the visitor's consent; never throws)
+    const counted = trackKoPurchaseSoon({ orderId: paid.orderId, productId: paid.productId, amountKrw: amount });
     void refreshAccount();
-    await sent;
+    await Promise.all([sent, counted]);
     navigate(target);
   };
 

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { FamilyLink } from "@/components/funnel/FamilyLink";
+import { FreeResultView } from "@/components/funnel/FreeResultView";
 import { Footer } from "@/components/layout/Footer";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { NightSky } from "@/components/sky/NightSky";
@@ -102,10 +104,9 @@ export default async function KeywordResultPage({ params }: PageProps<"/2027-key
           />
         </div>
 
+        <FreeResultView key={ilju.slug} tool="keyword_2027" />
         <KeywordCtas />
-        <a href="#find" className={s.friend}>
-          친구 생일로도 해 보기
-        </a>
+        <FamilyLink href="#find" tool="keyword_2027" keepsNoBirth />
 
         <section className={s.section} aria-labelledby="keyword-why">
           <h2 id="keyword-why" className={s.sectionTitle}>

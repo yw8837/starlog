@@ -1,7 +1,8 @@
 import { TEMPLATES } from "@starlog/core";
-import type { ReactNode } from "react";
 import type { GuideBlock } from "@/lib/guideMeta";
 import s from "./GuideBlocks.module.css";
+import { Arrow, Figure, round } from "./GuideDiagramParts";
+import { GuideSajuDiagram } from "./GuideSajuDiagram";
 
 /**
  * The built-in diagrams a guide section can show (GuideBlock kind "diagram"): inline SVG on the cream
@@ -13,29 +14,6 @@ type DiagramBlock = Extract<GuideBlock, { kind: "diagram" }>;
 
 /** The ten places of the Celtic Cross, as the celtic-cross-spread article names them (Waite's order). */
 export const CELTIC_CROSS_POSITIONS = ["지금의 분위기", "걸림돌", "목표", "바탕", "지나간 영향", "다가올 영향", "나 자신", "주변 환경", "바람과 두려움", "결말"] as const;
-
-function Figure({ id, title, desc, viewBox, legend, caption, children }: { id: string; title: string; desc: string; viewBox: string; legend?: ReactNode; caption?: string; children: ReactNode }) {
-  return (
-    <figure className={`${s.block} ${s.diagram}`}>
-      <svg className={s.diagramSvg} viewBox={viewBox} role="img" aria-labelledby={`${id}-title`} aria-describedby={`${id}-desc`}>
-        <title id={`${id}-title`}>{title}</title>
-        <desc id={`${id}-desc`}>{desc}</desc>
-        {children}
-      </svg>
-      {legend}
-      {caption ? <figcaption className={s.caption}>{caption}</figcaption> : null}
-    </figure>
-  );
-}
-
-const round = (n: number) => Math.round(n * 10) / 10;
-
-/** An arrowhead for lines that end at a marker; `className` sets its fill. */
-const Arrow = ({ id, className }: { id: string; className: string | undefined }) => (
-  <marker id={id} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-    <path d="M0 0L10 5L0 10z" className={className} />
-  </marker>
-);
 
 // ---- 오행: 상생 around the circle, 상극 as the star inside ----
 
@@ -269,5 +247,8 @@ export function GuideDiagram({ block, id }: { block: DiagramBlock; id: string })
       return <CelticCross id={id} caption={block.caption} />;
     case "daewoon":
       return <Daewoon id={id} caption={block.caption} />;
+    default:
+      // The saju diagrams (2026-12-15) live in GuideSajuDiagram: they are computed from the engine, so they take props.
+      return <GuideSajuDiagram block={block} id={id} />;
   }
 }

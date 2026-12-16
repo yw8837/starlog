@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { FamilyLink } from "@/components/funnel/FamilyLink";
+import { FreeResultView } from "@/components/funnel/FreeResultView";
 import { Footer } from "@/components/layout/Footer";
+import { NewYearOfferCards } from "@/components/premium/NewYearOfferCards";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { NightSky } from "@/components/sky/NightSky";
 import { TarotCard } from "@/components/tarot/TarotCard";
@@ -67,6 +70,7 @@ export default async function BirthCardResultPage({ params }: PageProps<"/birth-
             { name: card.name, path: birthCardPath(card.slug) },
           ])}
         />
+        <FreeResultView key={card.slug} tool="birth_card" />
         <BackLink href={BIRTH_CARD_PATH} label={`${BIRTH_CARD_TITLE} 처음으로`} />
 
         <section className={s.result} aria-labelledby="birth-card-name">
@@ -123,10 +127,9 @@ export default async function BirthCardResultPage({ params }: PageProps<"/birth-
                 target={{ url, imageUrl: `${SITE.url}${birthCardOgPath(card.slug)}`, button: "내 카드 찾기", description: "생년월일로 찾는 나를 닮은 타로 카드예요. 내 카드도 찾아보세요.", imageSize: { width: 1200, height: 630 } }}
               />
             </div>
-            <Button href="#find" variant="secondary" block>
-              친구 생일로도 해 보기
-            </Button>
+            <FamilyLink href="#find" tool="birth_card" keepsNoBirth />
           </div>
+          <NewYearOfferCards tool="birth_card" />
           <ul className={s.more}>
             <li>
               <Link href="/now">지금의 한 장도 무료로 뽑아 보기</Link>

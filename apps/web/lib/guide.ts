@@ -330,6 +330,7 @@ const BASE_ARTICLES: readonly GuideArticle[] = [
         heading: "시를 모르면 어느 기둥까지 정해지나요",
         body: "태어난 시를 몰라도 연주, 월주, 일주는 대부분 날짜만으로 정해져요. 시각이 꼭 있어야 하는 건 시주 하나이고, 나머지 세 기둥은 경계에 걸린 날에만 갈려요.",
         blocks: [
+          { kind: "diagram", name: "pillars", birth: { year: 1995, month: 8, day: 20, hour: null }, caption: "시를 모르면 시주 칸이 비어요" },
           {
             kind: "table",
             caption: "시를 모를 때 기둥마다 달라지는 점",

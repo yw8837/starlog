@@ -1,4 +1,5 @@
 import { SITE } from "./config";
+import { enOrigin } from "./i18n/enHost";
 
 /**
  * Google Analytics 4: the 스타로그 property (web stream https://starlog.yeolmaeapps.kr, every data-sharing option off),
@@ -56,7 +57,9 @@ export function gaReferrer(referrer: string, here: string): string | undefined {
   } catch {
     return undefined;
   }
-  if ([here, new URL(SITE.url).origin, new URL(SITE.guideUrl).origin].includes(url.origin)) return gaLocation(referrer);
+  // the English host too, in a build that has one (lib/i18n/enHost.ts)
+  const ours = [here, new URL(SITE.url).origin, new URL(SITE.guideUrl).origin, enOrigin()].filter((origin): origin is string => origin !== null);
+  if (ours.includes(url.origin)) return gaLocation(referrer);
   return url.origin === "null" ? undefined : url.origin;
 }
 

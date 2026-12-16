@@ -31,6 +31,16 @@ export const DEEP_BUILDER_HREF = "/tarot/new?spread=deep";
 export const TAROT_BRIDGE_HREF = "/tarot/start";
 /** Saju starts at the topic step (owner 2026-10-14); with the topics off it sends on to /saju/new. */
 export const NEW_SAJU_HREF = "/saju/start?new=1";
+/**
+ * 가족·친구 것도 보기 (owner 2026-12-16: "button only: starts a fresh empty form, stores nothing"): `?fresh=1` asks the
+ * birth forms (SajuForm, 2027 신년운세, 프리미엄 궁합) to start empty instead of from the saved profile, status chips and
+ * the tab's unfinished 궁합 pair (lib/useFreshForm.ts). Opening reads, erases and writes nothing saved; submitting saves
+ * as it always does. The topic step carries it on; it stays in the address, like `spread=deep`.
+ */
+export const FRESH_FORM_PARAM = "fresh";
+export const withFreshForm = (href: string): string => `${href}${href.includes("?") ? "&" : "?"}${FRESH_FORM_PARAM}=1`;
+/** 가족·친구 것도 보기 at a paid saju / 2027 신년운세 / 프리미엄 궁합 reading's end. Owner decision pending: submitting overwrites the device-saved profile. */
+export const CHAPTER_FAMILY_LINK: boolean = false;
 
 export type FlowName = "tarot" | "saju";
 

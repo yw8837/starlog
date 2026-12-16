@@ -9,8 +9,10 @@ import { ShuffleStage } from "@/components/tarot/ShuffleStage";
 import { TarotCard } from "@/components/tarot/TarotCard";
 import { Cat } from "@/components/characters/Cat";
 import { ShareResultButton } from "@/components/share/ShareResultButton";
+import { NewYearOfferCards } from "@/components/premium/NewYearOfferCards";
 import { Button } from "@/components/ui/Button";
 import { CrisisContacts } from "@/components/ui/CrisisContacts";
+import { resultEntry, trackKo, trackKoWhenReady } from "@/lib/analytics.ko";
 import { createNowShareLink } from "@/lib/share/client";
 import { drawNow, type NowDraw } from "@/lib/decision";
 import { backImage, useDeckPrefs } from "@/lib/deck";
@@ -183,10 +185,14 @@ export function NowOracle({ instant = false }: NowOracleProps) {
     rememberHowtoSeen();
   }, [turned]);
 
+  // One free_result_view per answer shown (each 한 번 더 뽑기 turns a new one; only with the visitor's consent).
+  useEffect(() => (turned ? trackKoWhenReady("free_result_view", { tool: "now", entry: resultEntry("now") }) : undefined), [turned]);
+
   const pick = (index: number) => {
     if (phase !== "pick" || !deck || picked.length > 0) return;
     setPicked([index]);
     setDraw(drawNow(deck, index, Math.random(), front));
+    trackKo("tool_start", { tool: "now" });
   };
 
   /** A new random deck, shuffled again (the gentle version under reduced motion). */
@@ -460,6 +466,8 @@ export function NowOracle({ instant = false }: NowOracleProps) {
                   line is hidden: the link's page would show it (coordinator 2026-11-11). */}
               {/* With 둘의 별명 on screen, the same share is its 내 별명 보내기 instead. */}
               {careOnly || pair ? null : <div className={s.share}>{shareButton()}</div>}
+              {/* The paid next step, never beside the care or crisis lines. */}
+              {careOnly ? null : <NewYearOfferCards tool="now" />}
             </div>
           ) : null}
         </section>

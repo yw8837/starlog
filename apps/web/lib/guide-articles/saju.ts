@@ -31,6 +31,7 @@ export const SAJU_ARTICLES: readonly GuideArticle[] = [
         heading: "하늘의 열 글자",
         body: "천간은 갑(甲)·을(乙)·병(丙)·정(丁)·무(戊)·기(己)·경(庚)·신(辛)·임(壬)·계(癸) 열 글자로, 사주의 네 기둥마다 위 칸에 놓이는 글자예요. 흔히 갑을병정무기경신임계라고 이어서 외워요.",
         blocks: [
+          { kind: "diagram", name: "stems", caption: "천간 열 글자, 오행과 음양" },
           {
             kind: "table",
             caption: "천간 열 글자",
@@ -194,6 +195,7 @@ export const SAJU_ARTICLES: readonly GuideArticle[] = [
         heading: "땅의 열두 글자와 띠",
         body: "띠는 지지 열두 글자 가운데 태어난 해의 지지이고, 사주에서는 1월 1일이나 설날이 아니라 입춘(2월 4일 무렵)에 바뀌어요. 지지는 네 기둥의 아래 칸에 놓이는 자(子), 축(丑), 인(寅), 묘(卯), 진(辰), 사(巳), 오(午), 미(未), 신(申), 유(酉), 술(戌), 해(亥)로, 차례로 자축인묘진사오미신유술해라고 외워요. 열두 글자에는 동물이 하나씩 붙어 있어요.",
         blocks: [
+          { kind: "diagram", name: "branches-clock", caption: "지지 열두 글자, 띠와 시간" },
           {
             kind: "table",
             caption: "지지 열두 글자 (시간은 보정한 시각)",
@@ -315,6 +317,7 @@ export const SAJU_ARTICLES: readonly GuideArticle[] = [
         heading: "명식 한가운데의 한 글자",
         body: "일간은 태어난 날 기둥(일주)의 위 글자로, 사주에서 나 자신을 뜻하는 글자예요. 명리에서는 이 한 글자를 나로 놓고 나머지 글자들이 나와 어떤 관계인지를 읽어요.",
         blocks: [
+          { kind: "diagram", name: "pillars", birth: { year: 1995, month: 8, day: 20, hour: 12 }, mark: "day", caption: "일간이 놓인 자리" },
           {
             kind: "p",
             text: "연주와 월주, 시주에 있는 글자들이 모두 일간을 기준으로 비견이 되기도 하고 정관이 되기도 하는 거죠. 그래서 같은 명식이라도 일간이 무엇이냐에 따라 풀이 전체가 달라져요. 스타로그 명식 표에서도 일간 자리에는 ‘일간 · 나’라고 따로 적혀 있고 풀이 역시 일간에서 시작해요.",
@@ -737,6 +740,7 @@ export const SAJU_ARTICLES: readonly GuideArticle[] = [
         heading: "예시: 1995년 여름 생일 셋으로 비교해 보면",
         body: "앞의 표를 실제 날짜에 맞춰 볼게요. 1995년 8월 5일, 20일, 25일 낮 12시에 서울에서 태어난 가상의 세 사람이에요.",
         blocks: [
+          { kind: "diagram", name: "pillars", birth: { year: 1995, month: 8, day: 20, hour: 12 }, caption: "8월 20일생의 사주 여덟 글자" },
           {
             kind: "table",
             caption: "1995년 여름에 태어난 세 사람",
@@ -906,6 +910,7 @@ export const SAJU_ARTICLES: readonly GuideArticle[] = [
         heading: "예시: 1990년 5월 15일 낮 12시 서울생의 여덟 글자 찾기",
         body: "가상의 인물 한 사람의 생일로 네 기둥을 차례로 찾아볼게요. 위의 두 표를 그대로 쓰면 돼요.",
         blocks: [
+          { kind: "diagram", name: "pillars", birth: { year: 1990, month: 5, day: 15, hour: 12 }, caption: "만세력에서 찾은 여덟 글자" },
           {
             kind: "steps",
             items: [
@@ -1015,6 +1020,7 @@ export const SAJU_ARTICLES: readonly GuideArticle[] = [
         heading: "지지의 합과 충, 그리고 띠",
         body: "지지에서는 특히 태어난 날의 지지인 일지끼리를 많이 봐요.",
         blocks: [
+          { kind: "diagram", name: "branch-relations", show: "both", caption: "지지의 육합과 충" },
           {
             kind: "table",
             caption: "지지끼리의 짝",
@@ -1210,6 +1216,7 @@ export const SAJU_ARTICLES: readonly GuideArticle[] = [
         heading: "예시: 갑목 일간에 자(子) 일지인 명식",
         body: "1994년 6월 7일 오후 3시 10분 서울에서 태어난 가상의 여성으로 따라가 볼게요. 명식은 갑술·경오·갑자·신미예요.",
         blocks: [
+          { kind: "diagram", name: "branch-relations", show: "both", highlight: "자", caption: "자(子)가 맺는 육합과 충" },
           {
             kind: "table",
             caption: "예시 명식 · 1994년 6월 7일 오후 3시 10분 서울 출생 (가상의 인물), 재회운에서 보는 자리",

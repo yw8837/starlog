@@ -93,14 +93,14 @@ test("a birth date finds its card: the card's page, 공유하기 with that page,
   expect(await page.evaluate(() => JSON.stringify({ ...window.localStorage }) + JSON.stringify({ ...window.sessionStorage }))).not.toMatch(/1990|0515/);
 });
 
-test("a shared card opened as it is: the same page for a friend, 친구 생일로도 해 보기 finds theirs, and a 짝 카드 leads to its card", async ({ page }, info) => {
+test("a shared card opened as it is: the same page for a friend, 가족·친구 것도 보기 finds theirs, and a 짝 카드 leads to its card", async ({ page }, info) => {
   await page.request.get("/birth-card/strength");
   await page.goto("/birth-card/hermit");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("은둔자");
   await faceLoaded(page.getByRole("img", { name: "은둔자 타로 카드" }));
   await shot(page, info, "hermit");
 
-  await page.getByRole("link", { name: "친구 생일로도 해 보기" }).click();
+  await page.getByRole("link", { name: "가족·친구 것도 보기" }).click();
   const find = page.locator("#find");
   await expect(find.getByRole("heading", { name: "내 카드 찾기" })).toBeInViewport();
   // 1+9+8+5+0+7+2+3 = 35 → 8 힘

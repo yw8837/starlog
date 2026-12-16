@@ -1,0 +1,74 @@
+/* The paid next step under a free result: /pricing's cards (components/legal/legal.module.css), quieter and in a column. */
+
+.offers {
+  display: grid;
+  gap: 10px;
+}
+
+.heading {
+  color: var(--ink-sub);
+  font-size: var(--fs-sub);
+  font-weight: 700;
+}
+
+.cards {
+  display: grid;
+  gap: 10px;
+}
+
+.card {
+  display: grid;
+  gap: 8px;
+  padding: 16px 18px 18px;
+  border: 1px solid var(--glass-line);
+  border-radius: 20px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.cardTitle {
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+.cardSub,
+.saving {
+  color: var(--ink-sub);
+  font-size: var(--fs-sub);
+}
+
+.price {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--gold);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.priceUnit {
+  color: var(--ink-sub);
+  font-size: var(--fs-sub);
+  font-weight: 500;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  min-height: 44px;
+  color: var(--gold);
+  font-size: var(--fs-body);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}

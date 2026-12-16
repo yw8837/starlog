@@ -181,7 +181,8 @@ describe("/birth-card/<slug>, the result", () => {
     } else {
       expect(slot, slug).toBeNull();
     }
-    expect(screen.getByRole("link", { name: "친구 생일로도 해 보기" }).getAttribute("href")).toBe("#find");
+    expect(screen.getByRole("link", { name: "가족·친구 것도 보기" }).getAttribute("href")).toBe("#find");
+    expect(container.textContent).toContain("생년월일은 저장하지 않아요");
     expect(container.querySelector("#find")?.textContent).toContain("내 카드 찾기");
     expect(screen.getByRole("link", { name: /지금의 한 장/ }).getAttribute("href")).toBe("/now");
     const guide = screen.getByRole("link", { name: new RegExp(`${card.name} 카드 뜻`) }).getAttribute("href")!;

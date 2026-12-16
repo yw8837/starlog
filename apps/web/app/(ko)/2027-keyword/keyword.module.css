@@ -140,29 +140,6 @@
   gap: 10px;
 }
 
-.friend {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  justify-self: center;
-  min-height: 44px;
-  padding: 0 12px;
-  color: var(--ink-sub);
-  font-size: var(--fs-body);
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.friend:hover {
-  color: var(--ink);
-}
-
-.friend:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
 /* ---- the reason, the notes and the 60 links ---- */
 
 .section {

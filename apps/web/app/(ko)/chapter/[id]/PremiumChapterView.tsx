@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, type ReactNode } from "react";
+import { FamilyLink } from "@/components/funnel/FamilyLink";
 import { MatchArticle } from "@/components/premium/MatchArticle";
 import { CrossSpread } from "@/components/premium/CrossSpread";
 import { DeepTarotArticle, deepJumpItems } from "@/components/premium/DeepTarotArticle";
@@ -21,7 +22,9 @@ import { ShareResultButton, type ShareActions } from "@/components/share/ShareRe
 import { kstMonthDay } from "@/lib/kst";
 import { MATCH_RELATION_OPTIONS } from "@/lib/premium/matchFlow";
 import { SITE } from "@/lib/config";
-import { PREMIUM } from "@/lib/premium/products";
+import { PREMIUM, inWindow, premiumPath } from "@/lib/premium/products";
+import { usePremiumStatus } from "@/lib/premium/status";
+import { CHAPTER_FAMILY_LINK, withFreshForm } from "@/lib/freshStart";
 import type { NewYearChapter, PremiumChapter } from "@/lib/storage/chapters";
 import { ChapterContents } from "./ChapterContents";
 import type { ChapterFollowUp } from "./ChapterView";
@@ -168,8 +171,21 @@ export function PremiumChapterView({ chapter, followUp, checkin, rating, shareab
         </div>
         {rating ?? <Feedback />}
         {next}
+        {CHAPTER_FAMILY_LINK && chapter.kind !== "tarot-deep" ? <ChapterFamilyLink kind={chapter.kind} /> : null}
       </ReadingLayout>
       <PrintFoot />
     </>
   );
+}
+
+/**
+ * 가족·친구 것도 보기 (2027 신년운세 and 프리미엄 궁합), rendered only while lib/freshStart.ts CHAPTER_FAMILY_LINK is on (so
+ * the premium status is not asked for it otherwise): the product's own start with empty fields, only where it is an entry
+ * here (visible on this device and inside its sales window, as every premium entry asks), so a reader never lands on a
+ * closed product. The event's tool is the product in the tools' one style (newyear_2027).
+ */
+function ChapterFamilyLink({ kind }: { kind: "newyear-2027" | "match" }) {
+  const status = usePremiumStatus();
+  if (!status?.[kind].visible || !inWindow(PREMIUM[kind], Date.now())) return null;
+  return <FamilyLink href={withFreshForm(`${premiumPath(kind)}/new`)} tool={kind === "newyear-2027" ? "newyear_2027" : "match"} />;
 }

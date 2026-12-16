@@ -514,3 +514,163 @@
   stroke: rgba(43, 33, 64, 0.15);
   stroke-width: 1;
 }
+
+/* ---- saju diagrams (GuideSajuDiagram): stem and branch cells, rings, bars; colours follow data-el ---- */
+
+.cell {
+  fill: var(--el);
+  stroke: rgba(43, 33, 64, 0.45);
+  stroke-width: 1.5;
+}
+
+.cellOn,
+.nodeOn {
+  stroke: var(--paper-ink);
+  stroke-width: 3.5;
+}
+
+/*
+ * What a highlight leaves in the background: only the shapes (circles, lines) fade, never the text, so a branch name stays
+ * --paper-ink #2b2140 on the cream (13.2:1) or on its faded 오행 fill (10.2:1 at the worst, 화 on #f08a7e at .35).
+ */
+.dim {
+  opacity: 0.35;
+}
+
+.cellKo,
+.cellHanja,
+.headText,
+.godText,
+.tagText,
+.centerKo,
+.centerSub,
+.stageName,
+.nodeSmall {
+  fill: var(--paper-ink);
+  text-anchor: middle;
+}
+
+.cellKo {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.cellHanja {
+  font-size: 13px;
+}
+
+.headText {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.godText {
+  font-size: 12px;
+}
+
+.tagText {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.centerKo {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.centerSub {
+  font-size: 13px;
+}
+
+.stageName {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.nodeSmall {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.markEnd {
+  text-anchor: end;
+}
+
+/* A pillar that is not known: dashed, empty. */
+.slotEmpty {
+  fill: none;
+  stroke: rgba(43, 33, 64, 0.5);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.combineLine {
+  fill: none;
+  stroke: #2f7a5e;
+  stroke-width: 2;
+}
+
+.axis {
+  stroke: var(--paper-ink);
+  stroke-width: 1.6;
+}
+
+.pin {
+  fill: #6a55a8;
+}
+
+.barEl {
+  fill: var(--el);
+  stroke: rgba(43, 33, 64, 0.45);
+  stroke-width: 1;
+}
+
+/* The twelve branches with their animal and hours, two to a row. */
+.clockLegend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 14px;
+  width: 100%;
+  max-width: 340px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.clockLegend li[data-on],
+.legendStack li[data-on] {
+  font-weight: 700;
+}
+
+.legendStack {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  max-width: 340px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* "가상의 예시 · …" and what the cells mean, under a drawing. */
+.note {
+  width: 100%;
+  max-width: 340px;
+  color: var(--sub);
+  font-size: var(--fs-sub);
+  line-height: 1.5;
+  text-align: center;
+}
+
+.note p {
+  margin: 0;
+}
+
+.jeolTable {
+  width: 100%;
+  max-width: 340px;
+}

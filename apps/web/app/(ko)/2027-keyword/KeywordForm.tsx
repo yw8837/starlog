@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { BIRTH_MISSING, BirthFields, EMPTY_BIRTH, birthComplete, type BirthValue } from "@/components/bonds/BirthFields";
 import { Button } from "@/components/ui/Button";
+import { trackKo } from "@/lib/analytics.ko";
 import { iljuOfBirth, keywordPath } from "@/lib/keyword2027";
 import s from "./keyword.module.css";
 
@@ -30,6 +31,7 @@ export function KeywordForm({ primary = true }: { primary?: boolean }) {
       return;
     }
     setError("");
+    trackKo("tool_start", { tool: "keyword_2027" });
     const href = keywordPath(result.ilju);
     // The 일주 of the page shown (a friend shared it): back up to the result rather than a push that changes nothing.
     if (href === pathname) window.scrollTo({ top: 0 });

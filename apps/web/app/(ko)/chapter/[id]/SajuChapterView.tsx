@@ -10,6 +10,7 @@ import { chartFor } from "@/components/saju/useSajuChart";
 import { Feedback } from "@/components/tarot/Feedback";
 import { FollowUp } from "@/components/tarot/FollowUp";
 import { ReadingLayout } from "@/components/tarot/ReadingLayout";
+import { FamilyLink } from "@/components/funnel/FamilyLink";
 import { Stepper } from "@/components/tarot/Stepper";
 import { Button } from "@/components/ui/Button";
 import { SITE } from "@/lib/config";
@@ -19,7 +20,8 @@ import { ChapterContents } from "./ChapterContents";
 import type { ChapterFollowUp } from "./ChapterView";
 import { SajuSections } from "./SajuSections";
 import s from "./ChapterView.module.css";
-import { NEW_TAROT_HREF } from "@/lib/freshStart";
+import { CHAPTER_FAMILY_LINK, NEW_SAJU_HREF, NEW_TAROT_HREF, withFreshForm } from "@/lib/freshStart";
+import { sajuStartsWithTopic } from "@/lib/sajuTopics";
 
 type SajuChapterViewProps = {
   /** e.g. "사주 기록 · 10월 1일" */
@@ -89,6 +91,8 @@ export function SajuChapterView({ eyebrow, title, birth, reading, followUp, chec
           </Button>
         </section>
         {next}
+        {/* 가족·친구 것도 보기: the saju start with empty fields (?fresh=1); the form saves the birth on submit, as ever. */}
+        {CHAPTER_FAMILY_LINK ? <FamilyLink href={withFreshForm(sajuStartsWithTopic() ? NEW_SAJU_HREF : "/saju/new?new=1")} tool="saju" /> : null}
       </ReadingLayout>
       <PrintFoot />
     </>

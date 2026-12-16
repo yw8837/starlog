@@ -80,6 +80,7 @@ export const SAJU_CONCEPT_ARTICLES: readonly GuideArticle[] = [
         heading: "예시 명식을 기둥마다 읽어 보면",
         body: "앞의 경오·신사·경진·임오를 기둥마다 십신과 12운성으로 옮기면 이래요. 12운성은 일간 경금이 각 지지에서 어느 단계에 놓이는지를 본 거예요.",
         blocks: [
+          { kind: "diagram", name: "pillars", birth: { year: 1990, month: 5, day: 15, hour: 12 }, caption: "네 기둥과 기둥마다의 십신" },
           {
             kind: "table",
             caption: "예시 명식의 기둥별 십신과 12운성",
@@ -243,6 +244,7 @@ export const SAJU_CONCEPT_ARTICLES: readonly GuideArticle[] = [
         heading: "절입 시각은 해마다 달라요",
         body: "입춘은 보통 양력 2월 4일 무렵이지만, 절기가 들어오는 순간인 절입 시각은 해마다 달라요.",
         blocks: [
+          { kind: "diagram", name: "jeolgi", year: 2026, caption: "2026년의 절 열두 개" },
           {
             kind: "table",
             caption: "해마다 다른 입춘 절입 시각",
@@ -296,6 +298,7 @@ export const SAJU_CONCEPT_ARTICLES: readonly GuideArticle[] = [
         heading: "하루의 경계에 걸친 자시",
         body: "스타로그는 보정한 시각으로 밤 11시부터 자정 사이에 태어났다면 일주는 그날로 두고 시주만 다음 날의 자시로 봐요. 자정부터 새벽 1시 사이라면 날이 이미 바뀌었으니 일주도 다음 날이에요.",
         blocks: [
+          { kind: "diagram", name: "branches-clock", highlight: "자", caption: "자시는 밤 11시부터 새벽 1시까지" },
           { kind: "p", text: "사주는 하루를 두 시간씩 열두 칸으로 나눠 지지 이름을 붙이고, 그 첫 칸인 자시는 밤 11시부터 새벽 1시까지라 한가운데에 자정이 끼어 있어요. 다른 시진은 하루 안에 얌전히 들어가는데 자시만 어제와 오늘에 걸쳐 있는 셈이라, 일주를 어느 날로 볼지와 시주의 천간을 어느 날 기준으로 정할지가 관법에 따라 갈려요." },
           { kind: "p", text: "여기서 말하는 시각은 시계에 적힌 시각이 아니라 태어난 곳의 해에 맞춰 보정한 시각이라는 점도 함께 기억해 두세요." },
         ],
@@ -424,6 +427,7 @@ export const SAJU_CONCEPT_ARTICLES: readonly GuideArticle[] = [
         heading: "생년월일과 양력·음력",
         body: "생년월일은 네 기둥의 바탕, 태어난 시각은 시주, 태어난 곳은 시각 보정, 성별은 대운의 방향에 쓰여요. 그 가운데 날짜는 양력을 기준으로 계산해요.",
         blocks: [
+          { kind: "diagram", name: "birth-info", caption: "출생 정보가 쓰이는 곳" },
           {
             kind: "table",
             caption: "넣는 정보와 잘못 넣었을 때 달라지는 것",
@@ -554,6 +558,7 @@ export const SAJU_CONCEPT_ARTICLES: readonly GuideArticle[] = [
         heading: "열두 글자가 맺는 관계",
         body: "지지끼리는 끌어당기는 합(육합·삼합·방합), 정반대에 놓여 맞서는 충, 서로 다치게 하거나 깨뜨리거나 방해한다고 보는 형·파·해라는 관계를 맺어요. 열두 글자를 시계처럼 동그랗게 놓아 보면 이 짝들이 눈에 들어와요.",
         blocks: [
+          { kind: "diagram", name: "branch-relations", show: "both", caption: "지지의 육합과 충" },
           { kind: "p", text: "정반대에 놓인 글자, 나란히 짝을 이루는 글자, 네 칸씩 떨어져 세 글자가 삼각형을 이루는 글자가 있죠. 명리에서는 이런 자리 관계에 합, 충, 형, 파, 해 같은 이름을 붙여 명식 안의 글자들이 서로 어떤 영향을 주고받는지 읽어요." },
           {
             kind: "p",
@@ -739,6 +744,7 @@ export const SAJU_CONCEPT_ARTICLES: readonly GuideArticle[] = [
         heading: "장생의 자리는 어떻게 정하나요",
         body: "천간마다 장생이 되는 지지가 정해져 있고, 양의 천간은 거기서 순서대로, 음의 천간은 거꾸로 세어 가요.",
         blocks: [
+          { kind: "diagram", name: "twelve-stages", stem: "갑", caption: "갑목의 12운성" },
           {
             kind: "table",
             caption: "천간마다 장생이 되는 지지",
@@ -882,6 +888,7 @@ export const SAJU_CONCEPT_ARTICLES: readonly GuideArticle[] = [
         heading: "예시로 보는 오행의 쏠림",
         body: "1990년 5월 15일 낮 12시에 서울에서 태어난 가상의 인물의 명식은 경오·신사·경진·임오예요.",
         blocks: [
+          { kind: "diagram", name: "element-balance", birth: { year: 1990, month: 5, day: 15, hour: 12 }, caption: "예시 명식의 오행 개수" },
           {
             kind: "table",
             caption: "예시 명식 · 1990년 5월 15일 낮 12시, 겉에 보이는 여덟 글자로 센 오행",
@@ -963,6 +970,7 @@ export const SAJU_CONCEPT_ARTICLES: readonly GuideArticle[] = [
         heading: "월운은 절기마다 바뀌어요",
         body: "월운은 그달의 간지예요. 사주의 달은 1일이 아니라 [절기](/guide/ipchun-jeolgi)에서 바뀌니 월운도 입춘, 경칩, 청명 같은 절이 들어오는 순간에 넘어가요. 달의 천간은 그해의 천간에 따라 정해져요.",
         blocks: [
+          { kind: "diagram", name: "jeolgi", year: 2026, caption: "달이 바뀌는 절기와 시각" },
           {
             kind: "table",
             caption: "그해의 천간으로 찾는 첫 달",

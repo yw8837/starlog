@@ -72,8 +72,8 @@ test("the form finds the 일주 and opens its page by the slug alone; the date s
   expect(shared[0]!.url).toBe(`${SITE_URL}/2027-keyword/${SLUG}`);
   expect(shared[0]!.text).toContain("시험대 넘기");
 
-  // The CTAs: 2027 신년운세 where it is visible, the saju start always.
-  await expect(page.getByRole("link", { name: "2027 신년운세 깊게 보기" })).toHaveAttribute("href", "/premium/newyear-2027");
+  // The CTAs: the 2027 신년운세 offer card where it is visible, the saju start always.
+  await expect(page.getByRole("link", { name: "자세히 보기" })).toHaveAttribute("href", "/premium/newyear-2027");
   await expect(page.getByRole("link", { name: "사주 풀이 보기" })).toHaveAttribute("href", "/saju/start?new=1");
   await shot(page, info, `result-${SLUG}`);
 
@@ -94,12 +94,12 @@ test("a shared link shows that 일주 to anyone, with 내 키워드 찾기; prem
   await expect(page.getByRole("link", { name: "사주 풀이 보기" })).toHaveAttribute("href", "/saju/start?new=1");
   // The dev server runs with premium off: once the status has answered, no product is offered.
   await page.waitForLoadState("networkidle");
-  await expect(page.getByRole("link", { name: "2027 신년운세 깊게 보기" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "2027 신년운세 전체 풀이" })).toHaveCount(0);
   await expect(page.locator('main a[href^="/premium"]')).toHaveCount(0);
   await shot(page, info, "result-gap-ja");
 
-  // 친구 생일로도 해 보기 goes down to the form, and a friend's date opens the friend's 일주.
-  await page.getByRole("link", { name: "친구 생일로도 해 보기" }).click();
+  // 가족·친구 것도 보기 goes down to the form, and a friend's date opens the friend's 일주.
+  await page.getByRole("link", { name: "가족·친구 것도 보기" }).click();
   await expect(page).toHaveURL(/#find$/);
   const find = page.locator("#find");
   await expect(find).toBeInViewport();

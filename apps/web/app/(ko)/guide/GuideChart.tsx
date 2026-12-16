@@ -1,4 +1,4 @@
-import { spanLabel, type GuideBlock } from "@/lib/guideMeta";
+import { chartNumber, chartUnitText, spanLabel, type GuideBlock } from "@/lib/guideMeta";
 import s from "./GuideBlocks.module.css";
 
 /**
@@ -15,7 +15,9 @@ const ROW_H = 26;
 const BAR_H = 14;
 const TRACK = 160;
 
-const fmt = (n: number) => (Number.isInteger(n) ? n.toLocaleString("ko-KR") : n.toLocaleString("ko-KR", { maximumFractionDigits: 1 }));
+/** The chart's number format: Korean unless an English page asks (app/(intl)/en/guide), which has no other Korean-only part here. */
+export type ChartLocale = "ko" | "en";
+const fmt = chartNumber;
 
 export { spanLabel };
 
@@ -30,18 +32,18 @@ export function estimateTextWidth(text: string, px = 13): number {
 }
 
 /** A bar chart's columns, sized from its own longest label and value. */
-export function chartLayout(block: BarChart) {
-  const valueText = (value: number) => `${fmt(value)}${block.unit}`;
+export function chartLayout(block: BarChart, locale: ChartLocale = "ko") {
+  const valueText = (value: number) => `${fmt(value, locale)}${chartUnitText(value, block.unit, locale)}`;
   const labelW = Math.ceil(Math.max(...block.rows.map((row) => estimateTextWidth(row.label)))) + 16;
   const valueW = Math.ceil(Math.max(...block.rows.map((row) => estimateTextWidth(valueText(row.value))))) + 14;
   return { labelW, valueW, track: TRACK, width: labelW + TRACK + valueW, valueText };
 }
 
-function Bars({ block, id }: { block: BarChart; id: string }) {
+function Bars({ block, id, locale }: { block: BarChart; id: string; locale: ChartLocale }) {
   const max = Math.max(1, ...block.rows.map((row) => row.value));
-  const { labelW: LABEL_W, valueW: VALUE_W, track, width: W, valueText } = chartLayout(block);
+  const { labelW: LABEL_W, valueW: VALUE_W, track, width: W, valueText } = chartLayout(block, locale);
   const height = block.rows.length * ROW_H + 8;
-  const desc = block.rows.map((row) => `${row.label} ${fmt(row.value)}${block.unit}`).join(", ");
+  const desc = block.rows.map((row) => `${row.label} ${fmt(row.value, locale)}${chartUnitText(row.value, block.unit, locale)}`).join(", ");
   return (
     <figure className={`${s.block} ${s.diagram}`}>
       <svg className={s.chartSvg} viewBox={`0 0 ${W} ${height}`} role="img" aria-labelledby={`${id}-title`} aria-describedby={`${id}-desc`}>
@@ -113,6 +115,6 @@ function Timeline({ block, id }: { block: TimelineChart; id: string }) {
   );
 }
 
-export function GuideChart({ block, id }: { block: ChartBlock; id: string }) {
-  return block.chart === "bar" ? <Bars block={block} id={id} /> : <Timeline block={block} id={id} />;
+export function GuideChart({ block, id, locale = "ko" }: { block: ChartBlock; id: string; locale?: ChartLocale }) {
+  return block.chart === "bar" ? <Bars block={block} id={id} locale={locale} /> : <Timeline block={block} id={id} />;
 }

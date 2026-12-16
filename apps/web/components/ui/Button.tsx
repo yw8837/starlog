@@ -12,6 +12,8 @@ type ButtonProps = {
   onClick?: () => void;
   disabled?: boolean;
   type?: "button" | "submit";
+  /** Spells the accessible name out where the visible label alone must not be left to compute it. */
+  "aria-label"?: string;
   /** Icon or arrow shown after the label. */
   trailing?: ReactNode;
   /** Dark-ink secondary/ghost styles for buttons placed on a paper card. */
@@ -27,6 +29,7 @@ export function Button({
   onClick,
   disabled = false,
   type = "button",
+  "aria-label": ariaLabel,
   trailing,
   onPaper = false,
   children,
@@ -49,14 +52,14 @@ export function Button({
         {content}
       </a>
     ) : (
-      <Link href={href} className={className} onClick={onClick}>
+      <Link href={href} className={className} onClick={onClick} aria-label={ariaLabel}>
         {content}
       </Link>
     );
   }
 
   return (
-    <button type={type} className={className} onClick={onClick} disabled={disabled}>
+    <button type={type} className={className} onClick={onClick} disabled={disabled} aria-label={ariaLabel}>
       {content}
     </button>
   );

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { GA_CONFIG, gaLocation, gaPage, gaReferrer, gaTitlePending } from "./analytics";
 
 const APP = "https://starlog.yeolmaeapps.kr";
@@ -121,5 +121,25 @@ describe("gaTitlePending: gaPage would send the site's name for want of the page
         }
       }
     }
+  });
+});
+
+describe("gaReferrer and the English host (lib/i18n/enHost.ts)", () => {
+  const EN = "https://starlog.studioyeolmae.com";
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("redacts the English host's pages as ours, seen from starlog or the guides", () => {
+    vi.stubEnv("NEXT_PUBLIC_SPLIT_HOSTS", "1");
+    vi.stubEnv("NEXT_PUBLIC_EN_HOST", "starlog.studioyeolmae.com");
+    vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", "en");
+    expect(gaReferrer(`${EN}/s/abc123?x=1`, APP)).toBe(`${EN}/s/`);
+    expect(gaReferrer(`${APP}/s/abc123`, EN)).toBe(`${APP}/s/`);
+    // the owner's portfolio on the apex is another site
+    expect(gaReferrer("https://studioyeolmae.com/work?x=1", EN)).toBe("https://studioyeolmae.com");
+  });
+
+  it("with the flag unset, the English host is another site, as before", () => {
+    vi.stubEnv("NEXT_PUBLIC_EN_HOST", undefined);
+    expect(gaReferrer(`${EN}/s/abc123?x=1`, APP)).toBe(EN);
   });
 });

@@ -393,7 +393,7 @@ describe("지금의 한 장 공유하기 (owner 2026-10-23)", () => {
   });
 
   it("shares the turned card's own link: the card, its side, which line and the design, never the worry typed; nothing to stop", async () => {
-    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ id: "abcdefghijkl", path: "/s/abcdefghijkl" }), { status: 200, headers: { "content-type": "application/json" } }));
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => new Response(JSON.stringify({ id: "abcdefghijkl", path: "/s/abcdefghijkl" }), { status: 200, headers: { "content-type": "application/json" } }));
     vi.stubGlobal("fetch", fetchMock);
     render(<NowOracle instant />);
     fireEvent.change(screen.getByLabelText("고민 한 줄"), { target: { value: "이직해도 될까?" } });
@@ -404,7 +404,8 @@ describe("지금의 한 장 공유하기 (owner 2026-10-23)", () => {
     await act(async () => {
       fireEvent.click(within(sheet).getByRole("button", { name: "공유 링크 만들기", hidden: true }));
     });
-    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    // (the result's offer cards ask GET /api/premium/status too: the share's own request is the one to /api/share/now)
+    const [url, init] = fetchMock.mock.calls.find(([u]) => u === "/api/share/now") as unknown as [string, RequestInit];
     expect(url).toBe("/api/share/now");
     // Math.random() is 0.5 here: the second of the three lines.
     // The nickname was shown, so the link carries it (spec 6.2 N8); still nothing typed.
@@ -416,7 +417,7 @@ describe("지금의 한 장 공유하기 (owner 2026-10-23)", () => {
   });
 
   it("leaves the nickname out of the link when none was shown (spec 6.2 N9)", async () => {
-    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ id: "abcdefghijkl", path: "/s/abcdefghijkl" }), { status: 200, headers: { "content-type": "application/json" } }));
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => new Response(JSON.stringify({ id: "abcdefghijkl", path: "/s/abcdefghijkl" }), { status: 200, headers: { "content-type": "application/json" } }));
     vi.stubGlobal("fetch", fetchMock);
     render(<NowOracle instant />);
     fireEvent.change(screen.getByLabelText("고민 한 줄"), { target: { value: "대출 갈아탈까" } });
@@ -426,7 +427,7 @@ describe("지금의 한 장 공유하기 (owner 2026-10-23)", () => {
     await act(async () => {
       fireEvent.click(within(sheet).getByRole("button", { name: "공유 링크 만들기", hidden: true }));
     });
-    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    const [, init] = fetchMock.mock.calls.find(([u]) => u === "/api/share/now") as unknown as [string, RequestInit];
     expect(JSON.parse(String(init.body))).toEqual({ cardId: expected.cardId, orientation: expected.orientation, pick: 1, deck: "starlog" });
     vi.unstubAllGlobals();
   });

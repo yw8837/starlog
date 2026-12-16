@@ -144,6 +144,7 @@ describe("no ads on the guide's list and info pages", () => {
         if (/\bAdSlot\b|adsScriptSrc|adsbygoogle/.test(readFileSync(join(web, path), "utf8"))) loaders.push(path);
       }
     }
-    expect(loaders).toEqual(["app/(ko)/guide/[slug]/page.tsx"]);
+    // The English article page (NEXT_PUBLIC_EN_ADS, app/(intl)/en/guide/[slug]/page.tsx) is the only other one.
+    expect(loaders.sort()).toEqual(["app/(intl)/en/guide/[slug]/page.tsx", "app/(ko)/guide/[slug]/page.tsx"]);
   });
 });

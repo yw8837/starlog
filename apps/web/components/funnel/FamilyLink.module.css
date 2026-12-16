@@ -1,0 +1,10 @@
+.family {
+  display: grid;
+  gap: 6px;
+}
+
+.note {
+  color: var(--ink-sub);
+  font-size: var(--fs-sub);
+  text-align: center;
+}

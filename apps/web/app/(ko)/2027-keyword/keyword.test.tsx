@@ -153,7 +153,7 @@ describe("the 60 result pages", () => {
       for (const line of [content.brings, content.watch, content.action]) expect(main.getByText(line), ilju.slug).toBeTruthy();
       expect(main.getByRole("button", { name: "공유하기" })).toBeTruthy();
       expect(main.getByRole("heading", { name: "내 키워드 찾기" })).toBeTruthy();
-      expect(main.getByRole("link", { name: "친구 생일로도 해 보기" }).getAttribute("href")).toBe("#find");
+      expect(main.getByRole("link", { name: "가족·친구 것도 보기" }).getAttribute("href")).toBe("#find");
       expect(main.getByRole("link", { name: "사주 풀이 보기" }).getAttribute("href")).toBe("/saju/start?new=1");
       // No year, month or day anywhere in a link: the only number is 2027.
       for (const a of container.querySelectorAll("a[href]")) expect(a.getAttribute("href")!.replaceAll("2027", ""), ilju.slug).not.toMatch(/\d{4}/);
@@ -191,7 +191,8 @@ describe("the CTAs", () => {
   it("lead to 2027 신년운세 where it is on sale here, and to the saju start", async () => {
     premiumStatus(true);
     render(<KeywordCtas />);
-    expect((await screen.findByRole("link", { name: "2027 신년운세 깊게 보기" })).getAttribute("href")).toBe("/premium/newyear-2027");
+    await screen.findByRole("heading", { name: "2027 신년운세 전체 풀이" });
+    expect(screen.getByRole("link", { name: "2027 신년운세 자세히 보기" }).getAttribute("href")).toBe("/premium/newyear-2027");
     expect(screen.getByRole("link", { name: "사주 풀이 보기" }).getAttribute("href")).toBe("/saju/start?new=1");
     expect(gapja.slug).toBe("gap-ja");
   });
@@ -201,7 +202,7 @@ describe("the CTAs", () => {
     render(<KeywordCtas />);
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
     await act(async () => {});
-    expect(screen.queryByRole("link", { name: "2027 신년운세 깊게 보기" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "2027 신년운세 전체 풀이" })).toBeNull();
     expect(document.querySelector('a[href^="/premium"]')).toBeNull();
     expect(screen.getByRole("link", { name: "사주 풀이 보기" }).getAttribute("href")).toBe("/saju/start?new=1");
   });
@@ -213,7 +214,7 @@ describe("the CTAs", () => {
     render(<KeywordCtas />);
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
     await act(async () => {});
-    expect(screen.queryByRole("link", { name: "2027 신년운세 깊게 보기" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "2027 신년운세 전체 풀이" })).toBeNull();
     expect(screen.getByRole("link", { name: "사주 풀이 보기" }).getAttribute("href")).toBe("/saju/start?new=1");
   });
 });

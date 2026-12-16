@@ -13,6 +13,7 @@ import n from "@/app/(ko)/tarot/new/situation/SituationPicker.module.css";
 import { PREMIUM } from "@/lib/premium/products";
 import type { SajuContext } from "@/lib/reading/types";
 import { LOVE_STATUS_OPTIONS, WORK_STATUS_OPTIONS, saveSajuContext, saveSajuProfile, useSajuContext, useSajuProfile } from "@/lib/sajuFlow";
+import { useFreshForm } from "@/lib/useFreshForm";
 
 const PREVIEW_PATH = "/premium/newyear-2027/preview";
 
@@ -24,13 +25,16 @@ const PREVIEW_PATH = "/premium/newyear-2027/preview";
  */
 export function NewYearForm() {
   const router = useRouter();
-  const { profile } = useSajuProfile();
+  const { profile: savedProfile } = useSajuProfile();
   const saved = useSajuContext();
+  // `?fresh=1` (가족·친구 것도 보기): the birth form from empty fields, no chips; what is saved stays as it is.
+  const fresh = useFreshForm();
+  const profile = fresh ? null : savedProfile;
   const [editing, setEditing] = useState(false);
   const [context, setContext] = useState<SajuContext | null>(null);
   useEffect(() => {
-    if (saved !== undefined && context === null) setContext(saved);
-  }, [saved, context]);
+    if (saved !== undefined && fresh !== undefined && context === null) setContext(fresh ? {} : saved);
+  }, [saved, fresh, context]);
 
   const stepper = <Stepper step={1} total={2} label={PREMIUM["newyear-2027"].name} backHref="/saju/start" backLabel="무엇이 궁금해요로 돌아가기" />;
   if (profile === undefined || context === null) return <div className={f.screen}>{stepper}</div>;

@@ -5,8 +5,10 @@ import { SITE, won } from "@/lib/config";
 import { opensOnText } from "@/lib/premium/offer";
 import { PREMIUM, premiumPath } from "@/lib/premium/products";
 import { usePremiumStatus } from "@/lib/premium/status";
+import { withFreshForm } from "@/lib/freshStart";
 import { useFreshSajuContextOnEntry } from "@/lib/sajuFlow";
 import { SAJU_TOPICS, TOPIC_PICK_LINES } from "@/lib/sajuTopics";
+import { useFreshForm } from "@/lib/useFreshForm";
 import s from "./TopicPicker.module.css";
 
 /**
@@ -17,6 +19,8 @@ import s from "./TopicPicker.module.css";
  */
 export function TopicPicker() {
   useFreshSajuContextOnEntry();
+  // `?fresh=1` (가족·친구 것도 보기) goes on to the form picked.
+  const fresh = useFreshForm() === true;
   return (
     <>
       {/* Every row carries its price: say first what is free before paying (UX review 2026-10-28). */}
@@ -24,7 +28,7 @@ export function TopicPicker() {
       <ul className={s.list} aria-label="무엇이 궁금해요?">
         {SAJU_TOPICS.map((topic) => (
           <li key={topic.id}>
-            <Link href={`/saju/new?topic=${topic.id}`} className={s.item}>
+            <Link href={fresh ? withFreshForm(`/saju/new?topic=${topic.id}`) : `/saju/new?topic=${topic.id}`} className={s.item}>
               {/* The price beside the name, as on the premium rows below (owner 2026-10-20: 금액란 통일). */}
               <span className={s.head}>
                 <strong className={s.name}>{topic.label}</strong>
@@ -37,7 +41,7 @@ export function TopicPicker() {
           </li>
         ))}
       </ul>
-      <PremiumTopics />
+      <PremiumTopics fresh={fresh} />
     </>
   );
 }
@@ -51,7 +55,7 @@ const PREMIUM_ROWS = ["match", "newyear-2027"] as const;
  * product before its sales window says when it opens and cannot be followed (contrast unchanged); one inside its
  * window this device cannot start (payments closed) says 준비 중이에요 the same way (review 2026-10-16 #10).
  */
-function PremiumTopics() {
+function PremiumTopics({ fresh }: { fresh: boolean }) {
   const status = usePremiumStatus();
   const rows = PREMIUM_ROWS.filter((id) => status?.[id].visible);
   if (rows.length === 0) return null;
@@ -87,7 +91,7 @@ function PremiumTopics() {
                   {body}
                 </a>
               ) : (
-                <Link href={`${premiumPath(id)}/new`} className={s.item}>
+                <Link href={fresh ? withFreshForm(`${premiumPath(id)}/new`) : `${premiumPath(id)}/new`} className={s.item}>
                   {body}
                 </Link>
               )}

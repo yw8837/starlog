@@ -43,6 +43,7 @@ import {
   type SajuForm as SajuFormValue,
 } from "@/lib/sajuForm";
 import { isSajuTopicId } from "@/lib/sajuTopics";
+import { useFreshForm } from "@/lib/useFreshForm";
 import s from "./SajuForm.module.css";
 
 type ErrorKey = SajuField | "consent";
@@ -78,11 +79,13 @@ export function SajuForm() {
   // Remount once saved values are read, so the fields start from them. A first visit has none: its
   // key stays the same through hydration, so an early tap is never thrown away by a remount.
   const savedContext = Boolean(context && (context.loveStatus || context.workStatus));
+  // `?fresh=1` (가족·친구 것도 보기): empty fields and no chips; what is saved stays as it is.
+  const blank = useFreshForm() === true;
   return (
     <SajuFormFields
-      key={`${profile ? "saved" : "fresh"}-${savedContext ? "context" : "none"}`}
-      initial={profile ? draftOf(profile) : EMPTY_SAJU_DRAFT}
-      initialContext={context ?? {}}
+      key={blank ? "blank" : `${profile ? "saved" : "fresh"}-${savedContext ? "context" : "none"}`}
+      initial={profile && !blank ? draftOf(profile) : EMPTY_SAJU_DRAFT}
+      initialContext={blank ? {} : (context ?? {})}
       ready={profile !== undefined}
     />
   );

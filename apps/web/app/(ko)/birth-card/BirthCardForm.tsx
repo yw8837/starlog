@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { BIRTH_MISSING, BirthFields, EMPTY_BIRTH, birthComplete, type BirthValue } from "@/components/bonds/BirthFields";
 import { Button } from "@/components/ui/Button";
+import { trackKo } from "@/lib/analytics.ko";
 import { birthCardFor, birthCardPath, solarBirthDate } from "@/lib/birthCard";
 import s from "./birthCard.module.css";
 
@@ -24,6 +25,7 @@ export function BirthCardForm({ id, primary = true }: { id: string; primary?: bo
     const result = solarBirthDate(birth);
     if ("error" in result) return setError(result.error);
     setError("");
+    trackKo("tool_start", { tool: "birth_card" });
     const { year, month, day } = result.date;
     const href = birthCardPath(birthCardFor(year, month, day).slug);
     // The same card as the page shown (a friend shares it): back up to it rather than a push that changes nothing.

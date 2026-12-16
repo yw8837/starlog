@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { trackMetaPurchase } from "@/components/seo/MetaPixel";
 import { Button } from "@/components/ui/Button";
 import { loginHref, refreshAccount } from "@/lib/account/client";
+import { trackKoPurchaseSoon } from "@/lib/analytics.ko";
 import { withQuery } from "@/lib/account/returnTo";
 import { getJson, postJson, type ApiError, type ApiResult } from "@/lib/reading/api";
 import { describeApiError, type ErrorView } from "@/lib/reading/errors";
@@ -20,7 +21,7 @@ type PaySuccessProps = {
   slowMs?: number;
 };
 
-type Paid = { status: "paid"; returnTo: string; signedIn: boolean };
+type Paid = { status: "paid"; returnTo: string; signedIn: boolean; productId?: string };
 
 /** The only answers that end the page: Toss refused, or the server cannot read the request. Anything else may still be charged. */
 const FINAL = new Set(["PAY_FAILED", "BAD_REQUEST"]);
@@ -105,15 +106,18 @@ export function PaySuccess({ paymentKey, orderId, amount, navigate = (url) => wi
     }
     // A buyer who has left the page (내 정보로 가기) is not pulled back: opening the reading would start writing it and
     // end its refund (review M1, 2026-10-16). The payment stays in 내 정보, unopened.
-    const finish = async (paid: { returnTo: string; signedIn?: boolean }) => {
+    const finish = async (paid: { returnTo: string; signedIn?: boolean; productId?: string }) => {
       if (!alive.current) return;
       // Sales 2026-11-10 item 7: only where the visitor allowed the Meta pixel (it checks), once per order. Leaving the
       // page would drop it, so the reading opens once it has gone (at most about 2 s; at once where the pixel is off).
       const sent = trackMetaPurchase(orderId, Number(amount));
+      // GA's purchase (lib/analytics.ko.ts): only with the visitor's consent, once per order; waits for gtag at most 3 s, then
+      // for gtag.js's event_callback at most 2.5 s, so the move below never drops a queued hit.
+      const counted = trackKoPurchaseSoon({ orderId, productId: paid.productId, amountKrw: Number(amount) });
       const target = withQuery(paid.returnTo, { unlock: "paid" });
       if (paid.signedIn === false) return setLoginTo(loginHref(target));
       void refreshAccount();
-      await sent;
+      await Promise.all([sent, counted]);
       if (alive.current) navigate(target);
     };
     const confirm = (): Promise<ApiResult<Paid>> => postJson<Paid>("/api/pay/confirm", { paymentKey, orderId, amount: Number(amount) });
@@ -145,7 +149,7 @@ export function PaySuccess({ paymentKey, orderId, amount, navigate = (url) => wi
           wake.current = done;
         });
         if (!alive.current) return;
-        const status = await getJson<{ status: string; returnTo: string; signedIn: boolean }>(`/api/pay/orders?id=${encodeURIComponent(orderId)}`);
+        const status = await getJson<{ status: string; returnTo: string; signedIn: boolean; productId?: string }>(`/api/pay/orders?id=${encodeURIComponent(orderId)}`);
         if (!status.ok) {
           if (status.error.code === "BAD_REQUEST") return setError(describeApiError(status.error));
           continue;
