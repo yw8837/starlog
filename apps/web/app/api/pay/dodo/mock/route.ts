@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { openAccountRoute, requireSession } from "@/lib/account/request";
 import { errorResponse, json, readJson } from "@/lib/api/http";
+import { enPublicPath } from "@/lib/i18n/enHost";
 import { payProvider } from "@/lib/pay/mode";
 import { mockDodo } from "@/lib/pay/providers/dodoMock";
 
@@ -27,12 +28,13 @@ export async function POST(request: Request): Promise<Response> {
     .first<{ id: string }>();
   if (!order) return errorResponse("FORBIDDEN");
   const query = `?order=${encodeURIComponent(order.id)}`;
-  if (body.data.action === "cancel") return json({ redirectUrl: `/en/pay/fail${query}` });
+  // The English pages' own addresses: bare on the English host (lib/i18n/enHost.ts), under /en otherwise.
+  if (body.data.action === "cancel") return json({ redirectUrl: `${enPublicPath("/pay/fail")}${query}` });
   try {
     mockDodo.pay(body.data.session);
   } catch {
     // the mock forgot the session (the dev server restarted): nothing to pay
     return errorResponse("NOT_AVAILABLE");
   }
-  return json({ redirectUrl: `/en/pay/success${query}` });
+  return json({ redirectUrl: `${enPublicPath("/pay/success")}${query}` });
 }

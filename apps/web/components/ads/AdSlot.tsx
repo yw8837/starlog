@@ -9,7 +9,7 @@ declare global {
   }
 }
 
-type Props = { client: string; slot: string };
+type Props = { client: string; slot: string; /** The slot's name for a screen reader and the label over a filled unit; Korean unless a page says otherwise. */ label?: string };
 
 /** What AdSense has done with the unit, from its data-ad-status ("filled" or "unfilled"); "pending" until it says. */
 type AdState = "pending" | "filled" | "unfilled";
@@ -19,7 +19,7 @@ type AdState = "pending" | "filled" | "unfilled";
  * nothing and takes no room (no label, no reserved height), and an unfilled unit (the site not yet approved, no ad to
  * show) hides the whole slot, so an empty box never reads as a broken page. An ad blocker leaves it pending: nothing.
  */
-export function AdSlot({ client, slot }: Props) {
+export function AdSlot({ client, slot, label = "광고" }: Props) {
   // Strict Mode runs effects twice in development; AdSense throws if one unit is filled twice.
   const pushed = useRef(false);
   const unit = useRef<HTMLModElement>(null);
@@ -50,10 +50,10 @@ export function AdSlot({ client, slot }: Props) {
 
   return (
     // Not filled (pending, unfilled, blocked): no 광고 landmark for a screen reader to announce over an empty box.
-    <aside className={s.slot} aria-label="광고" aria-hidden={state === "filled" ? undefined : true} data-ad-state={state} hidden={state === "unfilled"}>
+    <aside className={s.slot} aria-label={label} aria-hidden={state === "filled" ? undefined : true} data-ad-state={state} hidden={state === "unfilled"}>
       {state === "filled" ? (
         <p className={s.label} aria-hidden="true">
-          광고
+          {label}
         </p>
       ) : null}
       <ins

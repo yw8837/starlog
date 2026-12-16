@@ -26,12 +26,12 @@ describe("the English home", () => {
     expect((await generateMetadata()).title).toBe("Starlog");
   });
 
-  it("renders the site's English name as its one <h1> in a build that previews English", () => {
+  it("renders the hero's headline as its one <h1> in a build that previews English", () => {
     vi.stubEnv("NEXT_PUBLIC_LOCALES", undefined);
     vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", "en");
     const html = renderToStaticMarkup(EnHome());
     expect(html.match(/<h1\b/g)).toHaveLength(1);
-    expect(html).toContain("<h1>Starlog</h1>");
+    expect(html).toMatch(/<h1\b[^>]*>.*Pull one card\..*Read one line\..*No sign-up\..*<\/h1>/);
   });
 
   it("is one English document: the layout renders a single <html lang=\"en\"> around it", () => {
@@ -40,7 +40,7 @@ describe("the English home", () => {
     const html = renderToStaticMarkup(EnRootLayout({ params: Promise.resolve({}), children: EnHome() }));
     expect(html.match(/<html\b/g)).toHaveLength(1);
     expect(html).toMatch(/^<html lang="en"[\s>]/);
-    expect(html).toContain("<h1>Starlog</h1>");
+    expect(html.match(/<h1\b/g)).toHaveLength(1);
   });
 
   it("is a 404 with the not-found title in a build that does not route English, so no English page is built", async () => {

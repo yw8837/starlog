@@ -5,7 +5,9 @@ import { useState, type FormEvent } from "react";
 import { useT } from "@/components/i18n/LocaleProvider";
 import { useLocaleRouter } from "@/components/i18n/navigation";
 import { Button } from "@/components/ui/Button";
+import { trackEn } from "@/lib/analytics.en";
 import { birthCardFor, birthCardPath, solarBirthDateCode, type BirthDateCode } from "@/lib/birthCard";
+import { enMonthName } from "@/lib/i18n/enMonths";
 import { hrefIn } from "@/lib/i18n/scope";
 import { MIN_BIRTH_YEAR, daysInMonth, todayInKorea } from "@/lib/sajuForm";
 import s from "./birthCard.module.css";
@@ -60,6 +62,7 @@ export function EnBirthCardForm({ id, primary = true }: { id: string; primary?: 
     const result = solarBirthDateCode({ calendar: "solar", year, month, day, isLeapMonth: false });
     if ("code" in result) return setError(result.code satisfies BirthDateCode);
     setError("");
+    trackEn("tool_start", { tool: "birth_card" });
     const path = birthCardPath(birthCardFor(result.date.year, result.date.month, result.date.day).slug);
     // The same card as the page shown (a friend shared it): back up to it rather than a push that changes nothing.
     if (hrefIn("en", path) === pathname) window.scrollTo({ top: 0 });
@@ -81,7 +84,7 @@ export function EnBirthCardForm({ id, primary = true }: { id: string; primary?: 
           <option value="">{t(`form.${part}.pick`)}</option>
           {options.map((n) => (
             <option key={n} value={n}>
-              {n}
+              {part === "month" ? enMonthName(n) : n}
             </option>
           ))}
         </select>
@@ -112,7 +115,7 @@ export function EnBirthCardForm({ id, primary = true }: { id: string; primary?: 
           </p>
         ) : null}
       </fieldset>
-      <Button type="submit" block variant={primary ? "primary" : "secondary"}>
+      <Button type="submit" block aria-label={t("form.submit")} variant={primary ? "primary" : "secondary"}>
         {t("form.submit")}
       </Button>
     </form>

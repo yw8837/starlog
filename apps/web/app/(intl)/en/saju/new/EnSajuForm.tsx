@@ -4,7 +4,9 @@ import { MAX_SUPPORTED_DATE, MIN_SUPPORTED_DATE, SajuError, computeChart, sajuAb
 import { useRef, useState, type FormEvent, type RefObject } from "react";
 import { useLocaleRouter } from "@/components/i18n/navigation";
 import { Button } from "@/components/ui/Button";
+import { trackEn } from "@/lib/analytics.en";
 import { INTL_PLACE_GROUPS, sanitizeSajuFormIntl, toSajuInputIntl, type IntlCountry } from "@/lib/birthPlacesIntl";
+import { enMonthName } from "@/lib/i18n/enMonths";
 import type { MessageValues } from "@/lib/i18n/format";
 import { MIN_BIRTH_YEAR, daysInMonth, todayInKorea, type Gender, type SajuForm } from "@/lib/sajuForm";
 import { enSajuProfileStore } from "./enSajuProfile";
@@ -182,6 +184,9 @@ function Fields({ copy, profile, ready, onDone }: { copy: SajuFormCopy; profile:
       return;
     }
     enSajuProfileStore.save(result.form);
+    // The free chart started (a premium form handing the birth back, above, is no free tool's start; nor a visit the grade's
+    // Find my grade opened, ?next=grade, already counted as saju_grade's start).
+    if (new URLSearchParams(window.location.search).get("next") !== "grade") trackEn("tool_start", { tool: "saju_chart" });
     router.push("/saju/chart");
   };
 
@@ -210,7 +215,7 @@ function Fields({ copy, profile, ready, onDone }: { copy: SajuFormCopy; profile:
           <option value="">{t(`date.${part}.pick`)}</option>
           {options.map((n) => (
             <option key={n} value={n}>
-              {n}
+              {part === "month" ? enMonthName(n) : n}
             </option>
           ))}
         </select>

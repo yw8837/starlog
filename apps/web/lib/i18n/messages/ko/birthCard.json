@@ -41,7 +41,9 @@
     "friend": "친구 생일로도 해 보기",
     "findTitle": "내 카드 찾기",
     "findLead": "생년월일을 고르면 메이저 아르카나 22장 가운데 나를 닮은 한 장을 찾아 드려요.",
-    "shareText": "나를 닮은 타로 카드는 {card} · {site}"
+    "shareText": "나를 닮은 타로 카드는 {card} · {site}",
+    "chart": "내 사주 명식 보기",
+    "now": "지금의 한 장 뽑기"
   },
   "share": {
     "label": "공유하기",

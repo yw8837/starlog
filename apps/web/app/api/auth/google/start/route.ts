@@ -33,7 +33,7 @@ export async function GET(request: Request): Promise<Response> {
   if (url.searchParams.get("purpose") === "delete") {
     // The account screen in returnTo's language: /en/me when the English one started this (it sends returnTo=/en/me)
     // while English is routed, else /me as before (plan 2026-12-02 Stage 1.6).
-    const me = inReturnLocale(returnTo, "/me");
+    const me = inReturnLocale(returnTo, "/me", request);
     if (inApp(request)) return redirectTo(request, me, { delete: "in-app" });
     // Only with the intent a same-origin POST handed to this very session.
     if (!ctx.session || !(await deleteIntentFor(url.searchParams.get("intent"), ctx.session.id, ctx.secret, ctx.now))) {
@@ -43,7 +43,7 @@ export async function GET(request: Request): Promise<Response> {
   }
   if (!loginOpen(paymentsMode(), ctx.owner)) return redirectTo(request, returnTo, { login: "closed" });
   // The sign-in in returnTo's language: /en/login for an English page while English is routed, else /login (review M2).
-  const signIn = inReturnLocale(returnTo, "/login");
+  const signIn = inReturnLocale(returnTo, "/login", request);
   if (!(await ageChecked(url.searchParams.get("age"), ctx.secret, ctx.now))) return redirectTo(request, signIn, { next: returnTo });
   // Google refuses to sign in inside apps' browsers (KakaoTalk, Instagram, Threads…): back to /login, where Kakao works
   // (the English sign-in asks for Safari or Chrome instead).
@@ -67,6 +67,6 @@ async function toGoogle(request: Request, intent: OAuthIntent, mockUser: string 
   const target =
     googleMode() === "mock"
       ? `/api/auth/google/callback?code=${encodeURIComponent(MOCK_CODE_PREFIX + (mockUser ?? `e2e${randomId(6)}`))}&state=${state}`
-      : googleAuthorizeUrl({ state, nonce, challenge: await sha256(verifier), purpose: intent.purpose });
+      : googleAuthorizeUrl({ state, nonce, challenge: await sha256(verifier), purpose: intent.purpose, origin: new URL(request.url).origin });
   return redirectTo(request, target, {}, [cookie]);
 }

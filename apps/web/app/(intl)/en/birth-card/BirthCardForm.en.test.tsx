@@ -70,6 +70,23 @@ describe("the English birth card form (plan 2026-12-02 Stage 2.2)", () => {
     expect(container.innerHTML).not.toMatch(HANGUL);
   });
 
+  it("shows month names while the submitted values stay the month numbers", () => {
+    renderForm();
+    const month = screen.getByLabelText("Month of birth") as HTMLSelectElement;
+    const options = [...month.options].slice(1);
+    expect(options.map((o) => o.textContent)).toEqual(["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]);
+    expect(options.map((o) => o.value)).toEqual(Array.from({ length: 12 }, (_, i) => String(i + 1)));
+    // Years and days stay numbers.
+    expect((screen.getByLabelText("Day of birth") as HTMLSelectElement).options[1]?.textContent).toBe("1");
+  });
+
+  it("gives the submit button the accessible name Find my card", () => {
+    renderForm();
+    const button = screen.getByRole("button", { name: "Find my card" });
+    expect(button.getAttribute("type")).toBe("submit");
+    expect(button.getAttribute("aria-label")).toBe("Find my card");
+  });
+
   it("pushes /en/birth-card/<slug> on Find my card, with nothing but the card's slug in the address, and keeps the date nowhere", () => {
     renderForm();
     const form = screen.getByRole("button", { name: "Find my card" }).closest("form")!;

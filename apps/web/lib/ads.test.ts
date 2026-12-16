@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { adsConfig, adsScriptSrc, adsTxt } from "./ads";
+import { enAds } from "./enFlags";
 
 const CLIENT = "ca-pub-1234567890123456";
 
@@ -34,5 +35,26 @@ describe("ads.txt and script", () => {
 
   it("loads the AdSense script for the publisher", () => {
     expect(adsScriptSrc(CLIENT)).toBe(`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${CLIENT}`);
+  });
+});
+
+describe("enAds: AdSense on the English pages (the English guide articles: enAds() ? adsConfig() : null) stays off unless NEXT_PUBLIC_EN_ADS=1", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("is off by default and for any value but 1", () => {
+    vi.stubEnv("NEXT_PUBLIC_EN_ADS", undefined);
+    expect(enAds()).toBe(false);
+    for (const flag of ["", "0", "true", "yes", " 1"]) {
+      vi.stubEnv("NEXT_PUBLIC_EN_ADS", flag);
+      expect(enAds(), flag).toBe(false);
+    }
+    vi.stubEnv("NEXT_PUBLIC_EN_ADS", "1");
+    expect(enAds()).toBe(true);
+  });
+
+  it("leaves adsConfig (the Korean pages) as it is, whatever the English flag", () => {
+    const VALID = { ADSENSE_CLIENT: "ca-pub-1234567890123456", ADSENSE_SLOT_GUIDE: "1234567890" };
+    expect(adsConfig({ ...VALID, NEXT_PUBLIC_EN_ADS: "1" })).toEqual(adsConfig(VALID));
+    expect(adsConfig({ ...VALID, NEXT_PUBLIC_EN_ADS: "" })).toEqual({ client: VALID.ADSENSE_CLIENT, guideSlot: VALID.ADSENSE_SLOT_GUIDE });
   });
 });

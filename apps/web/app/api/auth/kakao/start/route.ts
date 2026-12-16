@@ -4,6 +4,7 @@ import { ageChecked, issueOAuthState } from "@/lib/account/oauthState";
 import { redirectTo } from "@/lib/account/redirect";
 import { openAccountRoute } from "@/lib/account/request";
 import { safeReturnTo } from "@/lib/account/returnTo";
+import { localeOfRequest } from "@/lib/i18n/enHost";
 import { loginOpen, paymentsMode } from "@/lib/pay/mode";
 import { randomId } from "@/lib/security/sign";
 
@@ -16,6 +17,8 @@ import { randomId } from "@/lib/security/sign";
  * repeated e2e runs on the same local D1 each start from a new account.
  */
 export async function GET(request: Request): Promise<Response> {
+  // The English host (lib/i18n/enHost.ts) signs in with Google only: Kakao is a Korean sign-in, registered for starlog.
+  if (localeOfRequest(request) === "en") return new Response("Not found", { status: 404, headers: { "Cache-Control": "no-store" } });
   const url = new URL(request.url);
   const returnTo = safeReturnTo(url.searchParams.get("returnTo"));
   const ctx = await openAccountRoute(request, { limiter: "AUTH_LIMITER" });

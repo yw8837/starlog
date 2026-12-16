@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { NightSky } from "@/components/sky/NightSky";
 import { safeReturnTo } from "@/lib/account/returnTo";
 import { enCommercePages, enNotify } from "@/lib/enFlags";
 import { enStartPath } from "@/lib/enStart";
+import { enHost, enPublicPath, isEnglishReturn, onEnHost } from "@/lib/i18n/enHost";
 import { assertEnglishRouted, unroutedEnglishMetadata } from "@/lib/i18n/enRouted";
 import api from "@/lib/i18n/messages/en/api.json";
 import notify from "@/lib/i18n/messages/en/notify.json";
@@ -30,10 +32,18 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: `${pay.checkout.title} · ${t("site.name")}`, robots: NOINDEX };
 }
 
-/** `?returnTo=` when it is an English page (/en, /en/…, /en?…), else the English home; the orders API checks the prefix again. */
-function englishReturnTo(value: unknown): string {
+/**
+ * `?returnTo=` when it is an English page (/en, /en/…, /en?…, or any page path when the request is on the English host,
+ * lib/i18n/enHost.ts), else the English home; the orders API checks it again.
+ */
+function englishReturnTo(value: unknown, onEnglishHost: boolean): string {
   const returnTo = safeReturnTo(typeof value === "string" ? value : null);
-  return returnTo === "/en" || returnTo.startsWith("/en/") || returnTo.startsWith("/en?") ? returnTo : "/en";
+  return isEnglishReturn(returnTo, onEnglishHost) ? returnTo : enPublicPath("/");
+}
+
+/** Whether this request is on the English host: the Host header is read only in a build that has one. */
+async function onEnglishHost(): Promise<boolean> {
+  return enHost() !== null && onEnHost((await headers()).get("host") ?? "");
 }
 
 /**
@@ -52,7 +62,7 @@ export default async function EnCheckoutPage({ searchParams }: PageProps<"/en/pa
   const query = await searchParams;
   const id = typeof query.product === "string" && Object.hasOwn(INTL_USD_CENTS, query.product) ? (query.product as ProductId) : null;
   if (!id) notFound();
-  const returnTo = englishReturnTo(query.returnTo);
+  const returnTo = englishReturnTo(query.returnTo, await onEnglishHost());
   const start = enStartPath(id);
   const toss = shownCurrency() === "KRW";
   const here = `${hrefIn("en", PATH)}?${new URLSearchParams({ product: id, returnTo })}`;

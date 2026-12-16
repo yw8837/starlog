@@ -121,7 +121,7 @@ describe("/en/saju/grade, the English grade card (plan 2026-12-02 5.5)", () => {
     expect(screen.getByText(GRADE_FIXED_LINE_EN)).toBeTruthy();
     for (const line of gradeObservationsEn(gc, year)) expect(screen.getByText(line)).toBeTruthy();
     expect(screen.getByText(nextBrightLineEn(nextBrightFacts(gc, year, year + 9)))).toBeTruthy();
-    expect(within(document.getElementById("find")!).getByRole("link", { name: /Find my grade/ }).getAttribute("href")).toBe("/en/saju/new");
+    expect(within(document.getElementById("find")!).getByRole("link", { name: /Find my grade/ }).getAttribute("href")).toBe("/en/saju/new?next=grade");
     // the example is nobody's: no share
     expect(screen.queryByRole("region", { name: "Share my grade" })).toBeNull();
     expect(screen.getByText(GRADE_NOTICE_EN)).toBeTruthy();

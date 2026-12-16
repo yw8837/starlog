@@ -92,6 +92,13 @@ const saved = () => JSON.parse(localStorage.getItem(SAJU_PROFILE_KEY) ?? "null")
 const alerts = () => screen.queryAllByRole("alert").map((alert) => alert.textContent);
 
 describe("the English Four Pillars form (plan 2026-12-02 5.1)", () => {
+  it("shows month names while the values stay the month numbers", () => {
+    renderForm();
+    const options = [...select("Month of birth").options].slice(1);
+    expect(options.map((o) => o.textContent)).toEqual(["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]);
+    expect(options.map((o) => o.value)).toEqual(Array.from({ length: 12 }, (_, i) => String(i + 1)));
+  });
+
   it("asks a solar date, the time or I don't know, gender as two options neither picked, and country then city; nothing Korean, no lunar choice", () => {
     const { container } = renderForm();
     expect(screen.getByRole("group", { name: "Date of birth" })).toBeTruthy();
@@ -111,7 +118,9 @@ describe("the English Four Pillars form (plan 2026-12-02 5.1)", () => {
     expect(screen.queryByLabelText("Hour of birth, 24-hour clock")).toBeNull();
     for (const name of ["Female", "Male"]) expect(screen.getByRole("button", { name }).getAttribute("aria-pressed"), name).toBe("false");
     expect(screen.getByText("Used only to set which way your 10-year Luck Pillars run.")).toBeTruthy();
-    expect(optionTexts("Country of birth")).toEqual(["Country", "South Korea", "Singapore", "Malaysia", "Japan", "Taiwan", "Hong Kong"]);
+    expect(optionTexts("Country of birth")).toEqual([
+      "Country", "United States", "United Kingdom", "Canada", "Australia", "Singapore", "Malaysia", "Japan", "Taiwan", "Hong Kong", "South Korea",
+    ]);
     // No city before a country.
     expect(optionTexts("City of birth")).toEqual(["City"]);
     expect(screen.getByText("Birthplace coordinates © OpenStreetMap contributors (openstreetmap.org/copyright)")).toBeTruthy();
@@ -180,6 +189,51 @@ describe("the English Four Pillars form (plan 2026-12-02 5.1)", () => {
     submit();
     expect(saved()).toEqual({ calendar: "solar", year: 1975, month: 7, day: 1, isLeapMonth: false, timeKnown: true, hour: 8, minute: 5, gender: "male", placeId: "my-kuala-lumpur" });
     expect(nav.push).toHaveBeenCalledExactlyOnceWith("/en/saju/chart", undefined);
+  });
+
+  it("offers the US, the UK, Canada and Australia first, each with its cities, and saves a New York birth as us-new-york (2026-12-15)", () => {
+    renderForm();
+    expect(optionTexts("Country of birth").slice(0, 5)).toEqual(["Country", "United States", "United Kingdom", "Canada", "Australia"]);
+    expect(optionTexts("Country of birth")).toContain("South Korea");
+    for (const [country, cities] of [
+      ["US", ["New York", "Los Angeles", "Chicago", "Houston", "Phoenix", "Seattle", "San Francisco", "Miami", "Denver", "Honolulu", "Anchorage"]],
+      ["GB", ["London", "Manchester", "Birmingham", "Glasgow", "Edinburgh"]],
+      ["CA", ["Toronto", "Vancouver", "Montreal", "Calgary", "Edmonton", "Ottawa", "Winnipeg", "Halifax", "St. John's", "Regina"]],
+      ["AU", ["Sydney", "Melbourne", "Brisbane", "Perth", "Adelaide", "Darwin", "Hobart", "Canberra"]],
+    ] as const) {
+      choose("Country of birth", country);
+      // Several cities: none is picked for the visitor.
+      expect(select("City of birth").value, country).toBe("");
+      expect(optionTexts("City of birth"), country).toEqual(["City", ...cities]);
+    }
+    pickDate("1990", "7", "4");
+    press("Female");
+    press("I know it");
+    choose("Hour of birth, 24-hour clock", "14");
+    choose("Minute of birth", "30");
+    choose("Country of birth", "US");
+    choose("City of birth", "us-new-york");
+    agree();
+    submit();
+    expect(alerts()).toEqual([]);
+    expect(saved()).toEqual({ calendar: "solar", year: 1990, month: 7, day: 4, isLeapMonth: false, timeKnown: true, hour: 14, minute: 30, gender: "female", placeId: "us-new-york" });
+    expect(nav.push).toHaveBeenCalledExactlyOnceWith("/en/saju/chart", undefined);
+  });
+
+  it("refuses, in English, a New York time the spring-forward skipped (the real engine: 2021-03-14 02:30)", () => {
+    renderForm();
+    pickDate("2021", "3", "14");
+    press("Male");
+    press("I know it");
+    choose("Hour of birth, 24-hour clock", "2");
+    choose("Minute of birth", "30");
+    choose("Country of birth", "US");
+    choose("City of birth", "us-new-york");
+    agree();
+    submit();
+    expect(alerts()).toEqual(["That time can't be used for a chart. On some days the clocks skipped ahead, so a time may never have existed. Please check your birth record."]);
+    expect(saved()).toBeNull();
+    expect(nav.push).not.toHaveBeenCalled();
   });
 
   it("offers South Korea only when births abroad are off (NEXT_PUBLIC_SAJU_ABROAD), and saves a Korean city as the Korean form does", () => {

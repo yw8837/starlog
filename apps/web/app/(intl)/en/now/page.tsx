@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { LocaleProvider } from "@/components/i18n/LocaleProvider";
 import { EnFooter } from "@/components/layout/Footer.en";
 import { EnLock } from "@/components/pay/EnLock";
+import { EnPricingCta } from "@/components/pay/EnPricingCta";
 import { NightSky } from "@/components/sky/NightSky";
 import { assertEnglishRouted, unroutedEnglishMetadata } from "@/lib/i18n/enRouted";
-import { hrefIn } from "@/lib/i18n/scope";
+import { enAlternates } from "@/lib/i18n/enAlternates";
 import { getT } from "@/lib/i18n/server";
 import { pickMessages } from "@/lib/i18n/translate";
 import { NowOracleEn } from "./NowOracleEn";
@@ -14,7 +15,7 @@ const NOW_PATH = "/now";
 /** Robots are the layout's: noindex while English is a preview. */
 export async function generateMetadata(): Promise<Metadata> {
   const t = getT("en", "now");
-  return unroutedEnglishMetadata() ?? { title: t("meta.title"), description: t("meta.description"), alternates: { canonical: hrefIn("en", NOW_PATH) } };
+  return unroutedEnglishMetadata() ?? { title: t("meta.title"), description: t("meta.description"), alternates: enAlternates(NOW_PATH) };
 }
 
 /**
@@ -28,7 +29,7 @@ export default function EnNowPage() {
       <NightSky fixed moon={false} />
       <main className="page-col">
         <LocaleProvider locale="en" messages={pickMessages("en", ["now"])}>
-          <NowOracleEn lock={<EnLock spot="now" path={NOW_PATH} />} />
+          <NowOracleEn lock={<EnLock spot="now" path={NOW_PATH} />} pricing={<EnPricingCta tool="now" />} />
         </LocaleProvider>
       </main>
       <EnFooter path={NOW_PATH} />

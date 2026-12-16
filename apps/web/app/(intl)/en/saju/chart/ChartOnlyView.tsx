@@ -2,11 +2,12 @@
 
 import { computeChart } from "@starlog/core";
 import Link from "next/link";
-import { useMemo } from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
 import { ChartPanel } from "@/components/saju/ChartPanel";
 import type { ChartResult } from "@/components/saju/useSajuChart";
 import { Button } from "@/components/ui/Button";
 import { DotLine } from "@/components/ui/DotLine";
+import { resultEntryEn, trackEnWhenReady } from "@/lib/analytics.en";
 import { INTL_PLACES, toSajuInputIntl } from "@/lib/birthPlacesIntl";
 import { formatMessage, type MessageValues } from "@/lib/i18n/format";
 import type enChart from "@/lib/i18n/messages/en/chart.json";
@@ -45,9 +46,10 @@ const placeLabelOf = (placeId: string): string | null => INTL_PLACES.find((place
  * to this year's grade card (/en/saju/grade, which reads the same saved profile); GradeMini is Korean-only. Nothing
  * shows before the browser's profile is read, so no example flashes before the visitor's own chart.
  * `copy` and `chart` are messages/en/chartScreen.json and chart.json, handed over by the page: a client file may not
- * import an English catalog (lib/i18n/clientImports.test.ts).
+ * import an English catalog (lib/i18n/clientImports.test.ts). `pricing` (EnPricingCta, from the page) shows under the
+ * visitor's own chart only, never under the example.
  */
-export function ChartOnlyView({ copy, chart }: { copy: ChartScreenCopy; chart: ChartCatalog }) {
+export function ChartOnlyView({ copy, chart, pricing = null }: { copy: ChartScreenCopy; chart: ChartCatalog; pricing?: ReactNode }) {
   const profile = enSajuProfileStore.useValue();
   const ready = profile !== undefined;
   const saved = Boolean(profile);
@@ -60,6 +62,9 @@ export function ChartOnlyView({ copy, chart }: { copy: ChartScreenCopy; chart: C
   }, [chart, placeLabel]);
   const t = (key: ChartScreenKey, values?: MessageValues) => formatMessage(lookup(copy, key) ?? key, values, "en");
   const computed = result !== null && "chart" in result;
+  // The visitor's own chart (not the example): one free_result_view as it shows (only with the visitor's consent).
+  const own = saved && computed;
+  useEffect(() => (own ? trackEnWhenReady("free_result_view", { tool: "saju_chart", entry: resultEntryEn("saju_chart") }) : undefined), [own]);
 
   /** "June 15, 1990 · 12:00 · Female · Singapore"; years and days as strings (formatMessage groups numbers). */
   const inputParts = (f: SajuForm): string[] => {
@@ -105,6 +110,7 @@ export function ChartOnlyView({ copy, chart }: { copy: ChartScreenCopy; chart: C
           </Button>
         </section>
       ) : null}
+      {own ? pricing : null}
     </>
   );
 }

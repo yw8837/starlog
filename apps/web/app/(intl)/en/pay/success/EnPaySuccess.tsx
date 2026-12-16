@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { trackEnOrderPurchase } from "@/lib/analytics.en";
+import { enPublicPath, isEnglishReturnHere } from "@/lib/i18n/enHost";
 import type payCopy from "@/lib/i18n/messages/en/pay.json";
 import s from "../../policy.module.css";
 
@@ -38,7 +39,8 @@ type View =
 
 const MAX_POLL_MS = 15_000;
 const replace = (url: string) => window.location.replace(url);
-const english = (path: unknown): path is string => typeof path === "string" && (path === "/en" || path.startsWith("/en/") || path.startsWith("/en?"));
+/** An English page to go back to: /en, /en/… or /en?…, or any page path on the English host (lib/i18n/enHost.ts). */
+const english = (path: unknown): path is string => isEnglishReturnHere(path);
 
 /** The order's English returnTo by GET /api/pay/orders?id= (no session needed), or null. */
 async function returnToOf(orderId: string): Promise<string | null> {
@@ -103,7 +105,7 @@ export function EnPaySuccess({
       const { code, status, returnTo } = body;
       if (answer && answer.status === 200 && status === "paid") {
         await trackEnOrderPurchase(orderId);
-        return navigate(english(returnTo) ? returnTo : "/en");
+        return navigate(english(returnTo) ? returnTo : enPublicPath("/"));
       }
       if (code === "LOGIN_REQUIRED") return setView({ kind: "signIn" });
       if (code === "PAY_FAILED") {

@@ -3,16 +3,20 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LocaleProvider } from "@/components/i18n/LocaleProvider";
 import { EnFooter } from "@/components/layout/Footer.en";
+import { EnFreeResultView } from "@/components/pay/EnFunnel";
 import { EnLock } from "@/components/pay/EnLock";
+import { EnPricingCta } from "@/components/pay/EnPricingCta";
 import { NightSky } from "@/components/sky/NightSky";
 import { TarotCard } from "@/components/tarot/TarotCard";
 import { Button } from "@/components/ui/Button";
 import { BIRTH_CARDS, BIRTH_CARD_PATH, birthCardOgPath, birthCardPath, pairCardOf } from "@/lib/birthCard";
 import { EN_OG_QUERY, birthCardsIn, type BirthCardText } from "@/lib/birthCard.en";
 import { SITE } from "@/lib/config";
+import { enOrigin } from "@/lib/i18n/enHost";
 import { assertEnglishRouted, unroutedEnglishMetadata } from "@/lib/i18n/enRouted";
 import { publicLocales } from "@/lib/i18n/locales";
-import { hrefIn } from "@/lib/i18n/scope";
+import { enAlternates } from "@/lib/i18n/enAlternates";
+import { hrefIn, inScope } from "@/lib/i18n/scope";
 import { getT } from "@/lib/i18n/server";
 import { pickMessages } from "@/lib/i18n/translate";
 import { NOINDEX } from "@/lib/seoMeta";
@@ -20,6 +24,9 @@ import { BackLink } from "../BackLink";
 import { EnBirthCardForm } from "../EnBirthCardForm";
 import { EnShareButton } from "../EnShareButton";
 import s from "../birthCard.module.css";
+
+const SAJU_NEW_PATH = "/saju/new";
+const NOW_PATH = "/now";
 
 /** Built ahead, and rendered on demand when the built copy cannot be read, as the Korean page (HKG, 2026-10-28). */
 export const dynamicParams = true;
@@ -55,7 +62,7 @@ export async function generateMetadata({ params }: PageProps<"/en/birth-card/[ca
   return {
     title: `${title} · ${card.name}`,
     description,
-    alternates: { canonical: path },
+    alternates: enAlternates(birthCardPath(card.slug)),
     openGraph: { type: "website", url: path, siteName: site, images: [image] },
     ...(publicLocales().includes("en") ? { robots: { index: false, follow: true } } : {}),
   };
@@ -85,7 +92,7 @@ export default async function EnBirthCardResultPage({ params }: PageProps<"/en/b
   const breadcrumb = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    itemListElement: crumbs.map((crumb, i) => ({ "@type": "ListItem", position: i + 1, name: crumb.name, item: `${SITE.url}${hrefIn("en", crumb.path)}` })),
+    itemListElement: crumbs.map((crumb, i) => ({ "@type": "ListItem", position: i + 1, name: crumb.name, item: `${enOrigin() ?? SITE.url}${hrefIn("en", crumb.path)}` })),
   };
   return (
     <div className="page-shell">
@@ -139,15 +146,27 @@ export default async function EnBirthCardResultPage({ params }: PageProps<"/en/b
 
             <div className={s.actions}>
               <div className={s.share}>
-                <EnShareButton title={site} text={t("card.shareText", { card: card.name, site })} url={`${SITE.url}${hrefIn("en", path)}`} />
+                <EnShareButton title={site} text={t("card.shareText", { card: card.name, site })} url={`${enOrigin() ?? SITE.url}${hrefIn("en", path)}`} />
               </div>
               <Button href={hrefIn("en", `${path}#find`)} variant="secondary" block>
                 {t("card.friend")}
               </Button>
+              {inScope("en", SAJU_NEW_PATH) ? (
+                <Button href={hrefIn("en", SAJU_NEW_PATH)} variant="secondary" block trailing="→">
+                  {t("card.chart")}
+                </Button>
+              ) : null}
+              {inScope("en", NOW_PATH) ? (
+                <Button href={hrefIn("en", NOW_PATH)} variant="secondary" block trailing="→">
+                  {t("card.now")}
+                </Button>
+              ) : null}
             </div>
           </section>
 
           <EnLock spot="birthCard" path={path} />
+          <EnPricingCta tool="birth_card" />
+          <EnFreeResultView key={card.slug} tool="birth_card" />
 
           <section id="find" className={`${s.block} ${s.find}`} aria-labelledby="birth-card-find-title">
             <h2 id="birth-card-find-title" className={s.blockTitle}>

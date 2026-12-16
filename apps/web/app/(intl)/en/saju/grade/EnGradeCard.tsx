@@ -1,5 +1,6 @@
 import type { GradeLetter } from "@starlog/core";
 import { SITE } from "@/lib/config";
+import { enHost } from "@/lib/i18n/enHost";
 import { GRADE_NICKNAME_EN, gradeLineEn, yearNameEn } from "@/lib/sajuGrade.en";
 import { GRADE_SCREEN_EN, tEn } from "./gradeCopy.en";
 import s from "./grade.en.module.css";
@@ -30,7 +31,7 @@ export function EnGradeCard({ year, grade, thisYear, tag }: { year: number; grad
         <img src={RABBIT} alt="" width={120} height={120} />
       </div>
       <figcaption className={s.line}>{gradeLineEn(grade)}</figcaption>
-      <p className={s.host}>{new URL(SITE.url).host}</p>
+      <p className={s.host}>{enHost() ?? new URL(SITE.url).host}</p>
     </figure>
   );
 }

@@ -179,3 +179,42 @@ describe("siteOfRequest", () => {
     }
   });
 });
+
+describe("the English host (lib/i18n/enHost.ts)", () => {
+  const EN_HOST = "starlog.studioyeolmae.com";
+  const site = (url: string) => siteOfRequest(new Request(url));
+  const on = () => {
+    vi.stubEnv(FLAG, "1");
+    vi.stubEnv("NEXT_PUBLIC_EN_HOST", EN_HOST);
+    vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", "en");
+    vi.stubEnv("NEXT_PUBLIC_LOCALES", undefined);
+  };
+
+  it("is its own site, with its own origin, in a build that has it", () => {
+    on();
+    expect(site(`https://${EN_HOST}/robots.txt`)).toBe("en");
+    expect(site(`https://${EN_HOST}:443/sitemap.xml`)).toBe("en");
+    expect(originOf("en")).toBe(`https://${EN_HOST}`);
+    expect(site("https://starlog.yeolmaeapps.kr/robots.txt")).toBe("app");
+    expect(site("https://yeolmaeapps.kr/robots.txt")).toBe("guide");
+    for (const url of ["https://studioyeolmae.com/", `https://evil-${EN_HOST}/`, `https://${EN_HOST}.example.com/`]) expect(site(url), url).toBe("app");
+  });
+
+  it("changes nothing for the Korean hosts' links and URLs", () => {
+    on();
+    expect(absoluteUrl("/tarot/new")).toBe("https://starlog.yeolmaeapps.kr/tarot/new");
+    expect(absoluteUrl("/guide/the-fool")).toBe("https://yeolmaeapps.kr/guide/the-fool");
+    expect(linkHref("/guide/the-fool")).toBe("https://yeolmaeapps.kr/guide/the-fool");
+    expect(appHref("/me")).toBe("https://starlog.yeolmaeapps.kr/me");
+  });
+
+  it("with the flag unset (or without split hosts) is the app, as before", () => {
+    vi.stubEnv("NEXT_PUBLIC_EN_HOST", EN_HOST);
+    vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", "en");
+    expect(site(`https://${EN_HOST}/robots.txt`)).toBe("app");
+    expect(originOf("en")).toBe(SITE.url);
+    vi.stubEnv(FLAG, "1");
+    vi.stubEnv("NEXT_PUBLIC_EN_HOST", undefined);
+    expect(site(`https://${EN_HOST}/robots.txt`)).toBe("app");
+  });
+});

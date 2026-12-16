@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useState } from "react";
+import { isEnglishReturnHere } from "@/lib/i18n/enHost";
 import type payCopy from "@/lib/i18n/messages/en/pay.json";
 import s from "../../policy.module.css";
 
@@ -11,7 +12,8 @@ export interface EnPayFailProps {
   links: { account: string };
 }
 
-const english = (path: unknown): path is string => typeof path === "string" && (path === "/en" || path.startsWith("/en/") || path.startsWith("/en?"));
+/** An English page to go back to: /en, /en/… or /en?…, or any page path on the English host (lib/i18n/enHost.ts). */
+const english = (path: unknown): path is string => isEnglishReturnHere(path);
 
 /**
  * Where a payment that was cancelled or refused comes back (plan 2026-12-07 task 7.2). The address keeps only `?order=`

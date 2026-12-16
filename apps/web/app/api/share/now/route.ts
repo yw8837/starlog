@@ -1,6 +1,7 @@
 import { sameOrigin } from "@/lib/account/request";
 import { clientKey, errorResponse, json, readJson } from "@/lib/api/http";
 import { accountDb } from "@/lib/db";
+import { enPublicPath } from "@/lib/i18n/enHost";
 import { routedLocales } from "@/lib/i18n/locales";
 import { rateLimit } from "@/lib/security/rateLimit";
 import { nowSharePreviewEn } from "@/lib/share/now.en";
@@ -45,6 +46,7 @@ export async function POST(request: Request): Promise<Response> {
   if (!payload) return errorResponse("BAD_REQUEST");
   const key = `now:${locale ? `${locale}:` : ""}${payload.deck}:${payload.card.cardId}:${payload.card.orientation}:${String(draw!.pick)}${payload.nick ? ":nick" : ""}`;
   const id = await saveShare(db, key, payload, Date.now(), null);
-  if (locale === "en") return json({ id, path: `/en/s/${id}`, preview: nowSharePreviewEn(payload) });
+  // The English share page's own address: bare on the English host (lib/i18n/enHost.ts), under /en otherwise.
+  if (locale === "en") return json({ id, path: enPublicPath(`/s/${id}`), preview: nowSharePreviewEn(payload) });
   return json({ id, path: `/s/${id}`, preview: sharePreview(payload) });
 }

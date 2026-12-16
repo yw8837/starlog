@@ -1,11 +1,17 @@
 {
-  "hero": { "line": "Tarot and the Four Pillars, explained in plain words", "cat": "Taroro, the cat astrologer who reads the stars" },
+  "hero": {
+    "line1": "Pull one card.",
+    "line2": "Read one line.",
+    "line3": "No sign-up.",
+    "sub": "78 cards played by cats and rabbits, plus the Korean Four Pillars (saju) in words anyone can follow.",
+    "cta": "Pull one card, free",
+    "cat": "Taroro, the cat astrologer who reads the stars"
+  },
   "rows": {
     "label": "Start here",
-    "now": { "title": "One card for right now", "body": "Think of one question and draw one of 78 cards" },
-    "birthCard": { "title": "Your birth card", "body": "The Major Arcana card that matches your birth date" },
-    "saju": { "title": "Your Four Pillars (Saju)", "body": "Your chart from the date and time you were born" },
-    "grade": { "title": "This year's grade card", "body": "How evenly this year fills the five elements in your chart" }
+    "birthCard": { "title": "Your birth card", "body": "Your birth date points to one of the 22 Major Arcana. It only takes addition.", "cta": "Find my birth card" },
+    "saju": { "title": "Your Four Pillars (Saju)", "body": "Your chart from the date, time and place you were born.", "cta": "See my Four Pillars chart" },
+    "grade": { "title": "This year's grade card", "body": "A grade worked out by fixed rules: how evenly this year fills the five elements in your chart.", "cta": "Find my grade" }
   },
   "note": "Free, no sign-up, worked out by fixed rules."
 }

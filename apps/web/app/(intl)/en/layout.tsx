@@ -7,6 +7,7 @@ import { VersionCheck } from "@/components/layout/VersionCheck";
 import { EnConsentBanner, type EnConsentCopy } from "@/components/seo/ConsentBanner.en";
 import { GoogleAnalytics } from "@/components/seo/GoogleAnalytics";
 import { SITE } from "@/lib/config";
+import { enOrigin } from "@/lib/i18n/enHost";
 import { publicLocales, routedLocales } from "@/lib/i18n/locales";
 import enConsent from "@/lib/i18n/messages/en/consent.json";
 import { pickMessages } from "@/lib/i18n/translate";
@@ -24,11 +25,12 @@ import "../../globals.css";
 /**
  * Out of search results unless English is public (NEXT_PUBLIC_LOCALES): a preview build, or any build that forgot a
  * flag, stays noindex. The site's picture by its path: app/opengraph-image.tsx resolves one segment above this
- * metadataBase and came out as http://localhost:3000/…. No alt: OG_IMAGE's is Korean.
+ * metadataBase and came out as http://localhost:3000/…. No alt: OG_IMAGE's is Korean. The base is the English host when the
+ * build has one (lib/i18n/enHost.ts), where the English pages are served; starlog otherwise, as before.
  */
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    metadataBase: new URL(SITE.url),
+    metadataBase: new URL(enOrigin() ?? SITE.url),
     openGraph: { images: [{ url: OG_IMAGE.url, width: OG_IMAGE.width, height: OG_IMAGE.height }] },
     ...(publicLocales().includes("en") ? {} : { robots: NOINDEX }),
   };

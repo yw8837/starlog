@@ -6,6 +6,7 @@ import { NightSky } from "@/components/sky/NightSky";
 import { Button } from "@/components/ui/Button";
 import { CrisisContactsEn } from "@/components/ui/CrisisContacts.en";
 import { assertEnglishRouted, unroutedEnglishMetadata } from "@/lib/i18n/enRouted";
+import { enAlternates } from "@/lib/i18n/enAlternates";
 import { hrefIn } from "@/lib/i18n/scope";
 import { GRADE_NICKNAME_EN, GRADE_NOTICE_EN, gradeLineEn, yearNameEn } from "@/lib/sajuGrade.en";
 import { GRADE_MEASURED, type DayMasterElement, type MeasuredPopulation } from "@/lib/sajuGradeMeasured";
@@ -27,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
     unroutedEnglishMetadata() ?? {
       title: copy.page.metaTitle,
       description: tEn(copy.page.metaDescription, { known: count(GRADE_POPULATION.hourKnown) }),
-      alternates: { canonical: hrefIn("en", PATH) },
+      alternates: enAlternates(PATH),
     }
   );
 }

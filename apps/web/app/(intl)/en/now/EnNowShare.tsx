@@ -5,11 +5,12 @@ import { useT } from "@/components/i18n/LocaleProvider";
 import { Button } from "@/components/ui/Button";
 import { SITE } from "@/lib/config";
 import type { NowDraw } from "@/lib/decisionDraw";
+import { enPublicPath } from "@/lib/i18n/enHost";
 import { useCopy } from "@/lib/useCopy";
 import s from "./EnNowShare.module.css";
 
-/** What app/api/share/now answers for an English draw: /en/s/<12 characters>. */
-const EN_SHARE_PATH = /^\/en\/s\/[a-z0-9]{12}$/;
+/** What app/api/share/now answers for an English draw: /en/s/<12 characters>, or /s/<12 characters> on the English host (lib/i18n/enHost.ts). */
+const enSharePath = (path: string) => path.startsWith(`${enPublicPath("/s")}/`) && /^[a-z0-9]{12}$/.test(path.slice(enPublicPath("/s").length + 1));
 
 const ShareIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" focusable="false">
@@ -34,7 +35,7 @@ async function makeLink(draw: NowDraw, nick: boolean): Promise<string | null> {
     });
     if (!res.ok) return null;
     const { path } = ((await res.json()) ?? {}) as { path?: unknown };
-    return typeof path === "string" && EN_SHARE_PATH.test(path) ? new URL(path, window.location.origin).toString() : null;
+    return typeof path === "string" && enSharePath(path) ? new URL(path, window.location.origin).toString() : null;
   } catch {
     return null;
   }

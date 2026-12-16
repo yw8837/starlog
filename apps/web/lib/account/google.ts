@@ -1,6 +1,7 @@
 import "server-only";
 import { cloudflareEnv } from "@/lib/cloudflare";
 import { SITE } from "@/lib/config";
+import { enOrigin } from "@/lib/i18n/enHost";
 import { keyedHash } from "@/lib/security/sign";
 import { MOCK_CODE_PREFIX } from "./kakao";
 import type { OAuthPurpose } from "./oauthState";
@@ -49,10 +50,16 @@ export function googleClientId(env: NodeJS.ProcessEnv = process.env, secrets: Se
   return secrets.GOOGLE_CLIENT_ID?.trim() ?? "";
 }
 
-/** The registered redirect URI: the production site, or localhost:3100 in development. */
-export function googleRedirectUri(env: NodeJS.ProcessEnv = process.env): string {
-  const origin = env.NODE_ENV === "production" ? SITE.url : "http://localhost:3100";
-  return `${origin}/api/auth/google/callback`;
+/**
+ * The registered redirect URI: the production site, or localhost:3100 in development. In production `origin` (the
+ * request's) picks the host the sign-in started on, within the allow-list of the app host and the English host
+ * (lib/i18n/enHost.ts; both registered at Google): the session cookie belongs to that host, so Google must come back to
+ * it. Any other origin, or none, is the app host, as before. Start and token exchange pass the same origin.
+ */
+export function googleRedirectUri(env: NodeJS.ProcessEnv = process.env, origin?: string): string {
+  const allowed = [SITE.url, enOrigin()].filter((value): value is string => Boolean(value));
+  const base = env.NODE_ENV === "production" ? (origin && allowed.includes(origin) ? origin : SITE.url) : "http://localhost:3100";
+  return `${base}/api/auth/google/callback`;
 }
 
 /**
@@ -62,13 +69,13 @@ export function googleRedirectUri(env: NodeJS.ProcessEnv = process.env): string 
  * and Google does not support re-authentication requests.
  */
 export function googleAuthorizeUrl(
-  request: { state: string; nonce: string; challenge: string; purpose: OAuthPurpose },
+  request: { state: string; nonce: string; challenge: string; purpose: OAuthPurpose; origin?: string },
   env: NodeJS.ProcessEnv = process.env,
   secrets: SecretEnv = cloudflareEnv() ?? env,
 ): string {
   const url = new URL(GOOGLE_AUTHORIZE_URL);
   url.searchParams.set("client_id", secrets.GOOGLE_CLIENT_ID?.trim() ?? "");
-  url.searchParams.set("redirect_uri", googleRedirectUri(env));
+  url.searchParams.set("redirect_uri", googleRedirectUri(env, request.origin));
   url.searchParams.set("response_type", "code");
   url.searchParams.set("scope", "openid");
   url.searchParams.set("state", request.state);
@@ -115,7 +122,7 @@ function checkedSubject(idToken: string, expected: { clientId: string; nonce: st
 /** Code → tokens (with the client secret and the PKCE verifier) → the checked ID token's `sub`, and the access token for googleRevoke. */
 export async function googleLogin(
   code: string,
-  expected: { nonce: string; verifier: string; now: number },
+  expected: { nonce: string; verifier: string; now: number; origin?: string },
   env: NodeJS.ProcessEnv = process.env,
   fetchImpl: typeof fetch = fetch,
   secrets: SecretEnv = cloudflareEnv() ?? env,
@@ -134,7 +141,7 @@ export async function googleLogin(
       code,
       client_id: clientId,
       client_secret: secrets.GOOGLE_CLIENT_SECRET?.trim() ?? "",
-      redirect_uri: googleRedirectUri(env),
+      redirect_uri: googleRedirectUri(env, expected.origin),
       code_verifier: expected.verifier,
     }),
     signal: AbortSignal.timeout(10_000),

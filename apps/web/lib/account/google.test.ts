@@ -163,3 +163,46 @@ describe("Google sign-in (OpenID Connect, server-side code flow)", () => {
     expect(isGoogleAccount(null)).toBe(false);
   });
 });
+
+describe("Google sign-in on the English host (lib/i18n/enHost.ts)", () => {
+  const EN_ORIGIN = "https://starlog.studioyeolmae.com";
+  const enOn = () => {
+    vi.stubEnv("NEXT_PUBLIC_SPLIT_HOSTS", "1");
+    vi.stubEnv("NEXT_PUBLIC_EN_HOST", "starlog.studioyeolmae.com");
+    vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", "en");
+    vi.stubEnv("NEXT_PUBLIC_LOCALES", undefined);
+  };
+  const enOff = () => {
+    for (const name of ["NEXT_PUBLIC_SPLIT_HOSTS", "NEXT_PUBLIC_EN_HOST", "NEXT_PUBLIC_LOCALES", "NEXT_PUBLIC_LOCALES_PREVIEW"]) vi.stubEnv(name, undefined);
+  };
+
+  it("comes back to the host the sign-in started on, within the allow-list of the app host and the English host", () => {
+    enOn();
+    expect(googleRedirectUri(PROD, EN_ORIGIN)).toBe(`${EN_ORIGIN}/api/auth/google/callback`);
+    expect(googleRedirectUri(PROD, "https://starlog.yeolmaeapps.kr")).toBe("https://starlog.yeolmaeapps.kr/api/auth/google/callback");
+    for (const origin of ["https://evil.example", "https://studioyeolmae.com", "http://starlog.studioyeolmae.com", "https://yeolmaeapps.kr", "", undefined]) {
+      expect(googleRedirectUri(PROD, origin), String(origin)).toBe("https://starlog.yeolmaeapps.kr/api/auth/google/callback");
+    }
+    expect(googleRedirectUri(env({ NODE_ENV: "development" }), EN_ORIGIN)).toBe("http://localhost:3100/api/auth/google/callback");
+  });
+
+  it("sends the same redirect URI at the start and in the token exchange", async () => {
+    enOn();
+    const url = new URL(googleAuthorizeUrl({ state: "s", nonce: "n", challenge: "c", purpose: "login", origin: EN_ORIGIN }, PROD));
+    expect(url.searchParams.get("redirect_uri")).toBe(`${EN_ORIGIN}/api/auth/google/callback`);
+    const { calls, fetchImpl } = fakeFetch([[200, { access_token: "at-1", id_token: idToken(CLAIMS) }]]);
+    await googleLogin("the-code", { ...CHECK, origin: EN_ORIGIN }, PROD, fetchImpl);
+    expect(new URLSearchParams(calls[0]!.init?.body as URLSearchParams).get("redirect_uri")).toBe(`${EN_ORIGIN}/api/auth/google/callback`);
+  });
+
+  it("with the flag unset: the app host whatever the origin (as before)", async () => {
+    enOff();
+    expect(googleRedirectUri(PROD, EN_ORIGIN)).toBe("https://starlog.yeolmaeapps.kr/api/auth/google/callback");
+    expect(googleRedirectUri(PROD)).toBe("https://starlog.yeolmaeapps.kr/api/auth/google/callback");
+    const url = new URL(googleAuthorizeUrl({ state: "s", nonce: "n", challenge: "c", purpose: "login", origin: EN_ORIGIN }, PROD));
+    expect(url.searchParams.get("redirect_uri")).toBe("https://starlog.yeolmaeapps.kr/api/auth/google/callback");
+    const { calls, fetchImpl } = fakeFetch([[200, { access_token: "at-1", id_token: idToken(CLAIMS) }]]);
+    await googleLogin("the-code", { ...CHECK, origin: EN_ORIGIN }, PROD, fetchImpl);
+    expect(new URLSearchParams(calls[0]!.init?.body as URLSearchParams).get("redirect_uri")).toBe("https://starlog.yeolmaeapps.kr/api/auth/google/callback");
+  });
+});

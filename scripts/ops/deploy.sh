@@ -26,7 +26,7 @@ step "remote D1 pending migrations: $(grep -cE '^[│| ]*[0-9]{4}_' "$LOG/migrat
 grep -qi "no migrations" "$LOG/migrations.log" || { step "STOP: pending migrations or unknown state — apply them first"; exit 2; }
 
 rm -rf .open-next .next/dev; [ -e .open-next ] && { step "STOP: .open-next still locked"; exit 9; }
-unset STARLOG_AI STARLOG_PAY STARLOG_INTL_PROVIDER NEXT_PUBLIC_INTL_PRICE_CURRENCY NEXT_PUBLIC_SAJU_TOPICS NEXT_PUBLIC_LOCALES NEXT_PUBLIC_LOCALES_PREVIEW NEXT_PUBLIC_SAJU_ABROAD NEXT_PUBLIC_EN_COMMERCE_PAGES NEXT_PUBLIC_EN_NOTIFY NEXT_PUBLIC_EN_SALES
+unset STARLOG_AI STARLOG_PAY STARLOG_INTL_PROVIDER NEXT_PUBLIC_INTL_PRICE_CURRENCY NEXT_PUBLIC_SAJU_TOPICS NEXT_PUBLIC_LOCALES NEXT_PUBLIC_LOCALES_PREVIEW NEXT_PUBLIC_SAJU_ABROAD NEXT_PUBLIC_EN_COMMERCE_PAGES NEXT_PUBLIC_EN_NOTIFY NEXT_PUBLIC_EN_SALES NEXT_PUBLIC_EN_HOST NEXT_PUBLIC_EN_ADS
 # LOCALES_PREVIEW=en routes the English preview (noindex, out of the sitemap) with the birthplaces abroad, as gate3-lite.sh
 # does (plan 2026-12-02); without it English stays closed. Never from a shell export: only from this variable.
 if [ -n "${LOCALES_PREVIEW:-}" ]; then export NEXT_PUBLIC_LOCALES_PREVIEW="$LOCALES_PREVIEW" NEXT_PUBLIC_SAJU_ABROAD=1; fi
@@ -52,6 +52,23 @@ case "${INTL_PROVIDER:-}" in ""|dodo|toss) ;; *) step "STOP: INTL_PROVIDER takes
 if [ -n "${INTL_PROVIDER:-}" ]; then export STARLOG_INTL_PROVIDER="$INTL_PROVIDER"; fi
 step "english prices shown for: ${INTL_PROVIDER:-dodo or none (dollars)} (a STARLOG_INTL_PROVIDER secret of the other currency closes english sales)"
 step "english flags: commerce pages=${EN_COMMERCE_PAGES:-off} notify=${EN_NOTIFY:-off} sales=${EN_SALES:-off} births abroad=${NEXT_PUBLIC_SAJU_ABROAD:-off}"
+# The English host (owner decision 2026-12-15, lib/i18n/enHost.ts): EN_HOST=starlog.studioyeolmae.com serves the English
+# pages at bare paths there, and starlog's /en and /en/* go to it (307 while English is a preview). A lowercase subdomain of
+# three labels or more, never a Korean host or the apex (the owner's portfolio), and only on a build that routes English.
+# The Worker route for it is not added here (wrangler.jsonc, by hand once the DNS is ready). Never from a shell export.
+# EN_ADS=1 lets AdSense load on the English pages (lib/enFlags.ts enAds, read by the English guide articles); without it the English host loads none.
+case "${EN_ADS:-}" in ""|1) ;; *) step "STOP: EN_ADS takes 1 or nothing (got '${EN_ADS}')"; exit 7;; esac
+if [ -n "${EN_HOST:-}" ]; then
+  printf %s "$EN_HOST" | grep -qE '^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.){2,}[a-z]{2,}$' || { step "STOP: EN_HOST must be a lowercase subdomain like starlog.studioyeolmae.com, no scheme, port or path (got '$EN_HOST')"; exit 7; }
+  case "$EN_HOST" in *yeolmaeapps.kr) step "STOP: EN_HOST is a Korean host (got '$EN_HOST')"; exit 7;; esac
+  case ",$(printf %s "${LOCALES_PREVIEW:-}" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')," in *,en,*) ;; *) step "STOP: EN_HOST on a build that routes no English (LOCALES_PREVIEW must name en)"; exit 7;; esac
+  export NEXT_PUBLIC_EN_HOST="$EN_HOST"
+fi
+if [ -n "${EN_ADS:-}" ]; then
+  [ -n "${EN_HOST:-}" ] || { step "STOP: EN_ADS without EN_HOST"; exit 7; }
+  export NEXT_PUBLIC_EN_ADS=1
+fi
+step "english host: ${EN_HOST:-none} (english ads: ${EN_ADS:-off})"
 export NEXT_PUBLIC_SPLIT_HOSTS=1 NEXT_PUBLIC_FEATURE_BONDS=1 NEXT_PUBLIC_BUILD_ID="$BUILD_ID"
 # 주제별 사주 is live (saju starts with the topic list): on unless TOPICS says otherwise. A build without it
 # falls back to lib/config.ts's production default (off), which redirects /saju/start and refuses topic requests.
@@ -81,7 +98,23 @@ rm -f "$LOG/saju-start.html"   # a failed curl must not read the last run's page
 step "saju topics live: $(curl -s -o "$LOG/saju-start.html" -w '%{http_code}' https://starlog.yeolmaeapps.kr/saju/start) $(grep -q '재회운' "$LOG/saju-start.html" && echo 'topic list shown' || echo 'NO topic list') (want 200 topic list shown)"
 # English: closed (/en is the Korean 404) unless LOCALES_PREVIEW names en; then /en is English and noindex.
 rm -f "$LOG/en.html"   # a failed curl must not read the last run's page
-if case ",$(printf %s "${LOCALES_PREVIEW:-}" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')," in *,en,*) true;; *) false;; esac; then
+if [ -n "${EN_HOST:-}" ]; then
+  # English on its own host (lib/i18n/enHost.ts). Until the Worker route for EN_HOST exists, the EN_HOST lines fail (000 or another site): that is expected then.
+  E="https://$EN_HOST"
+  step "english host live: $(curl -s -o "$LOG/en.html" -w '%{http_code}' "$E/") $(grep -q 'lang="en"' "$LOG/en.html" && echo 'lang=en' || echo 'NO lang=en') $(grep -qiE '<meta name="robots" content="[^"]*noindex' "$LOG/en.html" && echo 'noindex' || echo 'NO noindex') $(grep -q 'adsbygoogle' "$LOG/en.html" && echo 'ADSENSE' || echo 'no adsense') (want 200 lang=en noindex no adsense unless EN_ADS=1)"
+  for u in "$E/now" "$E/birth-card" "$E/saju/new" "$E/saju/grade"; do
+    step "$(curl -s -o /dev/null -w '%{http_code}' "$u") $u (want 200)"
+  done
+  step "english host noindex header: $(curl -s -o /dev/null -D - "$E/now" | tr -d '\r' | grep -ic '^x-robots-tag: noindex') (want 1 while english is a preview)"
+  for u in https://starlog.yeolmaeapps.kr/en https://starlog.yeolmaeapps.kr/en/now "$E/en/now"; do
+    step "$(curl -s -o /dev/null -w '%{http_code} -> %{redirect_url}' "$u") $u (want 307 to $E from starlog, 308 to the bare path on $E)"
+  done
+  step "english host guides: $(curl -s -o /dev/null -w '%{http_code} -> %{redirect_url}' "$E/guide") $E/guide (want 200 or 404, never a redirect to yeolmaeapps.kr)"
+  step "english host robots sitemap line: $(curl -s "$E/robots.txt" | grep -c "^Sitemap: $E/sitemap.xml") (want 1)"
+  step "english host sitemap urls: $(curl -s "$E/sitemap.xml" | grep -c '<url>') (want 0 while english is a preview)"
+  step "english host llms.txt: $(curl -s -o /dev/null -w '%{http_code}' "$E/llms.txt") (want 200)"
+  step "sitemap english urls: $(curl -s https://starlog.yeolmaeapps.kr/sitemap.xml | grep -c '/en') (want 0)"
+elif case ",$(printf %s "${LOCALES_PREVIEW:-}" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')," in *,en,*) true;; *) false;; esac; then
   step "english preview live: $(curl -s -o "$LOG/en.html" -w '%{http_code}' https://starlog.yeolmaeapps.kr/en) $(grep -q 'lang="en"' "$LOG/en.html" && echo 'lang=en' || echo 'NO lang=en') $(grep -qiE '<meta name="robots" content="[^"]*noindex' "$LOG/en.html" && echo 'noindex' || echo 'NO noindex') (want 200 lang=en noindex)"
   for u in https://starlog.yeolmaeapps.kr/en/now https://starlog.yeolmaeapps.kr/en/birth-card https://starlog.yeolmaeapps.kr/en/saju/new https://starlog.yeolmaeapps.kr/en/saju/grade; do
     step "$(curl -s -o /dev/null -w '%{http_code}' "$u") $u"

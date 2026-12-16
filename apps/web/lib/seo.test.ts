@@ -1,9 +1,10 @@
 import { CONSTELLATIONS } from "@starlog/core";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { dynamic as robotsDynamic, GET as robotsRoute } from "@/app/robots.txt/route";
 import { dynamic as sitemapDynamic, GET as sitemapRoute } from "@/app/sitemap.xml/route";
 import { SITE } from "./config";
 import { GUIDE_ARTICLES, GUIDE_CATEGORIES } from "./guide";
+import { ALL_GUIDE_ARTICLES_EN, guideArticlePathEn, publishedArticlesEn } from "./guideEn";
 import { FEED_URL, GUIDE_HOST_PAGES, absoluteUrl } from "./hosts";
 import { NAMED_CRAWLERS, daumWebmasterLine, robotsTxt } from "./robots";
 import { pageMetadata, siteVerification, sitemapEntries, sitemapEntriesFor, sitemapXml } from "./seo";
@@ -318,5 +319,87 @@ describe("pageMetadata", () => {
     for (const path of ["/faq", "/guide/tarot"]) {
       expect(pageMetadata({ title: "제목", description: "설명", path }).alternates?.types).toEqual({ "application/rss+xml": [{ url: FEED_URL, title: `${SITE.nameKo} 가이드` }] });
     }
+  });
+});
+
+describe("the English host's robots.txt and sitemap.xml (lib/i18n/enHost.ts)", () => {
+  const EN_HOST = "starlog.studioyeolmae.com";
+  const EN_ORIGIN = `https://${EN_HOST}`;
+  const on = (english: "preview" | "public") => {
+    vi.stubEnv("NEXT_PUBLIC_SPLIT_HOSTS", "1");
+    vi.stubEnv("NEXT_PUBLIC_EN_HOST", EN_HOST);
+    vi.stubEnv("NEXT_PUBLIC_LOCALES", english === "public" ? "en" : undefined);
+    vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", english === "preview" ? "en" : undefined);
+    vi.stubEnv("NEXT_PUBLIC_EN_COMMERCE_PAGES", undefined);
+  };
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("robots.txt: the Korean rules for every search and AI search crawler, with its own Sitemap and llms.txt lines and no Daum line", async () => {
+    on("preview");
+    const text = await (await robotsRoute(request(EN_ORIGIN, "/robots.txt"))).text();
+    expect(text).toBe(robotsTxt({ site: EN_ORIGIN, daum: "" }));
+    expect(text).toContain(`Sitemap: ${EN_ORIGIN}/sitemap.xml`);
+    expect(text).toContain(`${EN_ORIGIN}/llms.txt`);
+    for (const agent of NAMED_CRAWLERS) expect(text).toContain(`User-agent: ${agent}`);
+    expect(text).not.toContain("DaumWebMasterTool");
+    expect(text).not.toContain(SITE.url);
+    // the Korean hosts' files as before
+    expect(await (await robotsRoute(request(APP, "/robots.txt"))).text()).toBe(robotsTxt({ site: APP }));
+    expect(await (await robotsRoute(request(GUIDE, "/robots.txt"))).text()).toBe(robotsTxt({ site: GUIDE }));
+  });
+
+  it("sitemap.xml: empty while English is a preview (noindex)", async () => {
+    on("preview");
+    expect(sitemapEntriesFor("en")).toEqual([]);
+    expect(sitemapEntriesFor("en", { enGuides: [{ path: "/guide/what-is-saju" }] })).toEqual([]);
+    const xml = await (await sitemapRoute(request(EN_ORIGIN, "/sitemap.xml"))).text();
+    expect(xml).toBe(sitemapXml("en"));
+    expect(xml.match(/<url>/g)).toBeNull();
+  });
+
+  it("sitemap.xml: once English is public, English URLs only, on the English host, guides included; no Korean URL, no Korean guide", () => {
+    on("public");
+    const urls = parseSitemap(sitemapXml("en", { enGuides: [{ path: "/guide/what-is-saju", lastModified: "2026-12-14" }] }));
+    expect(urls.length).toBeGreaterThan(3);
+    for (const { url } of urls) {
+      expect(url.startsWith(`${EN_ORIGIN}/`), url).toBe(true);
+      expect(url).not.toContain("/en/");
+    }
+    const paths = urls.map(({ url }) => url.slice(EN_ORIGIN.length));
+    expect(paths).toEqual(expect.arrayContaining(["/", "/now", "/saju/new", "/birth-card", "/saju/grade", "/saju/grade/how", "/terms", "/privacy", "/guide/what-is-saju", "/guide/tarot", "/guide/saju", "/guide/about"]));
+    for (const path of ["/today", "/about", "/faq", "/2027-keyword", "/guide", "/pricing", "/refund", "/contact", "/tarot/new"]) expect(paths, path).not.toContain(path);
+    expect(urls.find(({ url }) => url.endsWith("/guide/what-is-saju"))?.lastModified).toBe("2026-12-14");
+    expect(urls.filter(({ url }) => !url.includes("/guide/")).every(({ lastModified }) => lastModified === undefined)).toBe(true);
+  });
+
+  it("sitemap.xml route: once English is public, every English guide out now (lib/guideEn.ts) on the English host, none dated ahead", async () => {
+    on("public");
+    const urls = parseSitemap(await (await sitemapRoute(request(EN_ORIGIN, "/sitemap.xml"))).text()).map(({ url }) => url);
+    for (const article of publishedArticlesEn(ALL_GUIDE_ARTICLES_EN)) expect(urls).toContain(`${EN_ORIGIN}${guideArticlePathEn(article)}`);
+    const ahead = ALL_GUIDE_ARTICLES_EN.filter((article) => !publishedArticlesEn([article]).length);
+    for (const article of ahead) expect(urls).not.toContain(`${EN_ORIGIN}${guideArticlePathEn(article)}`);
+    expect(urls.some((url) => url.startsWith(`${SITE.guideUrl}/`))).toBe(false);
+  });
+
+  it("sitemap.xml: the commerce pages join only with their flag", () => {
+    on("public");
+    vi.stubEnv("NEXT_PUBLIC_EN_COMMERCE_PAGES", "1");
+    const paths = sitemapEntriesFor("en").map((entry) => entry.path);
+    expect(paths).toEqual(expect.arrayContaining(["/pricing", "/refund", "/contact", "/tarot/new"]));
+  });
+
+  it("leaves the Korean sitemaps exactly as they are, with no /en and no English guide", async () => {
+    const appBefore = sitemapXml("app");
+    const guideBefore = sitemapXml("guide");
+    on("public");
+    expect(sitemapXml("app", { enGuides: [{ path: "/guide/what-is-saju" }] })).toBe(appBefore);
+    expect(sitemapXml("guide", { enGuides: [{ path: "/guide/what-is-saju" }] })).toBe(guideBefore);
+    expect(await (await sitemapRoute(request(APP, "/sitemap.xml"))).text()).toBe(appBefore);
+    expect(appBefore).not.toMatch(/<loc>[^<]*\/en(?:\/|<)/);
+  });
+
+  it("with the flag unset, the English host's name gets the app's files (as before)", async () => {
+    expect(await (await robotsRoute(request(EN_ORIGIN, "/robots.txt"))).text()).toBe(robotsTxt({ site: APP }));
+    expect(await (await sitemapRoute(request(EN_ORIGIN, "/sitemap.xml"))).text()).toBe(sitemapXml("app"));
   });
 });

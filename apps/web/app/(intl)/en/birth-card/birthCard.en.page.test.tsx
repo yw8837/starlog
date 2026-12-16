@@ -109,6 +109,16 @@ describe("/en/birth-card, the English hub (plan 2026-12-02 Stage 2.3)", () => {
   });
 });
 
+describe("/en/birth-card/<slug>, the next steps", () => {
+  it("offers the Four Pillars chart form and one card for right now, as quiet links under /en", async () => {
+    nav.pathname = "/en/birth-card/strength";
+    const { container } = render(await EnBirthCardResultPage(params("strength")));
+    expect(screen.getByRole("link", { name: /See your Four Pillars chart/ }).getAttribute("href")).toBe("/en/saju/new");
+    expect(screen.getByRole("link", { name: /Draw one card for right now/ }).getAttribute("href")).toBe("/en/now");
+    expectScopedLinks(container);
+  });
+});
+
 describe("/en/birth-card/<slug>, the English result", () => {
   it("is built for exactly the 22 slugs, and rendered on demand when the built copy cannot be read, like the Korean page", () => {
     expect(generateStaticParams()).toEqual(BIRTH_CARDS.map((card) => ({ card: card.slug })));

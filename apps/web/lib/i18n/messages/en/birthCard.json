@@ -41,7 +41,9 @@
     "friend": "Try a friend's birthday",
     "findTitle": "Find your card",
     "findLead": "Pick a date of birth and we'll find the one card of the 22 Major Arcana that's most like it.",
-    "shareText": "My tarot birth card is {card} · {site}"
+    "shareText": "My tarot birth card is {card} · {site}",
+    "chart": "See your Four Pillars chart",
+    "now": "Draw one card for right now"
   },
   "share": {
     "label": "Share",

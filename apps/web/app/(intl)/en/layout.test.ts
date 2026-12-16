@@ -144,3 +144,21 @@ describe("the metadata of the English pages", () => {
     expect((await generateMetadata()).robots).toEqual({ index: false, follow: false });
   });
 });
+
+describe("metadataBase and the English host (lib/i18n/enHost.ts)", () => {
+  it("is starlog with the flag unset (as before), or without split hosts", async () => {
+    build(undefined, "en");
+    vi.stubEnv("NEXT_PUBLIC_EN_HOST", undefined);
+    expect((await generateMetadata()).metadataBase?.toString()).toBe("https://starlog.yeolmaeapps.kr/");
+    vi.stubEnv("NEXT_PUBLIC_EN_HOST", "starlog.studioyeolmae.com");
+    vi.stubEnv("NEXT_PUBLIC_SPLIT_HOSTS", "");
+    expect((await generateMetadata()).metadataBase?.toString()).toBe("https://starlog.yeolmaeapps.kr/");
+  });
+
+  it("is the English host in a build that has one, so canonicals and Open Graph URLs resolve there", async () => {
+    build(undefined, "en");
+    vi.stubEnv("NEXT_PUBLIC_SPLIT_HOSTS", "1");
+    vi.stubEnv("NEXT_PUBLIC_EN_HOST", "starlog.studioyeolmae.com");
+    expect((await generateMetadata()).metadataBase?.toString()).toBe("https://starlog.studioyeolmae.com/");
+  });
+});

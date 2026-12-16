@@ -2,6 +2,7 @@ import { EnFooter } from "@/components/layout/Footer.en";
 import { EnTabBar, enPhoneBar } from "@/components/layout/TabBar.en";
 import { NightSky } from "@/components/sky/NightSky";
 import { formatIsoDate } from "@/lib/i18n/isoDate";
+import { switchPath } from "@/lib/i18n/paths";
 import { getT } from "@/lib/i18n/server";
 import s from "./policy.module.css";
 
@@ -33,7 +34,7 @@ export function PolicyShell({ path, title, effective }: { path: "/privacy" | "/t
           {path === "/contact" ? null : (
             <p className={s.notice}>
               {t("notice")}{" "}
-              <a href={path} hrefLang="ko" data-locale-exit="">
+              <a href={switchPath(path, "ko")} hrefLang="ko" data-locale-exit="">
                 {t("original")}
               </a>
             </p>

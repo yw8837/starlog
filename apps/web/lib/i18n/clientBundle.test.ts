@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
-import { englishProbes, koScriptHits, scriptSrcs } from "../../../../scripts/check-client-bundle.mjs";
+import { WESTERN_ZONE_PROBES, englishProbes, koScriptHits, scriptSrcs } from "../../../../scripts/check-client-bundle.mjs";
 
 const WEB = fileURLToPath(new URL("../..", import.meta.url));
 const temps: string[] = [];
@@ -66,5 +66,20 @@ describe("English text on Korean pages (client bundle check)", () => {
     const probes = [TAGLINE.slice(0, 40), CURLY.slice(0, 40)];
     expect(koScriptHits(next, probes)).toEqual([`static/chunks/ko-b.js: English "${probes[0]}"`, `static/chunks/ko-c.js: English "${probes[1]}"`]);
     expect(koScriptHits(next, ["Not in any chunk at all, forty characters"])).toEqual([]);
+  });
+
+  it("reports the western zone table in a chunk a Korean page loads, and not in an English page's chunk", () => {
+    const page = { routeType: "page" };
+    const script = (chunk: string) => `<html><body><script src="/_next/static/chunks/${chunk}" async=""></script></body></html>`;
+    const table = 'new Map([["America/St_Johns",{initial:-12652,transitions:[]}]])';
+    const next = tree({
+      "prerender-manifest.json": JSON.stringify({ routes: { "/": page, "/en": page } }),
+      "server/app/index.html": script("ko.js"),
+      "server/app/en.html": script("en.js"),
+      "static/chunks/ko.js": `self.t=${table};`,
+      "static/chunks/en.js": `self.t=${table};`,
+    });
+    expect(WESTERN_ZONE_PROBES).toContain("America/St_Johns");
+    expect(koScriptHits(next, WESTERN_ZONE_PROBES, "western zone table")).toEqual(['static/chunks/ko.js: western zone table "America/St_Johns"']);
   });
 });

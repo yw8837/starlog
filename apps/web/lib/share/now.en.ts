@@ -6,6 +6,7 @@ import data from "@/lib/decision.en.generated.json";
 import { SITE } from "@/lib/config";
 import type { D1Binding } from "@/lib/db/d1";
 import { entryIn, type DecisionDb, type DecisionEntry } from "@/lib/decisionDraw";
+import { enHost } from "@/lib/i18n/enHost";
 import { hrefIn } from "@/lib/i18n/scope";
 import { getT } from "@/lib/i18n/server";
 import { nowTypeOf } from "@/lib/nowTypeOf";
@@ -112,7 +113,8 @@ export function nowShareOgDataEn(share: SharedNow, origin: string): ShareOgData 
   const name = enNickname(share);
   const faces = share.deck === "rws1909" ? "rws1909" : "starlog-en";
   const face = { cardId: share.card.cardId, src: `${origin}/cards/og/${faces}/${share.card.cardId}.jpg`, reversed: share.card.orientation === "reversed" };
-  const host = new URL(SITE.url).host;
+  // The English host in a build that has one (lib/i18n/enHost.ts), where the English share page lives; starlog otherwise.
+  const host = enHost() ?? new URL(SITE.url).host;
   return name
     ? { label: t("shared.nick"), headline: name, body: `${card} · ${share.answer}`, cards: [face], host }
     : { label: t("shared.eyebrow"), headline: card, body: share.answer, cards: [face], host };

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { EnFooter } from "@/components/layout/Footer.en";
+import { EnPricingCta } from "@/components/pay/EnPricingCta";
 import { NightSky } from "@/components/sky/NightSky";
 import { assertEnglishRouted, unroutedEnglishMetadata } from "@/lib/i18n/enRouted";
 import { formatMessage, type MessageValues } from "@/lib/i18n/format";
@@ -47,7 +48,8 @@ export default function EnSajuChartPage() {
             </svg>
           </Link>
         </header>
-        <ChartOnlyView copy={COPY} chart={enChart} />
+        {/* the pricing CTA under the visitor's own chart only (ChartOnlyView), never under the example */}
+        <ChartOnlyView copy={COPY} chart={enChart} pricing={<EnPricingCta tool="saju_chart" />} />
         <EnLock spot="chart" path={PATH} />
       </main>
       <EnFooter path={PATH} />

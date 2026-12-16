@@ -74,7 +74,7 @@ describe("expectScopedLinks, the link check every English page test calls", () =
  * screen's chunk that way).
  */
 const SPECIFIER = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)["']([^"']+)["']/g;
-const BANNED_MODULE = /(?:^|\/)lib\/(?:pay(?:\/|$)|premium(?:\/|$)|kakaoShare(?:\.[jt]sx?)?$|guide)/;
+const BANNED_MODULE = /(?:^|\/)lib\/(?:pay(?:\/|$)|premium(?:\/|$)|kakaoShare(?:\.[jt]sx?)?$|guide(?!En|Meta|Links|-articles-en))/;
 const BANNED_TEXT: ReadonlyArray<readonly [string, RegExp]> = [
   ["won", /\bimport\s*(?:type\s+)?\{[^}]*\bwon\b[^}]*\}|\bwon\s*\(/],
   ["SITE.price", /\bSITE\.price\b/],
@@ -95,7 +95,8 @@ describe("the files under app/(intl)", () => {
       'import { offer } from "../../../lib/pay";',
       'import { shareKakao } from "../../lib/kakaoShare";',
       'const guide = await import("@/lib/guide");',
-      'export { guideIndexPath } from "@/lib/guideMeta";',
+      'export { guideIndexPath } from "@/lib/guide";',
+      'import { GUIDE_EDITOR } from "@/lib/guideReview";',
       'import { usePremiumStatus } from "@/lib/premium/status";',
     ];
     for (const line of banned) expect(violations(line), line).not.toEqual([]);
@@ -105,6 +106,11 @@ describe("the files under app/(intl)", () => {
       'import s from "../../(ko)/not-found.module.css";',
       "const wonder = SITE.name;",
       'import { payload } from "@/lib/payload";',
+      // The English guide's own modules and the light, article-free halves it shares (plan 2026-12-15).
+      'import { findArticleEn } from "@/lib/guideEn";',
+      'import { GUIDE_ARTICLES_EN } from "@/lib/guide-articles-en";',
+      'import { lastReviewed } from "@/lib/guideMeta";',
+      'import { inlineParts } from "@/lib/guideLinks";',
     ];
     for (const line of fine) expect(violations(line), line).toEqual([]);
   });

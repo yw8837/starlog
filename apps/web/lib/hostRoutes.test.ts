@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import nextConfig from "@/next.config";
 import { SITE } from "./config";
 import { guideIndexPath } from "./guide";
-import { APP_SEGMENTS, GUIDE_MOVED_TO_HELP, hostHeaders, hostRedirects, hostRewrites, movedGuideRedirects } from "./hostRoutes";
+import { APP_SEGMENTS, GUIDE_MOVED_TO_HELP, enHostHeaders, enHostRedirects, enHostRewrites, hostHeaders, hostRedirects, hostRewrites, movedGuideRedirects, offEnHost } from "./hostRoutes";
 import { GUIDE_HOST_PAGES } from "./hosts";
 import { noindexHeaders } from "./robots";
 import { slashRedirect } from "./workerRedirects.mjs";
@@ -90,11 +90,12 @@ const { match, compile } = nodeRequire("next/dist/compiled/path-to-regexp") as {
  * given: unset unless named, whatever the shell exports (the gate and deploy.sh unset them too). Afterwards the three are
  * what they were before the call (a test's own stubs included), and nothing else is touched.
  */
-async function buildManifest(flag: string, locales: { public?: string; preview?: string } = {}) {
-  const before = [FLAG, "NEXT_PUBLIC_LOCALES", "NEXT_PUBLIC_LOCALES_PREVIEW"].map((name) => [name, process.env[name]] as const);
+async function buildManifest(flag: string, locales: { public?: string; preview?: string; enHost?: string } = {}) {
+  const before = [FLAG, "NEXT_PUBLIC_LOCALES", "NEXT_PUBLIC_LOCALES_PREVIEW", "NEXT_PUBLIC_EN_HOST"].map((name) => [name, process.env[name]] as const);
   vi.stubEnv(FLAG, flag);
   vi.stubEnv("NEXT_PUBLIC_LOCALES", locales.public);
   vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", locales.preview);
+  vi.stubEnv("NEXT_PUBLIC_EN_HOST", locales.enHost);
   try {
     const custom = await loadCustomRoutes(nextConfig);
     return {
@@ -116,6 +117,8 @@ type Outcome = { status?: number; to: string } | null;
 
 /** OpenNext's host check (routeHasMatcher): the value as a regex against the Host header as it came, port included. */
 const hostPasses = (has: Has[] | undefined, host: string) => (has ?? []).every((item) => item.type === "host" && host !== "" && new RegExp(item.value ?? "").test(host));
+/** The same check inverted for `missing` (checkHas(matcher, missing, true)): no item may match. */
+const hostMissing = (missing: Has[] | undefined, host: string) => (missing ?? []).every((item) => !(item.type === "host" && host !== "" && new RegExp(item.value ?? "").test(host)));
 
 /** Next's server: its matcher, matchHas, prepareDestination, in manifest order. */
 function viaNext(entries: Entry[], host: string, pathname: string): Outcome {
@@ -133,7 +136,7 @@ function viaNext(entries: Entry[], host: string, pathname: string): Outcome {
 
 /** The OpenNext Worker: the first entry whose regex and host regex pass, params from `match`, destination from `compile`. */
 function viaOpenNext(entries: Entry[], host: string, pathname: string): Outcome {
-  const entry = entries.find((candidate) => !candidate.internal && new RegExp(candidate.regex).test(pathname) && hostPasses(candidate.has, host));
+  const entry = entries.find((candidate) => !candidate.internal && new RegExp(candidate.regex).test(pathname) && hostPasses(candidate.has, host) && hostMissing(candidate.missing, host));
   if (!entry) return null;
   const external = /^(https?:\/\/[^/\s?]+)(\/[^?]*)?/.exec(entry.destination);
   const destination = external ? (external[2] ?? "") : entry.destination;
@@ -161,7 +164,7 @@ function headersViaNext(entries: HeaderEntry[], host: string, pathname: string):
 function headersViaOpenNext(entries: HeaderEntry[], host: string, pathname: string): HeaderMap {
   const out: HeaderMap = {};
   for (const entry of entries) {
-    if (!new RegExp(entry.regex).test(pathname) || !hostPasses(entry.has, host)) continue;
+    if (!new RegExp(entry.regex).test(pathname) || !hostPasses(entry.has, host) || !hostMissing(entry.missing, host)) continue;
     const matched = match(entry.source)(pathname);
     const fill = (text: string) => (matched && Object.keys(matched.params).length > 0 ? compile(text)(matched.params) : text);
     for (const { key, value } of entry.headers) {
@@ -245,6 +248,7 @@ beforeEach(() => {
   vi.stubEnv(FLAG, "1");
   vi.stubEnv("NEXT_PUBLIC_LOCALES", undefined);
   vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", undefined);
+  vi.stubEnv("NEXT_PUBLIC_EN_HOST", undefined);
 });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -780,5 +784,165 @@ describe("trailing-slash URLs (the Worker in front of OpenNext)", () => {
     const response = await viaWorker(new Request(`https://${APEX}/guide/saju`));
     expect(response.status).toBe(200);
     expect(app).toHaveBeenCalledTimes(1);
+  });
+});
+
+/**
+ * The English host (owner decision 2026-12-15, lib/i18n/enHost.ts): starlog.studioyeolmae.com serves app/(intl)/en at bare
+ * paths. Only in a build with NEXT_PUBLIC_EN_HOST, split hosts and English routed; every other build's manifest is the one
+ * the blocks above test.
+ */
+const EN_HOST = "starlog.studioyeolmae.com";
+const EN_ORIGIN = `https://${EN_HOST}`;
+/** The deploy build of the English preview (noindex) with the English host. */
+const EN = await buildManifest("1", { preview: "en", enHost: EN_HOST });
+/** The same once English is public. */
+const EN_PUBLIC = await buildManifest("1", { public: "en", enHost: EN_HOST });
+/** The English preview without the English host: what deploy.sh builds today. */
+const PREVIEW = await buildManifest("1", { preview: "en" });
+
+describe("the English host (NEXT_PUBLIC_EN_HOST)", () => {
+  const ROBOTS_TAG = "X-Robots-Tag";
+
+  /** Next's server applies every beforeFiles rule in turn to what the last one wrote; the Worker stops at the first. */
+  function chainViaNext(entries: Entry[], host: string, pathname: string): string {
+    let current = pathname;
+    for (const entry of entries) {
+      const hit = viaNext([entry], host, current);
+      if (hit) current = hit.to;
+    }
+    return current;
+  }
+
+  /** Both runtimes, a rewrite: the Worker's one match and Next's whole chain must land on the same path. */
+  function expectEnRewrite(host: string, pathname: string, expected: string | null, rewrites: Entry[] = EN.beforeFiles) {
+    expect(viaOpenNext(rewrites, host, pathname)?.to ?? null, `the OpenNext Worker: ${host} ${pathname}`).toBe(expected);
+    expect(viaNext(rewrites, host, pathname)?.to ?? null, `Next's server (first match): ${host} ${pathname}`).toBe(expected);
+    expect(chainViaNext(rewrites, host, pathname), `Next's server (chain): ${host} ${pathname}`).toBe(expected ?? pathname);
+  }
+
+  const APP_PATHS = [
+    "/",
+    ...APP_SEGMENTS.flatMap((segment) => [`/${segment}`, `/${segment}/x`, `/${segment}/x/y`]),
+    "/guide",
+    "/guide/tarot",
+    "/guide/saju",
+    "/guide/the-fool",
+    "/guide/now-card-how-to",
+    "/guide/bond-score",
+    "/privacy",
+    "/terms",
+    "/contact",
+    "/api/version",
+    "/robots.txt",
+    "/sitemap.xml",
+    "/llms.txt",
+    "/opengraph-image",
+    "/cards/major-00-fool.webp",
+    "/_next/static/a.js",
+    "/english",
+    "/enx",
+  ];
+
+  it("is off without the flag, without split hosts or without English routed: the manifests are the ones above", async () => {
+    expect(enHostRedirects()).toEqual([]);
+    expect(enHostRewrites()).toEqual([]);
+    expect(enHostHeaders()).toEqual([]);
+    expect(offEnHost()).toEqual({});
+    expect(movedGuideRedirects().every((rule) => !("missing" in rule))).toBe(true);
+    const unrouted = await buildManifest("1", { enHost: EN_HOST });
+    const local = await buildManifest("", { preview: "en", enHost: EN_HOST });
+    const empty = await buildManifest("1", { preview: "en", enHost: "" });
+    expect(unrouted).toEqual(SPLIT);
+    expect(local).toEqual(await buildManifest("", { preview: "en" }));
+    expect(empty).toEqual(PREVIEW);
+  });
+
+  it("changes nothing on starlog and the root domain but /en: every app path, guide path, file and the API answer as before", () => {
+    for (const host of [STARLOG, `${STARLOG}:443`, APEX]) {
+      for (const path of APP_PATHS) {
+        for (const [name, run] of runtimes) {
+          expect(run(EN.redirects, host, path), `${name} redirect: ${host} ${path}`).toEqual(run(PREVIEW.redirects, host, path));
+          expect(run(EN.beforeFiles, host, path), `${name} rewrite: ${host} ${path}`).toEqual(run(PREVIEW.beforeFiles, host, path));
+        }
+        for (const [name, run] of headerRuntimes) expect(run(EN.headers, host, path), `${name} headers: ${host} ${path}`).toEqual(run(PREVIEW.headers, host, path));
+      }
+    }
+  });
+
+  it("sends starlog's /en and /en/… to the same page on the English host, 307 while English is a preview, query kept by the runtimes", () => {
+    expectRedirect(STARLOG, "/en", to(307, `${EN_ORIGIN}/`), EN.redirects);
+    for (const path of ["/now", "/saju/grade/2026-s", "/birth-card/the-fool", "/login", "/guide", "/guide/the-fool"]) {
+      expectRedirect(STARLOG, `/en${path}`, to(307, `${EN_ORIGIN}${path}`), EN.redirects);
+    }
+    expectRedirect(STARLOG, "/EN/now", to(307, `${EN_ORIGIN}/now`), EN.redirects);
+    expectRedirect(`${STARLOG}:443`, "/En", to(307, `${EN_ORIGIN}/`), EN.redirects);
+    for (const path of ["/english", "/enx", "/now"]) expectRedirect(STARLOG, path, null, EN.redirects);
+  });
+
+  it("makes that 308 once English is public", () => {
+    expectRedirect(STARLOG, "/en", to(308, `${EN_ORIGIN}/`), EN_PUBLIC.redirects);
+    expectRedirect(STARLOG, "/en/now", to(308, `${EN_ORIGIN}/now`), EN_PUBLIC.redirects);
+  });
+
+  it("sends the English host's own /en and /en/… to the bare path for good (308)", () => {
+    expectRedirect(EN_HOST, "/en", to(308, "/"), EN.redirects);
+    expectRedirect(EN_HOST, "/en/now", to(308, "/now"), EN.redirects);
+    expectRedirect(EN_HOST, "/EN/saju/grade/2026-s", to(308, "/saju/grade/2026-s"), EN.redirects);
+    expectRedirect(`${EN_HOST}:443`, "/en/now", to(308, "/now"), EN_PUBLIC.redirects);
+  });
+
+  it("never sends a guide path, /tarot or /saju anywhere from the English host: those are English pages (or the English 404)", () => {
+    for (const path of ["/guide", "/guide/tarot", "/guide/saju", "/guide/the-fool", "/guide/now-card-how-to", "/guide/bond-score", "/tarot", "/saju", "/about", "/me", "/now", "/"]) {
+      expectRedirect(EN_HOST, path, null, EN.redirects);
+    }
+  });
+
+  it("rewrites every English page path on the English host to its page under /en, and / to the English home", () => {
+    expectEnRewrite(EN_HOST, "/", "/en");
+    for (const path of ["/now", "/saju/new", "/saju/grade/2026-s", "/birth-card/the-fool", "/s/abcdefghijkl", "/login", "/me", "/pay/checkout", "/guide", "/guide/the-fool", "/guide/a/b", "/privacy", "/Now"]) {
+      expectEnRewrite(EN_HOST, path, `/en${path}`);
+    }
+    expectEnRewrite(`${EN_HOST}:443`, "/now", "/en/now");
+    expectEnRewrite(EN_HOST, "/llms.txt", "/en/llms.txt");
+  });
+
+  it("leaves its files, the API, Next's output, the share images, the brand picture and the scans as they are", () => {
+    for (const path of ["/api/version", "/api/og/saju-grade/2026-s", "/API/x", "/_next/static/a.js", "/og/x", "/opengraph-image", "/cards/major-00-fool.webp", "/robots.txt", "/sitemap.xml", "/favicon.ico", "/llms-full.txt", "/characters/og/rabbit.png", "/en", "/en/now"]) {
+      expectEnRewrite(EN_HOST, path, null);
+    }
+  });
+
+  it("sends X-Robots-Tag: noindex on everything the English host serves while English is a preview, and none once it is public", () => {
+    for (const path of ["/", "/now", "/guide/the-fool", "/robots.txt", "/api/og/x"]) {
+      for (const [name, run] of headerRuntimes) {
+        expect(run(EN.headers, EN_HOST, path)[ROBOTS_TAG], `${name}: ${path}`).toBe("noindex");
+        expect(run(EN_PUBLIC.headers, EN_HOST, path)[ROBOTS_TAG] ?? null, `${name} public: ${path}`).toBe(path.startsWith("/api/og/") ? "noindex" : null);
+        expect(run(EN.headers, STARLOG, path)[ROBOTS_TAG] ?? null, `${name} starlog: ${path}`).toBe(path.startsWith("/api/og/") ? "noindex" : null);
+      }
+    }
+  });
+
+  it("anchors the English host's value like the other two: no other host reads as it", () => {
+    vi.stubEnv("NEXT_PUBLIC_EN_HOST", EN_HOST);
+    vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", "en");
+    const values = [...new Set([...enHostRewrites(), ...enHostHeaders()].flatMap((rule) => rule.has.map((has) => has.value)))];
+    expect(values).toHaveLength(1);
+    const value = values[0] ?? "";
+    for (const host of [EN_HOST, `${EN_HOST}:443`]) expect(new RegExp(value).test(host), host).toBe(true);
+    for (const host of ["studioyeolmae.com", `evil-${EN_HOST}`, `${EN_HOST}.example.com`, STARLOG, APEX, ""]) expect(host !== "" && new RegExp(value).test(host), host).toBe(false);
+    for (const rule of [...enHostRedirects(), ...enHostRewrites(), ...enHostHeaders()]) {
+      expect(rule.source, rule.source).not.toMatch(/\(\.{1,3}\)/);
+      for (const has of rule.has) expect(has.value, has.value).not.toContain("(?<");
+    }
+    expect(offEnHost()).toEqual({ missing: [{ type: "host", value }] });
+  });
+
+  it("puts no literal param in a Location header on the English host or for /en on starlog", () => {
+    for (const host of [EN_HOST, STARLOG]) {
+      for (const path of ["/en", "/EN", "/en/now", "/en/a/b/c"]) {
+        for (const [name, run] of runtimes) expect(run(EN.redirects, host, path)?.to ?? "", `${name}: ${host} ${path}`).not.toMatch(/\/:/);
+      }
+    }
   });
 });

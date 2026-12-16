@@ -1,16 +1,18 @@
 import { ABROAD_PLACES, sajuAbroadEnabled, type AbroadPlace, type SajuInput } from "@starlog/core";
+// Also pins the US, UK, Canadian and Australian zones for computeChart (packages/core/src/saju/west.ts): English code only.
+import { WESTERN_PLACES } from "@starlog/core/west";
 import { LEGACY_PLACE_IDS } from "./birthPlaces";
 import { BIRTH_PLACE_GROUPS, findPlace, sanitizeSajuForm, toSajuInput, type BirthPlace, type SajuForm } from "./sajuForm";
 
 /**
- * Birthplaces for the English saju form (plan 2026-12-02 4.4): country, then place. English pages only: no Korean page
+ * Birthplaces for the English saju form (plan 2026-12-02 4.4; the US, the UK, Canada and Australia from 2026-12-15): country, then place. English pages only: no Korean page
  * or component imports this module, so no English string reaches a Korean client bundle (scripts/check-client-bundle.mjs).
  *
  * Korea offers the 8 cities of the Korean select's first group (Seoul, Busan, Daegu, Incheon, Gwangju, Daejeon, Ulsan,
  * Sejong) and the 9 province ids of LEGACY_PLACE_IDS, each at the longitude the Korean
- * form already gives that id (a province at the city it stands for). Places abroad are core ABROAD_PLACES with their
- * English names. Both lists' longitudes come from OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0; the objects
- * are named in lib/birthPlaces.ts and packages/core/src/saju/abroadPlaces.ts): where this list is first rendered
+ * form already gives that id (a province at the city it stands for). Places abroad are core ABROAD_PLACES and
+ * WESTERN_PLACES (@starlog/core/west, which no Korean code imports) with their English names. Both lists' longitudes come from OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0; the objects
+ * are named in lib/birthPlaces.ts, packages/core/src/saju/abroadPlaces.ts and west.ts): where this list is first rendered
  * (Stage 5.1) the page must show that credit, as the Korean select does with BIRTH_PLACE_CREDIT_URL.
  *
  * Korean requests stay Korean-only: the API validates their births with the Korean findPlace (lib/api/inputs.ts
@@ -22,13 +24,18 @@ import { BIRTH_PLACE_GROUPS, findPlace, sanitizeSajuForm, toSajuInput, type Birt
 
 export type IntlCountry = "KR" | AbroadPlace["country"];
 
+/** By likely audience (owner decision 2026-12-15): the US, the UK, Canada and Australia, then Asia; South Korea stays, last. */
 export const INTL_COUNTRIES: readonly { id: IntlCountry; label: string }[] = Object.freeze([
-  { id: "KR", label: "South Korea" },
+  { id: "US", label: "United States" },
+  { id: "GB", label: "United Kingdom" },
+  { id: "CA", label: "Canada" },
+  { id: "AU", label: "Australia" },
   { id: "SG", label: "Singapore" },
   { id: "MY", label: "Malaysia" },
   { id: "JP", label: "Japan" },
   { id: "TW", label: "Taiwan" },
   { id: "HK", label: "Hong Kong" },
+  { id: "KR", label: "South Korea" },
 ]);
 
 export interface IntlPlace {
@@ -48,9 +55,11 @@ const KOREA_LABELS: Readonly<Record<string, string>> = {
 
 const KOREA_IDS = [...BIRTH_PLACE_GROUPS[0]!.places.map((place) => place.id), ...Object.keys(LEGACY_PLACE_IDS)];
 
+const ABROAD: readonly AbroadPlace[] = [...ABROAD_PLACES, ...WESTERN_PLACES];
+
 const PLACES: readonly IntlPlace[] = [
   ...KOREA_IDS.map((id): IntlPlace => ({ id, country: "KR", label: KOREA_LABELS[id]!, longitude: findPlace(id)!.longitude })),
-  ...ABROAD_PLACES.map((place): IntlPlace => ({ id: place.id, country: place.country, label: place.names.en, longitude: place.longitude })),
+  ...ABROAD.map((place): IntlPlace => ({ id: place.id, country: place.country, label: place.names.en, longitude: place.longitude })),
 ];
 
 /** Every place of the English form, in the countries' order. */
@@ -61,7 +70,7 @@ export const INTL_PLACE_GROUPS: readonly { id: IntlCountry; label: string; place
   INTL_COUNTRIES.map((country) => ({ ...country, places: INTL_PLACES.filter((place) => place.country === country.id) })),
 );
 
-const abroadPlace = (id: string): AbroadPlace | undefined => ABROAD_PLACES.find((place) => place.id === id);
+const abroadPlace = (id: string): AbroadPlace | undefined => ABROAD.find((place) => place.id === id);
 
 /** A Korean id as the Korean form reads it (lib/sajuForm.ts findPlace), else a place abroad, whatever the flag. */
 export function findAnyPlace(id: string): BirthPlace | AbroadPlace | undefined {

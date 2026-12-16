@@ -54,13 +54,28 @@ function outsideKorean(container: HTMLElement): string {
 const rowList = () => screen.queryByRole("list", { name: "Start here" });
 
 describe("the English home (plan 2026-12-02 Stage 1.5)", () => {
-  it("leads with the site's name as its one <h1>, one line, and the cat (the Korean home's own character)", () => {
-    render(<EnHome />);
-    expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual(["Starlog"]);
-    expect(screen.getByText("Tarot and the Four Pillars, explained in plain words")).toBeTruthy();
-    const cat = screen.getByRole("img", { name: "Taroro, the cat astrologer who reads the stars" });
+  it("leads with the hero card (landing-copy.md headline 2 + subhead 2): the one <h1>, the subline, the cat, and the big button to /en/now", () => {
+    const { container } = render(<EnHome />);
+    expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual(["Pull one card. Read one line. No sign-up."]);
+    const hero = screen.getByRole("heading", { level: 1 }).closest("section") as HTMLElement;
+    expect(within(hero).getByText("78 cards played by cats and rabbits, plus the Korean Four Pillars (saju) in words anyone can follow.")).toBeTruthy();
+    // the one primary action: the hero's button (the existing Button component) to the one-card page, scoped like every link
+    const cta = within(hero).getByRole("link", { name: "Pull one card, free" });
+    expect(cta.getAttribute("href")).toBe("/en/now");
+    expect(container.querySelectorAll('a[href="/en/now"]').length).toBeGreaterThanOrEqual(1);
+    const cat = within(hero).getByRole("img", { name: "Taroro, the cat astrologer who reads the stars" });
     // the plush cut-out the Korean home's hook draws (components/characters/plush.tsx), no new art
     expect(cat.querySelector("image")?.getAttribute("href")).toMatch(/^\/characters\/cat-tarot-card\.v1-(?:300|600)\.webp$/);
+  });
+
+  it("puts the free line under the hero's button, never the word beta, no vendor or model name, no urgency", () => {
+    const { container } = render(<EnHome />);
+    const hero = screen.getByRole("heading", { level: 1 }).closest("section") as HTMLElement;
+    const free = within(hero).getByText("Free, no sign-up, worked out by fixed rules.");
+    // under the button: the hero's link to /en/now comes before the free line in the document
+    const cta = within(hero).getByRole("link", { name: "Pull one card, free" });
+    expect(cta.compareDocumentPosition(free) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(container.textContent).not.toMatch(/\bbeta\b|\b(?:GPT|OpenAI|Claude|Anthropic|Gemini)\b|\b(?:hurry|limited|countdown|only today)\b/i);
   });
 
   it("says once that it is free, needs no sign-up and is worked out by fixed rules", () => {
@@ -98,36 +113,31 @@ describe("the English home (plan 2026-12-02 Stage 1.5)", () => {
     for (const path of ROWS) expect(container.querySelector(`a[href="/en${path}"]`), path).toBeNull();
   });
 
-  it("shows all four rows today, the rows whose pages are in the English scope, and no link to a row taken out of it", () => {
+  it("shows the three other free features as cards (title, one line of value, button label), each linking to its scoped page, and no link to a card taken out of the scope", () => {
     const { container } = render(<EnHome />);
-    const rows = [...within(rowList() as HTMLElement).getAllByRole("link")].map((a) => [a.querySelector("strong")?.textContent, a.getAttribute("href")]);
-    expect(rows).toEqual([
-      ["One card for right now", "/en/now"],
-      ["Your birth card", "/en/birth-card"],
-      ["Your Four Pillars (Saju)", "/en/saju/new"],
-      ["This year's grade card", "/en/saju/grade"],
+    const cards = [...within(rowList() as HTMLElement).getAllByRole("link")].map((a) => [a.querySelector("strong")?.textContent, a.getAttribute("href"), a.querySelector("[data-card-body]")?.textContent, a.querySelector("[data-card-go]")?.textContent]);
+    expect(cards).toEqual([
+      ["Your birth card", "/en/birth-card", "Your birth date points to one of the 22 Major Arcana. It only takes addition.", "Find my birth card"],
+      ["Your Four Pillars (Saju)", "/en/saju/new", "Your chart from the date, time and place you were born.", "See my Four Pillars chart"],
+      ["This year's grade card", "/en/saju/grade", "A grade worked out by fixed rules: how evenly this year fills the five elements in your chart.", "Find my grade"],
     ]);
     expectScopedLinks(container);
     cleanup();
     scope.less = ["/saju/new", "/saju/grade"];
     const { container: fewer } = render(<EnHome />);
     for (const path of scope.less) expect(fewer.querySelector(`a[href="/en${path}"]`), path).toBeNull();
+    expect([...within(rowList() as HTMLElement).getAllByRole("link")].map((a) => a.getAttribute("href"))).toEqual(["/en/birth-card"]);
   });
 
-  it("shows each row once its path joins the scope: the one-card hook, birth card, Four Pillars, grade card", () => {
-    scope.more = ROWS;
-    render(<EnHome />);
-    const rows = [...within(rowList() as HTMLElement).getAllByRole("link")].map((a) => [a.querySelector("strong")?.textContent, a.getAttribute("href")]);
-    expect(rows).toEqual([
-      ["One card for right now", "/en/now"],
-      ["Your birth card", "/en/birth-card"],
-      // the feature's fixed English name (owner) in the row's title; the hero line above is prose and keeps "the Four Pillars"
-      ["Your Four Pillars (Saju)", "/en/saju/new"],
-      ["This year's grade card", "/en/saju/grade"],
-    ]);
-    cleanup();
-    scope.more = [];
+  it("takes the hero's button out with /now, and keeps the cards", () => {
     scope.less = ["/now"];
+    const { container } = render(<EnHome />);
+    expect(container.querySelector('a[href="/en/now"]')).toBeNull();
+    expect([...within(rowList() as HTMLElement).getAllByRole("link")].map((a) => a.getAttribute("href"))).toEqual(["/en/birth-card", "/en/saju/new", "/en/saju/grade"]);
+  });
+
+  it("has no card for /now (it is the hero's button): the cards list holds the three features only", () => {
+    scope.more = ROWS;
     render(<EnHome />);
     expect([...within(rowList() as HTMLElement).getAllByRole("link")].map((a) => a.getAttribute("href"))).toEqual(["/en/birth-card", "/en/saju/new", "/en/saju/grade"]);
   });
@@ -162,7 +172,8 @@ describe("the English home (plan 2026-12-02 Stage 1.5)", () => {
       const block = row.closest("section")!;
       expect(block.contains(free), label).toBe(false);
       expect(free.compareDocumentPosition(block) & Node.DOCUMENT_POSITION_FOLLOWING, label).toBeTruthy();
-      expect(free.nextElementSibling, label).toBe(block);
+      // the free line sits in the hero card now, above the cards and the paid block (which stays a section of its own)
+      expect(free.closest("section"), label).toBe(screen.getByRole("heading", { level: 1 }).closest("section"));
       const heading = within(block).getByRole("heading", { level: 2 });
       expect(heading.textContent, label).toBe("Readings and prices");
       expect(block.firstElementChild, label).toBe(heading);

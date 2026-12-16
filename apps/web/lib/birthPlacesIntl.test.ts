@@ -1,4 +1,5 @@
 import { ABROAD_PLACES, SajuError, computeChart } from "@starlog/core";
+import { WESTERN_PLACES } from "@starlog/core/west";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BirthBody, SajuBody } from "@/lib/api/inputs";
 import { factsFromBirth } from "@/lib/api/sajuRequest";
@@ -7,6 +8,8 @@ import { INTL_COUNTRIES, INTL_PLACE_GROUPS, INTL_PLACES, findAnyPlace, sanitizeS
 import { LEGACY_PLACE_IDS } from "./birthPlaces";
 import { BIRTH_PLACES, BIRTH_PLACE_GROUPS, DEFAULT_SAJU_FORM, checkSajuForm, findPlace, sanitizeSajuForm, toSajuInput, type SajuForm } from "./sajuForm";
 
+/** Every place abroad the English form offers: core ABROAD_PLACES, then the US, UK, Canadian and Australian ones. */
+const ABROAD = [...ABROAD_PLACES, ...WESTERN_PLACES];
 const flag = (on: boolean) => vi.stubEnv("NEXT_PUBLIC_SAJU_ABROAD", on ? "1" : "");
 const form = (placeId: string, patch: Partial<SajuForm> = {}): SajuForm => ({ ...DEFAULT_SAJU_FORM, placeId, timeKnown: true, hour: 12, minute: 0, ...patch });
 
@@ -15,12 +18,15 @@ afterEach(() => {
 });
 
 describe("the English form's places", () => {
-  it("lists the six countries in order, Korea first", () => {
+  it("lists the ten countries in order: the US, the UK, Canada and Australia, then Asia, South Korea last (2026-12-15)", () => {
     expect(INTL_COUNTRIES).toEqual([
-      { id: "KR", label: "South Korea" }, { id: "SG", label: "Singapore" }, { id: "MY", label: "Malaysia" },
-      { id: "JP", label: "Japan" }, { id: "TW", label: "Taiwan" }, { id: "HK", label: "Hong Kong" },
+      { id: "US", label: "United States" }, { id: "GB", label: "United Kingdom" }, { id: "CA", label: "Canada" }, { id: "AU", label: "Australia" },
+      { id: "SG", label: "Singapore" }, { id: "MY", label: "Malaysia" },
+      { id: "JP", label: "Japan" }, { id: "TW", label: "Taiwan" }, { id: "HK", label: "Hong Kong" }, { id: "KR", label: "South Korea" },
     ]);
-    expect(INTL_PLACE_GROUPS.map((g) => [g.id, g.places.length])).toEqual([["KR", 17], ["SG", 1], ["MY", 6], ["JP", 8], ["TW", 4], ["HK", 1]]);
+    expect(INTL_PLACE_GROUPS.map((g) => [g.id, g.places.length])).toEqual([
+      ["US", 11], ["GB", 5], ["CA", 10], ["AU", 8], ["SG", 1], ["MY", 6], ["JP", 8], ["TW", 4], ["HK", 1], ["KR", 17],
+    ]);
     expect(INTL_PLACE_GROUPS.flatMap((g) => g.places)).toEqual(INTL_PLACES);
   });
 
@@ -39,14 +45,15 @@ describe("the English form's places", () => {
   it("offers every place abroad under its country, with its English name and longitude", () => {
     const byId = (a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id);
     const abroad = INTL_PLACES.filter((p) => p.country !== "KR");
-    expect([...abroad].sort(byId)).toEqual(ABROAD_PLACES.map((p) => ({ id: p.id, country: p.country, label: p.names.en, longitude: p.longitude })).sort(byId));
+    expect([...abroad].sort(byId)).toEqual(ABROAD.map((p) => ({ id: p.id, country: p.country, label: p.names.en, longitude: p.longitude })).sort(byId));
     expect(INTL_PLACE_GROUPS.find((g) => g.id === "MY")!.places.map((p) => p.label)).toEqual(["Kuala Lumpur", "George Town", "Johor Bahru", "Ipoh", "Kota Kinabalu", "Kuching"]);
   });
 
   it("has unique ids, none of them a Korean id, and plain English labels only", () => {
     expect(new Set(INTL_PLACES.map((p) => p.id)).size).toBe(INTL_PLACES.length);
-    for (const place of ABROAD_PLACES) expect(findPlace(place.id), place.id).toBeUndefined();
-    for (const text of [...INTL_COUNTRIES.map((c) => c.label), ...INTL_PLACES.map((p) => p.label)]) expect(text).toMatch(/^[A-Za-z][A-Za-z ]*$/);
+    for (const place of ABROAD) expect(findPlace(place.id), place.id).toBeUndefined();
+    // "St. John's" brings the full stop and the apostrophe
+    for (const text of [...INTL_COUNTRIES.map((c) => c.label), ...INTL_PLACES.map((p) => p.label)]) expect(text).toMatch(/^[A-Za-z][A-Za-z .']*$/);
   });
 });
 
@@ -55,7 +62,7 @@ describe("findAnyPlace", () => {
     for (const on of [false, true]) {
       flag(on);
       for (const id of ["seoul", "gyeonggi", "gyeongbuk-pohang", "jeju-seogwipo"]) expect(findAnyPlace(id), id).toEqual(findPlace(id));
-      for (const place of ABROAD_PLACES) expect(findAnyPlace(place.id), place.id).toEqual(place);
+      for (const place of ABROAD) expect(findAnyPlace(place.id), place.id).toEqual(place);
       for (const id of ["tokyo", "constructor", "__proto__", ""]) expect(findAnyPlace(id), id).toBeUndefined();
     }
   });
@@ -111,6 +118,40 @@ describe("toSajuInputIntl / sanitizeSajuFormIntl", () => {
     expect(sanitizeSajuFormIntl(JSON.parse(JSON.stringify(form("sg-singapore", lunar))))).toBeNull();
     expect(sanitizeSajuFormIntl(JSON.parse(JSON.stringify(form("seoul", lunar))))).toEqual(form("seoul", lunar));
     expect(sanitizeSajuFormIntl(JSON.parse(JSON.stringify(form("sg-singapore"))))).toEqual(form("sg-singapore"));
+  });
+});
+
+describe("births in the US, the UK, Canada and Australia (2026-12-15)", () => {
+  it("lists them first, by likely audience, each with its cities, South Korea still offered", () => {
+    expect(INTL_COUNTRIES.slice(0, 4)).toEqual([
+      { id: "US", label: "United States" }, { id: "GB", label: "United Kingdom" }, { id: "CA", label: "Canada" }, { id: "AU", label: "Australia" },
+    ]);
+    expect(INTL_COUNTRIES.map((c) => c.id)).toContain("KR");
+    const labels = (id: string) => INTL_PLACE_GROUPS.find((g) => g.id === id)!.places.map((p) => p.label);
+    expect(labels("US")).toEqual(["New York", "Los Angeles", "Chicago", "Houston", "Phoenix", "Seattle", "San Francisco", "Miami", "Denver", "Honolulu", "Anchorage"]);
+    expect(labels("GB")).toEqual(["London", "Manchester", "Birmingham", "Glasgow", "Edinburgh"]);
+    expect(labels("CA")).toEqual(["Toronto", "Vancouver", "Montreal", "Calgary", "Edmonton", "Ottawa", "Winnipeg", "Halifax", "St. John's", "Regina"]);
+    expect(labels("AU")).toEqual(["Sydney", "Melbourne", "Brisbane", "Perth", "Adelaide", "Darwin", "Hobart", "Canberra"]);
+  });
+
+  it("with the flag on, a New York birth reaches the engine on New York's zone and longitude", () => {
+    flag(true);
+    // 14:30 EDT (UTC−4) is 18:30 UTC; −74.006° × 4 = −4:56:01.44, so the clock is 13:33:58.56 (saju-abroad-west.test.ts).
+    const input = toSajuInputIntl(form("us-new-york", { year: 1990, month: 7, day: 4, hour: 14, minute: 30 }));
+    expect(input.place).toEqual({ name: "New York", longitude: -74.006, timeZone: "America/New_York" });
+    const chart = computeChart(input);
+    expect([chart.instantUTC, chart.correctedLocalTime]).toEqual(["1990-07-04T18:30:00.000Z", "13:33"]);
+    expect(toSajuInputIntl(form("au-adelaide")).place).toEqual({ name: "Adelaide", longitude: 138.6, timeZone: "Australia/Adelaide" });
+  });
+
+  it("reads them back like any place abroad: solar with the flag on only", () => {
+    const saved = JSON.parse(JSON.stringify(form("gb-london")));
+    flag(true);
+    expect(sanitizeSajuFormIntl(saved)).toEqual(form("gb-london"));
+    expect(sanitizeSajuFormIntl({ ...saved, calendar: "lunar" })).toBeNull();
+    flag(false);
+    expect(sanitizeSajuFormIntl(saved)).toBeNull();
+    expect(findPlace("gb-london")).toBeUndefined();
   });
 });
 

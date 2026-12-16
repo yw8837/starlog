@@ -106,6 +106,14 @@ const helplines = () => screen.queryByRole("list", { name: EN_HOTLINES_LABEL });
 const emergency = () => screen.queryByRole("list", { name: EN_EMERGENCY_LABEL });
 const shareControls = () => [...screen.queryAllByRole("button"), ...screen.queryAllByRole("link")].filter((el) => /share|kakao|copy/i.test(el.textContent ?? ""));
 
+describe("the nickname block's wording", () => {
+  it("reads as plain English", () => {
+    expect(fill(enNow.facts, { element: "Water", lean: enNow.lean.rethink })).toBe("Water card · it leans toward looking at other paths");
+    expect(enNow.page.verdictSource).toBe("This nickname comes from the card's element and the way it leans.");
+    expect(JSON.stringify([enNow.facts, enNow.factsPolite, enNow.lean])).not.toContain("leaning");
+  });
+});
+
 describe("NowOracleEn, 지금의 한 장 in English (plan 2026-12-02 Stage 3.5)", () => {
   it("asks in English and lays 21 face-down cards of a fresh 78-card deck on the table", () => {
     const { container } = renderOracle();

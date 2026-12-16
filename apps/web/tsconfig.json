@@ -13,6 +13,7 @@
     "paths": {
       "@/*": ["./*"],
       "@starlog/core": ["../../packages/core/src/index.ts"],
+      "@starlog/core/west": ["../../packages/core/src/saju/west.ts"],
       "@content/*": ["../../content/*"]
     }
   },

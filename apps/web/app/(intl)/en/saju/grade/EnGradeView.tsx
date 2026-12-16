@@ -4,6 +4,7 @@ import { gradeChartOf, SAJU_GRADE_RULE, type GradeChart, type SajuChart } from "
 import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
+import { resultEntryEn, trackEn, trackEnWhenReady } from "@/lib/analytics.en";
 import { boundaryFacts, currentGradeYear, gradeChips, nextBrightFacts, percentileFacts } from "@/lib/sajuGrade";
 import { GRADE_FIXED_LINE_EN, GRADE_NOTICE_EN, boundaryMessageEn, gradeObservationsEn, nextBrightLineEn, percentileTextEn } from "@/lib/sajuGrade.en";
 import { enSajuProfileStore } from "../new/enSajuProfile";
@@ -42,6 +43,9 @@ export function EnGradeView({ links, site }: { links: GradeLinks; site: string }
   const thisYear = useMemo(() => currentGradeYear(), []);
   const [year, setYear] = useState(() => yearFromAddress(thisYear));
   const result = useMemo(() => (profile === undefined ? null : chartForEn(profile ?? GRADE_EXAMPLE_FORM_EN)), [profile]);
+  // The visitor's own grade card (not the example): one free_result_view as it shows (only with the visitor's consent).
+  const own = Boolean(profile) && result !== null && "chart" in result;
+  useEffect(() => (own ? trackEnWhenReady("free_result_view", { tool: "saju_grade", entry: resultEntryEn("saju_grade") }) : undefined), [own]);
 
   if (profile === undefined || result === null) return <div className={s.placeholder} aria-hidden="true" />;
 
@@ -61,7 +65,8 @@ export function EnGradeView({ links, site }: { links: GradeLinks; site: string }
         {c.findTitle}
       </h2>
       <p className={s.prose}>{c.findLead}</p>
-      <Button href={links.form} block trailing="→">
+      {/* the grade has no form of its own: following the way to the birth form is its start (?next=grade: the form does not count it again) */}
+      <Button href={`${links.form}${links.form.includes("?") ? "&" : "?"}next=grade`} block trailing="→" onClick={() => trackEn("tool_start", { tool: "saju_grade" })}>
         {c.find}
       </Button>
     </section>

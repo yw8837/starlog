@@ -10,6 +10,7 @@ import { CrisisContactsEn } from "@/components/ui/CrisisContacts.en";
 // The English 지금의 한 장 DB, written by scripts/check-decision-db.mjs --locale en. This file is its only importer, so no
 // Korean page carries it; and nothing here imports lib/decision.ts or lib/tarotType.ts, so no Korean DB comes along.
 import data from "@/lib/decision.en.generated.json";
+import { resultEntryEn, trackEn, trackEnWhenReady } from "@/lib/analytics.en";
 import { drawNowFrom, type DecisionDb, type NowDraw } from "@/lib/decisionDraw";
 import { backImage, faceImage, useDeckPrefs } from "@/lib/deck";
 import { hrefIn, inScope } from "@/lib/i18n/scope";
@@ -71,7 +72,7 @@ const Emblem = () => (
  * page's one lock (components/pay/EnLock, server-rendered), shown under the result only, never before a card is drawn and never on
  * the care screen (plan 2026-12-07 task 8.6, design 4, review N5).
  */
-export function NowOracleEn({ instant = false, lock = null }: { instant?: boolean; lock?: ReactNode }) {
+export function NowOracleEn({ instant = false, lock = null, pricing = null }: { instant?: boolean; lock?: ReactNode; /** EnPricingCta, under the result */ pricing?: ReactNode }) {
   const t = useT("now");
   const { back } = useDeckPrefs();
   const [question, setQuestion] = useState("");
@@ -98,10 +99,14 @@ export function NowOracleEn({ instant = false, lock = null }: { instant?: boolea
     if (revealed) answerRef.current?.focus();
   }, [revealed]);
 
+  // One free_result_view per answer opened (each draw again opens a new one; only with the visitor's consent).
+  useEffect(() => (revealed ? trackEnWhenReady("free_result_view", { tool: "now", entry: resultEntryEn("now") }) : undefined), [revealed]);
+
   const pick = (index: number) => {
     if (!deck || picked !== null) return;
     setPicked(index);
     setDraw(drawNowFrom(DB, deck, index, Math.random(), "starlog"));
+    trackEn("tool_start", { tool: "now" });
   };
 
   const again = () => {
@@ -285,6 +290,8 @@ export function NowOracleEn({ instant = false, lock = null }: { instant?: boolea
           {careOnly ? null : lock}
         </section>
       ) : null}
+      {/* The way to /en/pricing (EnPricingCta), right under the result; the lock stays the result's last part. */}
+      {draw && card && revealed && !careOnly ? pricing : null}
 
       <details className={s.about}>
         <summary className={s.aboutToggle}>

@@ -194,3 +194,35 @@ describe("/api/og/birth-card/[card]?lang=en (plan 2026-12-02 Stage 2.3)", () => 
     expect(new Set(stored)).toEqual(new Set(["https://starlog.yeolmaeapps.kr/api/og/birth-card/hermit"]));
   });
 });
+
+describe("/api/og/birth-card/[card]?lang=en with the English host (lib/i18n/enHost.ts)", () => {
+  const routeEnglish = (enHost: string | undefined) => {
+    vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", "en");
+    vi.stubEnv("NEXT_PUBLIC_SPLIT_HOSTS", "1");
+    vi.stubEnv("NEXT_PUBLIC_EN_HOST", enHost);
+  };
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("draws the English host on the English preview, kept under its own address (&h=…)", async () => {
+    routeEnglish("starlog.studioyeolmae.com");
+    stubFaces(true);
+    const stored = stubEdgeCache();
+    await getWith("hermit", EN_OG_QUERY);
+    const { text } = drawnParts(drawn[0] as ReactElement);
+    expect(text).toContain("starlog.studioyeolmae.com");
+    expect(text).not.toContain("yeolmaeapps.kr");
+    expect(stored).toEqual(["https://starlog.yeolmaeapps.kr/api/og/birth-card/hermit?lang=en&deck=starlog-en&h=starlog.studioyeolmae.com"]);
+  });
+
+  it("leaves the Korean preview and its address as they are, and with the flag unset the English one too", async () => {
+    routeEnglish("starlog.studioyeolmae.com");
+    stubFaces(true);
+    const stored = stubEdgeCache();
+    await get("hermit");
+    expect(drawnParts(drawn[0] as ReactElement).text).toContain("starlog.yeolmaeapps.kr");
+    routeEnglish(undefined);
+    await getWith("hermit", EN_OG_QUERY);
+    expect(drawnParts(drawn[1] as ReactElement).text).toContain("starlog.yeolmaeapps.kr");
+    expect(stored).toEqual(["https://starlog.yeolmaeapps.kr/api/og/birth-card/hermit", "https://starlog.yeolmaeapps.kr/api/og/birth-card/hermit?lang=en&deck=starlog-en"]);
+  });
+});

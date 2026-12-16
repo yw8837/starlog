@@ -1,0 +1,190 @@
+{
+  "name": "Starlog Guide",
+  "tab": {
+    "tarot": "Tarot",
+    "saju": "Saju"
+  },
+  "tabTitle": "{tab} guide",
+  "crumbs": {
+    "label": "You are here",
+    "guide": "Guide"
+  },
+  "stepper": {
+    "label": "Guide",
+    "back": "Back to the guide home"
+  },
+  "hub": {
+    "eyebrow": "GUIDE",
+    "tabsLabel": "Guide categories",
+    "tarot": {
+      "title": "Tarot guide",
+      "metaTitle": "Tarot Guide: Card Meanings and How to Read Them",
+      "heroLine1": "Before you lay out the cards,",
+      "heroLine2": "a few things worth knowing",
+      "description": "How to read tarot cards and what the cards mean, explained step by step before you lay out a single card.",
+      "sub": "Reading cards and card meanings"
+    },
+    "saju": {
+      "title": "Saju guide",
+      "metaTitle": "Saju Guide: Four Pillars, Day Master and the Calendar",
+      "heroLine1": "Before you read a chart,",
+      "heroLine2": "a few things worth knowing",
+      "description": "How a Saju (Four Pillars) chart is built from a birth date and time, and how to read it, explained step by step.",
+      "sub": "How a Saju chart is built and read"
+    },
+    "introTitle": "About this guide",
+    "intro": "Plain-language articles on how tarot cards are read and how a Saju (Four Pillars) chart is laid out, for people who want the basics before a reading.",
+    "count": "{tarot} tarot articles, {saju} Saju articles",
+    "updated": "Last updated",
+    "aboutLink": "Who writes this and how",
+    "empty": "No articles are published here yet.",
+    "recentTitle": "Recently updated",
+    "recentSub": "The articles whose content changed most recently",
+    "updatedOn": "Updated"
+  },
+  "article": {
+    "summary": "Summary",
+    "atAGlance": "At a glance",
+    "related": "Keep reading",
+    "pagerTitle": "{tab} guide: more articles",
+    "prev": "← Previous article",
+    "next": "Next article →",
+    "all": "See all {count} articles in the {tab} guide",
+    "back": "Back to the {tab} guide",
+    "cardAlt": "{card} tarot card",
+    "cardCaption": "{card} · Rider-Waite-Smith deck (1909)",
+    "adLabel": "Advertisement",
+    "tone": {
+      "tip": "Tip",
+      "note": "Note",
+      "caution": "Caution"
+    }
+  },
+  "byline": {
+    "made": "How it was made",
+    "editor": "Editor",
+    "first": "First published",
+    "updated": "Last updated",
+    "policy": "Editorial policy"
+  },
+  "trust": {
+    "title": "About this article",
+    "editor": "Editor",
+    "made": "How it was made",
+    "first": "First published",
+    "updated": "Last updated",
+    "refs": "Sources used",
+    "report": "If you spot a mistake or outdated information, tell us on the contact page and include the article's address. When we correct an article, we update its last-updated date.",
+    "contact": "Contact page",
+    "policy": "Editorial policy",
+    "reportMail": "If you spot a mistake or outdated information, write to us at the address below and include the article's address. When we correct an article, we update its last-updated date."
+  },
+  "editor": {
+    "title": "Representative, Studio Yeolmae",
+    "org": "Studio Yeolmae"
+  },
+  "madeHow": {
+    "tarot": {
+      "short": "Drafted with an AI tool; picture notes follow the app's card knowledge base",
+      "long": "An AI tool wrote the first draft. Card picture notes follow Starlog's card knowledge base, written from the 1909 Rider-Waite-Smith scans, and an automated test scans for the misdescriptions recorded for each card."
+    },
+    "saju": {
+      "short": "Drafted with an AI tool; computed figures come from the app's chart engine",
+      "long": "An AI tool wrote the first draft. The pillars, element counts and relations it states are calculated with the chart engine the Starlog app uses."
+    }
+  },
+  "refs": {
+    "tarot": {
+      "waite": {
+        "title": "A. E. Waite, The Pictorial Key to the Tarot (1910)",
+        "note": "Source for what each card's picture shows and for upright and reversed meanings"
+      },
+      "rws": {
+        "title": "Rider-Waite-Smith deck (1909)",
+        "note": "Reference for the pictures of all 78 cards"
+      }
+    },
+    "saju": {
+      "engine": {
+        "title": "Open-source Saju calendar engine",
+        "note": "Calculates the four pillars (year, month, day and hour)"
+      },
+      "kasi": {
+        "title": "Korea Astronomy and Space Science Institute (KASI) lunisolar calendar",
+        "note": "Basis for lunar dates and day pillars"
+      },
+      "jpl": {
+        "title": "NASA JPL Horizons (DE441)",
+        "note": "The moments when solar terms change"
+      },
+      "sofa": {
+        "title": "IAU SOFA (ERFA)",
+        "note": "An independent calculation of solar term times"
+      },
+      "time": {
+        "title": "History of Korean standard time and daylight saving time",
+        "note": "Applied to births in Korea, including the 1908 change to standard time. Births in other places the app supports use that place's own time zone history instead, with solar dates only"
+      },
+      "osm": {
+        "title": "OpenStreetMap contributors (ODbL 1.0)",
+        "note": "Longitudes of birthplaces"
+      }
+    }
+  },
+  "about": {
+    "title": "About This Guide and Our Editorial Policy",
+    "metaDescription": "Who writes the Starlog guide, how its articles are written and checked, and how to report a mistake.",
+    "lead": "Who writes the Starlog guide, how and why. What the articles rest on, and where to report a mistake.",
+    "what": {
+      "title": "What is this guide?",
+      "body": "A collection of articles on how tarot cards are read and how a Saju (Four Pillars) chart is laid out. It is a reference for people new to tarot or Saju who want to learn the terms and basics before a reading.",
+      "tarot": "Tarot articles ({count}): how to read cards and what they mean",
+      "saju": "Saju articles ({count}): how a Saju chart is built and read"
+    },
+    "who": {
+      "title": "Who makes it?",
+      "body": "{org}, which makes the Starlog app, also writes and runs this guide."
+    },
+    "editorSection": {
+      "title": "Editor",
+      "p1": "plans and runs Starlog and is the editor responsible for every article in this guide.",
+      "p2": "An article shows a \"Reviewed by\" line with a date only after the editor has personally read and approved it. The first-published and last-updated dates on an article are the days it was written and last changed."
+    },
+    "how": {
+      "title": "How are articles written?",
+      "p": "Articles are drafted with an AI tool. A figure an article computes, such as pillars, element counts, relations or dates, comes from the same chart engine the Starlog app uses, and an automated test recomputes it. Background and interpretation are not machine-checked. A sentence found to be wrong is corrected or removed.",
+      "l1": "Card pictures: described from Starlog's card knowledge base, which was written from the 1909 Rider-Waite-Smith scans; an automated test scans the articles for the misdescriptions recorded for each card.",
+      "l2": "Card meanings: quotations are from A. E. Waite's The Pictorial Key to the Tarot (1910), a public-domain book with a free transcription on Wikisource, so readers can compare them. Readings beyond what he wrote are interpretation.",
+      "l3": "Saju examples: the pillars, element counts and relations are calculated with the chart engine the Starlog app uses, and an automated test recomputes them.",
+      "l4": "No promises about outcomes, no statements about what another person feels, and no predictions of illness, lifespan or accidents."
+    },
+    "review": {
+      "title": "When are articles updated?",
+      "p": "Whenever an article changes, the last-updated date under its title changes with it. When the app's calculation rules or the sources change, the related articles are corrected."
+    },
+    "disclaimer": {
+      "title": "How to read tarot and Saju",
+      "p": "Tarot and Saju are offered for fun and for reflection. They do not predict events or promise outcomes.",
+      "calloutTitle": "When you need professional advice",
+      "callout": "These articles are not medical, legal or financial advice. For health, legal or money questions, please talk to a doctor, lawyer or financial adviser."
+    },
+    "contact": {
+      "title": "Report a mistake",
+      "p": "If you find a statement that is wrong or out of date, please tell us. Include the article's address and which sentence is wrong and why, and the check goes faster. When we correct an article, we update its last-updated date.",
+      "more": "Operator details and other enquiries are on the",
+      "link": "contact page",
+      "mail": "You can write to us at"
+    },
+    "sources": {
+      "title": "Sources",
+      "p": "The tarot and Saju articles rest on the sources below. The same list is in the \"About this article\" box at the end of each article.",
+      "tarot": "Sources for tarot articles",
+      "saju": "Sources for Saju articles"
+    },
+    "more": {
+      "title": "Keep exploring",
+      "tarot": "Tarot guide",
+      "saju": "Saju guide"
+    }
+  }
+}

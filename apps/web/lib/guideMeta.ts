@@ -5,7 +5,7 @@
  * (guide.client.test.ts).
  */
 
-import type { TemplateId } from "@starlog/core";
+import type { BRANCHES_KO, STEMS_KO, TemplateId } from "@starlog/core";
 
 export type GuideCategory = "tarot" | "saju";
 
@@ -17,6 +17,33 @@ export const GUIDE_CATEGORY_LABEL: Record<GuideCategory, string> = { tarot: "타
  */
 export const GUIDE_CATEGORIES: readonly GuideCategory[] = ["tarot", "saju"];
 
+/** A bar chart's number: grouped thousands, one decimal at most; "ko-KR" unless an English page asks (en-US). */
+export function chartNumber(n: number, locale: "ko" | "en" = "ko"): string {
+  const tag = locale === "en" ? "en-US" : "ko-KR";
+  return Number.isInteger(n) ? n.toLocaleString(tag) : n.toLocaleString(tag, { maximumFractionDigits: 1 });
+}
+
+/** The English units the guide's charts count in, singular then plural. Any other unit (ms, Mbps, bus…) is written as given. */
+const EN_UNITS: ReadonlyArray<readonly [string, string]> = [
+  ["day", "days"],
+  ["character", "characters"],
+  ["card", "cards"],
+  ["year", "years"],
+  ["pillar", "pillars"],
+  ["article", "articles"],
+];
+
+/**
+ * What follows a bar chart's number: the unit as written in Korean ("36일", attached), and in English a Latin-letter unit set
+ * off by a space, in the form the value takes: "1 day", "2 days", "0 days" (a known unit, in either form as the data gives it).
+ * A unit that already begins with a space, or any other script, or one not in the list, is as written.
+ */
+export function chartUnitText(value: number, unit: string, locale: "ko" | "en" = "ko"): string {
+  if (locale === "ko" || !/^[A-Za-z]/.test(unit)) return unit;
+  const forms = EN_UNITS.find((pair) => pair.includes(unit));
+  return ` ${forms ? forms[value === 1 ? 0 : 1] : unit}`;
+}
+
 export const guideIndexPath = (category: GuideCategory): string => `/guide/${category}`;
 
 /**
@@ -27,6 +54,46 @@ export const GUIDE_ABOUT_PATH = "/guide/about";
 
 /** The three-card spreads of the app (TEMPLATES in @starlog/core) a three-card diagram can label. */
 export type GuideThreeCardSpread = Exclude<TemplateId, "daily" | "deep-tarot" | "match">;
+
+/** A stem or branch as the guide writes it, in hangul ("갑", "자"). */
+export type GuideStemKo = (typeof STEMS_KO)[number];
+export type GuideBranchKo = (typeof BRANCHES_KO)[number];
+
+/**
+ * A made-up birth for a saju diagram (always drawn as "가상의 예시"): solar date, wall clock in Seoul, `hour: null` when the
+ * time is unknown. The chart is computed by the app's engine; gender only sets the 대운 direction, which no diagram shows.
+ */
+export interface GuideExampleBirth {
+  year: number;
+  month: number;
+  day: number;
+  hour: number | null;
+  minute?: number;
+}
+
+/**
+ * The saju diagrams (app/guide/GuideSajuDiagram.tsx). Stems and branches are written in hangul ("갑", "자"); every value
+ * drawn comes from @starlog/core, never from the article.
+ */
+export type GuideSajuDiagramBlock =
+  /** 천간 열 글자: 오행 columns, 양 over 음. */
+  | { kind: "diagram"; name: "stems"; caption?: string }
+  /** 지지 열두 글자 around a clock with the 띠 and the 시진; `highlight` is one branch. */
+  | { kind: "diagram"; name: "branches-clock"; highlight?: GuideBranchKo; caption?: string }
+  /** 오행 wheel for a day master: which 십신 group each element is to it. */
+  | { kind: "diagram"; name: "element-wheel"; stem: GuideStemKo; caption?: string }
+  /** The four pillars of an example birth with their 십신; `mark: "day"` points out the 일간. */
+  | { kind: "diagram"; name: "pillars"; birth: GuideExampleBirth; mark?: "day"; caption?: string }
+  /** Which birth detail sets which part of the chart. */
+  | { kind: "diagram"; name: "birth-info"; caption?: string }
+  /** The twelve 절 (month openers) of a year with their 절입 times (KST) and the month branch each opens. */
+  | { kind: "diagram"; name: "jeolgi"; year: number; caption?: string }
+  /** The 육합 and 충 pairs of the twelve branches; `highlight` keeps one branch and its partners in full colour. */
+  | { kind: "diagram"; name: "branch-relations"; show: "both" | "combine" | "clash"; highlight?: GuideBranchKo; caption?: string }
+  /** 12운성 of a stem around the branch ring. */
+  | { kind: "diagram"; name: "twelve-stages"; stem: GuideStemKo; caption?: string }
+  /** The five elements counted over an example birth's visible stems and branches. */
+  | { kind: "diagram"; name: "element-balance"; birth: GuideExampleBirth; caption?: string };
 
 /** Callout tones: 도움말, 참고, 주의. */
 export type GuideCalloutTone = "tip" | "note" | "caution";
@@ -50,6 +117,7 @@ export type GuideBlock =
   | { kind: "cardGrid"; cards: readonly string[]; caption?: string }
   | { kind: "diagram"; name: "five-elements" | "celtic-cross" | "daewoon"; caption?: string }
   | { kind: "diagram"; name: "three-card"; spread: GuideThreeCardSpread; caption?: string }
+  | GuideSajuDiagramBlock
   /**
    * A data chart from the article's own numbers (app/guide/GuideChart.tsx): bars of non-negative values with a unit, or
    * spans of years on lanes. A table with the same numbers stands next to it.

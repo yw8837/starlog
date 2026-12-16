@@ -2,6 +2,8 @@
 import { SITE } from "./config";
 import { GUIDE_ABOUT_PATH } from "./guideMeta";
 import { GUIDE_HOME, GUIDE_HOST_PAGES, splitHosts } from "./hosts";
+import { enOrigin } from "./i18n/enHost";
+import { publicLocales } from "./i18n/locales";
 
 /**
  * The host rules (owner decision 2026-10-03: the guides live on the root domain, where AdSense is
@@ -63,6 +65,12 @@ const anyCase = (word: string) => [...word].map((char) => (/[a-z]/i.test(char) ?
  */
 const OWN_SEGMENTS = ["guide", "_next", "api", "og", "opengraph-image", "cards", ...GUIDE_HOST_PAGES.map((path) => path.slice(1))];
 
+/**
+ * One path segment without a dot (a dotted one is a file, above). Known limitation on the English host (lib/i18n/enHost.ts,
+ * EN_PATH below): a dotted path no file answers (/x.php, /a/b.c; mostly bot probes) skips the English rewrite and gets the
+ * Korean 404 of app/global-not-found.tsx, which stays the static Korean page on purpose (gate3-lite's Korean HTML diff and
+ * the client bundle check hold it; no fallback rewrite).
+ */
 const SEGMENT = "[^/.]+";
 
 /**
@@ -120,8 +128,8 @@ export const GUIDE_MOVED_TO_HELP: Readonly<Record<string, string>> = {
   "/guide/bond-score": "/help#bonds-score",
 };
 
-export function movedGuideRedirects(): Array<{ source: string; destination: string; permanent: boolean }> {
-  return Object.entries(GUIDE_MOVED_TO_HELP).map(([source, path]) => ({ source, destination: splitHosts() ? `${SITE.url}${path}` : path, permanent: true }));
+export function movedGuideRedirects(): Array<{ source: string; destination: string; permanent: boolean; missing?: HostHas[] }> {
+  return Object.entries(GUIDE_MOVED_TO_HELP).map(([source, path]) => ({ source, destination: splitHosts() ? `${SITE.url}${path}` : path, permanent: true, ...offEnHost() }));
 }
 
 /** Before the files: the app's own page for "/" exists, and the root domain must not reach it. */
@@ -139,4 +147,83 @@ export function hostRewrites(): HostRewrite[] {
 export function hostHeaders(hstsMaxAge: string): HostHeaders[] {
   if (!splitHosts()) return [];
   return [{ source: "/:path*", has: onHost(SITE.guideUrl), headers: [{ key: "Strict-Transport-Security", value: hstsMaxAge }] }];
+}
+
+/**
+ * The English host (owner decision 2026-12-15, lib/i18n/enHost.ts): the English pages stay in app/(intl)/en and the host
+ * starlog.studioyeolmae.com serves them at bare paths. Nothing here exists without it (NEXT_PUBLIC_EN_HOST in a split,
+ * English-routed build), so every other build's routes are what they were.
+ */
+const enHas = (): HostHas[] | null => {
+  const origin = enOrigin();
+  return origin ? onHost(origin) : null;
+};
+
+/**
+ * `missing` for next.config's host-less redirects (/guide, /tarot, /saju) and movedGuideRedirects: on the English host
+ * those paths are English pages (or the English 404), never a Korean entry or the Korean guide. Empty without the host.
+ */
+export function offEnHost(): { missing?: HostHas[] } {
+  const has = enHas();
+  return has ? { missing: has } : {};
+}
+
+/** "en" in either letter case as a named param: the Worker fills a destination only when a param matched. */
+const EN_LOCALE = `:locale(${anyCase("en")})`;
+
+/**
+ * First path segments the English host serves as they are, not from app/(intl)/en: Next's build output, the API, the share
+ * images, the brand picture and the card scans (lib/hostRoutes.ts OWN_SEGMENTS without the guide and the three Korean
+ * pages), and "en" itself. A segment with a dot is a file (robots.txt, sitemap.xml, the icons, the scans) and stays too:
+ * SEGMENT has no dot. The English guides are under /guide like any English page (rewritten to app/(intl)/en/guide), and the
+ * English host never sends a guide path to the Korean guide host.
+ */
+const EN_OWN_SEGMENTS = ["_next", "api", "og", "opengraph-image", "cards", "en"];
+
+/** Any English page path on the English host, as a first segment and the rest (two params, as APP_PATH, for the Worker). */
+const EN_PATH = `/:first((?!(?:${EN_OWN_SEGMENTS.map(anyCase).join("|")})(?:/|$))${SEGMENT})/:rest(${SEGMENT})*`;
+
+/**
+ * - On the English host its own /en and /en/… go to the bare path for good (308): one address per English page.
+ * - On starlog /en and /en/… go to the same page on the English host: 307 while English is noindex (a preview locale),
+ *   308 once it is public (NEXT_PUBLIC_LOCALES names en). Query strings ride along in both runtimes.
+ * Each pair is two rules (as /guide): with a trailing `:rest*` the Worker would leave nothing to fill for /en itself.
+ */
+export function enHostRedirects(): HostRedirect[] {
+  const onEn = enHas();
+  const origin = enOrigin();
+  if (!onEn || !origin) return [];
+  const onApp = onHost(SITE.url);
+  const permanent = publicLocales().includes("en");
+  return [
+    { source: `/${EN_LOCALE}`, has: onEn, destination: "/", permanent: true },
+    { source: `/${EN_LOCALE}/:rest+`, has: onEn, destination: "/:rest+", permanent: true },
+    { source: `/${EN_LOCALE}`, has: onApp, destination: `${origin}/`, permanent },
+    { source: `/${EN_LOCALE}/:rest+`, has: onApp, destination: `${origin}/:rest+`, permanent },
+  ];
+}
+
+/**
+ * Before the files, on the English host: /llms.txt to the English one (app/(intl)/en/llms.txt), every English page path to
+ * its page under /en, and "/" to the English home. In this order: Next's server keeps going through the beforeFiles rules
+ * after a match (the Worker stops at the first), and none of these matches what an earlier one wrote.
+ */
+export function enHostRewrites(): HostRewrite[] {
+  const onEn = enHas();
+  if (!onEn) return [];
+  return [
+    { source: "/llms.txt", has: onEn, destination: "/en/llms.txt" },
+    { source: EN_PATH, has: onEn, destination: "/en/:first/:rest*" },
+    { source: "/", has: onEn, destination: "/en" },
+  ];
+}
+
+/**
+ * X-Robots-Tag: noindex on everything the English host serves while English is not public: the rule
+ * lib/robots.ts noindexHeaders keys on the /en prefix, which the English host's addresses do not have.
+ */
+export function enHostHeaders(): HostHeaders[] {
+  const onEn = enHas();
+  if (!onEn || publicLocales().includes("en")) return [];
+  return [{ source: "/:path*", has: onEn, headers: [{ key: "X-Robots-Tag", value: "noindex" }] }];
 }

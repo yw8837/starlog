@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { EnFooter } from "@/components/layout/Footer.en";
 import { EnLock } from "@/components/pay/EnLock";
+import { EnPricingCta } from "@/components/pay/EnPricingCta";
 import { NightSky } from "@/components/sky/NightSky";
 import { assertEnglishRouted, unroutedEnglishMetadata } from "@/lib/i18n/enRouted";
+import { enAlternates } from "@/lib/i18n/enAlternates";
 import { hrefIn, inScope } from "@/lib/i18n/scope";
 import { getT } from "@/lib/i18n/server";
 import { BackLink } from "./BackLink";
@@ -16,7 +18,7 @@ const c = GRADE_SCREEN_EN.page;
 
 /** Robots are the layout's: noindex while English is a preview. The site's picture, as on the Korean page. */
 export async function generateMetadata(): Promise<Metadata> {
-  return unroutedEnglishMetadata() ?? { title: c.metaTitle, description: c.metaDescription, alternates: { canonical: hrefIn("en", PATH) } };
+  return unroutedEnglishMetadata() ?? { title: c.metaTitle, description: c.metaDescription, alternates: enAlternates(PATH) };
 }
 
 /**
@@ -41,6 +43,7 @@ export default function EnGradePage() {
         </header>
         <EnGradeView links={links} site={getT("en", "common")("site.name")} />
         <EnLock spot="grade" path={PATH} />
+        <EnPricingCta tool="saju_grade" />
       </main>
       <EnFooter path={PATH} />
     </div>

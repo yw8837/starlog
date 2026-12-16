@@ -5,6 +5,7 @@ import { EnFooter } from "@/components/layout/Footer.en";
 import { NightSky } from "@/components/sky/NightSky";
 import { assertEnglishRouted, unroutedEnglishMetadata } from "@/lib/i18n/enRouted";
 import { publicLocales } from "@/lib/i18n/locales";
+import { enAlternates } from "@/lib/i18n/enAlternates";
 import { hrefIn, inScope } from "@/lib/i18n/scope";
 import { getT } from "@/lib/i18n/server";
 import { gradeSlug, gradeStaticSlugs, parseGradeSlug } from "@/lib/sajuGrade";
@@ -50,7 +51,7 @@ export async function generateMetadata({ params }: PageProps<"/en/saju/grade/[sl
   return {
     title: tEn(c.metaTitle, values),
     description: tEn(c.metaDescription, values),
-    alternates: { canonical: path },
+    alternates: enAlternates(`/saju/grade/${slug}`),
     openGraph: { type: "website", url: path, siteName: values.site, images: [image] },
     ...(publicLocales().includes("en") ? { robots: { index: false, follow: true } } : {}),
   };

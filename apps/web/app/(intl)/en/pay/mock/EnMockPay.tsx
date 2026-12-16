@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { payApiLine } from "@/lib/i18n/apiLine.en";
+import { enPublicPath } from "@/lib/i18n/enHost";
 import type apiCopy from "@/lib/i18n/messages/en/api.json";
 import type payCopy from "@/lib/i18n/messages/en/pay.json";
 import { postJson } from "@/lib/reading/api";
@@ -25,7 +26,7 @@ export function EnMockPay({ session, copy, errors, navigate = assign }: EnMockPa
     setBusy(true);
     setError("");
     const res = await postJson<{ redirectUrl?: unknown }>("/api/pay/dodo/mock", { session, action });
-    if (res.ok && typeof res.data.redirectUrl === "string" && res.data.redirectUrl.startsWith("/en/pay/")) return navigate(res.data.redirectUrl);
+    if (res.ok && typeof res.data.redirectUrl === "string" && res.data.redirectUrl.startsWith(enPublicPath("/pay/"))) return navigate(res.data.redirectUrl);
     setBusy(false);
     setError(res.ok ? errors.default : payApiLine(errors, res.error.code, res.error));
   };

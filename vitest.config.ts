@@ -14,6 +14,8 @@ export default defineConfig({
         // D: is exFAT (no symlinks), so @starlog/core is resolved by path alias, not node_modules.
         resolve: {
           alias: {
+            // Before "@starlog/core": an alias also matches its subpaths, and the first match wins.
+            "@starlog/core/west": fromRoot("./packages/core/src/saju/west.ts"),
             "@starlog/core": fromRoot("./packages/core/src/index.ts"),
             "@": fromRoot("./apps/web"),
             "@content": fromRoot("./content"),

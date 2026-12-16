@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { trackEnOrderPurchase } from "@/lib/analytics.en";
+import { enPublicPath, isEnglishReturnHere } from "@/lib/i18n/enHost";
 import type payCopy from "@/lib/i18n/messages/en/pay.json";
 import s from "../../policy.module.css";
 
@@ -27,7 +28,8 @@ export interface EnTossSuccessProps {
 type View = "finishing" | "checking" | "late" | "signIn" | "noOrder" | "failed" | "refunding" | "refunded";
 
 const replace = (url: string) => window.location.replace(url);
-const english = (path: unknown): path is string => typeof path === "string" && (path === "/en" || path.startsWith("/en/") || path.startsWith("/en?"));
+/** An English page to go back to: /en, /en/… or /en?…, or any page path on the English host (lib/i18n/enHost.ts). */
+const english = (path: unknown): path is string => isEnglishReturnHere(path);
 const RETRY_MS = [1_500, 3_000, 6_000, 12_000] as const;
 
 /** The address this page leaves itself at: the order, and that it is a Toss return (page.tsx renders this view again for it). */
@@ -67,7 +69,7 @@ export function EnTossSuccess({ orderId, paymentKey, amount, copy, links, naviga
   const [view, setView] = useState<View>("finishing");
   const [round, setRound] = useState(0);
   /** paid while this browser is not signed in to the paying account: where the reading opens after signing in */
-  const [next, setNext] = useState("/en");
+  const [next, setNext] = useState(enPublicPath("/"));
 
   useLayoutEffect(() => {
     const clean = tossReturnAddress(window.location.pathname, orderId);
@@ -85,7 +87,7 @@ export function EnTossSuccess({ orderId, paymentKey, amount, copy, links, naviga
       if (status === 200 && body.status === "paid") {
         await trackEnOrderPurchase(orderId);
         if (!alive) return;
-        const target = english(body.returnTo) ? body.returnTo : "/en";
+        const target = english(body.returnTo) ? body.returnTo : enPublicPath("/");
         if (body.signedIn === false) {
           setNext(target);
           return setView("signIn");

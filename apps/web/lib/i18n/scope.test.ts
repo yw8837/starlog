@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { EN_COMMERCE_ONLY_PATHS, EN_COMMERCE_PATHS, EN_ONLY_PATHS, EN_PATHS, hrefIn, inScope } from "./scope";
+import { EN_COMMERCE_ONLY_PATHS, EN_COMMERCE_PATHS, EN_ONLY_PATHS, EN_PATHS, hasKoreanTwin, hrefIn, inScope } from "./scope";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -40,7 +40,7 @@ describe("the English scope", () => {
 
   it("holds only those paths in English, and every path in Korean", () => {
     for (const path of EN_PATHS) expect(inScope("en", path), path).toBe(true);
-    for (const path of ["/today", "/guide/tarot", "/pricing", "/saju/start", "/login/x", "/help", ""]) expect(inScope("en", path), path).toBe(false);
+    for (const path of ["/today", "/pricing", "/saju/start", "/login/x", "/help", ""]) expect(inScope("en", path), path).toBe(false);
     for (const path of ["/", "/today", "/guide/tarot", "/pricing"]) expect(inScope("ko", path), path).toBe(true);
   });
 });
@@ -89,7 +89,7 @@ describe("the English commerce pages behind NEXT_PUBLIC_EN_COMMERCE_PAGES (plan 
       expect(inScope("en", path), path).toBe(true);
       expect(hrefIn("en", path), path).toBe(`/en${path}`);
     }
-    for (const path of ["/today", "/guide/tarot", "/pay", "/pay/mock", "/pricing/x", "/refund/", ""]) expect(inScope("en", path), path).toBe(false);
+    for (const path of ["/today", "/pay", "/pay/mock", "/pricing/x", "/refund/", ""]) expect(inScope("en", path), path).toBe(false);
     for (const path of EN_PATHS) expect(inScope("en", path), path).toBe(true);
   });
 
@@ -185,7 +185,7 @@ describe("hrefIn", () => {
   });
 
   it("throws in dev and tests for an English page outside the scope, prefixed or not", () => {
-    for (const href of ["/today", "/guide/tarot", "/pricing?from=en", "/en/today", "/en/pricing#x"]) {
+    for (const href of ["/today", "/pricing?from=en", "/en/today", "/en/pricing#x"]) {
       expect(() => hrefIn("en", href), href).toThrow(/EN_PATHS/);
     }
     vi.stubEnv("NODE_ENV", "development");
@@ -229,6 +229,52 @@ describe("the English commerce pages with no Korean page (task 8.7: where the sa
     for (const path of EN_COMMERCE_ONLY_PATHS) {
       expect(inScope("en", path), path).toBe(false);
       expect(() => hrefIn("en", path), path).toThrow(/EN_PATHS/);
+    }
+  });
+});
+
+describe("hrefIn with the English host (lib/i18n/enHost.ts)", () => {
+  const on = () => {
+    vi.stubEnv("NEXT_PUBLIC_SPLIT_HOSTS", "1");
+    vi.stubEnv("NEXT_PUBLIC_EN_HOST", "starlog.studioyeolmae.com");
+    vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", "en");
+    vi.stubEnv("NEXT_PUBLIC_LOCALES", undefined);
+  };
+
+  it("gives an English page its bare path on that host, query and hash kept", () => {
+    on();
+    expect(hrefIn("en", "/")).toBe("/");
+    expect(hrefIn("en", "/?next=%2Fnow")).toBe("/?next=%2Fnow");
+    expect(hrefIn("en", "/birth-card/hermit#find")).toBe("/birth-card/hermit#find");
+    expect(hrefIn("en", "/saju/grade/how")).toBe("/saju/grade/how");
+    for (const href of ["/api/version", "/cards/og/rws1909/major-00.webp", "#top", "mailto:a@b.c", "https://example.com/today"]) expect(hrefIn("en", href), href).toBe(href);
+  });
+
+  it("still throws in dev and tests for a page outside the English scope, bare or prefixed", () => {
+    on();
+    for (const href of ["/today", "/pricing?from=en", "/en/today"]) expect(() => hrefIn("en", href), href).toThrow(/EN_PATHS/);
+    expect(hrefIn("ko", "/today")).toBe("/today");
+  });
+
+  it("with the English host named but split hosts off: /en as before", () => {
+    vi.stubEnv("NEXT_PUBLIC_SPLIT_HOSTS", "");
+    vi.stubEnv("NEXT_PUBLIC_EN_HOST", "starlog.studioyeolmae.com");
+    vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", "en");
+    expect(hrefIn("en", "/")).toBe("/en");
+    expect(hrefIn("en", "/now")).toBe("/en/now");
+  });
+});
+
+describe("hasKoreanTwin: the English pages whose Korean page is on the same path (lib/i18n/enAlternates.ts)", () => {
+  it("is every EN_PATHS and EN_COMMERCE_PATHS page but the share page and a reading's chapter, whatever the commerce flag", () => {
+    for (const path of ["/", "/now", "/birth-card", "/birth-card/hermit", "/saju/new", "/saju/grade", "/saju/grade/2026-a", "/saju/grade/how", "/pricing", "/tarot/result"]) {
+      expect(hasKoreanTwin(path), path).toBe(true);
+    }
+  });
+
+  it("is never an English-only page, a share page, a chapter, the guide or a path no English page has", () => {
+    for (const path of [...EN_ONLY_PATHS, ...EN_COMMERCE_ONLY_PATHS, "/s/abcdefghijkl", "/chapter/abc", "/guide", "/guide/tarot", "/guide/about", "/guide/what-is-saju", "/pay/mock", "/today", "/birth-card/a/b"]) {
+      expect(hasKoreanTwin(path), path).toBe(false);
     }
   });
 });

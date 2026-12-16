@@ -5,6 +5,7 @@ import { isReviewAccount, isReviewer } from "@/lib/account/review";
 import type { Session } from "@/lib/account/session";
 import { errorResponse, json, readJson } from "@/lib/api/http";
 import type { D1Binding } from "@/lib/db/d1";
+import { isEnglishReturn, onEnHost } from "@/lib/i18n/enHost";
 import { routedLocales } from "@/lib/i18n/locales";
 import { isStarlogApp } from "@/lib/inApp";
 import { SET_PRODUCT_ID, productById, sellable, type Product } from "@/lib/pay/catalog";
@@ -116,8 +117,11 @@ async function intlOrder(ctx: AccountContext, session: Session, body: z.infer<ty
   }
   if (DISPUTE_BLOCKS_NEW_ORDERS && (await disputeBlocksOrders(ctx.db, session.user.id))) return errorResponse("NOT_AVAILABLE");
   const prefix = `/${locale}`;
-  const returnTo = body.returnTo === undefined ? prefix : safeReturnTo(body.returnTo);
-  if (returnTo !== prefix && !returnTo.startsWith(`${prefix}/`) && !returnTo.startsWith(`${prefix}?`)) return errorResponse("BAD_REQUEST");
+  // On the English host (lib/i18n/enHost.ts) the English pages have bare paths; every other host keeps the locale's prefix.
+  const bare = locale === "en" && onEnHost(new URL(origin).host);
+  const returnTo = body.returnTo === undefined ? (bare ? "/" : prefix) : safeReturnTo(body.returnTo);
+  const ownPage = locale === "en" ? isEnglishReturn(returnTo, bare) : returnTo === prefix || returnTo.startsWith(`${prefix}/`) || returnTo.startsWith(`${prefix}?`);
+  if (!ownPage) return errorResponse("BAD_REQUEST");
   const order = await createOrder(ctx.db, {
     userId: session.user.id, product, returnTo, now: ctx.now,
     sale: { amount: price.amount, currencyCode: price.currencyCode, provider: price.provider, market: "intl", locale },
@@ -126,7 +130,7 @@ async function intlOrder(ctx: AccountContext, session: Session, body: z.infer<ty
   // Toss (task 10.1): the widget sends the buyer back to the English success and fail pages, which confirm through
   // /api/pay/confirm (the order's own won amount checked there) like the Korean ones.
   let redirect: { redirectUrl: string } | { successUrl: string; failUrl: string } | Record<string, never> =
-    price.provider === "toss" ? { successUrl: `${origin}${prefix}/pay/success`, failUrl: `${origin}${prefix}/pay/fail` } : {};
+    price.provider === "toss" ? { successUrl: `${origin}${bare ? "" : prefix}/pay/success`, failUrl: `${origin}${bare ? "" : prefix}/pay/fail` } : {};
   if (dodo) {
     try {
       const checkout = await dodo.checkout(order, origin);

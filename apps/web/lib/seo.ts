@@ -3,7 +3,9 @@ import { BIRTH_CARD_PATH } from "./birthCard";
 import { SITE } from "./config";
 import { ALL_GUIDE_ARTICLES, GUIDE_ABOUT_PATH, GUIDE_ARTICLES, GUIDE_CATEGORIES, guideIndexPath, lastReviewed, publishedArticles } from "./guide";
 import { GUIDE_EDITOR } from "./guideReview";
-import { FEED_URL, GUIDE_HOST_PAGES, absoluteUrl, isGuidePath, type SiteHost } from "./hosts";
+import { FEED_URL, GUIDE_HOST_PAGES, absoluteUrl, isGuidePath, originOf, type SiteHost } from "./hosts";
+import { publicLocales } from "./i18n/locales";
+import { inScope } from "./i18n/scope";
 import { INFO_PAGES } from "./infoPages";
 import { KEYWORD_PATH } from "./keyword2027";
 import { PREMIUM_IDS, premiumPath } from "./premium/products";
@@ -194,23 +196,46 @@ const isServedBoth = (path: string): boolean => (GUIDE_HOST_PAGES as readonly st
 /** Every indexable path across both hosts' sitemaps. */
 export const SITEMAP_PATHS: readonly string[] = sitemapEntries().map((entry) => entry.path);
 
+/** What the sitemap routes may pass for the English host: its published English guide URLs (lib/guideEn.ts), as paths. */
+export type SitemapOptions = { premium?: boolean; now?: number; enGuides?: ReadonlyArray<Pick<SitemapEntry, "path" | "lastModified">> };
+
+/**
+ * The English host's sitemap (lib/i18n/enHost.ts): only English URLs, and none while English is not public (a preview
+ * locale is noindex, so it lists nothing). The app's indexable pages that have an English page (lib/i18n/scope.ts, the
+ * commerce pages only with their flag), at their bare paths there, without the Korean pages' dates (the English copy has
+ * its own history), the guide's tabs and editorial page, then the English guides the route passes. Never a Korean guide.
+ */
+/** The guide's own pages that have an English page (the two tabs and the editorial page): kept in the English sitemap; the Korean articles are not. */
+const EN_GUIDE_STATIC_PATHS: readonly string[] = [...GUIDE_CATEGORIES.map(guideIndexPath), GUIDE_ABOUT_PATH];
+
+function englishSitemapEntries({ enGuides = [], ...options }: SitemapOptions): SitemapEntry[] {
+  if (!publicLocales().includes("en")) return [];
+  const pages = sitemapEntries(options)
+    .filter((entry) => (!isGuidePath(entry.path) || EN_GUIDE_STATIC_PATHS.includes(entry.path)) && inScope("en", entry.path))
+    .map(({ path, changeFrequency, priority }): SitemapEntry => ({ path, changeFrequency, priority }));
+  return [...pages, ...enGuides.map((guide): SitemapEntry => ({ ...guide, changeFrequency: "monthly", priority: 0.7 }))];
+}
+
 /**
  * What one host's sitemap lists: the guide URLs on the root domain, every other page on the app host
- * (the app host's /guide URLs redirect to the root domain, so they are not listed there).
+ * (the app host's /guide URLs redirect to the root domain, so they are not listed there), and the English host's own.
  */
-export function sitemapEntriesFor(host: SiteHost, options: { premium?: boolean; now?: number } = {}): SitemapEntry[] {
+export function sitemapEntriesFor(host: SiteHost, options: SitemapOptions = {}): SitemapEntry[] {
+  if (host === "en") return englishSitemapEntries(options);
   // GUIDE_HOST_PAGES are on both, each host's copy its own canonical.
-  return sitemapEntries(options).filter((entry) => isServedBoth(entry.path) || isGuidePath(entry.path) === (host === "guide"));
+  return sitemapEntries({ premium: options.premium, now: options.now }).filter((entry) => isServedBoth(entry.path) || isGuidePath(entry.path) === (host === "guide"));
 }
 
 /**
  * app/sitemap.xml/route.ts: one host's sitemap, as the sitemaps.org XML Next's own sitemap route
  * wrote (a `sitemap.ts` is handed no request, so a route reads the host and builds it).
  */
-export function sitemapXml(host: SiteHost, options: { premium?: boolean; now?: number } = {}): string {
+export function sitemapXml(host: SiteHost, options: SitemapOptions = {}): string {
+  const loc = (path: string) =>
+    host === "en" ? new URL(path, originOf("en")).toString() : host === "guide" && isServedBoth(path) ? new URL(path, SITE.guideUrl).toString() : absoluteUrl(path);
   const urls = sitemapEntriesFor(host, options).flatMap(({ path, lastModified, changeFrequency, priority }) => [
     "<url>",
-    `<loc>${host === "guide" && isServedBoth(path) ? new URL(path, SITE.guideUrl).toString() : absoluteUrl(path)}</loc>`,
+    `<loc>${loc(path)}</loc>`,
     ...(lastModified ? [`<lastmod>${lastModified}</lastmod>`] : []),
     ...(changeFrequency ? [`<changefreq>${changeFrequency}</changefreq>`] : []),
     ...(priority === undefined ? [] : [`<priority>${priority}</priority>`]),

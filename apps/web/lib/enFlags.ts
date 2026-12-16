@@ -14,3 +14,6 @@ export const enNotify = (): boolean => process.env.NEXT_PUBLIC_EN_NOTIFY === "1"
 
 /** Buy buttons at the lock spots (the notify form while off). */
 export const enSales = (): boolean => process.env.NEXT_PUBLIC_EN_SALES === "1";
+
+/** The AdSense unit and script on the English guide articles (default off; the owner turns it on once English ads are approved). */
+export const enAds = (): boolean => process.env.NEXT_PUBLIC_EN_ADS === "1";

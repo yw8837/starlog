@@ -98,8 +98,14 @@ export function englishProbes(webDir) {
   return [...out];
 }
 
+/**
+ * Zone ids only the western zone table (zoneTablesWest.ts, loaded by the English code paths alone) carries. Its symbol names do not
+ * survive minification, these string literals do; none is in the Korean tables or the Korean pages' own code.
+ */
+export const WESTERN_ZONE_PROBES = ["America/St_Johns", "Australia/Hobart", "America/Regina", "Europe/London"];
+
 /** The probes found in a chunk named by a <script src> of a prerendered Korean page, as `<chunk under nextDir>: English "<probe>"`. */
-export function koScriptHits(nextDir, probes) {
+export function koScriptHits(nextDir, probes, label = "English") {
   const manifest = JSON.parse(readFileSync(join(nextDir, "prerender-manifest.json"), "utf8"));
   const chunks = new Set();
   for (const route of koRoutes(manifest)) {
@@ -112,7 +118,7 @@ export function koScriptHits(nextDir, probes) {
   for (const chunk of [...chunks].sort()) {
     const text = readFileSync(join(nextDir, chunk), "utf8");
     for (const probe of probes) {
-      if (forms(probe).some((form) => text.includes(form))) hits.push(`${chunk}: English "${probe}"`);
+      if (forms(probe).some((form) => text.includes(form))) hits.push(`${chunk}: ${label} "${probe}"`);
     }
   }
   return hits;
@@ -183,10 +189,13 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const enProbes = englishProbes(join(root, "apps/web"));
   hits.push(...koScriptHits(join(root, "apps/web/.next"), enProbes).map((hit) => `apps/web/.next/${hit}`));
 
+  // The western zone table must not reach a chunk a Korean page loads either (plan 2026-12-15): it is ~11 kB gzipped of English-only data.
+  hits.push(...koScriptHits(join(root, "apps/web/.next"), WESTERN_ZONE_PROBES, "western zone table").map((hit) => `apps/web/.next/${hit}`));
+
   if (hits.length > 0) {
     console.error(`check-client-bundle: paid text, model names, secrets or English text on Korean pages found in the client bundle (${hits.length} hits):`);
     for (const hit of hits) console.error(`  ${hit}`);
     process.exit(1);
   }
-  console.log(`check-client-bundle: ok, ${probes.length} paid-text probes, ${blindProbes.length} model-name probes, ${secretProbes.length} secret probes, ${enProbes.length} English probes on Korean pages, ${scanned} static files, 0 hits`);
+  console.log(`check-client-bundle: ok, ${probes.length} paid-text probes, ${blindProbes.length} model-name probes, ${secretProbes.length} secret probes, ${enProbes.length} English probes and ${WESTERN_ZONE_PROBES.length} western-zone probes on Korean pages, ${scanned} static files, 0 hits`);
 }

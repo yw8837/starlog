@@ -6,6 +6,7 @@ import { NightSky } from "@/components/sky/NightSky";
 import { BIRTH_CARD_PATH, birthCardPath } from "@/lib/birthCard";
 import { birthCardsIn } from "@/lib/birthCard.en";
 import { assertEnglishRouted, unroutedEnglishMetadata } from "@/lib/i18n/enRouted";
+import { enAlternates } from "@/lib/i18n/enAlternates";
 import { hrefIn } from "@/lib/i18n/scope";
 import { getT } from "@/lib/i18n/server";
 import { pickMessages } from "@/lib/i18n/translate";
@@ -16,7 +17,7 @@ import s from "./birthCard.module.css";
 /** Robots are the layout's: noindex while English is a preview. The site's picture, as on the Korean hub. */
 export async function generateMetadata(): Promise<Metadata> {
   const t = getT("en", "birthCard");
-  return unroutedEnglishMetadata() ?? { title: t("meta.title", { title: t("title") }), description: t("meta.description"), alternates: { canonical: hrefIn("en", BIRTH_CARD_PATH) } };
+  return unroutedEnglishMetadata() ?? { title: t("meta.title", { title: t("title") }), description: t("meta.description"), alternates: enAlternates(BIRTH_CARD_PATH) };
 }
 
 /**

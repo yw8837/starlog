@@ -2,6 +2,7 @@ import { ImageResponse } from "next/og";
 import { birthCardOgPath, findBirthCard } from "@/lib/birthCard";
 import { EN_OG_QUERY, birthCardsIn } from "@/lib/birthCard.en";
 import { SITE } from "@/lib/config";
+import { enHost } from "@/lib/i18n/enHost";
 import { routedLocales } from "@/lib/i18n/locales";
 import { BIRTH_CARD_OG, birthCardOgImage, birthCardOgText } from "@/lib/og/birthCardImage";
 import { fromCache, toCache } from "@/lib/og/edgeCache";
@@ -27,13 +28,16 @@ export async function GET(request: Request, { params }: { params: Promise<{ card
   if (!korean) return new Response("Not found", { status: 404 });
   const locale = new URL(request.url).searchParams.get("lang") === "en" && routedLocales().includes("en") ? "en" : "ko";
   const card = locale === "en" ? (birthCardsIn("en")[korean.number] ?? korean) : korean;
-  const key = `${new URL(SITE.url).origin}${birthCardOgPath(card.slug)}${locale === "en" ? EN_OG_QUERY : ""}`;
+  // The English picture names the English host in a build that has one (lib/i18n/enHost.ts): its own cache entry (h=…),
+  // so a picture kept before the switch, with starlog on it, is never served. The Korean key and picture as before.
+  const english = locale === "en" ? `${EN_OG_QUERY}${enHost() ? `&h=${enHost()}` : ""}` : "";
+  const key = `${new URL(SITE.url).origin}${birthCardOgPath(card.slug)}${english}`;
   const hit = await fromCache(key);
   if (hit) return hit;
 
   const deck = locale === "en" ? "starlog-en" : "starlog";
   const face = await inline(`${new URL(request.url).origin}/cards/og/${deck}/${card.cardId}.jpg`, fetch);
-  const data = { roman: card.roman, name: card.name, trait: card.traits[0], face, host: new URL(SITE.url).host };
+  const data = { roman: card.roman, name: card.name, trait: card.traits[0], face, host: (locale === "en" ? enHost() : null) ?? new URL(SITE.url).host };
   const text = birthCardOgText(data, locale);
   const image = new ImageResponse(birthCardOgImage(data, locale), { ...BIRTH_CARD_OG, fonts: await ogFonts(text.serif, text.sans) });
   if (!face) {

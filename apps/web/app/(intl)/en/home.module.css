@@ -1,37 +1,74 @@
-/* The English home (page.tsx): the hero, the rows that join with their pages, the one-line note. */
+/* The English home (page.tsx): the hero card (the Korean home's .hook, components/home/home.module.css), the feature cards that join with their pages. */
 
 .home {
   padding-bottom: 24px;
 }
 
-/* The cat over the site's name and its one line, centred. */
-.hero {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  margin-top: 20px;
-  text-align: center;
-}
-
-.hero h1 {
-  font-size: clamp(32px, 9vw, 44px);
-  line-height: 1.2;
-}
-
-.line {
-  max-width: 32ch;
-  color: var(--ink-sub);
-  font-size: 15px;
-  line-height: 1.6;
-}
-
+/* The product rows (commerce pages only). */
 .rows {
   display: grid;
   gap: 10px;
   margin: 24px 0 0;
   padding: 0;
   list-style: none;
+}
+
+/* The three free features under the hero: one column on a phone, three on desktop. */
+.cards {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 100%;
+  min-height: 44px;
+  padding: 14px 18px;
+  border: 1px solid var(--glass-line);
+  border-radius: 20px;
+  background: var(--glass);
+  color: var(--ink-sub);
+  font-size: 14px;
+  line-height: 1.5;
+  text-decoration: none;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition: border-color 140ms ease;
+}
+
+.card:hover {
+  border-color: var(--line-strong);
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.cardTitle {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.cardBody {
+  flex: 1;
+}
+
+/* The card's own action label with its arrow (the whole card is the link, so this is not a second one). */
+.cardGo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  color: var(--ink);
+  font-weight: 600;
 }
 
 .note {
@@ -45,8 +82,15 @@
     margin-inline: auto;
   }
 
-  .hero {
-    margin-top: 48px;
+  .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 24px;
+  }
+
+  .card {
+    padding: 20px 24px;
+    font-size: 15px;
   }
 
   .rows {

@@ -1,6 +1,7 @@
 import { solarTermsOfYear } from "@starlog/core";
 import { ImageResponse } from "next/og";
 import { SITE } from "@/lib/config";
+import { enHost } from "@/lib/i18n/enHost";
 import { routedLocales } from "@/lib/i18n/locales";
 import { fromCache, toCache } from "@/lib/og/edgeCache";
 import { GRADE_OG, GRADE_STORY, gradeOgImage, gradeOgText } from "@/lib/og/gradeImage";
@@ -32,7 +33,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
   // after 입춘, and it is kept no longer than to that 입춘
   const now = Date.now();
   const thisYear = card.year === currentGradeYear(now);
-  const query = [english ? "lang=en" : "", story ? "size=story" : "", thisYear ? `now=${card.year}` : ""].filter(Boolean).join("&");
+  // The English picture names the English host in a build that has one (lib/i18n/enHost.ts): its own cache entry (h=…).
+  const query = [english ? "lang=en" : "", english && enHost() ? `h=${enHost()}` : "", story ? "size=story" : "", thisYear ? `now=${card.year}` : ""].filter(Boolean).join("&");
   const key = `${new URL(SITE.url).origin}/api/og/saju-grade/${gradeSlug(card.year, card.grade)}${query ? `?${query}` : ""}`;
   const hit = await fromCache(key);
   if (hit) return hit;
@@ -41,7 +43,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
   let image: Response;
   if (english) {
     const size = story ? GRADE_STORY : GRADE_OG;
-    const data = gradeOgDataEn({ year: card.year, grade: card.grade, thisYear, art, host: new URL(SITE.url).host });
+    const data = gradeOgDataEn({ year: card.year, grade: card.grade, thisYear, art, host: enHost() ?? new URL(SITE.url).host });
     const text = gradeOgTextEn(data);
     image = new ImageResponse(gradeOgImageEn(data, size), { ...size, fonts: await ogFonts(text.serif, text.sans) });
   } else {

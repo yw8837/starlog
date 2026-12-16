@@ -1,5 +1,6 @@
 import { GA_MEASUREMENT_ID, gaDisableKey } from "./analytics";
 import { SITE } from "./config";
+import { enHost } from "./i18n/enHost";
 import { META_PIXEL_ID, metaPixelOn } from "./metaPixel";
 
 /**
@@ -52,13 +53,25 @@ export function needsChoice(): boolean {
 }
 
 /**
+ * The domain gtag.js and the pixel set their cookies on for a page on `hostname`: the English host's registrable domain
+ * (its last two labels) on the English host or under it (lib/i18n/enHost.ts), else the domain the Korean hosts share,
+ * `yeolmaeapps.kr`, as before.
+ */
+export function sharedCookieDomain(hostname: string): string {
+  const english = enHost();
+  const host = hostname.toLowerCase();
+  if (english && (host === english || host.endsWith(`.${english}`))) return english.split(".").slice(-2).join(".");
+  return new URL(SITE.guideUrl).hostname;
+}
+
+/**
  * GA stops on this page and its cookies go: the ga-disable flag drops every hit gtag.js would still send, and `_ga`
  * and `_ga_<id>` are deleted for this host and for the domain both hosts share (gtag.js sets them on the widest one it
- * can, `.yeolmaeapps.kr`).
+ * can, `.yeolmaeapps.kr`; on the English host its own registrable domain, sharedCookieDomain).
  */
 function stopAnalytics(id: string): void {
   (window as unknown as Record<string, unknown>)[gaDisableKey(id)] = true;
-  const shared = `; domain=.${new URL(SITE.guideUrl).hostname}`;
+  const shared = `; domain=.${sharedCookieDomain(window.location.hostname)}`;
   for (const name of ["_ga", `_ga_${id.replace(/^G-/, "")}`]) {
     for (const domain of ["", shared]) document.cookie = `${name}=; Max-Age=0; path=/${domain}`;
   }
@@ -67,7 +80,7 @@ function stopAnalytics(id: string): void {
 /** The Meta pixel stops on this page (fbq's consent revoke drops what it would still send) and its _fbp and _fbc cookies go. */
 function stopMeta(): void {
   (window as unknown as { fbq?: (...args: unknown[]) => void }).fbq?.("consent", "revoke");
-  const shared = `; domain=.${new URL(SITE.guideUrl).hostname}`;
+  const shared = `; domain=.${sharedCookieDomain(window.location.hostname)}`;
   for (const name of ["_fbp", "_fbc"]) {
     for (const domain of ["", shared]) document.cookie = `${name}=; Max-Age=0; path=/${domain}`;
   }

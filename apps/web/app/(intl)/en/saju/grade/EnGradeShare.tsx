@@ -4,6 +4,7 @@ import type { GradeLetter } from "@starlog/core";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/Button";
 import { SITE } from "@/lib/config";
+import { enOrigin } from "@/lib/i18n/enHost";
 import { hrefIn } from "@/lib/i18n/scope";
 import { isInAppBrowser } from "@/lib/inApp";
 import { GRADE_NICKNAME_EN } from "@/lib/sajuGrade.en";
@@ -27,7 +28,8 @@ export function EnGradeShare({ year, grade, thisYear, site }: { year: number; gr
   const c = GRADE_SCREEN_EN.share;
   const inApp = useSyncExternalStore(noSubscribe, () => isInAppBrowser(navigator.userAgent), () => false);
   const slug = gradeSlug(year, grade);
-  const url = `${SITE.url}${hrefIn("en", `/saju/grade/${slug}`)}`;
+  // On the English host in a build that has one (lib/i18n/enHost.ts), starlog otherwise.
+  const url = `${enOrigin() ?? SITE.url}${hrefIn("en", `/saju/grade/${slug}`)}`;
   const text = tEn(thisYear ? c.textNow : c.text, { year: String(year), grade, nickname: GRADE_NICKNAME_EN[grade] });
   const { state, copy } = useCopy();
   const [manual, setManual] = useState(false);

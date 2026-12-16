@@ -102,3 +102,75 @@ describe("scripts/ops/deploy.sh: 주제별 사주 (audit B B01)", () => {
     expect(check).toContain("재회운");
   });
 });
+
+describe("scripts/ops: the English host (owner decision 2026-12-15, lib/i18n/enHost.ts)", () => {
+  /** The EN_HOST pattern a script checks with grep -qE, as a RegExp (the same ERE). */
+  const hostPattern = (name: string) => {
+    const source = /printf %s "\$EN_HOST" \| grep -qE '([^']+)'/.exec(ops(name))?.[1];
+    if (!source) throw new Error(`${name} does not check EN_HOST`);
+    return new RegExp(source);
+  };
+
+  it("deploy.sh and gate3-lite.sh take a lowercase subdomain only: never the apex, a scheme, a port, a path or capitals", () => {
+    for (const name of ["deploy.sh", "gate3-lite.sh"]) {
+      const pattern = hostPattern(name);
+      for (const ok of ["starlog.studioyeolmae.com", "en.starlog.studioyeolmae.com", "a-b.example.co"]) expect(pattern.test(ok), `${name} ${ok}`).toBe(true);
+      for (const bad of ["studioyeolmae.com", "https://starlog.studioyeolmae.com", "starlog.studioyeolmae.com:443", "starlog.studioyeolmae.com/", "Starlog.studioyeolmae.com", "localhost", "127.0.0.1", "", "-x.studioyeolmae.com"]) {
+        expect(pattern.test(bad), `${name} ${bad}`).toBe(false);
+      }
+    }
+  });
+
+  it("deploy.sh: the flags come from EN_HOST and EN_ADS only (never a shell export), refuse a Korean host, need English routed, and add no Worker route", () => {
+    const deploy = ops("deploy.sh");
+    const unset = deploy.split(/\r?\n/).find((line) => line.startsWith("unset STARLOG_AI"));
+    expect(unset).toContain("NEXT_PUBLIC_EN_HOST");
+    expect(unset).toContain("NEXT_PUBLIC_EN_ADS");
+    expect(deploy.match(/export NEXT_PUBLIC_EN_HOST=/g)).toEqual(["export NEXT_PUBLIC_EN_HOST="]);
+    expect(deploy).toContain('  export NEXT_PUBLIC_EN_HOST="$EN_HOST"');
+    expect(deploy).toContain('case "$EN_HOST" in *yeolmaeapps.kr) step "STOP: EN_HOST is a Korean host');
+    expect(deploy).toContain('step "STOP: EN_HOST on a build that routes no English (LOCALES_PREVIEW must name en)"; exit 7');
+    expect(deploy).toContain('case "${EN_ADS:-}" in ""|1) ;;');
+    expect(deploy).toContain("export NEXT_PUBLIC_EN_ADS=1");
+    // the Worker route is added by hand later, never by the deploy
+    expect(deploy).not.toMatch(/wrangler[^\n]*(routes|custom_domain)/);
+    expect(deploy).not.toMatch(/>\s*wrangler\.jsonc?/);
+  });
+
+  it("deploy.sh: checks the English host live (pages, noindex, redirects, guides, robots, sitemap, llms.txt, no AdSense) and keeps the Korean checks", () => {
+    const deploy = ops("deploy.sh");
+    for (const piece of [
+      'step "english host live:',
+      "english host noindex header:",
+      "https://starlog.yeolmaeapps.kr/en https://starlog.yeolmaeapps.kr/en/now \"$E/en/now\"",
+      "never a redirect to yeolmaeapps.kr",
+      'grep -c "^Sitemap: $E/sitemap.xml"',
+      "english host sitemap urls:",
+      "english host llms.txt:",
+      "no adsense",
+    ]) expect(deploy, piece).toContain(piece);
+    // without EN_HOST, the checks as before
+    expect(deploy).toContain('elif case ",$(printf %s "${LOCALES_PREVIEW:-}"');
+    expect(deploy).toContain('step "english closed live:');
+  });
+
+  it("gate3-lite.sh: the Korean comparison mode builds SPLIT_HOSTS=1 first, compares it with SPLIT_HOSTS=1 + EN_HOST, and keeps the last base", () => {
+    const gate = ops("gate3-lite.sh");
+    expect(gate.split(/\r?\n/).find((line) => line.startsWith("unset STARLOG_INTL_PROVIDER"))).toContain("NEXT_PUBLIC_EN_HOST");
+    expect(gate).toContain('NEXT_PUBLIC_SPLIT_HOSTS=1 pnpm build > "$LOG/build-split.log"');
+    expect(gate).toContain('export NEXT_PUBLIC_SPLIT_HOSTS=1 NEXT_PUBLIC_EN_HOST="$EN_HOST"');
+    expect(gate.indexOf("build-split.log")).toBeLessThan(gate.indexOf('pnpm cf:build > "$LOG/build.log"'));
+    expect(gate).toContain('ko-html-diff.mjs "$KO_HTML/split" "$KO_HTML/run"');
+    expect(gate).toContain('[ -n "${EN_HOST:-}" ] && { step "english host mode: $KO_HTML/last left as it was"; exit 0; }');
+    expect(gate.indexOf("left as it was")).toBeLessThan(gate.indexOf('mv "$KO_HTML/run" "$KO_HTML/last"'));
+    // and every probe of the English host
+    for (const probe of ["probe_en / 200", "probe_en /now 200", "probe_en /en/now 308", "probe_en /guide/tarot 404", "probe_en /robots.txt 200", "probe_en /sitemap.xml 200", "probe_en /llms.txt 200"]) expect(gate, probe).toContain(probe);
+  });
+
+  it("gate3-lite.sh: without EN_HOST the run is as before (Korean HTML against the last passing run, which this run then replaces)", () => {
+    const gate = ops("gate3-lite.sh");
+    expect(gate).toContain('elif [ -d "$KO_HTML/last" ]; then (cd ../.. && node scripts/i18n/ko-html-diff.mjs "$KO_HTML/last" "$KO_HTML/run"');
+    expect(gate).toContain('rm -rf "$KO_HTML/last" && mv "$KO_HTML/run" "$KO_HTML/last"');
+    expect(gate.match(/if \[ -n "\$\{EN_HOST:-\}" \]/g)?.length).toBe(4);
+  });
+});

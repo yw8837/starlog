@@ -29,11 +29,11 @@ export async function GET(request: Request): Promise<Response> {
   if (ctx instanceof Response) return redirectTo(request, "/", { login: "unavailable" }, [clearOAuth()]);
   const intent = await openOAuthState(ctx.cookies[oauthCookieName()], url.searchParams.get("state"), ctx.secret, ctx.now);
   // No page to come back to: the home in returnTo's language (plan 2026-12-02 Stage 1.6, R6), "/" without one.
-  if (!intent?.nonce || !intent.verifier) return redirectTo(request, inReturnLocale(intent?.returnTo, "/"), { login: "failed" }, [clearOAuth()]);
+  if (!intent?.nonce || !intent.verifier) return redirectTo(request, inReturnLocale(intent?.returnTo, "/", request), { login: "failed" }, [clearOAuth()]);
   const { nonce, verifier } = intent;
   const deleting = intent.purpose === "delete";
   // A deletion's account screen in the language it started from: /en/me while English is routed, else /me (Stage 1.6).
-  const me = inReturnLocale(intent.returnTo, "/me");
+  const me = inReturnLocale(intent.returnTo, "/me", request);
   const back: Back = (flag, cookies = []) =>
     deleting
       ? redirectTo(request, me, { delete: flag }, [clearOAuth(), ...cookies])
@@ -49,7 +49,7 @@ export async function GET(request: Request): Promise<Response> {
 
   let login: Awaited<ReturnType<typeof googleLogin>>;
   try {
-    login = await googleLogin(code, { nonce, verifier, now: ctx.now });
+    login = await googleLogin(code, { nonce, verifier, now: ctx.now, origin: url.origin });
   } catch (error) {
     console.error(JSON.stringify({ evt: "auth.google_failed", step: error instanceof GoogleError ? error.step : "unknown", status: error instanceof GoogleError ? error.status : 0 }));
     return back("failed");

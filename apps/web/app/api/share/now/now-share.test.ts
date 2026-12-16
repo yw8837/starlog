@@ -149,3 +149,28 @@ describe("POST /api/share/now with locale (plan 2026-12-02 6.1)", () => {
     expect(Object.keys((await findShare(db, after.id))!.payload)).not.toContain("locale");
   });
 });
+
+describe("POST /api/share/now with the English host (lib/i18n/enHost.ts)", () => {
+  afterEach(() => vi.unstubAllEnvs());
+  const EN_DRAW = { cardId: "major-17-star", orientation: "reversed", pick: 2, deck: "starlog", locale: "en" };
+
+  it("answers an English draw's link at /s/<id>, the English host's own address for it", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SPLIT_HOSTS", "1");
+    vi.stubEnv("NEXT_PUBLIC_EN_HOST", "starlog.studioyeolmae.com");
+    vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", "en");
+    useTestDb();
+    const res = await browser().send(POST, "/api/share/now", { body: EN_DRAW, origin: true });
+    expect(res.status).toBe(200);
+    const { id, path } = (await res.json()) as { id: string; path: string };
+    expect(path).toBe(`/s/${id}`);
+  });
+
+  it("keeps /en/s/<id> with the English host named but split hosts off (as before)", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SPLIT_HOSTS", "");
+    vi.stubEnv("NEXT_PUBLIC_EN_HOST", "starlog.studioyeolmae.com");
+    vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", "en");
+    useTestDb();
+    const { id, path } = (await (await browser().send(POST, "/api/share/now", { body: EN_DRAW, origin: true })).json()) as { id: string; path: string };
+    expect(path).toBe(`/en/s/${id}`);
+  });
+});

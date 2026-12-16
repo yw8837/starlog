@@ -170,3 +170,45 @@ describe("/api/og/saju-grade/[slug]?lang=en (plan 2026-12-02 5.5)", () => {
     expect(drawn).toEqual([]);
   });
 });
+
+describe("/api/og/saju-grade/[slug]?lang=en with the English host (lib/i18n/enHost.ts)", () => {
+  const enHostOn = () => {
+    vi.stubEnv("NEXT_PUBLIC_SPLIT_HOSTS", "1");
+    vi.stubEnv("NEXT_PUBLIC_EN_HOST", "starlog.studioyeolmae.com");
+  };
+
+  it("draws the English host on the English picture, kept under its own address (h=…) so a picture kept before the switch is never served", async () => {
+    at("2026-11-11T12:00:00+09:00");
+    build(undefined, "en");
+    enHostOn();
+    stubArt(true);
+    const stored = stubEdgeCache();
+    await get("2026-a", "?lang=en");
+    const { text } = drawnParts(drawn[0] as ReactElement);
+    expect(text).toContain("starlog.studioyeolmae.com");
+    expect(text).not.toContain("yeolmaeapps.kr");
+    expect(stored).toEqual(["https://starlog.yeolmaeapps.kr/api/og/saju-grade/2026-a?lang=en&h=starlog.studioyeolmae.com&now=2026"]);
+  });
+
+  it("leaves the Korean picture and its address exactly as they are", async () => {
+    at("2026-11-11T12:00:00+09:00");
+    build(undefined, "en");
+    enHostOn();
+    stubArt(true);
+    const stored = stubEdgeCache();
+    await get("2026-a");
+    expect(drawnParts(drawn[0] as ReactElement).text).toContain("starlog.yeolmaeapps.kr");
+    expect(stored).toEqual(["https://starlog.yeolmaeapps.kr/api/og/saju-grade/2026-a?now=2026"]);
+  });
+
+  it("with the flag unset, the English picture and its address as before", async () => {
+    at("2026-11-11T12:00:00+09:00");
+    build(undefined, "en");
+    vi.stubEnv("NEXT_PUBLIC_EN_HOST", undefined);
+    stubArt(true);
+    const stored = stubEdgeCache();
+    await get("2026-a", "?lang=en");
+    expect(drawnParts(drawn[0] as ReactElement).text).toContain("starlog.yeolmaeapps.kr");
+    expect(stored).toEqual(["https://starlog.yeolmaeapps.kr/api/og/saju-grade/2026-a?lang=en&now=2026"]);
+  });
+});

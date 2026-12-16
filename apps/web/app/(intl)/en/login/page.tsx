@@ -4,8 +4,9 @@ import { connection } from "next/server";
 import { LocaleProvider } from "@/components/i18n/LocaleProvider";
 import { NightSky } from "@/components/sky/NightSky";
 import { safeReturnTo } from "@/lib/account/returnTo";
+import { enHost, enPublicPath } from "@/lib/i18n/enHost";
 import { assertEnglishRouted, unroutedEnglishMetadata } from "@/lib/i18n/enRouted";
-import { splitLocale } from "@/lib/i18n/paths";
+import { localePath, splitLocale } from "@/lib/i18n/paths";
 import { inScope } from "@/lib/i18n/scope";
 import { getT } from "@/lib/i18n/server";
 import { pickMessages } from "@/lib/i18n/translate";
@@ -19,12 +20,14 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * Where the sign-in comes back to, and where its back arrow goes: `next` when it is an English page in the scope other
- * than this one (its query kept), else the English home. An English screen links nothing outside the scope.
+ * than this one (its query kept), else the English home. An English screen links nothing outside the scope. On the
+ * English host (lib/i18n/enHost.ts) every path is English and the /en form comes back without its prefix.
  */
 function englishNext(value: unknown): string {
   const next = safeReturnTo(typeof value === "string" ? value : null);
-  const { locale, path } = splitLocale(next.split("?")[0] ?? "");
-  return locale === "en" && path !== "/login" && inScope("en", path) ? next : "/en";
+  const bare = next.split("?")[0] ?? "";
+  const { locale, path } = splitLocale(bare, enHost() !== null);
+  return locale === "en" && path !== "/login" && inScope("en", path) ? localePath("en", path) + next.slice(bare.length) : enPublicPath("/");
 }
 
 /**

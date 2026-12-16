@@ -1,12 +1,15 @@
 import { SITE } from "./config";
+import { enOrigin, onEnHost } from "./i18n/enHost";
 
 /**
  * One Worker answers on two hosts (wrangler.jsonc routes): the app on starlog.yeolmaeapps.kr and the
  * guides on the root domain yeolmaeapps.kr. AdSense approves a root domain and then serves its
  * subdomains without another review, so the guides, the only pages with ads, are on the root domain
  * (owner decision 2026-10-03). The redirects and the rewrite that enforce it are in lib/hostRoutes.ts.
+ * "en" is the English host (owner decision 2026-12-15, lib/i18n/enHost.ts), only in a build that has one: no Korean page
+ * names it, the robots, sitemap and llms.txt routes answer for it.
  */
-export type SiteHost = "app" | "guide";
+export type SiteHost = "app" | "guide" | "en";
 
 /** A guide page: /guide and everything under it. */
 export const isGuidePath = (path: string): boolean => path === "/guide" || path.startsWith("/guide/");
@@ -14,7 +17,7 @@ export const isGuidePath = (path: string): boolean => path === "/guide" || path.
 /** The host that serves a path in production: guide pages on the root domain, everything else on the app host. */
 export const hostOfPath = (path: string): SiteHost => (isGuidePath(path) ? "guide" : "app");
 
-export const originOf = (host: SiteHost): string => (host === "guide" ? SITE.guideUrl : SITE.url);
+export const originOf = (host: SiteHost): string => (host === "guide" ? SITE.guideUrl : host === "en" ? (enOrigin() ?? SITE.url) : SITE.url);
 
 /**
  * The guide's home, the tarot tab: guideIndexPath("tarot"), which next.config's loader cannot reach
@@ -81,5 +84,12 @@ export function linkHref(path: string, from: SiteHost | "either" = "app"): strin
   return target === "guide" ? guideHref(path) : appHref(path);
 }
 
-/** The site a request is for: the root domain's guide, or the app on every other host (starlog, localhost, previews). */
-export const siteOfRequest = (request: Request): SiteHost => (new URL(request.url).hostname === new URL(SITE.guideUrl).hostname ? "guide" : "app");
+/**
+ * The site a request is for: the root domain's guide, the English host (only in a build that has one), or the app on every
+ * other host (starlog, localhost, previews).
+ */
+export const siteOfRequest = (request: Request): SiteHost => {
+  const url = new URL(request.url);
+  if (url.hostname === new URL(SITE.guideUrl).hostname) return "guide";
+  return onEnHost(url.host) ? "en" : "app";
+};

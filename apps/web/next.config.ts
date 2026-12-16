@@ -1,6 +1,6 @@
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 import type { NextConfig } from "next";
-import { hostHeaders, hostRedirects, hostRewrites, movedGuideRedirects } from "./lib/hostRoutes";
+import { enHostHeaders, enHostRedirects, enHostRewrites, hostHeaders, hostRedirects, hostRewrites, movedGuideRedirects, offEnHost } from "./lib/hostRoutes";
 import { unroutedLocaleRewrites } from "./lib/i18n/locales";
 import { intlPriceCurrencyFor } from "./lib/intlPrice";
 import { noindexHeaders } from "./lib/robots";
@@ -76,7 +76,7 @@ const nextConfig: NextConfig = {
   images: { unoptimized: true },
   // The root domain's HSTS entry comes last: of the entries that match, the last one wins a header.
   headers() {
-    return [{ source: "/:path*", headers: [...SECURITY_HEADERS, ...devProviderHeader()] }, ...hostHeaders(HSTS_MAX_AGE), ...noindexHeaders()];
+    return [{ source: "/:path*", headers: [...SECURITY_HEADERS, ...devProviderHeader()] }, ...hostHeaders(HSTS_MAX_AGE), ...noindexHeaders(), ...enHostHeaders()];
   },
   // The guides live on the root domain and the app on starlog: the host rules (lib/hostRoutes.ts) come
   // first and carry a `host` condition. They exist only in the deploy build (NEXT_PUBLIC_SPLIT_HOSTS=1),
@@ -86,19 +86,22 @@ const nextConfig: NextConfig = {
   // /tarot and /saju have no page of their own (the entries are /tarot/new and /saju/new), and are what a
   // person or an article guesses: they go to the entry for good, after the host rules.
   // Two app manuals that left the guide go to their cards on /help first, from either host (lib/hostRoutes.ts).
+  // The English host (NEXT_PUBLIC_EN_HOST, lib/hostRoutes.ts enHostRedirects): starlog's /en/… goes there, and the three
+  // host-less rules below never fire there (offEnHost), where those paths are English pages.
   async redirects() {
     return [
       ...movedGuideRedirects(),
+      ...enHostRedirects(),
       ...hostRedirects(),
-      { source: "/guide", destination: "/guide/tarot", permanent: true },
-      { source: "/tarot", destination: "/tarot/new", permanent: true },
-      { source: "/saju", destination: "/saju/new", permanent: true },
+      { source: "/guide", destination: "/guide/tarot", permanent: true, ...offEnHost() },
+      { source: "/tarot", destination: "/tarot/new", permanent: true, ...offEnHost() },
+      { source: "/saju", destination: "/saju/new", permanent: true, ...offEnHost() },
     ];
   },
   // The root domain's / shows the guide index. Before the files: the app's own page for / exists.
   // A build that does not route English sends /en and /en/… to the Korean 404 (lib/i18n/locales.ts unroutedLocaleRewrites).
   async rewrites() {
-    return { beforeFiles: [...hostRewrites(), ...unroutedLocaleRewrites()], afterFiles: [], fallback: [] };
+    return { beforeFiles: [...hostRewrites(), ...enHostRewrites(), ...unroutedLocaleRewrites()], afterFiles: [], fallback: [] };
   },
 };
 

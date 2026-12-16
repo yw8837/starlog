@@ -166,3 +166,32 @@ describe("the Meta pixel's consent (sales 2026-11-10 item 7)", () => {
     expect(consent.readMetaGranted()).toBe(false);
   });
 });
+
+describe("sharedCookieDomain: the domain whose GA and pixel cookies a refusal deletes (lib/i18n/enHost.ts)", () => {
+  afterEach(() => vi.unstubAllEnvs());
+  const enHostOn = () => {
+    vi.stubEnv("NEXT_PUBLIC_SPLIT_HOSTS", "1");
+    vi.stubEnv("NEXT_PUBLIC_EN_HOST", "starlog.studioyeolmae.com");
+    vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", "en");
+  };
+
+  it("is yeolmaeapps.kr on every Korean host and anywhere else, as before, with or without the English host", () => {
+    for (const on of [false, true]) {
+      if (on) enHostOn();
+      for (const host of ["starlog.yeolmaeapps.kr", "yeolmaeapps.kr", "localhost", "starlog.example.workers.dev"]) expect(consent.sharedCookieDomain(host), `${on} ${host}`).toBe("yeolmaeapps.kr");
+    }
+  });
+
+  it("is the English host's registrable domain on the English host", () => {
+    enHostOn();
+    expect(consent.sharedCookieDomain("starlog.studioyeolmae.com")).toBe("studioyeolmae.com");
+    expect(consent.sharedCookieDomain("STARLOG.studioyeolmae.com")).toBe("studioyeolmae.com");
+    // the apex is not the English host: as before
+    expect(consent.sharedCookieDomain("studioyeolmae.com")).toBe("yeolmaeapps.kr");
+  });
+
+  it("with the flag unset, the English host's name gets yeolmaeapps.kr, as before", () => {
+    vi.stubEnv("NEXT_PUBLIC_EN_HOST", undefined);
+    expect(consent.sharedCookieDomain("starlog.studioyeolmae.com")).toBe("yeolmaeapps.kr");
+  });
+});

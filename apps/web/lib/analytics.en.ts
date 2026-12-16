@@ -9,7 +9,22 @@ import { gaRevisionInForce } from "./legal";
  * set, and the Meta pixel is never touched (it stays off on English pages). Every event carries `locale: "en"`. No URL goes
  * out: GA already holds the redacted page_location (gaLocation), and a value that is an address or holds an email is dropped.
  */
-export type EnEvent = "lock_view" | "sample_open" | "checkout_start" | "purchase" | "reading_open" | "next_offer_click" | "notify_submit";
+export type EnEvent =
+  | "lock_view"
+  | "sample_open"
+  | "checkout_start"
+  | "purchase"
+  | "reading_open"
+  | "next_offer_click"
+  | "notify_submit"
+  // the free tools' funnel, named as the Korean one (lib/analytics.ko.ts): a tool started, its result seen, the pricing CTA followed
+  | "tool_start"
+  | "free_result_view"
+  | "paid_cta_click";
+/** The English free tools whose start and result are counted. */
+export type EnTool = "now" | "birth_card" | "saju_chart" | "saju_grade";
+/** Where a free result was opened from: the tool's own start on this page load, or straight in (a shared link, a search). */
+export type EnEntry = "form" | "landing";
 export type EnParams = Record<string, string | number | undefined>;
 
 /** An address, or a URL with an email query: never sent. */
@@ -36,8 +51,22 @@ function clean(params: EnParams): Record<string, string | number> {
   return out;
 }
 
+/** The tools started on this page load (in memory only, never stored or sent): their results count as entry "form". */
+const started = new Set<string>();
+
+/**
+ * free_result_view's `entry` for `tool`: "form" for the result the tool's start opened, else "landing". A start counts for one
+ * result: it is dropped right after (in a moment, so React's dev replay of the same mount still reads "form").
+ */
+export function resultEntryEn(tool: EnTool): EnEntry {
+  if (!started.has(tool)) return "landing";
+  setTimeout(() => started.delete(tool), 0);
+  return "form";
+}
+
 /** Sends one event, `locale: "en"` added; returns whether it was sent. */
 export function trackEn(event: EnEvent, params: EnParams = {}): boolean {
+  if (event === "tool_start" && typeof params.tool === "string") started.add(params.tool);
   if (typeof window === "undefined" || !allowed()) return false;
   window.gtag!("event", event, { ...clean(params), locale: "en" });
   return true;

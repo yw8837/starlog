@@ -451,3 +451,58 @@ describe("POST /api/pay/orders in English with Toss as the provider", () => {
     expect((await korean(b)).status).toBe(200);
   });
 });
+
+describe("POST /api/pay/orders in English on the English host (lib/i18n/enHost.ts)", () => {
+  const EN = "https://starlog.studioyeolmae.com";
+  /** The order as the English host's pages send it: the request and its Origin on the English host, the browser's cookies. */
+  const enHostOrder = (b: Browser, body: Record<string, unknown>) =>
+    ordersPost(
+      new Request(`${EN}/api/pay/orders`, {
+        method: "POST",
+        headers: {
+          "cf-connecting-ip": "198.51.100.251",
+          cookie: [...b.jar].map(([name, value]) => `${name}=${value}`).join("; "),
+          "content-type": "application/json",
+          origin: EN,
+        },
+        body: JSON.stringify({ productId: "tarot", returnTo: "/tarot/result", ack: true, locale: "en", ...body }),
+      }),
+    );
+
+  beforeEach(() => {
+    vi.stubEnv("STARLOG_INTL_PROVIDER", "toss");
+    vi.stubEnv("NEXT_PUBLIC_INTL_PRICE_CURRENCY", "KRW");
+    vi.stubEnv("STARLOG_INTL_PAY", "owner");
+    vi.stubEnv("NEXT_PUBLIC_SPLIT_HOSTS", "1");
+    vi.stubEnv("NEXT_PUBLIC_EN_HOST", "starlog.studioyeolmae.com");
+  });
+
+  it("takes a bare English page as return_to there and gives the widget the English host's bare success and fail pages", async () => {
+    const db = useTestDb();
+    const res = await enHostOrder(await withOwnerPass(await member()), {});
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as Record<string, unknown>;
+    expect(body).toMatchObject({ successUrl: `${EN}/pay/success`, failUrl: `${EN}/pay/fail` });
+    expect(await rowOf(db, body.orderId as string)).toMatchObject({ locale: "en", return_to: "/tarot/result" });
+  });
+
+  it("still takes the /en form there, and turns what is no page of ours into the English home (safeReturnTo), never another site", async () => {
+    const db = useTestDb();
+    const b = await withOwnerPass(await member());
+    expect((await enHostOrder(b, { returnTo: "/en/tarot/result" })).status).toBe(200);
+    for (const returnTo of ["//example.com/x", "https://example.com/en", "tarot/result"]) {
+      const res = await enHostOrder(b, { returnTo });
+      expect(res.status, returnTo).toBe(200);
+      expect(await rowOf(db, ((await res.json()) as { orderId: string }).orderId), returnTo).toMatchObject({ return_to: "/" });
+    }
+  });
+
+  it("on any other host the English pages keep their /en prefix (as before): a bare path is Korean there and refused", async () => {
+    useTestDb();
+    const b = await withOwnerPass(await member());
+    expect((await order(b, { returnTo: "/tarot/result" })).status).toBe(400);
+    const res = await order(b, {});
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ successUrl: "http://localhost/en/pay/success", failUrl: "http://localhost/en/pay/fail" });
+  });
+});

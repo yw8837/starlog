@@ -1,4 +1,5 @@
 import { ABROAD_PLACES } from "@starlog/core";
+import { WESTERN_PLACES } from "@starlog/core/west";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BirthBody } from "@/lib/api/inputs";
 import { sanitizeSajuFormIntl } from "@/lib/birthPlacesIntl";
@@ -25,7 +26,7 @@ describe("BirthBodyIntl, a place abroad only where the server computes it (revie
     expect(BirthBodyIntl.safeParse(form("sg-singapore", { calendar: "lunar" })).success).toBe(false);
     expect(BirthBodyIntl.safeParse(form("seoul", { calendar: "lunar" })).success).toBe(true);
     vi.stubEnv("NEXT_PUBLIC_SAJU_ABROAD", "");
-    for (const place of ABROAD_PLACES) expect(BirthBodyIntl.safeParse(form(place.id)).success, place.id).toBe(false);
+    for (const place of [...ABROAD_PLACES, ...WESTERN_PLACES]) expect(BirthBodyIntl.safeParse(form(place.id)).success, place.id).toBe(false);
     expect(BirthBodyIntl.safeParse(form("seoul")).success).toBe(true);
   });
 
@@ -48,7 +49,7 @@ describe("BirthBodyIntl, a place abroad only where the server computes it (revie
 describe("BirthBodyIntl", () => {
   it("takes Singapore and every other place abroad", () => {
     expect(BirthBodyIntl.safeParse(form("sg-singapore")).success).toBe(true);
-    for (const place of ABROAD_PLACES) expect(BirthBodyIntl.safeParse(form(place.id)).success, place.id).toBe(true);
+    for (const place of [...ABROAD_PLACES, ...WESTERN_PLACES]) expect(BirthBodyIntl.safeParse(form(place.id)).success, place.id).toBe(true);
   });
 
   it("takes a Korean id, a 시·군 and a province id from before, exactly as BirthBody reads it", () => {
