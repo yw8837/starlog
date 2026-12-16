@@ -59,7 +59,7 @@ export function NewYearOfferCards({ tool }: { tool: KoTool }) {
             <h3 id={`offer-${tool}-set`} className={s.cardTitle}>
               {`${SITE.price.set.name} 세트`}
             </h3>
-            <p className={s.cardSub}>한 번 결제로 두 풀이가 하나씩 열려요</p>
+            <p className={s.cardSub}>한 번 결제로 신년운세와 궁합 풀이를 모두 볼 수 있어요</p>
             <p className={s.price}>
               {won(SITE.price.set.krw)}
               <span className={s.priceUnit}>1회</span>

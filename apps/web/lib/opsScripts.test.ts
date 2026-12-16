@@ -135,6 +135,9 @@ describe("scripts/ops: the English host (owner decision 2026-12-15, lib/i18n/enH
     // the Worker route is added by hand later, never by the deploy
     expect(deploy).not.toMatch(/wrangler[^\n]*(routes|custom_domain)/);
     expect(deploy).not.toMatch(/>\s*wrangler\.jsonc?/);
+    // a Worker host in the config outside the Korean ones is the English host: a build without EN_HOST naming it stops,
+    // so that host never serves the Korean pages
+    expect(deploy).toContain(`step "STOP: $r is a Worker host in the config, but EN_HOST is '${"$"}{EN_HOST:-}' (that host would serve the Korean pages)"; exit 7`);
   });
 
   it("deploy.sh: checks the English host live (pages, noindex, redirects, guides, robots, sitemap, llms.txt, no AdSense) and keeps the Korean checks", () => {

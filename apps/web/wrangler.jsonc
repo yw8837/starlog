@@ -38,7 +38,10 @@
   // each path to its host.
   "routes": [
     { "pattern": "starlog.yeolmaeapps.kr", "custom_domain": true },
-    { "pattern": "yeolmaeapps.kr", "custom_domain": true }
+    { "pattern": "yeolmaeapps.kr", "custom_domain": true },
+    // The English host (docs/seo/en-domain-decision-2026-12-15.md): deploy.sh stops without EN_HOST naming it, so this
+    // host never serves the Korean pages. Never the apex studioyeolmae.com (the owner's portfolio).
+    { "pattern": "starlog.studioyeolmae.com", "custom_domain": true }
   ],
   // No *.workers.dev origin: it would serve the same app outside the zone's WAF and rules. The same goes
   // for per-version preview URLs (<version>-starlog.<subdomain>.workers.dev): off explicitly, since a

@@ -641,13 +641,16 @@ describe("/_unrouted, where a build that does not route English sends /en", () =
 });
 
 describe("wrangler.jsonc", () => {
-  it("serves both hosts from the one Worker, as custom domains", () => {
+  it("serves the app, the root domain and the English host from the one Worker, as custom domains", () => {
     const raw = readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8").replace(/^\s*\/\/.*$/gm, "");
     const { routes } = JSON.parse(raw) as { routes: Array<{ pattern: string; custom_domain: boolean }> };
     expect(routes).toEqual([
       { pattern: STARLOG, custom_domain: true },
       { pattern: APEX, custom_domain: true },
+      // The English host (owner decision 2026-12-15): a subdomain only, never the apex studioyeolmae.com (the owner's portfolio).
+      { pattern: "starlog.studioyeolmae.com", custom_domain: true },
     ]);
+    expect(routes.map((r) => r.pattern)).not.toContain("studioyeolmae.com");
   });
 });
 

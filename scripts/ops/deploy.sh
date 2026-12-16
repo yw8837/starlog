@@ -69,6 +69,9 @@ if [ -n "${EN_ADS:-}" ]; then
   export NEXT_PUBLIC_EN_ADS=1
 fi
 step "english host: ${EN_HOST:-none} (english ads: ${EN_ADS:-off})"
+# A Worker host in the config outside the Korean ones is the English host's (added by hand once its DNS was ready, 2026-12-16):
+# a build for it must name it in EN_HOST, or that host would serve the Korean pages.
+for r in $(grep -oE '"pattern": "[^"]+"' wrangler.jsonc | cut -d'"' -f4 | grep -vE '(^|\.)yeolmaeapps\.kr$'); do [ "$r" = "${EN_HOST:-}" ] || { step "STOP: $r is a Worker host in the config, but EN_HOST is '${EN_HOST:-}' (that host would serve the Korean pages)"; exit 7; }; done
 export NEXT_PUBLIC_SPLIT_HOSTS=1 NEXT_PUBLIC_FEATURE_BONDS=1 NEXT_PUBLIC_BUILD_ID="$BUILD_ID"
 # 주제별 사주 is live (saju starts with the topic list): on unless TOPICS says otherwise. A build without it
 # falls back to lib/config.ts's production default (off), which redirects /saju/start and refuses topic requests.
