@@ -30,12 +30,15 @@ export interface MockDodo extends DodoClient {
 export const MOCK_DODO_PRODUCT_IDS: Record<string, string> = Object.fromEntries(Object.keys(INTL_USD_CENTS).map((id) => [id, `mock_${id}`]));
 
 /**
- * STARLOG_PAY=mock (tests, e2e, local dev; production refuses it): an in-memory Dodo, deterministic ids, nothing sent
+ * STARLOG_PAY=mock (tests, e2e, local dev; production refuses it): an in-memory Dodo, counted ids, nothing sent
  * anywhere. Sessions point at /en/pay/mock (plan task 7.3) on the return URL's own origin; a payment carries the session id
  * and the order id as Dodo's do; a refund succeeds at once and replays its Idempotency-Key's first answer.
  */
 export function createMockDodo(): MockDodo {
   let seq = 0;
+  // Each mock (a server start) tags its ids: the local D1 outlives the process, and a restarted count once met the
+  // pay_mock_2 a run two days earlier left there (UNIQUE payment_key, 2026-12-17 gate: 6 English checkouts never confirmed).
+  const run = crypto.randomUUID().slice(0, 8);
   const sessions = new Map<string, { productId: string; orderId: string; paymentId: string | null }>();
   const payments = new Map<string, DodoPayment>();
   const refundsByKey = new Map<string, DodoRefund>();
@@ -86,13 +89,13 @@ export function createMockDodo(): MockDodo {
       const refunded = payment.refunds.filter((item) => item.status !== "failed").reduce((sum, item) => sum + (item.amount ?? 0), 0);
       const value = amount ?? payment.total_amount - refunded;
       const refund: DodoRefund = {
-        refund_id: `ref_mock_${++seq}`, payment_id: paymentId, status, amount: value, currency: payment.currency,
+        refund_id: `ref_mock_${run}_${++seq}`, payment_id: paymentId, status, amount: value, currency: payment.currency,
         is_partial: refunded + value < payment.total_amount, created_at: new Date().toISOString(),
       };
       payment.refunds.push(refund);
       return refund.refund_id;
     },
-    dispute(paymentId, status, disputeId = `dsp_mock_${++seq}`) {
+    dispute(paymentId, status, disputeId = `dsp_mock_${run}_${++seq}`) {
       const payment = findPayment(paymentId);
       disputes.set(disputeId, {
         dispute_id: disputeId, payment_id: paymentId, amount: String(payment.total_amount), currency: payment.currency,
@@ -104,7 +107,7 @@ export function createMockDodo(): MockDodo {
       const session = sessions.get(sessionId);
       if (!session) throw notFound();
       const ourId = session.productId.replace(/^mock_/, "") as keyof typeof INTL_USD_CENTS;
-      const paymentId = `pay_mock_${++seq}`;
+      const paymentId = `pay_mock_${run}_${++seq}`;
       payments.set(paymentId, {
         payment_id: paymentId,
         status: options.status ?? "succeeded",
@@ -154,7 +157,7 @@ export function createMockDodo(): MockDodo {
       const amount = part ? part.amount : payment.total_amount - refunded;
       if (amount <= 0 || refunded + amount > payment.total_amount) throw new DodoError(422, "PAYMENT_ALREADY_REFUNDED", "nothing left to refund");
       const refund: DodoRefund = {
-        refund_id: `ref_mock_${++seq}`, payment_id: paymentId, status: refundStart, amount, currency: payment.currency,
+        refund_id: `ref_mock_${run}_${++seq}`, payment_id: paymentId, status: refundStart, amount, currency: payment.currency,
         is_partial: refunded + amount < payment.total_amount, created_at: new Date().toISOString(),
       };
       payment.refunds.push(refund);
