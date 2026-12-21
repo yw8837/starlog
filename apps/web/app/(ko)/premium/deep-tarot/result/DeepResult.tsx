@@ -18,7 +18,7 @@ import { ReadingLayout } from "@/components/tarot/ReadingLayout";
 import { SituationSummary } from "@/components/tarot/SituationSummary";
 import { Stepper } from "@/components/tarot/Stepper";
 import s from "@/app/(ko)/tarot/result/FreeResult.module.css";
-import { keptUnknown, loginHref, useAccount, useShown } from "@/lib/account/client";
+import { keptUnknown, loginHref, loginMessage, useAccount, useShown } from "@/lib/account/client";
 import { deckPrefs } from "@/lib/deck";
 import { DEEP_RESULT_PATH, deepResultGate, summarizeFlow, tarotInput, useFlowState, withFlags } from "@/lib/flowState";
 import { DEEP_BUILDER_HREF } from "@/lib/freshStart";
@@ -45,7 +45,7 @@ const acceptPreview = (data: unknown): data is { preview: DeepTarotPreviewData }
  * teasers), the locked contents and the open panel. Opening writes the two parts, keeps the reading on
  * this device and opens its chapter. A flow not standing on the ten cards goes back where it belongs.
  */
-export function DeepResult({ instant, autoUnlock = false }: { instant: boolean; autoUnlock?: boolean }) {
+export function DeepResult({ instant, autoUnlock = false, loginFlag = null }: { instant: boolean; autoUnlock?: boolean; loginFlag?: string | null }) {
   const router = useRouter();
   const { flow, setFlow } = useFlowState();
   const { spread, gate: spreadGate } = useFlowSpread(flow, setFlow);
@@ -220,6 +220,7 @@ export function DeepResult({ instant, autoUnlock = false }: { instant: boolean; 
               body="고른 카드와 질문은 그대로 있어요. 카카오나 Google로 로그인하면 이 카드로 바로 이어서 보여 드려요."
               href={loginHref(withFlags(DEEP_RESULT_PATH, { instant }))}
               action="로그인하고 미리보기 보기"
+              note={loginMessage(loginFlag)}
             />
           ) : teaserError ? (
             <ErrorPanel view={teaserError} onRetry={() => setAttempt((n) => n + 1)} redrawHref={withFlags("/tarot/draw", { instant })} editHref={DEEP_BUILDER_HREF} />

@@ -6,6 +6,7 @@ import { NightSky } from "@/components/sky/NightSky";
 import { Stepper } from "@/components/tarot/Stepper";
 import { ILJU, KEYWORD_PATH, KEYWORD_TITLE, keywordPath } from "@/lib/keyword2027";
 import { KEYWORD_NOTES, STEM_GODS, STEM_MEETING, contentOf } from "@/lib/keyword2027Content";
+import { pagePreview } from "@/lib/og/pages";
 import { pageMetadata } from "@/lib/seo";
 import { KeywordForm } from "./KeywordForm";
 import s from "./keyword.module.css";
@@ -14,6 +15,7 @@ export const metadata: Metadata = pageMetadata({
   title: `${KEYWORD_TITLE} · 생일로 보는 무료 사주 테스트`,
   description: "생일만 넣으면 태어난 날의 일주로 2027년 정미년 나의 키워드를 골라 드려요. 2027년에 올 것, 조심할 것, 작게 해 볼 일까지 60일주마다 달라요.",
   path: KEYWORD_PATH,
+  image: pagePreview("2027-keyword"),
 });
 
 /**

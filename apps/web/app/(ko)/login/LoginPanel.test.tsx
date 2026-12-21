@@ -1,13 +1,23 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { PREMIUM_IDS } from "@/lib/premium/products";
+import { resetPremiumStatusForTests } from "@/lib/premium/status";
 import { assertVoice } from "@/lib/voice/banned";
 import { LoginPanel } from "./LoginPanel";
 
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  resetPremiumStatusForTests();
 });
+
+/** GET /api/premium/status: 2027 신년운세 on sale here, or not. */
+const stubStatus = (selling: boolean) => {
+  const fetchMock = vi.fn(async () => Response.json({ products: PREMIUM_IDS.map((id) => ({ id, visible: true, open: selling && id === "newyear-2027", opensAt: null })) }));
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
+};
 
 const START = "/api/auth/kakao/start?returnTo=%2Ftarot%2Fresult&age=signed-token";
 const GOOGLE_START = "/api/auth/google/start?returnTo=%2Ftarot%2Fresult&age=signed-token";
@@ -75,6 +85,61 @@ describe("LoginPanel", () => {
     expect(screen.getByRole("status").textContent).toBe("Google 로그인은 앱 안 브라우저에서는 안 돼요. Safari·Chrome에서 열어 주세요. 카카오 로그인은 여기서도 돼요.");
   });
 
+  // The Kakao and Google callbacks send a login they cannot match to this browser here, with no page to come back to.
+  it.each([
+    ["failed", "로그인하지 못했어요. 다시 시도해 주세요."],
+    ["unavailable", "지금은 로그인할 수 없어요. 잠시 뒤에 다시 시도해 주세요."],
+    ["busy", "요청이 잠깐 많았어요. 1분 뒤에 다시 시도해 주세요."],
+    ["cancel", "로그인을 취소했어요"],
+    ["closed", "지금은 새로 가입할 수 없어요"],
+  ])("shows why a login that lost its way back ended here (login=%s), and promises no reading", (status, note) => {
+    stubStatus(false);
+    render(<LoginPanel next="/" status={status} navigate={() => {}} />);
+    expect(screen.getAllByText(note)).toHaveLength(2);
+    expect(screen.getByRole("heading", { level: 1, name: "다시 로그인하기" })).toBeTruthy();
+    expect(screen.getByText("로그인하면 홈에서 다시 시작해요")).toBeTruthy();
+    assertVoice("로그인하면 홈에서 다시 시작해요");
+    assertVoice("다시 로그인하기");
+    cleanup();
+    // with a page to come back to, it still says what that login is for
+    render(<LoginPanel next="/premium/newyear-2027/preview" status={status} navigate={() => {}} />);
+    expect(screen.getByRole("heading", { level: 1, name: "로그인하고 내 2027년 무료로 미리 보기" })).toBeTruthy();
+  });
+
+  it("after a failed login with no page to come back to, says in one line what another browser does not have, as an if, and links 2027 신년운세 under the sign-in, for whoever was on it, only while it is on sale", async () => {
+    const LOST = "다른 브라우저로 넘어왔다면 하던 풀이는 처음부터 다시 넣어야 해요.";
+    const LINK = "신년운세 보던 중이면 생일 다시 넣기";
+    assertVoice(LOST);
+    assertVoice(LINK);
+    stubStatus(true);
+    render(<LoginPanel next="/" status="failed" navigate={() => {}} />);
+    expect(screen.getByText(LOST)).toBeTruthy();
+    const link = await screen.findByRole("link", { name: LINK });
+    expect(link.getAttribute("href")).toBe("/premium/newyear-2027/new");
+    // under the age box and both sign-in buttons, never in their way
+    for (const above of [screen.getByRole("checkbox", { name: "만 14세 이상이에요" }), screen.getByRole("button", { name: "카카오로 계속하기" }), screen.getByRole("button", { name: "Google로 계속하기" })]) {
+      expect(above.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+    cleanup();
+    resetPremiumStatusForTests();
+    const closed = stubStatus(false);
+    render(<LoginPanel next="/" status="failed" navigate={() => {}} />);
+    await waitFor(() => expect(closed).toHaveBeenCalled());
+    await closed.mock.results[0]!.value;
+    await waitFor(() => expect(screen.getByText(LOST)).toBeTruthy());
+    expect(screen.queryByRole("link", { name: LINK })).toBeNull();
+    cleanup();
+    resetPremiumStatusForTests();
+    // Any other reason, a page to come back to, or no failure: neither, and nothing is asked.
+    const quiet = stubStatus(true);
+    for (const [next, status] of [["/", "cancel"], ["/", null], ["/premium/newyear-2027/preview", "failed"]] as const) {
+      render(<LoginPanel next={next} status={status} navigate={() => {}} />);
+      expect(screen.queryByText(LOST)).toBeNull();
+      cleanup();
+    }
+    expect(quiet).not.toHaveBeenCalled();
+  });
+
   // Spec 2026-11-11 entry funnel renewal 3.9: the title and the bubble say why the visitor came (a 맛보기, 오늘의 카드, an
   // invite, the 오픈 기념 무료, a paid reading), in 해요체; the copy passes the banned list (spec 2.4).
   it.each([
@@ -87,13 +152,24 @@ describe("LoginPanel", () => {
     ["/b/AbC123?resume=0123456789abcdef01234567", "적은 닉네임과 카드는 그대로 있어요", "로그인하고 별 되기"],
     ["/saju/grade", "등급 카드는 그대로 있어요", "로그인하고 등급 풀이 열기"],
     ["/saju/grade/s-full-moon", "등급 카드는 그대로 있어요", "로그인하고 등급 풀이 열기"],
-    // The unlock sheet's 로그인하고 전체 풀이 보기 (no ?resume=), the checkout, premium: the full reading, as before.
+    // Premium previews: what the login opens is free (the title and summary, the charts and summary, the keywords and 지금의 나).
+    ["/premium/newyear-2027/preview", "넣은 생일은 그대로 있어요", "로그인하고 내 2027년 무료로 미리 보기"],
+    ["/premium/match/preview", "입력한 내용은 그대로 있어요", "로그인하고 궁합 무료로 미리 보기"],
+    ["/premium/deep-tarot/result?instant=1", "고른 카드와 질문은 그대로 있어요", "로그인하고 카드 풀이 무료로 미리 보기"],
+    // Back from a payment (PaySuccess, ?unlock=paid) it is the reading they paid for, never a free preview.
+    ["/premium/newyear-2027/preview?unlock=paid", `이 풀이를 스타로그에 적어둘게요`, "로그인하고 전체 풀이 보기"],
+    ["/premium/match/preview?unlock=paid", `이 풀이를 스타로그에 적어둘게요`, "로그인하고 전체 풀이 보기"],
+    ["/premium/deep-tarot/result?unlock=paid", `이 풀이를 스타로그에 적어둘게요`, "로그인하고 전체 풀이 보기"],
+    // From the preview's 로그인하고 결제하기 and a cut-off 결제한 풀이 열기 (PremiumUnlock, usePremiumOpen): the full reading too.
+    ["/premium/newyear-2027/preview?for=full", `이 풀이를 스타로그에 적어둘게요`, "로그인하고 전체 풀이 보기"],
+    ["/premium/match/preview?for=full", `이 풀이를 스타로그에 적어둘게요`, "로그인하고 전체 풀이 보기"],
+    ["/premium/deep-tarot/result?for=full", `이 풀이를 스타로그에 적어둘게요`, "로그인하고 전체 풀이 보기"],
+    ["/pay/checkout?product=tarot&returnTo=%2Ftarot%2Fresult", "로그인하면 결제 화면으로 바로 이어져요", "로그인하고 결제 이어 하기"],
+    // The unlock sheet's 로그인하고 전체 풀이 보기 (no ?resume=): the full reading, as before.
     ["/tarot/result", `이 풀이를 스타로그에 적어둘게요`, "로그인하고 전체 풀이 보기"],
     // 사주's own lock sheet marks its login ?for=full (review 2026-11-11 #7a), so it is not taken for the 맛보기's.
     ["/saju/chart?for=full", `이 풀이를 스타로그에 적어둘게요`, "로그인하고 전체 풀이 보기"],
     ["/saju/chart?topic=money&for=full", `이 풀이를 스타로그에 적어둘게요`, "로그인하고 전체 풀이 보기"],
-    ["/pay/checkout?product=tarot&returnTo=%2Ftarot%2Fresult", `이 풀이를 스타로그에 적어둘게요`, "로그인하고 전체 풀이 보기"],
-    ["/premium/match/preview", `이 풀이를 스타로그에 적어둘게요`, "로그인하고 전체 풀이 보기"],
     ["/", `이 풀이를 스타로그에 적어둘게요`, "로그인하고 전체 풀이 보기"],
   ])("names why the visitor came from %s", (next, bubble, title) => {
     render(<LoginPanel next={next} status={null} navigate={() => {}} />);
@@ -131,15 +207,15 @@ describe("LoginPanel", () => {
   it("tells a visitor in an app's browser (Instagram, Threads, KakaoTalk…) up front that Kakao is the way there", () => {
     vi.stubGlobal("navigator", { ...navigator, userAgent: "Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 Mobile/15E148 Instagram 350.0" });
     render(<LoginPanel next="/" status={null} navigate={() => {}} />);
-    expect(screen.getByText("앱 안 브라우저에서는 카카오로 로그인해 주세요. Google로 가입했다면 Safari·Chrome에서 열어 주세요.")).toBeTruthy();
+    expect(screen.getByText("앱 안에서는 카카오로 로그인해 주세요. Google로 가입했다면 Safari·Chrome에서 열어 주세요.")).toBeTruthy();
     cleanup();
     // back from Google's refusal: the status line says it, once
     render(<LoginPanel next="/" status="in-app" navigate={() => {}} />);
-    expect(screen.queryByText(/앱 안 브라우저에서는 카카오로/)).toBeNull();
+    expect(screen.queryByText(/앱 안에서는 카카오로/)).toBeNull();
     cleanup();
     vi.unstubAllGlobals();
     render(<LoginPanel next="/" status={null} navigate={() => {}} />);
-    expect(screen.queryByText(/앱 안 브라우저에서는/)).toBeNull();
+    expect(screen.queryByText(/앱 안에서는/)).toBeNull();
   });
 
   it("promises no signup gift (removed, owner 2026-10-14 evening)", () => {

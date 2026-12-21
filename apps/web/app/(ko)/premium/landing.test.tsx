@@ -28,12 +28,13 @@ vi.mock("next/navigation", () => ({ notFound, redirect, useRouter: () => ({ push
 
 const OCT = Date.parse("2026-10-20T12:00:00+09:00");
 const NOV = Date.parse("2026-11-20T12:00:00+09:00");
+const DEC = Date.parse("2026-12-22T12:00:00+09:00");
 const BANS = /셀틱|celtic|베타|오픈 기념|claude|anthropic|gpt|opus|sonnet|정확|적중|맞혀|전통 비법|비법/i;
 
 const PAGES = [
-  { id: "tarot-deep", slug: "deep-tarot", Page: DeepPage, Sample: DeepSample, meta: deepMeta, entry: "켈틱 크로스 10장", price: "7,900원", start: "/tarot/new?new=1&spread=deep", guide: "/guide/celtic-cross-spread" },
-  { id: "match", slug: "match", Page: MatchPage, Sample: MatchSample, meta: matchMeta, entry: "프리미엄 궁합", price: "7,900원", start: "/premium/match/new", guide: "/guide/saju-compatibility" },
-  { id: "newyear-2027", slug: "newyear-2027", Page: YearPage, Sample: YearSample, meta: yearMeta, entry: "2027 신년운세", price: "14,900원", start: "/premium/newyear-2027/new", guide: "/guide/new-year-fortune" },
+  { id: "tarot-deep", slug: "deep-tarot", Page: DeepPage, Sample: DeepSample, meta: deepMeta, entry: "켈틱 크로스 10장", price: "7,900원", action: "내 카드 10장 무료로 미리 보기", free: "열 장의 키워드와 '지금의 나' 풀이는 로그인하면 무료", start: "/tarot/new?new=1&spread=deep", guide: "/guide/celtic-cross-spread" },
+  { id: "match", slug: "match", Page: MatchPage, Sample: MatchSample, meta: matchMeta, entry: "프리미엄 궁합", price: "7,900원", action: "우리 궁합 무료로 미리 보기", free: "두 사람의 사주 여덟 글자와 한눈에 보는 요약은 로그인하면 무료", start: "/premium/match/new", guide: "/guide/saju-compatibility" },
+  { id: "newyear-2027", slug: "newyear-2027", Page: YearPage, Sample: YearSample, meta: yearMeta, entry: "2027 신년운세", price: "14,900원", action: "내 2027년 무료로 미리 보기", free: "제목과 한 해 요약은 로그인하면 무료", start: "/premium/newyear-2027/new", guide: "/guide/new-year-fortune" },
 ] as const;
 
 beforeEach(() => {
@@ -80,8 +81,8 @@ describe("the premium product pages (stage 3, plan-reconciled §4.6)", () => {
     }
   });
 
-  for (const { id, slug, Page, meta, entry, price, start, guide } of PAGES) {
-    it(`${entry}: name, price, how it reads, a sample excerpt and its full sample, the guide, three questions and the refund summary`, async () => {
+  for (const { id, slug, Page, meta, entry, price, action, free, start, guide } of PAGES) {
+    it(`${entry}: name, price, how it reads, a sample excerpt and its full sample, the guide, its questions and the refund summary`, async () => {
       gate.visible = true;
       gate.open = true;
       const { container } = await show(Page);
@@ -95,11 +96,14 @@ describe("the premium product pages (stage 3, plan-reconciled §4.6)", () => {
       expect(screen.getByRole("region", { name: "샘플로 미리 보기" }).textContent).toContain("가상의 입력으로 만든 샘플이에요");
       expect(screen.getByRole("link", { name: /샘플 전체 보기/ }).getAttribute("href")).toBe(`/premium/${slug}/sample`);
       expect(container.querySelector(`a[href="${guide}"]`)).not.toBeNull();
-      expect(container.querySelectorAll("details")).toHaveLength(3);
+      expect(container.querySelectorAll("details")).toHaveLength(id === "newyear-2027" ? 5 : 3);
       expect(screen.getByRole("region", { name: "결제와 환불" }).querySelector('a[href="/refund"]')).not.toBeNull();
-      // One gold primary: 시작하기 at the top; the repeat further down is a secondary.
-      const starts = screen.getAllByRole("link", { name: /시작하기/ });
+      // One gold primary: the free preview at the top; the repeat further down is a secondary. Both say it is free, and
+      // the line right under each says what is free and what is paid (review 2026-12-22).
+      const starts = screen.getAllByRole("link", { name: action });
       expect(starts.map((a) => a.getAttribute("href"))).toEqual([start, start]);
+      expect(starts.map((a) => a.nextElementSibling?.textContent)).toEqual(Array(2).fill(`${free} · 전체 풀이 ${price} · 자동결제 없음`));
+      expect(screen.queryByRole("link", { name: /시작하기/ })).toBeNull();
       expect(container.querySelectorAll('a[class*="primary"]')).toHaveLength(1);
       expect(container.textContent).not.toMatch(BANS);
       // No Product markup (SEO audit 2026-10-27): a reading has no product image to give it; name and price are on the page.
@@ -129,12 +133,12 @@ describe("the premium product pages (stage 3, plan-reconciled §4.6)", () => {
     expect(String(matchMeta.description)).not.toContain("결과");
   });
 
-  it("2027 신년운세 on sale now (owner 2026-10-20): 시작하기, no opening date, in stock, sold until 2027-11-30", async () => {
+  it("2027 신년운세 on sale now (owner 2026-10-20): the free preview, no opening date, in stock, sold until 2027-11-30", async () => {
     vi.setSystemTime(OCT);
     gate.visible = true;
     gate.open = true;
     const { container } = await show(YearPage);
-    expect(screen.getAllByRole("link", { name: /시작하기/ }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("link", { name: "내 2027년 무료로 미리 보기" }).length).toBeGreaterThan(0);
     expect(container.textContent).not.toMatch(/열려요|오픈 예정|2026년 11월 15일/);
     expect(container.textContent).toContain("2027년 11월 30일까지 열 수 있어요");
   });
@@ -142,10 +146,10 @@ describe("the premium product pages (stage 3, plan-reconciled §4.6)", () => {
   it("2027 신년운세 says what it holds beside the price and shows the sample before how it is read (2026-12-21); the others keep their order", async () => {
     gate.visible = true;
     gate.open = true;
-    for (const { id, Page } of PAGES) {
+    for (const { id, Page, action } of PAGES) {
       const { container } = await show(Page);
       const text = container.textContent ?? "";
-      const [holds, start, how, sample] = ["자 이상", "시작하기", "이렇게 읽어요", "샘플로 미리 보기"].map((words) => text.indexOf(words)) as [number, number, number, number];
+      const [holds, start, how, sample] = ["자 이상", action, "이렇게 읽어요", "샘플로 미리 보기"].map((words) => text.indexOf(words)) as [number, number, number, number];
       if (id === "newyear-2027") {
         expect(text).toContain("열두 달 풀이 전체 · 4,200자 이상");
         expect([holds < text.indexOf("14,900원"), text.indexOf("14,900원") < start, start < sample, sample < how]).toEqual([true, true, true, true]);
@@ -154,12 +158,84 @@ describe("the premium product pages (stage 3, plan-reconciled §4.6)", () => {
     }
   });
 
+  it("2027 신년운세 answers how it differs from a free one and how it is written first (2026-12-22)", async () => {
+    gate.visible = true;
+    gate.open = true;
+    const { container } = await show(YearPage);
+    const [free, made, when] = [...container.querySelectorAll("details")].map((d) => d.textContent ?? "") as [string, string, string];
+    expect(free).toContain("띠별 무료 운세와 무엇이 달라요?");
+    expect(free).toContain("1월부터 12월까지 달마다");
+    expect(free).toContain("이어서 물어보기로 3번");
+    expect(free).toContain("로그인하면 2027년의 제목과 한 해 요약을 먼저 무료로");
+    expect(made).toContain("풀이는 어떻게 만들어져요?");
+    expect(made).toContain("AI가 풀이를 써요");
+    expect(made).toContain("자동 검사로 걸러요");
+    expect(when).toContain("언제 볼 수 있어요?");
+  });
+
+  it("2027 신년운세 names the set under its second button only while the set is sold, against its two real prices, through the free preview (2026-12-22)", async () => {
+    vi.stubEnv("STARLOG_PREMIUM", "on");
+    vi.stubEnv("STARLOG_PAYMENTS", "on");
+    gate.visible = true;
+    gate.open = true;
+    const line = () => screen.queryByRole("link", { name: /세트/ });
+    vi.setSystemTime(DEC);
+    const { container } = await show(YearPage);
+    expect(line()!.getAttribute("href")).toBe("/premium/newyear-2027/new?set=1");
+    expect(line()!.textContent).toContain("세트 18,900원(따로 22,800원)");
+    expect(screen.getAllByRole("link", { name: "내 2027년 무료로 미리 보기" })[1]!.compareDocumentPosition(line()!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(container.querySelectorAll('a[class*="primary"]')).toHaveLength(1);
+    cleanup();
+    // the other products never name it
+    for (const Page of [DeepPage, MatchPage]) {
+      await show(Page);
+      expect(line()).toBeNull();
+      cleanup();
+    }
+    // before its opening moment
+    vi.setSystemTime(NOV);
+    await show(YearPage);
+    expect(line()).toBeNull();
+    cleanup();
+    // sales closed, or a device that cannot start 신년운세
+    vi.setSystemTime(DEC);
+    vi.stubEnv("STARLOG_PAYMENTS", "paused");
+    await show(YearPage);
+    expect(line()).toBeNull();
+    cleanup();
+    vi.stubEnv("STARLOG_PAYMENTS", "on");
+    gate.open = false;
+    await show(YearPage);
+    expect(line()).toBeNull();
+  });
+
   it("an undated product this device cannot start says 준비 중이에요, no button", async () => {
     gate.visible = true;
     gate.open = false;
     await show(MatchPage);
     expect(screen.getAllByText("준비 중이에요").length).toBeGreaterThan(0);
-    expect(screen.queryByRole("link", { name: /시작하기/ })).toBeNull();
+    expect(screen.queryByRole("link", { name: /시작하기|미리 보기/ })).toBeNull();
+    expect(document.body.textContent).not.toMatch(/자동결제/);
+  });
+
+  it("2027 신년운세 says its excerpt is from the 2027 reading and explains its one saju word under it (2026-12-22)", async () => {
+    gate.visible = true;
+    gate.open = true;
+    await show(YearPage);
+    const sample = screen.getByRole("region", { name: "샘플로 미리 보기" });
+    expect(within(sample).getByRole("heading", { level: 3 }).textContent).toBe("2027년 풀이 중 · 관계");
+    expect(sample.textContent).toContain("‘상관’은 속마음을 말과 표현으로 꺼내는 힘을 뜻하는 사주 말이에요.");
+  });
+
+  it("the 궁합 and 2027 신년운세 pages say 여덟 글자 where 명식 comes first (2026-12-22)", async () => {
+    gate.visible = true;
+    gate.open = true;
+    for (const Page of [MatchPage, YearPage]) {
+      const { container } = await show(Page);
+      const text = container.textContent ?? "";
+      expect(text.slice(0, text.indexOf("명식") + 3)).toMatch(/사주 여덟 글자\(명식\)$/);
+      cleanup();
+    }
   });
 });
 
@@ -173,6 +249,40 @@ describe("the premium sample pages", () => {
       expect(container.textContent).toContain(entry);
       expect(container.querySelectorAll("h2").length).toBeGreaterThan(5);
       expect(container.textContent).not.toMatch(BANS);
+      cleanup();
+    }
+  });
+
+  it("end with the next step while this device may start it: what is free with a login, the start and the price (2026-12-22)", async () => {
+    gate.visible = true;
+    gate.open = true;
+    const NEXT = {
+      "tarot-deep": { title: "이번엔 내 고민을 펼쳐 볼 차례예요", free: "열 장의 키워드와 '지금의 나' 풀이를 무료로 먼저 봐요", action: "내 카드 10장 무료로 미리 보기" },
+      match: { title: "이번엔 우리 두 사람을 볼 차례예요", free: "두 사람의 사주 여덟 글자(명식)와 한눈에 보는 요약을 무료로 먼저 봐요", action: "우리 궁합 무료로 미리 보기" },
+      "newyear-2027": { title: "이번엔 내 2027년을 볼 차례예요", free: "2027년의 제목과 한 해 요약을 무료로 먼저 봐요", action: "내 2027년 무료로 미리 보기" },
+    };
+    for (const { id, Sample, start, price } of PAGES) {
+      const { container } = await show(Sample);
+      const next = screen.getByRole("region", { name: NEXT[id].title });
+      expect(next.textContent).toContain("로그인하면");
+      expect(next.textContent).toContain(NEXT[id].free);
+      expect(next.textContent).toContain(`전체 풀이 ${price} · 자동결제 없음`);
+      expect(within(next).getByRole("link", { name: NEXT[id].action }).getAttribute("href")).toBe(start);
+      // the last thing in the sample, and its one gold button
+      expect(container.querySelector("article")!.textContent!.endsWith(next.textContent!)).toBe(true);
+      expect(container.querySelectorAll('a[class*="primary"]')).toHaveLength(1);
+      expect(container.textContent).not.toMatch(BANS);
+      cleanup();
+    }
+  });
+
+  it("offer nothing at their end while this device cannot start the product", async () => {
+    gate.visible = true;
+    gate.open = false;
+    for (const { Sample, start } of PAGES) {
+      const { container } = await show(Sample);
+      expect(container.querySelector(`a[href="${start}"]`)).toBeNull();
+      expect(container.textContent).not.toMatch(/차례예요|자동결제|미리 보기/);
       cleanup();
     }
   });

@@ -29,7 +29,12 @@ export function loadTossSdk(): Promise<TossPaymentsFactory> {
     const script = document.createElement("script");
     script.src = TOSS_SDK_URL;
     script.async = true;
-    script.onload = () => (window.TossPayments ? resolve(window.TossPayments) : reject(new Error("TossPayments missing")));
+    script.onload = () => {
+      if (window.TossPayments) return resolve(window.TossPayments);
+      // asked for again on the next try (다시 시도), as after onerror
+      loading = null;
+      reject(new Error("TossPayments missing"));
+    };
     script.onerror = () => {
       loading = null;
       reject(new Error("Toss SDK failed to load"));

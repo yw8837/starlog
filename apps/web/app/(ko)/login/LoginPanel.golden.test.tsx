@@ -8,7 +8,9 @@ import { LoginPanel } from "./LoginPanel";
  * The Korean sign-in panel byte for byte (plan 2026-12-02 Stage 1.6, golden first): recorded against the code before
  * useLoginStart() was taken out of it for the English panel, and never re-recorded. Each state it draws: the props
  * (purposes, ?login= flags, 오픈 기념, review login, the checkout's way back), an app's browser, a tap before the 만 14세
- * box, and a check the server refused.
+ * box, and a check the server refused. Words changed on purpose (each with its test in LoginPanel.test.tsx) are changed in
+ * the file by hand, those words only, so it keeps guarding every other byte and shows what the screen says: 2026-12-22, the
+ * checkout's and the home's failed-login bubble and title, and the app's-browser line. Never run -u on this file.
  */
 afterEach(() => {
   cleanup();

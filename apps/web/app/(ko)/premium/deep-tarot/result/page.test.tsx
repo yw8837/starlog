@@ -38,8 +38,9 @@ describe("/premium/deep-tarot/result", () => {
 
   it("shows the result screen otherwise, opening once after checkout (?unlock=paid), never indexed", async () => {
     gate.open = true;
-    expect(propsOf(await DeepResultPage(props({ instant: "1", unlock: "paid" })), DeepResult)).toEqual({ instant: true, autoUnlock: true });
-    expect(propsOf(await DeepResultPage(props({})), DeepResult)).toEqual({ instant: false, autoUnlock: false });
+    expect(propsOf(await DeepResultPage(props({ instant: "1", unlock: "paid" })), DeepResult)).toEqual({ instant: true, autoUnlock: true, loginFlag: null });
+    expect(propsOf(await DeepResultPage(props({})), DeepResult)).toEqual({ instant: false, autoUnlock: false, loginFlag: null });
+    expect(propsOf(await DeepResultPage(props({ login: "cancel" })), DeepResult)).toMatchObject({ loginFlag: "cancel" });
     expect(metadata.robots).toMatchObject({ index: false });
   });
 });

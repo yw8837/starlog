@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SITE, won } from "@/lib/config";
 import { PREMIUM_IDS } from "@/lib/premium/products";
+import { SET_START_HREF } from "@/lib/premium/setStart";
 import { resetPremiumStatusForTests } from "@/lib/premium/status";
 
 const trackKo = vi.hoisted(() => vi.fn((_event: string, _params?: Record<string, unknown>) => true));
@@ -16,7 +17,7 @@ vi.mock("next/link", () => ({
   ),
 }));
 
-const { NewYearOfferCards, SET_OFFER_HREF } = await import("./NewYearOfferCards");
+const { NewYearOfferCards } = await import("./NewYearOfferCards");
 
 /**
  * GET /api/premium/status as the server answers it: every product visible (or not), open for purchase as visible unless
@@ -67,16 +68,20 @@ describe("NewYearOfferCards: the paid offers under a free result", () => {
     const set = screen.getByRole("region", { name: `${SITE.price.set.name} 세트` });
     expect(set.textContent).toContain(won(SITE.price.set.krw));
     expect(set.textContent).toContain(`따로 사면 ${won(newyear.krw + match.krw)}, ${won(saving)} 아껴요`);
-    expect(set.querySelector("a")!.getAttribute("href")).toBe(SET_OFFER_HREF);
-    expect(SET_OFFER_HREF).toBe(`/pay/checkout?${new URLSearchParams({ product: "set-2027", returnTo: "/premium/newyear-2027/new" })}`);
+    expect(set.querySelector("a")!.getAttribute("href")).toBe(SET_START_HREF);
+    // The free preview first, never straight to the checkout; the preview offers the set (components/premium/PremiumUnlock.tsx).
+    expect(SET_START_HREF).toBe("/premium/newyear-2027/new?set=1");
+    expect(set.textContent).toContain("신년운세 미리보기를 본 뒤 세트로 결제할 수 있어요");
+    expect(one.textContent).toContain("제목과 한 해 요약은 로그인하면 무료예요");
+    expect(document.querySelector('a[href^="/pay"]')).toBeNull();
     // No hype, no counters: the cards say what and how much only.
     expect(document.body.textContent).not.toMatch(/베타|마감|남았|한정|%|점수/);
   });
 
   it("sends paid_cta_click with the tool and the product on a tap", async () => {
     await show(premiumStatus(true, true));
-    fireEvent.click(screen.getByRole("link", { name: "2027 신년운세 자세히 보기" }));
-    fireEvent.click(screen.getByRole("link", { name: `${SITE.price.set.name} 세트로 결제하기` }));
+    fireEvent.click(screen.getByRole("link", { name: "2027 신년운세 무료 미리보기와 샘플 보기" }));
+    fireEvent.click(screen.getByRole("link", { name: `${SITE.price.set.name} 세트, 무료 미리보기부터 보기` }));
     expect(trackKo.mock.calls).toEqual([
       ["paid_cta_click", { tool: "now", item_id: "newyear-2027" }],
       ["paid_cta_click", { tool: "now", item_id: "set-2027" }],
@@ -98,8 +103,8 @@ describe("NewYearOfferCards: the paid offers under a free result", () => {
   it("names each link by its product, for a screen reader's list of links", async () => {
     await show(premiumStatus(true, true));
     expect(screen.getAllByRole("link").map((link) => link.getAttribute("aria-label"))).toEqual([
-      "2027 신년운세 자세히 보기",
-      `${SITE.price.set.name} 세트로 결제하기`,
+      "2027 신년운세 무료 미리보기와 샘플 보기",
+      `${SITE.price.set.name} 세트, 무료 미리보기부터 보기`,
     ]);
   });
 

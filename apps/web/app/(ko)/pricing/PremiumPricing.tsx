@@ -5,10 +5,10 @@ import type { ReactNode } from "react";
 import { setRefundRule } from "@/components/legal/PremiumLegal";
 import s from "@/components/legal/legal.module.css";
 import { SITE, won } from "@/lib/config";
-import { REFUND_DAYS, SET_PRODUCT_ID } from "@/lib/pay/catalog";
-import { checkoutHref } from "@/lib/pay/offer";
+import { REFUND_DAYS } from "@/lib/pay/catalog";
 import { opensAtText } from "@/lib/premium/offer";
 import { PREMIUM, PREMIUM_IDS, premiumPath } from "@/lib/premium/products";
+import { SET_START_HREF } from "@/lib/premium/setStart";
 import { usePremiumStatus } from "@/lib/premium/status";
 
 function Check() {
@@ -48,8 +48,9 @@ function SetCard() {
         ))}
       </ul>
       <p>{setRefundRule()}</p>
+      <p>신년운세 미리보기를 본 뒤 세트로 결제할 수 있어요</p>
       <p>
-        <Link href={checkoutHref(SET_PRODUCT_ID, "/premium/newyear-2027/new")}>세트로 결제하기</Link>
+        <Link href={SET_START_HREF}>무료 미리보기부터 보기</Link>
       </p>
     </section>
   );

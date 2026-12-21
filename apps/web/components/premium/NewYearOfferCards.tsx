@@ -4,8 +4,8 @@ import Link from "next/link";
 import { SITE, won } from "@/lib/config";
 import { trackKo, type KoTool } from "@/lib/analytics.ko";
 import { SET_PRODUCT_ID, productById, sellable } from "@/lib/pay/catalog";
-import { checkoutHref } from "@/lib/pay/offer";
 import { PREMIUM, inWindow, premiumPath } from "@/lib/premium/products";
+import { SET_START_HREF } from "@/lib/premium/setStart";
 import { usePremiumStatus } from "@/lib/premium/status";
 import s from "./NewYearOfferCards.module.css";
 
@@ -13,8 +13,6 @@ const NEWYEAR = PREMIUM["newyear-2027"];
 /** The set against its two readings bought apart (owner 2026-11-10: the real saving, nothing else), as /pricing says it. */
 const SET_APART = NEWYEAR.krw + PREMIUM.match.krw;
 const SET_SAVING = SET_APART - SITE.price.set.krw;
-/** The set's checkout, coming back to the 2027 신년운세 start: the same link as /pricing's set card. */
-export const SET_OFFER_HREF = checkoutHref(SET_PRODUCT_ID, `${premiumPath("newyear-2027")}/new`);
 
 /**
  * The paid next step under a free result (2027 키워드, 나를 닮은 타로 카드, 지금의 한 장): 2027 신년운세 where it is on sale
@@ -45,12 +43,13 @@ export function NewYearOfferCards({ tool }: { tool: KoTool }) {
               {`${NEWYEAR.name} 전체 풀이`}
             </h3>
             <p className={s.cardSub}>{NEWYEAR.sub}</p>
+            <p className={s.cardSub}>제목과 한 해 요약은 로그인하면 무료예요</p>
             <p className={s.price}>
               {won(NEWYEAR.krw)}
               <span className={s.priceUnit}>1회</span>
             </p>
-            <Link href={premiumPath("newyear-2027")} className={s.link} aria-label={`${NEWYEAR.name} 자세히 보기`} onClick={click(NEWYEAR.id)}>
-              자세히 보기 <span aria-hidden="true">→</span>
+            <Link href={premiumPath("newyear-2027")} className={s.link} aria-label={`${NEWYEAR.name} 무료 미리보기와 샘플 보기`} onClick={click(NEWYEAR.id)}>
+              무료 미리보기와 샘플 보기 <span aria-hidden="true">→</span>
             </Link>
           </section>
         ) : null}
@@ -65,8 +64,9 @@ export function NewYearOfferCards({ tool }: { tool: KoTool }) {
               <span className={s.priceUnit}>1회</span>
             </p>
             <p className={s.saving}>{`따로 사면 ${won(SET_APART)}, ${won(SET_SAVING)} 아껴요`}</p>
-            <Link href={SET_OFFER_HREF} className={s.link} aria-label={`${SITE.price.set.name} 세트로 결제하기`} onClick={click(SET_PRODUCT_ID)}>
-              세트로 결제하기 <span aria-hidden="true">→</span>
+            <p className={s.cardSub}>신년운세 미리보기를 본 뒤 세트로 결제할 수 있어요</p>
+            <Link href={SET_START_HREF} className={s.link} aria-label={`${SITE.price.set.name} 세트, 무료 미리보기부터 보기`} onClick={click(SET_PRODUCT_ID)}>
+              무료 미리보기부터 보기 <span aria-hidden="true">→</span>
             </Link>
           </section>
         ) : null}

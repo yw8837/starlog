@@ -63,8 +63,8 @@ describe("지금의 한 장: the funnel events", () => {
 
     // The free next steps stay; the offers come under them.
     expect(screen.getByRole("link", { name: /카드 3장|이어 읽기/ })).toBeTruthy();
-    fireEvent.click(await screen.findByRole("link", { name: "2027 신년운세 자세히 보기" }));
-    fireEvent.click(screen.getByRole("link", { name: /세트로 결제하기$/ }));
+    fireEvent.click(await screen.findByRole("link", { name: "2027 신년운세 무료 미리보기와 샘플 보기" }));
+    fireEvent.click(screen.getByRole("link", { name: /세트, 무료 미리보기부터 보기$/ }));
     expect(trackKo.mock.calls.slice(1)).toEqual([
       ["paid_cta_click", { tool: "now", item_id: "newyear-2027" }],
       ["paid_cta_click", { tool: "now", item_id: "set-2027" }],
@@ -98,7 +98,7 @@ describe("지금의 한 장: the funnel events", () => {
     fireEvent.click(tableCards()[2]!);
     await screen.findByRole("button", { name: "한 번 더 뽑기" });
     await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(screen.queryByRole("link", { name: "2027 신년운세 자세히 보기" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "2027 신년운세 무료 미리보기와 샘플 보기" })).toBeNull();
     expect(document.querySelector('a[href^="/premium"], a[href^="/pay"]')).toBeNull();
   });
 });

@@ -12,7 +12,11 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/pay/che
     <div className="page-shell">
       <NightSky fixed moon={false} />
       <main className="page-col">
-        <CheckoutView productId={typeof query.product === "string" ? query.product : ""} returnTo={safeReturnTo(typeof query.returnTo === "string" ? query.returnTo : null)} />
+        <CheckoutView
+          productId={typeof query.product === "string" ? query.product : ""}
+          returnTo={safeReturnTo(typeof query.returnTo === "string" ? query.returnTo : null)}
+          loginFlag={typeof query.login === "string" ? query.login : null}
+        />
       </main>
     </div>
   );

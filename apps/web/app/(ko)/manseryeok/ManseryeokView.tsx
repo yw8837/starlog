@@ -8,6 +8,9 @@ import { InputLine } from "@/components/saju/InputLine";
 import { SajuFields } from "@/components/saju/SajuForm";
 import { chartFor, type ChartResult } from "@/components/saju/useSajuChart";
 import { Button } from "@/components/ui/Button";
+import { won } from "@/lib/config";
+import { PREMIUM } from "@/lib/premium/products";
+import { usePremiumStatus } from "@/lib/premium/status";
 import { saveSajuContext, saveSajuProfile, useSajuProfile } from "@/lib/sajuFlow";
 import type { SajuForm } from "@/lib/sajuForm";
 import s from "./manseryeok.module.css";
@@ -16,11 +19,13 @@ const CONSENT = "출생 정보를 만세력 계산에 쓰는 데 동의해요";
 
 /**
  * /manseryeok's tool: the birth fields, then the chart computed here in the browser. The birth stays in this component's state
- * (anyone's may be looked up); it becomes the device's saved one only when the visitor goes on to the reading.
+ * (anyone's may be looked up); it becomes the device's saved one only when the visitor goes on to a reading: 2027 신년운세's
+ * free preview first, where it is on sale here (GET /api/premium/status) and this birth has a chart, then the saju reading.
  */
 export function ManseryeokView() {
   const router = useRouter();
   const { profile } = useSajuProfile();
+  const newyear = usePremiumStatus()?.["newyear-2027"];
   const [shown, setShown] = useState<{ form: SajuForm; result: ChartResult } | null>(null);
   // After 다른 생일로 보기 the fields start empty, not from the saved birth.
   const [blank, setBlank] = useState(false);
@@ -38,11 +43,13 @@ export function ManseryeokView() {
     const { form, result } = shown;
     const same = JSON.stringify(profile) === JSON.stringify(form);
     const replaces = Boolean(profile) && !same;
-    const goOn = () => {
+    const stores = replaces ? "누르면 이 기기에 저장된 생일이 이 생일로 바뀌어요." : "누르면 이 생일을 이 기기에 저장해요.";
+    const offersYear = newyear?.visible === true && newyear.open && "chart" in result;
+    const goOn = (path: string) => () => {
       // The 요즘 상황 chips were picked for another birth (or are left over from an erased one): this reading starts without them.
       if (!same) saveSajuContext({});
       saveSajuProfile(form);
-      router.push("/saju/chart");
+      router.push(path);
     };
     const again = () => {
       setShown(null);
@@ -55,12 +62,22 @@ export function ManseryeokView() {
         <ChartPanel result={result} />
         {"chart" in result ? <HiddenStems chart={result.chart} /> : null}
         <div className={s.actions}>
-          <Button block trailing="→" onClick={goOn}>
+          {offersYear ? (
+            <>
+              <p className={s.note}>{`아래 풀이 버튼을 ${stores}`}</p>
+              <Button block trailing="→" onClick={goOn("/premium/newyear-2027/new")}>
+                이 생일로 2027년 무료 미리 보기
+              </Button>
+              <p className={s.note}>{`제목과 한 해 요약은 로그인하면 무료, 전체 풀이는 ${won(PREMIUM["newyear-2027"].krw)}이에요.`}</p>
+              <p className={s.note}>출생 정보는 다음 화면에서 ‘2027년 미리 보기’를 누를 때 서버로 보내요.</p>
+            </>
+          ) : null}
+          <Button variant={offersYear ? "secondary" : "primary"} block trailing="→" onClick={goOn("/saju/chart")}>
             이 생일로 사주 풀이 보기
           </Button>
-          <p className={s.note}>
-            {replaces ? "누르면 이 기기에 저장된 생일이 이 생일로 바뀌어요." : "누르면 이 생일을 이 기기에 저장해요."} 로그인했다면 맛보기 풀이를 쓰려고 출생 정보를 서버로 보내요.
-          </p>
+          {/* Under each button, what it saves and sends, and when: /saju/chart asks for its 맛보기 at once, only with a login; 2027 신년운세 sends the birth
+              once 2027년 미리 보기 is pressed on its own form, with a login or not (the server then asks for the login). */}
+          <p className={s.note}>{offersYear ? "로그인했다면 맛보기 풀이를 쓰려고 출생 정보를 바로 서버로 보내요." : `${stores} 로그인했다면 맛보기 풀이를 쓰려고 출생 정보를 바로 서버로 보내요.`}</p>
           <Button variant="secondary" block onClick={again}>
             다른 생일로 보기
           </Button>

@@ -58,7 +58,7 @@ describe("the English home (plan 2026-12-02 Stage 1.5)", () => {
     const { container } = render(<EnHome />);
     expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual(["Pull one card. Read one line. No sign-up."]);
     const hero = screen.getByRole("heading", { level: 1 }).closest("section") as HTMLElement;
-    expect(within(hero).getByText("78 cards played by cats and rabbits, plus the Korean Four Pillars (saju) in words anyone can follow.")).toBeTruthy();
+    expect(within(hero).getByText("78 cards, many played by cats and rabbits, plus the Korean Four Pillars (saju) in words anyone can follow.")).toBeTruthy();
     // the one primary action: the hero's button (the existing Button component) to the one-card page, scoped like every link
     const cta = within(hero).getByRole("link", { name: "Pull one card, free" });
     expect(cta.getAttribute("href")).toBe("/en/now");

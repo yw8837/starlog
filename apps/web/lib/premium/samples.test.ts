@@ -103,4 +103,17 @@ describe("premium samples", () => {
       expect(PREMIUM_SAMPLES[id].input.summary.length).toBeGreaterThan(0);
     }
   });
+
+  it("take 2027 신년운세's excerpt from its 관계 section, in the approved words, not the chart's terms (2026-12-22)", () => {
+    const excerpt = sampleExcerpt("newyear-2027");
+    expect(excerpt.heading).toBe("관계");
+    expect(excerpt.body).toMatch(/^상대가 무심코 한 말에 서운했는데/);
+    expect(year.reading.areas.relations.body.startsWith(excerpt.body)).toBe(true);
+    expect(excerpt.body).not.toMatch(/일간|천간|지지|원국|정재|세운/);
+    // its one saju word (상관 reads as a boss at work) is explained under it, and it says which reading it is from
+    expect(excerpt.body).toContain("상관이 들어오는 해에는");
+    expect(excerpt.gloss).toContain("‘상관’은 속마음을 말과 표현으로 꺼내는 힘");
+    expect(excerpt.from).toBe("2027년 풀이 중");
+    for (const id of ["tarot-deep", "match"] as const) expect(Object.keys(sampleExcerpt(id))).toEqual(["heading", "body"]);
+  });
 });

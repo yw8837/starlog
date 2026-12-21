@@ -3,11 +3,14 @@
 import Link from "next/link";
 import { Rabbit } from "@/components/characters/Rabbit";
 import { Stepper } from "@/components/tarot/Stepper";
+import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { loginMessage } from "@/lib/account/client";
 import { safeReturnTo } from "@/lib/account/returnTo";
 import { useLoginStart } from "@/lib/account/useLoginStart";
 import { SITE } from "@/lib/config";
+import { premiumPath } from "@/lib/premium/products";
+import { usePremiumStatus } from "@/lib/premium/status";
 import s from "./LoginPanel.module.css";
 
 type LoginPanelProps = {
@@ -32,14 +35,18 @@ function backTarget(next: string): string {
   return path === "/pay/checkout" ? safeReturnTo(new URLSearchParams(search).get("returnTo")) : next;
 }
 
+/** The ?login= flags of a login that did not happen, which the Kakao and Google callbacks bring here instead of the home. */
+const NOT_IN = new Set(["cancel", "failed", "closed", "unavailable", "busy"]);
+
 const under = (path: string, base: string) => path === base || path.startsWith(`${base}/`);
 
 /**
  * What the login is for, from where it comes back to (spec 2026-11-11 entry funnel renewal 3.9): the reason the visitor came,
  * in 해요체. The tarot 맛보기's login carries its one-time ?resume= mark (FreeResult); the unlock sheet's 로그인하고 전체 풀이
- * 보기 does not, so that one keeps the full reading's title, as do the checkout and premium.
+ * 보기 does not, so that one keeps the full reading's title. A premium preview is free, except back from a payment
+ * (?unlock=paid) and from its pay or open button (?for=full: PremiumUnlock, usePremiumOpen): those are the full reading.
  */
-function purpose(next: string, opening: boolean): { bubble: string; title: string } {
+function purpose(next: string, opening: boolean, status: string | null): { bubble: string; title: string } {
   const [path = "", search = ""] = next.split("#")[0]!.split("?");
   const query = new URLSearchParams(search);
   if (under(path, "/bonds")) return { bubble: "내 별자리를 계정에 적어둘게요", title: "로그인하고 내 별자리 만들기" };
@@ -51,7 +58,29 @@ function purpose(next: string, opening: boolean): { bubble: string; title: strin
   if (path === "/today") return { bubble: "고른 카드는 그대로 기억해 둘게요", title: "로그인하고 오늘의 카드 펼치기" };
   if (path.startsWith("/b/")) return { bubble: "적은 닉네임과 카드는 그대로 있어요", title: "로그인하고 별 되기" };
   if (under(path, "/saju/grade")) return { bubble: "등급 카드는 그대로 있어요", title: "로그인하고 등급 풀이 열기" };
+  if (query.get("unlock") !== "paid" && query.get("for") !== "full") {
+    if (path === "/premium/newyear-2027/preview") return { bubble: "넣은 생일은 그대로 있어요", title: "로그인하고 내 2027년 무료로 미리 보기" };
+    if (path === "/premium/match/preview") return { bubble: "입력한 내용은 그대로 있어요", title: "로그인하고 궁합 무료로 미리 보기" };
+    if (path === "/premium/deep-tarot/result") return { bubble: "고른 카드와 질문은 그대로 있어요", title: "로그인하고 카드 풀이 무료로 미리 보기" };
+  }
+  if (path === "/pay/checkout") return { bubble: "로그인하면 결제 화면으로 바로 이어져요", title: "로그인하고 결제 이어 하기" };
+  // A login with no page to come back to (the Kakao and Google callbacks): there is no reading to promise.
+  if (path === "/" && status && NOT_IN.has(status)) return { bubble: "로그인하면 홈에서 다시 시작해요", title: "다시 로그인하기" };
   return { bubble: `이 풀이를 ${SITE.nameKo}에 적어둘게요`, title: "로그인하고 전체 풀이 보기" };
+}
+
+/**
+ * Under a failed login with no page to come back to, after the sign-in buttons and their consent line: a way back to 2027 신년운세
+ * for whoever was on it (the server cannot tell where the login started, so it says "if"), only while it is on sale here
+ * (/api/premium/status).
+ */
+function NewYearAgain() {
+  const selling = usePremiumStatus()?.["newyear-2027"].open === true;
+  return selling ? (
+    <Button href={`${premiumPath("newyear-2027")}/new`} variant="secondary" block>
+      신년운세 보던 중이면 생일 다시 넣기
+    </Button>
+  ) : null;
 }
 
 /**
@@ -64,7 +93,10 @@ export function LoginPanel({ next, status, opening = false, reviewLoginOn = fals
   // The age check, the start and the app's own Google sign-in: lib/account/useLoginStart.ts (shared with the English panel).
   const { adult, confirmAge, showError, failure, checkbox, inApp, start } = useLoginStart(next, navigate);
   const note = loginMessage(failure ?? status);
-  const copy = purpose(next, opening);
+  const copy = purpose(next, opening, status);
+  // A failed login with no page to come back to may have moved to another browser (an app's browser → KakaoTalk → Safari), where
+  // nothing entered before is kept; the server cannot tell, so the line is an "if".
+  const lost = next === "/" && status === "failed";
 
   return (
     <div className={s.screen}>
@@ -83,6 +115,7 @@ export function LoginPanel({ next, status, opening = false, reviewLoginOn = fals
           {note ?? ""}
         </p>
         {note ? <p className={s.error}>{note}</p> : null}
+        {lost ? <p className={s.consent}>다른 브라우저로 넘어왔다면 하던 풀이는 처음부터 다시 넣어야 해요.</p> : null}
         <Checkbox
           ref={checkbox}
           checked={adult}
@@ -115,11 +148,12 @@ export function LoginPanel({ next, status, opening = false, reviewLoginOn = fals
           </svg>
           Google로 계속하기
         </button>
-        {inApp && status !== "in-app" ? <p className={s.consent}>앱 안 브라우저에서는 카카오로 로그인해 주세요. Google로 가입했다면 Safari·Chrome에서 열어 주세요.</p> : null}
+        {inApp && status !== "in-app" ? <p className={s.consent}>앱 안에서는 카카오로 로그인해 주세요. Google로 가입했다면 Safari·Chrome에서 열어 주세요.</p> : null}
 
         <p className={s.consent}>
           계속하면 <Link href="/terms">이용약관</Link>과 <Link href="/privacy">개인정보처리방침</Link>에 동의하게 돼요
         </p>
+        {lost ? <NewYearAgain /> : null}
         {/*
           Google Play 심사자는 카카오·Google 로그인을 쓸 수 없어서 아이디·비밀번호 심사용 로그인(/login/review)으로 들어간다
           (apps/android/store/reviewer-access.md). 심사자는 영어로 안내를 읽으니 문구는 일부러 영어다. 심사용 로그인이 켜져 있을

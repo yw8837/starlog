@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 
 /**
  * Home layout (spec 2026-11-11 entry funnel renewal 3.1, with the worry catalog of spec 2026-11-26 §5.4): one hook first —
- * 타로로's question, the first screen's only gold button, to 지금의 한 장 — then the 오픈 기념 line, the 고민 판 (six worries
- * where the 타로 · 사주 cards were), the 2027 line, the 2027 키워드 line, the two quick cards, 도구로 바로 보기 (타로 3장 보기 ·
+ * 타로로's question, the first screen's only gold button, to 지금의 한 장 — then the 오픈 기념 line, the 2027 line, the 고민 판
+ * (six worries where the 타로 · 사주 cards were), the 2027 set line, the 2027 키워드 line, the two quick cards, 도구로 바로 보기 (타로 3장 보기 ·
  * 사주 보기), 별자리 인연, the guide, the FAQ; and the navigation in the right place for the width (bottom bar on phones,
  * top-right pills from 1024px).
  */

@@ -43,6 +43,11 @@
   color: #2a1b4d;
 }
 
+/* Also when a script moved the focus here after a tap (no :focus-visible then): the row shows where it is. */
+.check:focus-within {
+  border-color: var(--focus-ring);
+}
+
 .check input:focus-visible + .box {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;

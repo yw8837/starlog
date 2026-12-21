@@ -15,7 +15,7 @@ import { ReportReading } from "@/components/report/ReportReading";
 import { Paper } from "@/components/tarot/Paper";
 import { Stepper } from "@/components/tarot/Stepper";
 import s from "@/app/(ko)/tarot/result/FreeResult.module.css";
-import { keptUnknown, loginHref, useAccount, useShown } from "@/lib/account/client";
+import { keptUnknown, loginHref, loginMessage, useAccount, useShown } from "@/lib/account/client";
 import { withFlags } from "@/lib/flowState";
 import { approxCharsText } from "@/lib/pricing";
 import { clearPremiumResume, pendingResumeToken, premiumApiPath } from "@/lib/premium/client";
@@ -43,7 +43,7 @@ const acceptPreview = (data: unknown): data is { preview: MatchPreviewData } =>
  * the reading on this device; then the tab forgets the flow and its preview, so the other person's birth lives only
  * sealed in the user's own chapter token (P5 spec §9).
  */
-export function MatchPreview({ instant, autoUnlock = false }: { instant: boolean; autoUnlock?: boolean }) {
+export function MatchPreview({ instant, autoUnlock = false, loginFlag = null }: { instant: boolean; autoUnlock?: boolean; loginFlag?: string | null }) {
   const router = useRouter();
   const { flow } = useMatchFlow();
   const account = useAccount();
@@ -209,6 +209,7 @@ export function MatchPreview({ instant, autoUnlock = false }: { instant: boolean
             body="입력한 정보는 그대로 있어요. 카카오나 Google로 로그인하면 바로 이어서 보여 드려요."
             href={loginHref(PREVIEW_PATH)}
             action="로그인하고 미리보기 보기"
+            note={loginMessage(loginFlag)}
           />
         ) : teaserError ? (
           <ErrorPanel view={teaserError} onRetry={() => setAttempt((n) => n + 1)} editHref="/premium/match/new" />

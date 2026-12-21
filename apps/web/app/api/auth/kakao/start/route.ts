@@ -3,8 +3,10 @@ import { MOCK_CODE_PREFIX, authorizeUrl, isKakaoTalkInApp, kakaoConfigProblems, 
 import { ageChecked, issueOAuthState } from "@/lib/account/oauthState";
 import { redirectTo } from "@/lib/account/redirect";
 import { openAccountRoute } from "@/lib/account/request";
+import { inReturnLocale } from "@/lib/account/returnLocale";
 import { safeReturnTo } from "@/lib/account/returnTo";
 import { localeOfRequest } from "@/lib/i18n/enHost";
+import { splitLocale } from "@/lib/i18n/paths";
 import { loginOpen, paymentsMode } from "@/lib/pay/mode";
 import { randomId } from "@/lib/security/sign";
 
@@ -21,12 +23,16 @@ export async function GET(request: Request): Promise<Response> {
   if (localeOfRequest(request) === "en") return new Response("Not found", { status: 404, headers: { "Cache-Control": "no-store" } });
   const url = new URL(request.url);
   const returnTo = safeReturnTo(url.searchParams.get("returnTo"));
+  // A login that does not start, with only the home to come back to and no account here: the login screen, which says why
+  // (the home reads no ?login=), as the callback does. While payments are off /login is a 404: the home.
+  const toHome = splitLocale(returnTo.split("?")[0]!).path === "/";
+  const notIn = (loggedIn: boolean) => (toHome && !loggedIn ? inReturnLocale(returnTo, paymentsMode() === "off" ? "/" : "/login", request) : returnTo);
   const ctx = await openAccountRoute(request, { limiter: "AUTH_LIMITER" });
-  if (ctx instanceof Response) return redirectTo(request, returnTo, { login: ctx.status === 429 ? "busy" : "unavailable" });
+  if (ctx instanceof Response) return redirectTo(request, notIn(false), { login: ctx.status === 429 ? "busy" : "unavailable" });
   const problems = kakaoConfigProblems();
   if (problems.length) {
     console.error(JSON.stringify({ evt: "config.kakao_invalid", problems }));
-    return redirectTo(request, returnTo, { login: "unavailable" });
+    return redirectTo(request, notIn(!!ctx.session), { login: "unavailable" });
   }
   if (url.searchParams.get("purpose") === "delete") {
     // KakaoTalk's in-app browser logs in with the app's own session: no real re-check there (?delete=in-app).
@@ -42,7 +48,7 @@ export async function GET(request: Request): Promise<Response> {
         : authorizeUrl(state, "delete");
     return redirectTo(request, target, {}, [cookie]);
   }
-  if (!loginOpen(paymentsMode(), ctx.owner)) return redirectTo(request, returnTo, { login: "closed" });
+  if (!loginOpen(paymentsMode(), ctx.owner)) return redirectTo(request, notIn(!!ctx.session), { login: "closed" });
   if (!(await ageChecked(url.searchParams.get("age"), ctx.secret, ctx.now))) return redirectTo(request, "/login", { next: returnTo });
   const { state, cookie } = await issueOAuthState({ returnTo, purpose: "login", age: true }, ctx.secret, ctx.now);
   const target =

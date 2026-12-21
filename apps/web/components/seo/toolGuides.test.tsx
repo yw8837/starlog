@@ -86,3 +86,16 @@ describe("prices and 오픈 기념 무료 come from the config", () => {
     }
   });
 });
+
+// Review 2026-12-22 round 2 (손님 1): both buttons under the result save the birth on this device, and the answer says when it is
+// sent. This FAQ is shown text only: the page carries no FAQPage JSON-LD, so there is no second copy to keep in step.
+describe("the 만세력 guide's storage answer", () => {
+  it("says only the reading buttons save the birth and when it is sent, and goes out as no FAQPage", () => {
+    const { container } = render(<ManseryeokGuide />);
+    const answer = [...container.querySelectorAll("dt")].find((dt) => dt.textContent === "넣은 생일이 저장되나요?")!.nextElementSibling!.textContent ?? "";
+    // no button names: the 2027 button is there only while the reading is on sale
+    expect(answer).toContain("결과 아래 풀이 버튼을 누를 때만 이 기기에 저장하고, 출생 정보는 풀이를 쓸 때 서버로 보내요");
+    expect(answer).not.toMatch(/'이 생일로 사주 풀이 보기'를 누를 때만/);
+    expect(container.querySelector('script[type="application/ld+json"]')).toBeNull();
+  });
+});

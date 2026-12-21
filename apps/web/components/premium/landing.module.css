@@ -161,6 +161,7 @@
 
 .again {
   display: grid;
+  gap: 8px;
 }
 
 .guide {
@@ -213,6 +214,22 @@
   display: grid;
   gap: 20px;
   padding: 20px 0 40px;
+}
+
+/* The sample's end: the visitor's own free preview, the page's one gold button. */
+.next {
+  display: grid;
+  gap: 12px;
+  padding: 20px 18px;
+  border: 1px solid var(--glass-line);
+  border-radius: 18px;
+  background: var(--glass);
+}
+
+.head .note,
+.again .note,
+.next .note {
+  text-align: center;
 }
 
 @media (prefers-reduced-motion: reduce) {

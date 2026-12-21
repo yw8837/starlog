@@ -11,12 +11,13 @@ export const metadata: Metadata = { title: `${PREMIUM["tarot-deep"].name} 샘플
 
 /** The whole sample (plan-reconciled §4.6): a 404 unless premium is visible here, like its product page. */
 export default async function DeepTarotSamplePage() {
-  if (!(await premiumStateHere("tarot-deep")).visible) notFound();
+  const state = await premiumStateHere("tarot-deep");
+  if (!state.visible) notFound();
   return (
     <div className="page-shell">
       <NightSky fixed moon={false} />
       <main className="page-col page-wide">
-        <PremiumSample id="tarot-deep" />
+        <PremiumSample id="tarot-deep" open={state.open} />
       </main>
       <Footer />
     </div>

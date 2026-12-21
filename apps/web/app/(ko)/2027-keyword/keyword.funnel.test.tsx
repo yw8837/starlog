@@ -69,8 +69,8 @@ describe("2027 키워드: the funnel events", () => {
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
     await act(async () => {});
-    fireEvent.click(await screen.findByRole("link", { name: "2027 신년운세 자세히 보기" }));
-    fireEvent.click(screen.getByRole("link", { name: /세트로 결제하기$/ }));
+    fireEvent.click(await screen.findByRole("link", { name: "2027 신년운세 무료 미리보기와 샘플 보기" }));
+    fireEvent.click(screen.getByRole("link", { name: /세트, 무료 미리보기부터 보기$/ }));
     const family = screen.getByRole("link", { name: "가족·친구 것도 보기" });
     expect(family.getAttribute("href")).toBe("#find");
     fireEvent.click(family);

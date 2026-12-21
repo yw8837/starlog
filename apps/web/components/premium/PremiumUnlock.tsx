@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/Button";
 import { CrisisContacts } from "@/components/ui/CrisisContacts";
 import s from "@/components/tarot/UnlockSheet.module.css";
 import { loginHref, type AccountState } from "@/lib/account/client";
+import { withQuery } from "@/lib/account/returnTo";
 import { SITE, won } from "@/lib/config";
 import { REFUND_DAYS, SET_PRODUCT_ID, refundAmount } from "@/lib/pay/catalog";
 import { checkoutHref } from "@/lib/pay/offer";
@@ -109,7 +110,8 @@ export function PremiumUnlock({ id, account, status, returnTo, onOpen, resumable
       break;
     case "login":
       primary = (
-        <Button href={loginHref(returnTo)} block>
+        // ?for=full: the login says 전체 풀이, not the free preview (LoginPanel purpose).
+        <Button href={loginHref(withQuery(returnTo, { for: "full" }))} block>
           로그인하고 결제하기
         </Button>
       );

@@ -11,12 +11,13 @@ export const metadata: Metadata = { title: `${PREMIUM["match"].name} 샘플`, ro
 
 /** The whole sample (plan-reconciled §4.6): a 404 unless premium is visible here, like its product page. */
 export default async function MatchSamplePage() {
-  if (!(await premiumStateHere("match")).visible) notFound();
+  const state = await premiumStateHere("match");
+  if (!state.visible) notFound();
   return (
     <div className="page-shell">
       <NightSky fixed moon={false} />
       <main className="page-col page-wide">
-        <PremiumSample id="match" />
+        <PremiumSample id="match" open={state.open} />
       </main>
       <Footer />
     </div>

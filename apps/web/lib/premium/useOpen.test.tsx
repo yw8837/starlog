@@ -97,9 +97,9 @@ describe("usePremiumOpen when the reading ends without passing through save (aud
     expect(sessionStorage.getItem(RESUME_KEY)).toBeNull();
   });
 
-  it("goes to the login page on LOGIN_REQUIRED without flashing an error first", async () => {
+  it("goes to the login page on LOGIN_REQUIRED without flashing an error first, marked ?for=full (the reading is paid for, not a free preview)", async () => {
     const { result } = openWith(() => Response.json({ code: "LOGIN_REQUIRED" }, { status: 401 }));
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/login?next=%2Fpremium%2Fnewyear-2027%2Fpreview"));
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/login?next=%2Fpremium%2Fnewyear-2027%2Fpreview%3Ffor%3Dfull"));
     await waitFor(() => expect(result.current.running).toBeNull());
     expect(result.current.error).toBeNull();
   });

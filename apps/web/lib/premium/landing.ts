@@ -23,8 +23,12 @@ export interface LandingCopy {
   guide: string;
   /** What one purchase holds goes up beside the price, and the sample ahead of 이렇게 읽어요 (owner 2026-12-21). */
   insideFirst?: true;
-  /** where 시작하기 goes: 켈틱 크로스 10장 skips the 다리 화면 into its builder */
+  /** where the page's two buttons (`next.action`, the free preview) go: 켈틱 크로스 10장 skips the 다리 화면 into its builder */
   start: string;
+  /** under those buttons, before the price: what the preview shows for free after a login */
+  free: string;
+  /** the sample page's last box, while the product may be started here: what the free preview (after a login) shows, and its button to `start` */
+  next: { title: string; body: string; action: string };
 }
 
 const REOPEN = "다 받기 전에 화면을 닫거나 연결이 끊겨도 3번까지 다시 열어 끝까지 받을 수 있어요.";
@@ -56,12 +60,18 @@ export const LANDING: Readonly<Record<PremiumId, LandingCopy>> = {
     ],
     guide: "celtic-cross-spread",
     start: DEEP_TAROT_HREF,
+    free: "열 장의 키워드와 '지금의 나' 풀이는 로그인하면 무료",
+    next: {
+      title: "이번엔 내 고민을 펼쳐 볼 차례예요",
+      body: "질문을 만들고 카드 10장을 뽑은 뒤 로그인하면 열 장의 키워드와 '지금의 나' 풀이를 무료로 먼저 봐요. 읽어 보고 전체를 열지 정하면 돼요.",
+      action: "내 카드 10장 무료로 미리 보기",
+    },
   },
   // saju only (owner 2026-10-17): the two people, then the year ahead and how to treat each other
   match: {
     title: PREMIUM.match.name,
     description: `나와 그 사람의 사주로 두 사람의 관계와 앞으로 1년을 함께 읽는 궁합이에요. 사주로 본 두 사람, 앞으로 1년과 서로에게 맞는 말과 행동, 이어서 물어보기 ${PREMIUM.match.followUps}번을 담아 ${won(PREMIUM.match.krw)}이에요.`,
-    method: "두 사람의 생년월일로 각자의 명식을 세우고, 두 일간과 오행, 두 일지 사이의 관계, 지금 지나는 10년을 나란히 놓고 읽어요. 그 사람 쪽은 일간과 오행의 기울기, 관계 이름으로만 말해요. 이어서 앞으로 1년을 석 달씩 나눠 두 사람의 흐름을 보고, 서로에게 맞는 말과 행동, 피하면 좋은 말과 행동을 생활의 말로 적어요.",
+    method: "두 사람의 생년월일로 각자의 사주 여덟 글자(명식)를 세우고, 두 일간과 오행, 두 일지 사이의 관계, 지금 지나는 10년을 나란히 놓고 읽어요. 그 사람 쪽은 일간과 오행의 기울기, 관계 이름으로만 말해요. 이어서 앞으로 1년을 석 달씩 나눠 두 사람의 흐름을 보고, 서로에게 맞는 말과 행동, 피하면 좋은 말과 행동을 생활의 말로 적어요.",
     steps: [
       "나와 그 사람의 생년월일과 관계를 적어요",
       "로그인하면 두 사람의 명식과 한눈에 보는 요약을 먼저 무료로 봐요",
@@ -74,17 +84,25 @@ export const LANDING: Readonly<Record<PremiumId, LandingCopy>> = {
     ],
     guide: "saju-compatibility",
     start: `${premiumPath("match")}/new`,
+    free: "두 사람의 사주 여덟 글자와 한눈에 보는 요약은 로그인하면 무료",
+    next: {
+      title: "이번엔 우리 두 사람을 볼 차례예요",
+      body: "나와 그 사람의 생년월일과 관계를 적고 로그인하면 두 사람의 사주 여덟 글자(명식)와 한눈에 보는 요약을 무료로 먼저 봐요. 읽어 보고 전체를 열지 정하면 돼요.",
+      action: "우리 궁합 무료로 미리 보기",
+    },
   },
   "newyear-2027": {
     title: PREMIUM["newyear-2027"].name,
-    description: `내 명식에 2027년의 흐름과 열두 달을 겹쳐 읽는 신년운세예요. 한 해의 큰 흐름과 달마다의 풀이, 이어서 물어보기 ${PREMIUM["newyear-2027"].followUps}번을 담아 ${won(PREMIUM["newyear-2027"].krw)}이에요.`,
-    method: "내 생년월일로 세운 명식에 2027년(정미년)의 기운과 그해에 지나는 10년, 열두 달의 흐름을 겹쳐 읽어요. 일, 돈, 관계, 몸과 생활 리듬을 나눠 보고 1월부터 12월까지 달마다 풀이해요.",
+    description: `내 사주에 2027년의 흐름과 열두 달을 겹쳐 읽는 신년운세예요. 제목과 한 해 요약은 로그인하면 무료, 달마다의 풀이와 이어서 물어보기 ${PREMIUM["newyear-2027"].followUps}번을 담은 전체 풀이는 ${won(PREMIUM["newyear-2027"].krw)}이에요.`,
+    method: "내 생년월일로 세운 사주 여덟 글자(명식)에 2027년(정미년)의 기운과 그해에 지나는 10년, 열두 달의 흐름을 겹쳐 읽어요. 일, 돈, 관계, 몸과 생활 리듬을 나눠 보고 1월부터 12월까지 달마다 풀이해요.",
     steps: [
       "생년월일과 지금 상태를 골라요",
       "로그인하면 2027년의 제목과 한 해 요약을 먼저 무료로 봐요",
       `열면 한 해의 큰 흐름, 1월~6월, 7월~12월을 차례로 적어 드려요(${minutes("newyear-2027")})`,
     ],
     faqs: [
+      { q: "띠별 무료 운세와 무엇이 달라요?", a: `띠나 태어난 해만 보지 않고, 생년월일로 세운 내 사주 여덟 글자(명식)에 2027년과 열두 달을 겹쳐 읽어요. 일, 돈, 관계, 몸과 생활 리듬을 나눠 보고 1월부터 12월까지 달마다 따로 풀이해요. 읽다가 궁금한 건 이어서 물어보기로 ${PREMIUM["newyear-2027"].followUps}번 더 물어볼 수 있어요. 로그인하면 2027년의 제목과 한 해 요약을 먼저 무료로 봐요.` },
+      { q: "풀이는 어떻게 만들어져요?", a: "생년월일로 내 명식과 2027년 열두 달의 흐름을 먼저 계산하고, 그 결과를 바탕으로 AI가 풀이를 써요. 명식에 없는 글자나 결과를 장담하는 말은 자동 검사로 걸러요." },
       { q: "언제 볼 수 있어요?", a: `${yearWindow} 열 수 있어요. 늦게 열어도 지난 달까지 열두 달이 모두 담겨요.` },
       { q: "사주 풀이와 무엇이 달라요?", a: "사주 풀이는 타고난 결과 지금의 흐름을 봐요. 2027 신년운세는 2027년 한 해에 집중해 달마다 나눠 읽어요." },
       { q: "받다가 화면을 닫으면 어떻게 돼요?", a: REOPEN },
@@ -92,6 +110,12 @@ export const LANDING: Readonly<Record<PremiumId, LandingCopy>> = {
     guide: "new-year-fortune",
     insideFirst: true,
     start: `${premiumPath("newyear-2027")}/new`,
+    free: "제목과 한 해 요약은 로그인하면 무료",
+    next: {
+      title: "이번엔 내 2027년을 볼 차례예요",
+      body: "생년월일을 넣고 로그인하면 2027년의 제목과 한 해 요약을 무료로 먼저 봐요. 읽어 보고 전체를 열지 정하면 돼요.",
+      action: "내 2027년 무료로 미리 보기",
+    },
   },
 };
 

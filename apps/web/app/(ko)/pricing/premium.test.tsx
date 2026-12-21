@@ -45,7 +45,7 @@ describe("/pricing links each reading to the page that starts it (SEO P1-1, P1-2
 });
 
 describe("/pricing's 2027 신년운세 + 프리미엄 궁합 set (owner 2026-11-10)", () => {
-  it("shows the set with its price, the real saving, both readings, its checkout and its refund rule where the server sells it; nothing before", async () => {
+  it("shows the set with its price, the real saving, both readings, the free preview first and its refund rule where the server sells it; nothing before", async () => {
     stub(true, true);
     render(<PricingPage />);
     const card = await screen.findByRole("region", { name: /2027 신년운세 \+ 프리미엄 궁합/ });
@@ -59,7 +59,10 @@ describe("/pricing's 2027 신년운세 + 프리미엄 궁합 set (owner 2026-11-
     expect(premium.textContent).toContain("따로 결제한 풀이는 열기 전에는 결제일로부터 7일 안에 전액 환불받을 수 있어요. 세트의 환불 기준은 세트 안내에 있어요.");
     // "남은 풀이 몫" is the approved app-set sentence (owner 2026-11-13, wording-proposals 6), not a countdown.
     expect(card.textContent).not.toMatch(/지금만|마감|할인|남은(?! 풀이 몫)/);
-    expect(within(card).getByRole("link").getAttribute("href")).toMatch(/^\/pay\/checkout\?product=set-2027&/);
+    // Never straight to the checkout: its notice speaks of the free preview the buyer has seen (review 2026-12-22).
+    expect(within(card).getByRole("link", { name: "무료 미리보기부터 보기" }).getAttribute("href")).toBe("/premium/newyear-2027/new?set=1");
+    expect(card.textContent).toContain("신년운세 미리보기를 본 뒤 세트로 결제할 수 있어요");
+    expect(document.querySelector('a[href^="/pay"]')).toBeNull();
     cleanup();
     resetPremiumStatusForTests();
     stub(true, false);

@@ -104,7 +104,7 @@ describe("LoginPanel in the Starlog app", () => {
     stubServer(() => Response.json({}));
     const navigate = vi.fn();
     render(<LoginPanel next="/tarot/result" status={null} navigate={navigate} />);
-    expect(screen.queryByText(/앱 안 브라우저에서는/)).toBeNull();
+    expect(screen.queryByText(/앱 안에서는/)).toBeNull();
     fireEvent.click(screen.getByRole("checkbox", { name: "만 14세 이상이에요" }));
     fireEvent.click(screen.getByRole("button", { name: "카카오로 계속하기" }));
     await waitFor(() => expect(navigate).toHaveBeenCalledWith(KAKAO_START));

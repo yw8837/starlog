@@ -7,6 +7,7 @@ import { redirectTo } from "@/lib/account/redirect";
 import { openAccountRoute } from "@/lib/account/request";
 import { inReturnLocale } from "@/lib/account/returnLocale";
 import { safeReturnTo } from "@/lib/account/returnTo";
+import { splitLocale } from "@/lib/i18n/paths";
 import { loginOpen, paymentsMode } from "@/lib/pay/mode";
 import { randomId, sha256 } from "@/lib/security/sign";
 
@@ -22,12 +23,16 @@ import { randomId, sha256 } from "@/lib/security/sign";
 export async function GET(request: Request): Promise<Response> {
   const url = new URL(request.url);
   const returnTo = safeReturnTo(url.searchParams.get("returnTo"));
+  // A login that does not start, with only the home to come back to and no account here: the login screen, which says why
+  // (the home reads no ?login=), as the callback does. While payments are off /login is a 404: the home.
+  const toHome = splitLocale(returnTo.split("?")[0]!).path === "/";
+  const notIn = (loggedIn: boolean) => (toHome && !loggedIn ? inReturnLocale(returnTo, paymentsMode() === "off" ? "/" : "/login", request) : returnTo);
   const ctx = await openAccountRoute(request, { limiter: "AUTH_LIMITER" });
-  if (ctx instanceof Response) return redirectTo(request, returnTo, { login: ctx.status === 429 ? "busy" : "unavailable" });
+  if (ctx instanceof Response) return redirectTo(request, notIn(false), { login: ctx.status === 429 ? "busy" : "unavailable" });
   const problems = googleConfigProblems();
   if (problems.length) {
     console.error(JSON.stringify({ evt: "config.google_invalid", problems }));
-    return redirectTo(request, returnTo, { login: "unavailable" });
+    return redirectTo(request, notIn(!!ctx.session), { login: "unavailable" });
   }
   const mockUser = url.searchParams.get("mockUser");
   if (url.searchParams.get("purpose") === "delete") {
@@ -41,7 +46,7 @@ export async function GET(request: Request): Promise<Response> {
     }
     return toGoogle(request, { returnTo: me, purpose: "delete", age: false, sid: ctx.session.id }, mockUser, ctx);
   }
-  if (!loginOpen(paymentsMode(), ctx.owner)) return redirectTo(request, returnTo, { login: "closed" });
+  if (!loginOpen(paymentsMode(), ctx.owner)) return redirectTo(request, notIn(!!ctx.session), { login: "closed" });
   // The sign-in in returnTo's language: /en/login for an English page while English is routed, else /login (review M2).
   const signIn = inReturnLocale(returnTo, "/login", request);
   if (!(await ageChecked(url.searchParams.get("age"), ctx.secret, ctx.now))) return redirectTo(request, signIn, { next: returnTo });

@@ -3,14 +3,16 @@ import { AccordionItem } from "@/components/info/InfoPage";
 import info from "@/components/info/info.module.css";
 import { Paper } from "@/components/tarot/Paper";
 import { Button } from "@/components/ui/Button";
-import { won } from "@/lib/config";
+import { SITE, won } from "@/lib/config";
 import { findArticle } from "@/lib/guide";
 import { guideHref } from "@/lib/hosts";
 import { REFUND_DAYS } from "@/lib/pay/catalog";
+import { setOpen } from "@/lib/premium/flags";
 import { LANDING } from "@/lib/premium/landing";
 import { opensAtText } from "@/lib/premium/offer";
 import { PREMIUM, premiumPath, type PremiumId } from "@/lib/premium/products";
 import { PREMIUM_SAMPLES, sampleApproved, sampleExcerpt } from "@/lib/premium/samples";
+import { SET_START_HREF } from "@/lib/premium/setStart";
 import s from "./landing.module.css";
 
 const CheckIcon = () => (
@@ -19,10 +21,13 @@ const CheckIcon = () => (
   </svg>
 );
 
+/** The set's two readings bought apart (owner 2026-11-10: their real prices, nothing else). */
+const SET_APART = PREMIUM["newyear-2027"].krw + PREMIUM.match.krw;
+
 /**
  * A premium product page (plan-reconciled §4.6), rendered on the server per request: the name, the price and one gold
- * 시작하기 (or when it opens / 준비 중이에요), 이렇게 읽어요 (what is read, three steps, what one purchase holds), a sample
- * excerpt and the whole sample, the same action again as a secondary, the guide article and three questions, and the
+ * button to the free preview with a line on what is free and what is paid (or when it opens / 준비 중이에요), 이렇게 읽어요 (what is read, three steps, what one purchase holds), a sample
+ * excerpt and the whole sample, the same action again as a secondary, the guide article and its questions, and the
  * refund summary. With `insideFirst` (2027 신년운세) what it holds sits beside the price and the sample comes before 이렇게 읽어요.
  * `open`: this device may start it now (premiumOpen).
  */
@@ -33,11 +38,16 @@ export function PremiumLanding({ id, open, now }: { id: PremiumId; open: boolean
   // A placeholder (mock) sample is never shown as one: no excerpt, no link to it (all three are approved real ones since 2026-10-20).
   const excerpt = sampleApproved(id) ? sampleExcerpt(id) : null;
   const guide = findArticle(copy.guide);
+  // The set under the second button, only while it is sold to everyone; its button waits under the free preview (PremiumUnlock).
+  const set = id === "newyear-2027" && open && setOpen(false, now);
   const action = (primary: boolean) =>
     open ? (
-      <Button href={copy.start} variant={primary ? "primary" : "secondary"} block trailing="→">
-        시작하기
-      </Button>
+      <>
+        <Button href={copy.start} variant={primary ? "primary" : "secondary"} block trailing="→">
+          {copy.next.action}
+        </Button>
+        <p className={s.note}>{`${copy.free} · 전체 풀이 ${won(spec.krw)} · 자동결제 없음`}</p>
+      </>
     ) : (
       <p className={s.state}>{soon && spec.opensAt !== undefined ? opensAtText(spec.opensAt) : "준비 중이에요"}</p>
     );
@@ -59,9 +69,10 @@ export function PremiumLanding({ id, open, now }: { id: PremiumId; open: boolean
       </h2>
       <p className={s.note}>{`가상의 입력으로 만든 샘플이에요 · ${PREMIUM_SAMPLES[id].input.summary}`}</p>
       <Paper as="div" className={s.excerpt}>
-        <h3 className={s.excerptHeading}>{excerpt.heading}</h3>
+        <h3 className={s.excerptHeading}>{excerpt.from ? `${excerpt.from} · ${excerpt.heading}` : excerpt.heading}</h3>
         <p className={s.excerptBody}>{excerpt.body}</p>
       </Paper>
+      {excerpt.gloss ? <p className={s.note}>{excerpt.gloss}</p> : null}
       <Link href={`${premiumPath(id)}/sample`} className={s.more}>
         샘플 전체 보기 →
       </Link>
@@ -106,7 +117,14 @@ export function PremiumLanding({ id, open, now }: { id: PremiumId; open: boolean
 
       {copy.insideFirst ? null : sample}
 
-      <div className={s.again}>{action(false)}</div>
+      <div className={s.again}>
+        {action(false)}
+        {set ? (
+          <Link href={SET_START_HREF} className={s.more}>
+            {`${PREMIUM.match.name}까지 세트 ${won(SITE.price.set.krw)}(따로 ${won(SET_APART)}) 보기 →`}
+          </Link>
+        ) : null}
+      </div>
 
       <section className={s.section} aria-labelledby="premium-more">
         <h2 id="premium-more" className={s.sectionTitle}>

@@ -25,7 +25,8 @@ type LoginFirstProps = {
  * In place of a free AI reading for a visitor (owner 2026-11-04: 맛보기 and 오늘의 한 장 need a login): what needs it, that
  * nothing chosen is lost, and the way to log in. The question, the cards and the free 명식 stay on screen around it. In an
  * app's own browser (Instagram, Threads…) the login can end up in another browser, which this device's storage does not
- * reach (code review 2026-11-04 #9): one line says where to open it and that it starts over there.
+ * reach (code review 2026-11-04 #9): one short line says where to open it and that it starts over there, in the words of the
+ * login screen and the 2027 신년운세 form (review 2026-12-22 손님7: the same note three screens in a row).
  */
 export function LoginFirst({ title, body, href, action, note, onGo }: LoginFirstProps) {
   const inApp = useSyncExternalStore(noSubscribe, outsideKakao, () => false);
@@ -37,7 +38,7 @@ export function LoginFirst({ title, body, href, action, note, onGo }: LoginFirst
       </h2>
       <p className={s.errorBody}>{body}</p>
       {note ? <p className={s.errorBody}>{note}</p> : null}
-      {inApp ? <p className={s.errorBody}>인스타그램·스레드 같은 앱 안에서 로그인이 끝나지 않으면 Safari·Chrome에서 열어 주세요. 브라우저를 옮기면 처음부터 다시 해야 해요.</p> : null}
+      {inApp ? <p className={s.errorBody}>앱 안에서는 카카오로 로그인해 주세요. 안 되면 Safari·Chrome에서 처음부터 다시 해 주세요.</p> : null}
       <div className={s.errorActions}>
         <Button block href={href} onClick={onGo} trailing="→">
           {action}

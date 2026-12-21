@@ -148,7 +148,8 @@ describe("the next step at a reading's end", () => {
     const section = await screen.findByRole("region", { name: "더 깊게 보고 싶다면" });
     const hrefs = within(section).getAllByRole("link").map((a) => a.getAttribute("href"));
     expect(hrefs.slice(0, 2)).toEqual(["/premium/newyear-2027", "/premium/match"]);
-    expect(hrefs[2]).toMatch(/^\/pay\/checkout\?product=set-2027&/);
+    // The free preview first; the set is paid for from there (2026-12-22).
+    expect(hrefs[2]).toBe("/premium/newyear-2027/new?set=1");
     expect(section.textContent).toContain("3,900원 아껴요");
     cleanup();
     // After a 신년 or 궁합 record the set would buy that reading again: the other reading only.

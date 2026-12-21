@@ -8,7 +8,7 @@ import HomePage from "./page";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }), usePathname: () => "/", useSearchParams: () => new URLSearchParams() }));
 
 const OCT = Date.parse("2026-10-20T12:00:00+09:00");
-function stub(visible: boolean | "fail") {
+function stub(visible: boolean | "fail", setOpen = false) {
   const fetchMock = vi.fn(async (url: string) => {
     if (url === "/api/premium/status") {
       if (visible === "fail") throw new TypeError("offline");
@@ -19,6 +19,7 @@ function stub(visible: boolean | "fail") {
           // On sale with no opening date (owner 2026-10-20); the banner needs `open` (review MED-3).
           { id: "newyear-2027", open: visible, visible, opensAt: null },
         ],
+        set: { open: setOpen },
       });
     }
     return Response.json({});
@@ -64,5 +65,20 @@ describe("the home's 더 깊게 보기 (plan-reconciled §4.1)", () => {
     await waitFor(() => expect([...main.querySelectorAll('a[href^="/premium/"]')].map((a) => a.getAttribute("href"))).toEqual(["/premium/newyear-2027"]));
     expect(within(main).queryByText(/켈틱 크로스 10장|프리미엄 궁합/)).toBeNull();
     expect(container.querySelectorAll("h1")).toHaveLength(1);
+  });
+
+  it("puts the 2027 line above the 고민 판 and the set's line under it, the hook's button still the one gold one (2026-12-22)", async () => {
+    stub(true, true);
+    render(<HomePage />);
+    const main = screen.getByRole("main");
+    const set = await within(main).findByRole("link", { name: /2027 신년운세 \+ 프리미엄 궁합/ });
+    const year = main.querySelector('a[href="/premium/newyear-2027"]')!;
+    const hook = within(main).getByRole("link", { name: /한 장 뽑기/ });
+    const board = within(main).getByRole("region", { name: "지금 무슨 고민이야?" });
+    const keyword = within(main).getByRole("link", { name: /2027년 내 키워드는\?/ });
+    const order = [hook, year, board, set, keyword];
+    for (let i = 1; i < order.length; i++) expect(order[i - 1]!.compareDocumentPosition(order[i]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(set.getAttribute("href")).toBe("/premium/newyear-2027/new?set=1");
+    expect([...main.querySelectorAll("a, button")].filter((el) => /(^|_|\s)(primary|entryPrimary)(_|\s|$)/.test(el.className))).toEqual([hook]);
   });
 });

@@ -37,8 +37,8 @@ const inOrder = (nodes: Element[]) => {
 };
 
 describe("the home's rows", () => {
-  // Spec 2026-11-26 worry catalog §5.4: the hook, the 오픈 기념 line, the 고민 판 where the two big cards were, the 2027 line,
-  // the 2027 키워드 line, the quick cards, 도구로 바로 보기, who reads what (the rest below as before).
+  // Spec 2026-11-26 worry catalog §5.4: the hook, the 오픈 기념 line, the 2027 line (above the 고민 판 since 2026-12-22), the 고민 판
+  // where the two big cards were, the set line, the 2027 키워드 line, the quick cards, 도구로 바로 보기, who reads what (the rest below as before).
   it("leads with the one hook (the page's h1, the one gold button, to 지금의 한 장), then the 고민 판, the free tests, the tools by name", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(Date.parse("2026-11-11T12:00:00+09:00"));

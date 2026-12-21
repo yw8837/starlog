@@ -117,8 +117,116 @@ describe("Kakao login", () => {
     const first = await owner.send(start, await startUrl(owner, "/me", "bob"));
     const other = browser();
     const res = await other.send(callback, first.headers.get("location")!);
-    expect(res.headers.get("location")).toBe("http://localhost/?login=failed");
+    // The login screen says why (the home reads no ?login=); nothing of the other browser's state is used, its returnTo neither.
+    expect(res.headers.get("location")).toBe("http://localhost/login?login=failed");
     expect(other.jar.has("sl_sid")).toBe(false);
+  });
+
+  it("sends a callback that matches no login here to the login screen with the reason, never to an address the request names", async () => {
+    useTestDb();
+    const at = async (b: ReturnType<typeof browser>, query: string) => (await b.send(callback, `/api/auth/kakao/callback?${query}`)).headers.get("location");
+    const b = browser("198.51.100.40");
+    expect(await at(b, "code=mock%3Abob&state=nope&next=%2F%2Fevil.example&returnTo=https%3A%2F%2Fevil.example")).toBe("http://localhost/login?login=failed");
+    expect(await at(b, "error=access_denied")).toBe("http://localhost/login?login=failed");
+    // over ten minutes on Kakao's screen: the state is expired and still refused
+    const location = (await b.send(start, await startUrl(b, "/me", "bob"))).headers.get("location")!;
+    vi.setSystemTime(T0 + 11 * 60_000);
+    expect((await b.send(callback, location)).headers.get("location")).toBe("http://localhost/login?login=failed");
+    expect(b.jar.has("sl_sid")).toBe(false);
+  });
+
+  it("sends the callback of someone logged in already (Back or reload after a login) home, session kept", async () => {
+    useTestDb();
+    const b = browser("198.51.100.41");
+    const location = (await b.send(start, await startUrl(b, "/me", "bob"))).headers.get("location")!;
+    expect((await b.send(callback, location)).headers.get("location")).toBe("http://localhost/me?login=ok");
+    expect((await b.send(callback, location)).headers.get("location")).toBe("http://localhost/?login=failed");
+    expect((await me(b)).user).not.toBeNull();
+  });
+
+  it("says on the login screen that login is unavailable while accounts cannot be read, or home while payments are off (/login is a 404 then)", async () => {
+    setTestDb(null);
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const at = async () => (await browser("198.51.100.42").send(callback, "/api/auth/kakao/callback?code=c&state=s")).headers.get("location");
+    expect(await at()).toBe("http://localhost/login?login=unavailable");
+    vi.stubEnv("STARLOG_PAYMENTS", "off");
+    expect(await at()).toBe("http://localhost/?login=unavailable");
+    useTestDb();
+    expect(await at()).toBe("http://localhost/?login=failed");
+  });
+
+  it("says busy, not unavailable, when this network asked too often", async () => {
+    useTestDb();
+    const b = browser("198.51.100.43");
+    const at = async () => (await b.send(callback, "/api/auth/kakao/callback?code=c&state=s")).headers.get("location");
+    for (let i = 0; i < LIMITS_PER_MINUTE.AUTH_LIMITER; i++) await at();
+    expect(await at()).toBe("http://localhost/login?login=busy");
+  });
+
+  it("keeps a login started from the login screen with no page to come back to on that screen, with the reason, every time it fails; the home only once logged in", async () => {
+    useTestDb();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const b = browser("198.51.100.44");
+    const begin = async (returnTo = "/") => (await b.send(start, await startUrl(b, returnTo, "bob"))).headers.get("location")!;
+    const stateOf = (location: string) => new URL(location, "http://localhost").searchParams.get("state");
+    const back = async (query: string) => (await b.send(callback, `/api/auth/kakao/callback?${query}`)).headers.get("location");
+    // /login?login=failed has no next=, so trying again from there comes back to "/": twice in a row, the reason stays
+    for (let i = 0; i < 2; i++) expect(await back(`state=${stateOf(await begin())}`)).toBe("http://localhost/login?login=failed");
+    expect(await back(`error=access_denied&state=${stateOf(await begin())}`)).toBe("http://localhost/login?login=cancel");
+    expect(await back(`error=access_denied&state=${stateOf(await begin("/?utm=x"))}`)).toBe("http://localhost/login?login=cancel");
+    // a page to come back to is kept
+    expect(await back(`error=access_denied&state=${stateOf(await begin("/today"))}`)).toBe("http://localhost/today?login=cancel");
+    const paused = await begin();
+    vi.stubEnv("STARLOG_PAYMENTS", "paused");
+    expect((await b.send(callback, paused)).headers.get("location")).toBe("http://localhost/login?login=closed");
+    resetMemoryLimiter(); // this many tries from one address in one minute
+    // while payments are off /login is a 404: the home, as before
+    vi.stubEnv("STARLOG_PAYMENTS", "on");
+    const off = await begin();
+    vi.stubEnv("STARLOG_PAYMENTS", "off");
+    expect(await back(`error=access_denied&state=${stateOf(off)}`)).toBe("http://localhost/?login=cancel");
+    vi.stubEnv("STARLOG_PAYMENTS", "on");
+    expect((await b.send(callback, await begin())).headers.get("location")).toBe("http://localhost/?login=ok");
+  });
+
+  it("keeps the home for someone logged in here who gives up switching accounts from the login screen", async () => {
+    useTestDb();
+    const b = browser("198.51.100.45");
+    await loginAs(b, "bob");
+    const location = new URL((await b.send(start, await startUrl(b, "/", "carol"))).headers.get("location")!, "http://localhost");
+    expect((await b.send(callback, `/api/auth/kakao/callback?error=access_denied&state=${location.searchParams.get("state")}`)).headers.get("location")).toBe(
+      "http://localhost/?login=cancel",
+    );
+    expect((await me(b)).user).not.toBeNull();
+  });
+
+  it("sends a login that does not start, with only the home to come back to, to the login screen with the reason, as the callback does; the home once logged in, or while payments are off", async () => {
+    useTestDb();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const b = browser("198.51.100.46");
+    const at = async (returnTo = "%2F") => (await b.send(start, `/api/auth/kakao/start?returnTo=${returnTo}`)).headers.get("location");
+    vi.stubEnv("STARLOG_PAYMENTS", "owner");
+    expect(await at()).toBe("http://localhost/login?login=closed");
+    expect(await at("%2F%3Futm%3Dx")).toBe("http://localhost/login?login=closed");
+    // a page to come back to is kept
+    expect(await at("%2Fme")).toBe("http://localhost/me?login=closed");
+    vi.stubEnv("STARLOG_PAYMENTS", "off");
+    expect(await at()).toBe("http://localhost/?login=closed");
+    vi.stubEnv("STARLOG_PAYMENTS", "on");
+    vi.stubEnv("STARLOG_KAKAO", "");
+    expect(await at()).toBe("http://localhost/login?login=unavailable");
+    vi.stubEnv("STARLOG_KAKAO", "mock");
+    await loginAs(b, "bob");
+    vi.stubEnv("STARLOG_PAYMENTS", "owner");
+    expect(await at()).toBe("http://localhost/?login=closed");
+    vi.stubEnv("STARLOG_PAYMENTS", "on");
+    resetMemoryLimiter();
+    for (let i = 0; i < LIMITS_PER_MINUTE.AUTH_LIMITER; i++) await at("%2Fme");
+    expect(await at()).toBe("http://localhost/login?login=busy");
+    setTestDb(null);
+    expect(await browser("198.51.100.47").send(start, "/api/auth/kakao/start?returnTo=%2F").then((res) => res.headers.get("location"))).toBe(
+      "http://localhost/login?login=unavailable",
+    );
   });
 
   it("comes back with login=cancel when consent was declined", async () => {

@@ -3,6 +3,7 @@ import { BackLink } from "@/app/(ko)/birth-card/BackLink";
 import { Footer } from "@/components/layout/Footer";
 import { ManseryeokGuide } from "@/components/seo/toolGuides";
 import { NightSky } from "@/components/sky/NightSky";
+import { pagePreview } from "@/lib/og/pages";
 import { pageMetadata } from "@/lib/seo";
 import { ManseryeokView } from "./ManseryeokView";
 import s from "./manseryeok.module.css";
@@ -11,6 +12,7 @@ export const metadata: Metadata = pageMetadata({
   title: "무료 만세력 · 내 사주 여덟 글자 보기",
   description: "생일과 태어난 시를 넣으면 사주 여덟 글자, 십성, 지장간, 오행, 대운을 바로 보여 드려요. 태어난 곳의 경도와 서머타임, 절기 시각까지 계산하고 로그인 없이 무료예요.",
   path: "/manseryeok",
+  image: pagePreview("manseryeok"),
 });
 
 /** 무료 만세력: the chart is computed in the browser (ManseryeokView); the server's HTML is the title, the fields and the guide. */

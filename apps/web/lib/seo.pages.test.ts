@@ -189,6 +189,8 @@ describe("indexable pages", () => {
     const cardId = isArticle ? findArticle(path.slice("/guide/".length))?.cardId : undefined;
     if (cardId) expect(og.images?.map((image) => image.url)).toEqual([`/cards/${cardId}.webp`, "/opengraph-image"]);
     if (cardId) expect(og.images?.[0]).toMatchObject({ width: 600, height: 1040 });
+    // The pages the owner posts lead with a picture of their own (lib/og/pages.ts), then the shared one.
+    else if (path === "/2027-keyword" || path === "/manseryeok") expect(og.images?.map((image) => image.url)).toEqual([`/api/og/page${path}`, "/opengraph-image"]);
     else expect(og.images?.[0]).toMatchObject({ url: "/opengraph-image", width: 1200, height: 630 });
   });
 

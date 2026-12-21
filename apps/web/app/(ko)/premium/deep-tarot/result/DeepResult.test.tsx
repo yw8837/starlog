@@ -228,6 +228,24 @@ describe("켈틱 크로스 10장's result screen (Task 19)", () => {
 });
 
 describe("켈틱 크로스 10장's preview for a visitor (owner 2026-11-04: the previews need a login)", () => {
+  it("says why when the login came back cancelled or failed, and nothing otherwise", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+      if (url === "/api/me") return Response.json({ payments: true, login: true, owner: false, user: null });
+      if (url === "/api/premium/tarot-deep/teaser") return Response.json({ code: "LOGIN_REQUIRED", reason: "teaser", message: "x" }, { status: 401 });
+      if (url === "/api/premium/status") return Response.json({ products: [{ id: "tarot-deep", open: true, visible: true, opensAt: null }] });
+      return Response.json({ readings: [], next: null });
+    }));
+    const panel = async (loginFlag?: string) => {
+      render(<DeepResult instant loginFlag={loginFlag} />);
+      const text = (await screen.findByRole("region", { name: "미리보기는 로그인하고 볼 수 있어요" })).textContent;
+      cleanup();
+      return text;
+    };
+    expect(await panel("failed")).toContain("로그인하지 못했어요. 다시 시도해 주세요.");
+    expect(await panel("cancel")).toContain("로그인을 취소했어요");
+    expect(await panel()).not.toMatch(/못했어요|취소/);
+  });
+
   it("asks for the login in place of the preview, back to these very cards", async () => {
     stub({ unused: [], teaser: [() => Response.json({ code: "LOGIN_REQUIRED", reason: "teaser", message: "맛보기 풀이는 로그인하고 볼 수 있어요." }, { status: 401 })] });
     render(<DeepResult instant />);

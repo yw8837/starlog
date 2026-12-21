@@ -105,6 +105,24 @@
   border-radius: 16px;
 }
 
+/* The home keeps one compact row's room (its 10px above, then the row) until the status answers and while it is on sale: the lines below do not move. */
+.room {
+  display: grid;
+  align-content: start;
+  min-height: 84px;
+}
+
+/* The set's row: its name and price, and its line, each take two lines on a phone. */
+.setRoom {
+  min-height: 130px;
+}
+
+@media (min-width: 480px) {
+  .setRoom {
+    min-height: 84px;
+  }
+}
+
 /* The arrow sits beside the name and the price, so the line below runs the full width (one line at 360px). */
 .compact .head {
   padding-right: 26px;

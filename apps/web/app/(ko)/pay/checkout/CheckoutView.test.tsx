@@ -31,6 +31,13 @@ beforeAll(() => {
   };
 });
 
+/** The hint by the pay button: [what the screen shows, what a screen reader hears]. */
+const hintSaid = () => {
+  const hint = screen.getByRole("status");
+  return [hint.querySelector('[aria-hidden="true"]')?.textContent ?? hint.textContent, hint.querySelector(".sr-only")?.textContent ?? null];
+};
+const SHOWN = "결제하려면 위의 스타로그 동의 칸을 체크해 주세요";
+
 beforeEach(() => stubFetch(Response.json({ productId: "tarot", name: "타로 전체 풀이", amount: 2900, customerKey: "c_x", provider: "mock", clientKey: null })));
 afterEach(() => {
   cleanup();
@@ -70,6 +77,157 @@ describe("CheckoutView", () => {
     expect(within(actions).getByRole("link", { name: "환불 정책" }).getAttribute("href")).toBe("/refund");
     // F3: some card companies may refuse for now; no list of them, only what to do.
     expect(actions.textContent).toContain("결제가 안 되면 다른 카드나 간편결제로 해 보세요.");
+  });
+
+  it("says above the pay button why it is off until the box is ticked, and to a screen reader from the box too", async () => {
+    render(<CheckoutView productId="tarot" returnTo="/tarot/result" navigate={vi.fn()} />);
+    const pay = await screen.findByRole("button", { name: "2,900원 결제하기" });
+    // short on screen; the box's own words only to a screen reader
+    await waitFor(() => expect(hintSaid()).toEqual([SHOWN, "결제하려면 ‘위 내용을 확인했어요’ 칸을 체크해 주세요"]));
+    const hint = screen.getByRole("status");
+    expect(hint.querySelector(".sr-only")!.className).toBe("sr-only");
+    expect(hint.compareDocumentPosition(pay) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const box = screen.getByRole("checkbox", { name: "위 내용을 확인했어요" });
+    expect(box.getAttribute("aria-describedby")).toBe(hint.id);
+    fireEvent.click(box);
+    expect(hint.textContent).toBe("");
+    expect(box.getAttribute("aria-describedby")).toBeNull();
+    expect((pay as HTMLButtonElement).disabled).toBe(false);
+    expect(screen.queryByRole("button", { name: "동의 칸으로 가기" })).toBeNull();
+    fireEvent.click(box);
+    expect(hintSaid()[0]).toBe(SHOWN);
+  });
+
+  it("says the payment methods are loading while Toss draws them, then asks for the tick; a failed load says only its error", async () => {
+    const toss = () => Response.json({ productId: "tarot", name: "타로 전체 풀이", amount: 2900, customerKey: "c_x", provider: "toss", clientKey: "test_gck_x" });
+    let drawn = () => {};
+    let failed = () => {};
+    const widgets = {
+      setAmount: async () => {},
+      renderPaymentMethods: () => new Promise<void>((done, fail) => { drawn = done; failed = () => fail(new Error("blocked")); }),
+      renderAgreement: async () => {},
+    };
+    vi.stubGlobal("TossPayments", () => ({ widgets: () => widgets }));
+    for (const end of ["drawn", "failed"] as const) {
+      stubFetch(toss());
+      const drawing = vi.spyOn(widgets, "renderPaymentMethods");
+      render(<CheckoutView productId="tarot" returnTo="/tarot/result" navigate={vi.fn()} />);
+      await screen.findByText("2,900원");
+      await waitFor(() => expect(drawing).toHaveBeenCalled());
+      expect(screen.getByRole("status").textContent).toBe("결제 수단을 불러오고 있어요");
+      if (end === "drawn") {
+        drawn();
+        await waitFor(() => expect(hintSaid()[0]).toBe(SHOWN));
+      } else {
+        failed();
+        const alert = await screen.findByRole("alert");
+        expect(within(alert).getByText("결제창을 불러오지 못했어요")).toBeTruthy();
+        expect(within(alert).getByText("잠시 뒤에 다시 시도해 주세요.")).toBeTruthy();
+        expect(within(alert).getByRole("button", { name: "다시 시도" })).toBeTruthy();
+        expect(alert.textContent).not.toContain("Safari");
+        expect(screen.getByRole("status").textContent).toBe("");
+        expect(screen.queryByRole("button", { name: "동의 칸으로 가기" })).toBeNull();
+      }
+      drawing.mockRestore();
+      cleanup();
+    }
+  });
+
+  it("names our own box in the hint (Toss draws a consent box of its own under it), and its button goes to that box", async () => {
+    const scrolled = vi.fn();
+    Element.prototype.scrollIntoView = scrolled;
+    try {
+      stubFetch(Response.json({ productId: "match", name: "프리미엄 궁합", amount: 7900, customerKey: "c_x", provider: "mock", clientKey: null }));
+      render(<CheckoutView productId="match" returnTo="/premium/match/preview" navigate={vi.fn()} />);
+      const box = await screen.findByRole("checkbox", { name: "위 내용과 이용약관 제7조의3, 환불 정책의 프리미엄 풀이 항목에 동의해요" });
+      expect(hintSaid()).toEqual([SHOWN, "결제하려면 ‘위 내용과 이용약관 제7조의3, 환불 정책의 프리미엄 풀이 항목에 동의해요’ 칸을 체크해 주세요"]);
+      const go = screen.getByRole("button", { name: "동의 칸으로 가기" });
+      expect(go.textContent).toBe("칸으로 가기");
+      fireEvent.click(go);
+      expect(document.activeElement).toBe(box);
+      expect(scrolled.mock.contexts).toEqual([box]);
+      // going there ticks nothing by itself
+      expect((box as HTMLInputElement).checked).toBe(false);
+      fireEvent.click(box);
+      expect(screen.queryByRole("button", { name: "동의 칸으로 가기" })).toBeNull();
+    } finally {
+      delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+    }
+  });
+
+  it("다시 시도 after Toss's script failed to load asks for it again and pays with one order; an app's browser is sent to Safari or Chrome", async () => {
+    vi.stubGlobal("navigator", { ...navigator, userAgent: "Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 Mobile/15E148 Instagram 350.0" });
+    stubFetch(Response.json({ productId: "tarot", name: "타로 전체 풀이", amount: 2900, customerKey: "c_x", provider: "toss", clientKey: "test_gck_x" }));
+    const scripts: HTMLScriptElement[] = [];
+    const append = vi.spyOn(document.head, "appendChild").mockImplementation((node) => {
+      scripts.push(node as unknown as HTMLScriptElement);
+      return node;
+    });
+    const widgets = {
+      setAmount: vi.fn(async () => {}),
+      renderPaymentMethods: vi.fn(async () => {}),
+      renderAgreement: vi.fn(async () => {}),
+      requestPayment: vi.fn(async () => {}),
+    };
+    try {
+      render(<CheckoutView productId="tarot" returnTo="/tarot/result" navigate={vi.fn()} />);
+      await waitFor(() => expect(scripts).toHaveLength(1));
+      const drawnIn = document.getElementById("payment-methods");
+      scripts[0]!.onerror!(new Event("error"));
+      const alert = await screen.findByRole("alert");
+      expect(within(alert).getByText("앱 안 브라우저에서 계속 안 되면 Safari·Chrome에서 열어 주세요. 그때는 로그인하고 앞에서 넣은 내용도 다시 넣어야 해요.")).toBeTruthy();
+      fireEvent.click(screen.getByRole("checkbox", { name: "위 내용을 확인했어요" }));
+      fireEvent.click(within(alert).getByRole("button", { name: "다시 시도" }));
+      expect(screen.queryByRole("alert")).toBeNull();
+      expect(screen.getByRole("status").textContent).toBe("결제 수단을 불러오고 있어요");
+      await waitFor(() => expect(scripts).toHaveLength(2));
+      expect(document.getElementById("payment-methods")).not.toBe(drawnIn);
+      // The script came but set nothing up: 다시 시도 asks for the script again (never the failed answer kept, review 2 코드3).
+      scripts[1]!.onload!(new Event("load"));
+      const again = await screen.findByRole("alert");
+      expect(within(again).getByText("결제창을 불러오지 못했어요")).toBeTruthy();
+      fireEvent.click(within(again).getByRole("button", { name: "다시 시도" }));
+      await waitFor(() => expect(scripts).toHaveLength(3));
+      vi.stubGlobal("TossPayments", () => ({ widgets: () => widgets }));
+      scripts[2]!.onload!(new Event("load"));
+      const pay = screen.getByRole("button", { name: "2,900원 결제하기" }) as HTMLButtonElement;
+      await waitFor(() => expect(pay.disabled).toBe(false));
+      expect(widgets.renderPaymentMethods).toHaveBeenCalledTimes(1);
+      // no order until the button is pressed, and one for one press
+      expect(calls.filter((c) => c.url === "/api/pay/orders")).toHaveLength(0);
+      fireEvent.click(pay);
+      fireEvent.click(pay);
+      await waitFor(() => expect(widgets.requestPayment).toHaveBeenCalledTimes(1));
+      expect(calls.filter((c) => c.url === "/api/pay/orders")).toHaveLength(1);
+    } finally {
+      append.mockRestore();
+    }
+  });
+
+  it("says the payment window could not load when the server has no Toss client key (never loading forever), and sends no one in KakaoTalk to Safari", async () => {
+    vi.stubGlobal("navigator", { ...navigator, userAgent: "Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 Mobile/15E148 KAKAOTALK 10.8.0" });
+    stubFetch(Response.json({ productId: "tarot", name: "타로 전체 풀이", amount: 2900, customerKey: "c_x", provider: "toss", clientKey: null }));
+    render(<CheckoutView productId="tarot" returnTo="/tarot/result" navigate={vi.fn()} />);
+    const alert = await screen.findByRole("alert");
+    expect(within(alert).getByText("결제창을 불러오지 못했어요")).toBeTruthy();
+    expect(alert.textContent).not.toContain("Safari");
+    expect(screen.getByRole("status").textContent).toBe("");
+    expect((screen.getByRole("button", { name: "2,900원 결제하기" }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(within(alert).getByRole("button", { name: "다시 시도" }));
+    await waitFor(() => expect(calls.filter((c) => c.url.startsWith("/api/pay/checkout"))).toHaveLength(2));
+    expect(await screen.findByRole("alert")).toBeTruthy();
+  });
+
+  it("sends a guest whose login did not happen back to it with the reason, and only a reason it knows", async () => {
+    const NEXT = "/login?next=%2Fpay%2Fcheckout%3Fproduct%3Dtarot%26returnTo%3D%252Ftarot%252Fresult";
+    for (const [flag, to] of [["cancel", `${NEXT}&login=cancel`], ["failed", `${NEXT}&login=failed`], ["busy", `${NEXT}&login=busy`], ["ok", NEXT], ["x&next=%2Fme", NEXT], [null, NEXT]] as const) {
+      stubFetch(Response.json({ code: "LOGIN_REQUIRED", message: "로그인이 필요해요." }, { status: 401 }));
+      const navigate = vi.fn();
+      render(<CheckoutView productId="tarot" returnTo="/tarot/result" loginFlag={flag} navigate={navigate} />);
+      await waitFor(() => expect(navigate).toHaveBeenCalledWith(to));
+      expect(navigate).toHaveBeenCalledTimes(1);
+      cleanup();
+    }
   });
 
   it("sends a guest to login and back to this page", async () => {

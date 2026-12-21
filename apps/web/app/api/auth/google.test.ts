@@ -6,7 +6,7 @@ import { setTestDb } from "@/lib/db";
 import type { D1Binding } from "@/lib/db/d1";
 import { grantSignupGift, reserveUnlock } from "@/lib/pay/ledger";
 import { mockToss } from "@/lib/pay/tossMock";
-import { resetMemoryLimiter } from "@/lib/security/rateLimit";
+import { LIMITS_PER_MINUTE, resetMemoryLimiter } from "@/lib/security/rateLimit";
 import { browser, buy, loginAs, me, startUrl, useTestDb, type Browser } from "@/lib/testing/p4";
 import { POST as deleteIntent } from "../account/delete-intent/route";
 import { GET as meGet } from "../me/route";
@@ -238,17 +238,32 @@ describe("Google login", () => {
     const first = browser("198.51.100.50");
     const location = (await first.send(start, await googleStartUrl(first, "/me", "bob"))).headers.get("location")!;
     const other = browser("198.51.100.51");
-    expect((await other.send(callback, location)).headers.get("location")).toBe("http://localhost/?login=failed");
+    expect((await other.send(callback, location)).headers.get("location")).toBe("http://localhost/login?login=failed");
     expect(other.jar.has("sl_sid")).toBe(false);
     // Kakao's start keeps no nonce or PKCE verifier with its state.
     const kakao = new URL((await first.send(kakaoStart, await startUrl(first, "/me", "bob"))).headers.get("location")!, "http://localhost");
     expect((await first.send(callback, `/api/auth/google/callback?code=mock%3Abob&state=${kakao.searchParams.get("state")}`)).headers.get("location")).toBe(
-      "http://localhost/?login=failed",
+      "http://localhost/login?login=failed",
     );
     expect(first.jar.has("sl_sid")).toBe(false);
   });
 
-  it("sends a failure that has no page to return to home in its returnTo's language: the English home while English is routed, else the Korean home (plan 2026-12-02 Stage 1.6, R6)", async () => {
+  it("sends the callback of someone logged in already home, and says unavailable on the login screen while accounts cannot be read (home while payments are off: /login is a 404 then)", async () => {
+    useTestDb();
+    const b = browser("198.51.100.54");
+    const location = (await b.send(start, await googleStartUrl(b, "/me", "bob"))).headers.get("location")!;
+    expect((await b.send(callback, location)).headers.get("location")).toBe("http://localhost/me?login=ok");
+    expect((await b.send(callback, location)).headers.get("location")).toBe("http://localhost/?login=failed");
+    expect((await me(b)).user).not.toBeNull();
+    setTestDb(null);
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const at = async () => (await browser("198.51.100.55").send(callback, "/api/auth/google/callback?code=c&state=s")).headers.get("location");
+    expect(await at()).toBe("http://localhost/login?login=unavailable");
+    vi.stubEnv("STARLOG_PAYMENTS", "off");
+    expect(await at()).toBe("http://localhost/?login=unavailable");
+  });
+
+  it("sends a failure that has no page to return to to the login screen in its returnTo's language: the English one while English is routed, else the Korean one (plan 2026-12-02 Stage 1.6, R6)", async () => {
     useTestDb();
     const b = browser("198.51.100.52");
     // A state Kakao's start issued carries its returnTo but no nonce or PKCE verifier: the Google callback fails it.
@@ -258,16 +273,28 @@ describe("Google login", () => {
     };
     vi.stubEnv("NEXT_PUBLIC_LOCALES", undefined);
     vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", "en");
-    expect(await failed("/en")).toBe("http://localhost/en?login=failed");
-    expect(await failed("/en/login?next=%2Fen")).toBe("http://localhost/en?login=failed");
-    expect(await failed("/me")).toBe("http://localhost/?login=failed");
-    // a state that is not this browser's has no returnTo to read: the Korean home, as before
+    expect(await failed("/en")).toBe("http://localhost/en/login?login=failed");
+    expect(await failed("/en/login?next=%2Fen")).toBe("http://localhost/en/login?login=failed");
+    expect(await failed("/me")).toBe("http://localhost/login?login=failed");
+    // a state that is not this browser's has no returnTo to read: the Korean login screen
     const location = (await b.send(start, await googleStartUrl(b, "/en", "bob"))).headers.get("location")!;
-    expect((await browser("198.51.100.53").send(callback, location)).headers.get("location")).toBe("http://localhost/?login=failed");
-    // a build that does not route English sends /en to the Korean 404: the Korean home
+    expect((await browser("198.51.100.53").send(callback, location)).headers.get("location")).toBe("http://localhost/login?login=failed");
+    // a build that does not route English sends /en to the Korean 404: the Korean login screen
     vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", undefined);
-    expect(await failed("/en")).toBe("http://localhost/?login=failed");
+    expect(await failed("/en")).toBe("http://localhost/login?login=failed");
     expect(b.jar.has("sl_sid")).toBe(false);
+  });
+
+  it("keeps a callback that matches no login on the English host: its own /login, the English one", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SPLIT_HOSTS", "1");
+    vi.stubEnv("NEXT_PUBLIC_EN_HOST", "starlog.studioyeolmae.com");
+    vi.stubEnv("NEXT_PUBLIC_LOCALES", "en");
+    useTestDb();
+    const at = async () => (await callback(new Request("https://starlog.studioyeolmae.com/api/auth/google/callback?code=c&state=s"))).headers.get("location");
+    expect(await at()).toBe("https://starlog.studioyeolmae.com/login?login=failed");
+    setTestDb(null);
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await at()).toBe("https://starlog.studioyeolmae.com/login?login=unavailable");
   });
 
   it("comes back with login=cancel when consent was declined at Google", async () => {
@@ -276,6 +303,73 @@ describe("Google login", () => {
     const location = new URL((await b.send(start, await googleStartUrl(b, "/me"))).headers.get("location")!, "http://localhost");
     const res = await b.send(callback, `/api/auth/google/callback?error=access_denied&state=${location.searchParams.get("state")}`);
     expect(res.headers.get("location")).toBe("http://localhost/me?login=cancel");
+  });
+
+  it("keeps the home for someone logged in here who gives up switching accounts from the login screen", async () => {
+    useTestDb();
+    const b = browser("198.51.100.58");
+    await googleLoginAs(b, "bob");
+    const location = new URL((await b.send(start, await googleStartUrl(b, "/", "carol"))).headers.get("location")!, "http://localhost");
+    expect((await b.send(callback, `/api/auth/google/callback?error=access_denied&state=${location.searchParams.get("state")}`)).headers.get("location")).toBe(
+      "http://localhost/?login=cancel",
+    );
+    expect((await me(b)).user).not.toBeNull();
+  });
+
+  it("sends a login that does not start, with only the home to come back to, to the login screen with the reason, as the callback does: the English one from /en while English is routed; the home once logged in, or while payments are off", async () => {
+    useTestDb();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.stubEnv("NEXT_PUBLIC_LOCALES", undefined);
+    vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", "en");
+    const b = browser("198.51.100.59");
+    const at = async (returnTo = "%2F") => (await b.send(start, `/api/auth/google/start?returnTo=${returnTo}`)).headers.get("location");
+    vi.stubEnv("STARLOG_PAYMENTS", "owner");
+    expect(await at()).toBe("http://localhost/login?login=closed");
+    expect(await at("%2Fen")).toBe("http://localhost/en/login?login=closed");
+    // a page to come back to is kept
+    expect(await at("%2Fme")).toBe("http://localhost/me?login=closed");
+    vi.stubEnv("STARLOG_PAYMENTS", "off");
+    expect(await at()).toBe("http://localhost/?login=closed");
+    vi.stubEnv("STARLOG_PAYMENTS", "on");
+    vi.stubEnv("STARLOG_GOOGLE", "");
+    expect(await at()).toBe("http://localhost/login?login=unavailable");
+    vi.stubEnv("STARLOG_GOOGLE", "mock");
+    await googleLoginAs(b, "bob");
+    vi.stubEnv("STARLOG_PAYMENTS", "owner");
+    expect(await at()).toBe("http://localhost/?login=closed");
+    vi.stubEnv("STARLOG_PAYMENTS", "on");
+    resetMemoryLimiter();
+    for (let i = 0; i < LIMITS_PER_MINUTE.AUTH_LIMITER; i++) await at("%2Fme");
+    expect(await at()).toBe("http://localhost/login?login=busy");
+    setTestDb(null);
+    expect(await browser("198.51.100.60").send(start, "/api/auth/google/start?returnTo=%2F").then((res) => res.headers.get("location"))).toBe(
+      "http://localhost/login?login=unavailable",
+    );
+  });
+
+  it("says busy, not unavailable, when this network asked too often", async () => {
+    useTestDb();
+    const b = browser("198.51.100.56");
+    const at = async () => (await b.send(callback, "/api/auth/google/callback?code=c&state=s")).headers.get("location");
+    for (let i = 0; i < LIMITS_PER_MINUTE.AUTH_LIMITER; i++) await at();
+    expect(await at()).toBe("http://localhost/login?login=busy");
+  });
+
+  it("keeps a login with only the home to come back to on the login screen, with the reason, every time it fails: the English one from /en while English is routed", async () => {
+    useTestDb();
+    vi.stubEnv("NEXT_PUBLIC_LOCALES", undefined);
+    vi.stubEnv("NEXT_PUBLIC_LOCALES_PREVIEW", "en");
+    const b = browser("198.51.100.57");
+    const back = async (returnTo: string, query: string) => {
+      const location = new URL((await b.send(start, await googleStartUrl(b, returnTo, "bob"))).headers.get("location")!, "http://localhost");
+      return (await b.send(callback, `/api/auth/google/callback?${query}state=${location.searchParams.get("state")}`)).headers.get("location");
+    };
+    for (let i = 0; i < 2; i++) expect(await back("/", "")).toBe("http://localhost/login?login=failed");
+    expect(await back("/", "error=access_denied&")).toBe("http://localhost/login?login=cancel");
+    expect(await back("/en", "error=access_denied&")).toBe("http://localhost/en/login?login=cancel");
+    // a page to come back to is kept
+    expect(await back("/today", "error=access_denied&")).toBe("http://localhost/today?login=cancel");
+    expect((await googleLoginAs(b, "bob", "/en")).headers.get("location")).toBe("http://localhost/en?login=ok");
   });
 
   it("answers login=unavailable while Google is not set up, and leaves Kakao working", async () => {

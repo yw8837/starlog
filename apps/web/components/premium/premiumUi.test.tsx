@@ -72,7 +72,7 @@ describe("premium status when it cannot be read", () => {
 describe("PremiumUnlock", () => {
   it("asks a guest to log in first, with the price and what one purchase holds, one gold button", () => {
     const { container } = render(<PremiumUnlock id="match" account={account()} status={OPEN} returnTo="/premium/match/preview" onOpen={vi.fn()} />);
-    expect(screen.getByRole("link", { name: "로그인하고 결제하기" }).getAttribute("href")).toBe("/login?next=%2Fpremium%2Fmatch%2Fpreview");
+    expect(screen.getByRole("link", { name: "로그인하고 결제하기" }).getAttribute("href")).toBe("/login?next=%2Fpremium%2Fmatch%2Fpreview%3Ffor%3Dfull");
     expect(screen.getByText("7,900원")).toBeTruthy();
     expect(screen.getByText("두 사람의 사주 궁합과 앞으로 1년 풀이 전체 · 3,100자 이상")).toBeTruthy();
     expect(screen.getByText("이어서 물어보기 3번")).toBeTruthy();

@@ -1,6 +1,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { loginHref, refreshAccount, useAccount } from "@/lib/account/client";
+import { withQuery } from "@/lib/account/returnTo";
 import type { ApiError } from "@/lib/reading/api";
 import { CREDIT_CHECKING, creditKept, creditUnknown, describeApiError, type ErrorView } from "@/lib/reading/errors";
 import { advanceProgress, startProgress, type ProgressPlan, type ProgressState } from "@/lib/reading/progress";
@@ -120,7 +121,8 @@ export function usePremiumOpen<R>({ id, input, plans, returnTo, matches, accept,
 
   const fail = async (failure: ApiError, chosen: "paid" | "owner", startedAt: number, held: HeldCredit) => {
     if (failure.code === "LOGIN_REQUIRED") {
-      router.push(loginHref(returnTo));
+      // ?for=full: the login says 전체 풀이, not the free preview (LoginPanel purpose).
+      router.push(loginHref(withQuery(returnTo, { for: "full" })));
       return;
     }
     if (failure.code === "NOT_AVAILABLE" && failure.reason === "opened" && failure.readingId) {

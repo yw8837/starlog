@@ -69,13 +69,21 @@ function firstSentences(text: string, max: number): string {
   return out;
 }
 
-/** The product page's short excerpt: the first section of the sample reading, two or three sentences. */
-export function sampleExcerpt(id: PremiumId, max = 200): { heading: string; body: string } {
+/**
+ * The product page's short excerpt, two or three sentences: the sample reading's first section, but 2027 신년운세's 관계
+ * (2026-12-22: its first section is mostly chart terms, and the excerpt is the first text a visitor meets there), which
+ * says what it is `from` and explains its one saju word under it (`gloss`); the approved text itself stays as it is.
+ */
+export function sampleExcerpt(id: PremiumId, max = 200): { heading: string; body: string; from?: string; gloss?: string } {
   const section =
     id === "tarot-deep"
       ? PREMIUM_SAMPLES["tarot-deep"].reading.positions[0]!
       : id === "match"
         ? PREMIUM_SAMPLES.match.reading.saju.dayMasters
-        : PREMIUM_SAMPLES["newyear-2027"].reading.overview;
-  return { heading: section.heading, body: firstSentences(section.body, max) };
+        : PREMIUM_SAMPLES["newyear-2027"].reading.areas.relations;
+  return {
+    heading: section.heading,
+    body: firstSentences(section.body, max),
+    ...(id === "newyear-2027" ? { from: "2027년 풀이 중", gloss: "‘상관’은 속마음을 말과 표현으로 꺼내는 힘을 뜻하는 사주 말이에요." } : {}),
+  };
 }

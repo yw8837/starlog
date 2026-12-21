@@ -73,7 +73,7 @@ test("the form finds the 일주 and opens its page by the slug alone; the date s
   expect(shared[0]!.text).toContain("시험대 넘기");
 
   // The CTAs: the 2027 신년운세 offer card where it is visible, the saju start always.
-  await expect(page.getByRole("link", { name: "자세히 보기" })).toHaveAttribute("href", "/premium/newyear-2027");
+  await expect(page.getByRole("link", { name: "2027 신년운세 무료 미리보기와 샘플 보기" })).toHaveAttribute("href", "/premium/newyear-2027");
   await expect(page.getByRole("link", { name: "사주 풀이 보기" })).toHaveAttribute("href", "/saju/start?new=1");
   await shot(page, info, `result-${SLUG}`);
 

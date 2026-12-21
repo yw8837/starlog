@@ -1,27 +1,44 @@
 "use client";
 
 import { PremiumRows } from "@/components/premium/PremiumRows";
+import rows from "@/components/premium/PremiumRows.module.css";
 import { OpeningOnly } from "@/components/ui/OpeningOnly";
 import { OPENING_LAST_DAY } from "@/lib/config";
+import { usePremiumStatus } from "@/lib/premium/status";
 import s from "./home.module.css";
 
 /**
  * The home's 2027 신년운세 banner (sales 2026-11-10 item 5, owner decision 2026-11-10): the existing product at its
- * price, never gold, only where it is on sale (PremiumRows: nothing while premium is off or the status is unknown); from
- * 2026-12-01, where the server sells it, the 2027 신년운세 + 프리미엄 궁합 set beside it (owner 2026-11-10). One compact
- * line under the hook, still on the first screen, in 사주주's words (spec 2026-11-11 3.1, Q3 default, H6).
+ * price, never gold, only where it is on sale (PremiumRows: nothing while premium is off or the status is unknown).
+ * One compact line under the hook, above the 고민 판 (2026-12-22), saying what a login shows for free and what is paid. Its
+ * room (one row's height) is kept until the status answers and while it is on sale, so the cards below do not jump under a
+ * finger; once the status says it is not on sale, or cannot be read, the room folds away (review 2026-12-22 round 2 #1).
  */
 export function HomeYearBanner({ className }: { className?: string }) {
+  const status = usePremiumStatus();
+  if (status !== undefined && !(status?.["newyear-2027"].visible && status["newyear-2027"].open)) return null;
   return (
-    <PremiumRows
-      ids={["newyear-2027"]}
-      onlyOpen
-      withSet
-      look="line"
-      title="2027년 미리 보기"
-      lines={{ "newyear-2027": "사주주가 2027년 한 해와 열두 달을 미리 봐 드려요" }}
-      className={className}
-    />
+    <div className={rows.room}>
+      <PremiumRows
+        ids={["newyear-2027"]}
+        onlyOpen
+        look="line"
+        title="2027년 미리 보기"
+        lines={{ "newyear-2027": "한 해 요약은 로그인하면 무료, 열두 달은 유료" }}
+        className={className}
+      />
+    </div>
+  );
+}
+
+/** The 2027 신년운세 + 프리미엄 궁합 set, one line under the 고민 판, only while the server sells it (owner 2026-11-10; from 2026-12-01); its room is kept and folded as the banner's is. */
+export function HomeSetLine({ className }: { className?: string }) {
+  const status = usePremiumStatus();
+  if (status !== undefined && status?.set?.open !== true) return null;
+  return (
+    <div className={`${rows.room} ${rows.setRoom}`}>
+      <PremiumRows ids={[]} withSet look="line" title="2027년 세트" className={className} />
+    </div>
   );
 }
 

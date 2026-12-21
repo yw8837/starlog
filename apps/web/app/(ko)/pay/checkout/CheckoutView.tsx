@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { setRefundRule } from "@/components/legal/PremiumLegal";
 import { trackMetaPurchase } from "@/components/seo/MetaPixel";
 import { Stepper } from "@/components/tarot/Stepper";
@@ -13,6 +13,7 @@ import { trackKo, trackKoPurchaseSoon } from "@/lib/analytics.ko";
 import { withQuery } from "@/lib/account/returnTo";
 import { callNative, nativeCode } from "@/lib/app/bridge";
 import { SITE, sajuTopicsMode, won } from "@/lib/config";
+import { isInAppBrowser, isKakaoTalk } from "@/lib/inApp";
 import { approxCharsText } from "@/lib/pricing";
 import { REFUND_DAYS, SET_PRODUCT_ID } from "@/lib/pay/catalog";
 import { checkoutTocs } from "@/lib/pay/toc";
@@ -101,10 +102,25 @@ const refundRule = (productId: string) =>
 /** The details could not be loaded (a server error or a lost connection): payment words, never a reading's (F-03). */
 const LOAD_FAILED: ErrorView = { title: "결제 정보를 불러오지 못했어요", body: "청구된 금액은 없어요. 다시 시도해 주세요.", action: "retry" };
 const LOAD_FAILURES = new Set(["UPSTREAM", "QUALITY", "TIMEOUT", "INVALID", "NETWORK"]);
+/** Toss's widget could not be drawn (its script, its drawing, or no client key set on the server): nothing to pay with yet. */
+const WIDGET_FAILED: ErrorView = { title: "결제창을 불러오지 못했어요", body: "잠시 뒤에 다시 시도해 주세요.", action: "retry" };
+
+/** Our one consent box's words. Toss draws a consent box of its own under it, so a screen reader hears this one by its words. */
+const agreeLabel = (productId: string) => (premiumTerms(productId) ? "위 내용과 이용약관 제7조의3, 환불 정책의 프리미엄 풀이 항목에 동의해요" : "위 내용을 확인했어요");
+
+/** Why the pay button is off, said right above it (the consent box may be far up the page): short on screen, the box's words to a screen reader. */
+const PAY_HINT_ID = "pay-hint";
+const HINT_LOADING = "결제 수단을 불러오고 있어요";
+const HINT_AGREE = "결제하려면 위의 스타로그 동의 칸을 체크해 주세요";
+
+/** Why a login from here did not happen (?login=), passed on when this page asks for the login again; anything else says nothing. */
+const LOGIN_FLAGS = new Set(["cancel", "failed", "closed", "unavailable", "busy"]);
 
 type CheckoutViewProps = {
   productId: string;
   returnTo: string;
+  /** the ?login= flag a login from here brought back */
+  loginFlag?: string | null;
   /** tests: replaces the browser navigation */
   navigate?: (url: string) => void;
   /** the app: the waits before verifying a charged Google Play purchase again (ms; tests shorten them) */
@@ -119,7 +135,7 @@ type CheckoutViewProps = {
  * at all: Google Play's sheet takes the payment (lib/app/bridge.ts `purchase`), /api/pay/play/verify grants it, and the
  * page lands where /pay/success would.
  */
-export function CheckoutView({ productId, returnTo, navigate = (url) => window.location.assign(url), retryMs = PLAY_RETRY_MS }: CheckoutViewProps) {
+export function CheckoutView({ productId, returnTo, loginFlag = null, navigate = (url) => window.location.assign(url), retryMs = PLAY_RETRY_MS }: CheckoutViewProps) {
   const [info, setInfo] = useState<CheckoutInfo | null>(null);
   const [error, setError] = useState<ErrorView | null>(null);
   const [agreed, setAgreed] = useState(false);
@@ -127,9 +143,10 @@ export function CheckoutView({ productId, returnTo, navigate = (url) => window.l
   const [busy, setBusy] = useState(false);
   /** G3: an order made while the buyer holds this premium product already, waiting for 하나 더 결제하기 */
   const [again, setAgain] = useState<OrderInfo | null>(null);
-  /** 다시 시도 after the details failed to load: loads them again. */
+  /** 다시 시도 after the details or Toss's widget failed to load: loads both again (no order exists yet). */
   const [attempt, setAttempt] = useState(0);
   const widgets = useRef<TossWidgets | null>(null);
+  const agreeBox = useRef<HTMLInputElement>(null);
   /** The page is still open (the app's verify retries stop when it is left). */
   const alive = useRef(true);
   useEffect(() => {
@@ -146,13 +163,17 @@ export function CheckoutView({ productId, returnTo, navigate = (url) => window.l
       const res = await getJson<CheckoutInfo>(`/api/pay/checkout?product=${encodeURIComponent(productId)}`);
       if (cancelled) return;
       if (!res.ok) {
-        if (res.error.code === "LOGIN_REQUIRED") navigate(loginHref(here));
+        if (res.error.code === "LOGIN_REQUIRED") navigate(`${loginHref(here)}${loginFlag && LOGIN_FLAGS.has(loginFlag) ? `&login=${loginFlag}` : ""}`);
         else setError(LOAD_FAILURES.has(res.error.code) ? LOAD_FAILED : describeApiError(res.error));
         return;
       }
       setInfo(res.data);
-      if (res.data.provider !== "toss" || !res.data.clientKey) {
+      if (res.data.provider !== "toss") {
         setReady(res.data.provider === "mock" || res.data.provider === "play");
+        return;
+      }
+      if (!res.data.clientKey) {
+        setError(WIDGET_FAILED);
         return;
       }
       try {
@@ -168,7 +189,7 @@ export function CheckoutView({ productId, returnTo, navigate = (url) => window.l
           setReady(true);
         }
       } catch {
-        if (!cancelled) setError({ title: "결제창을 불러오지 못했어요", body: "잠시 뒤에 다시 시도해 주세요.", action: "retry" });
+        if (!cancelled) setError(WIDGET_FAILED);
       }
     })();
     return () => {
@@ -295,6 +316,30 @@ export function CheckoutView({ productId, returnTo, navigate = (url) => window.l
     setError({ title: PLAY_OWNED, action: "retry" });
   };
 
+  // Not ready with an error: that error says why. A payment under way (busy) needs no hint.
+  const askAgree = ready && !agreed;
+  const hint =
+    !ready ? (
+      error ? null : HINT_LOADING
+    ) : askAgree && info ? (
+      <>
+        <span aria-hidden="true">{HINT_AGREE}</span>
+        <span className="sr-only">{`결제하려면 ‘${agreeLabel(info.productId)}’ 칸을 체크해 주세요`}</span>
+      </>
+    ) : null;
+  const retry =
+    error?.action === "retry" ? (
+      <Button
+        block
+        onClick={() => {
+          setError(null);
+          setAttempt((n) => n + 1);
+        }}
+      >
+        다시 시도
+      </Button>
+    ) : null;
+
   return (
     <div className={s.screen} aria-busy={busy}>
       <Stepper label="결제" backHref={returnTo} backLabel="풀이로 돌아가기" />
@@ -348,18 +393,30 @@ export function CheckoutView({ productId, returnTo, navigate = (url) => window.l
               </p>
             ) : null}
           </section>
-          <Checkbox checked={agreed} onChange={setAgreed} required>
-            {premiumTerms(info.productId) ? "위 내용과 이용약관 제7조의3, 환불 정책의 프리미엄 풀이 항목에 동의해요" : "위 내용을 확인했어요"}
+          <Checkbox ref={agreeBox} checked={agreed} onChange={setAgreed} required describedBy={askAgree ? PAY_HINT_ID : undefined}>
+            {agreeLabel(info.productId)}
           </Checkbox>
           {info.provider === "toss" ? (
-            <>
+            // Fresh boxes for 다시 시도: Toss may have drawn in one of them before the other failed.
+            <Fragment key={attempt}>
               <div id="payment-methods" className={s.widget} />
               <div id="payment-agreement" className={s.widget} />
-            </>
+            </Fragment>
           ) : info.provider === "mock" ? (
             <p className={s.mock}>테스트 결제예요. 실제로 청구되지 않아요.</p>
           ) : null}
-          {error ? (
+          {error && !ready ? (
+            // Toss's widget did not load: nothing to pay with, so the way on is 다시 시도, or a real browser from an app's.
+            <div role="alert" className={s.panel}>
+              <p className={s.title}>{error.title}</p>
+              {error.body ? <p>{error.body}</p> : null}
+              {/* Not KakaoTalk, as NewYearForm: its own Kakao login works there. */}
+              {isInAppBrowser(navigator.userAgent) && !isKakaoTalk(navigator.userAgent) ? (
+                <p>앱 안 브라우저에서 계속 안 되면 Safari·Chrome에서 열어 주세요. 그때는 로그인하고 앞에서 넣은 내용도 다시 넣어야 해요.</p>
+              ) : null}
+              {retry}
+            </div>
+          ) : error ? (
             <p role="alert" className={s.error}>
               {error.title}
             </p>
@@ -373,7 +430,25 @@ export function CheckoutView({ productId, returnTo, navigate = (url) => window.l
               </p>
               {/* F3: some card companies may still refuse this store; no list of them, only what to do. Not in the app (Google Play). */}
               {info.provider === "play" ? null : <p>결제가 안 되면 다른 카드나 간편결제로 해 보세요.</p>}
+              {/* Always in the page, so a screen reader hears it change; empty, it takes no room. */}
+              <p id={PAY_HINT_ID} role="status" className={s.trust}>
+                {hint}
+              </p>
             </div>
+            {askAgree ? (
+              <Button
+                variant="ghost"
+                size="md"
+                block
+                aria-label="동의 칸으로 가기"
+                onClick={() => {
+                  agreeBox.current?.focus({ preventScroll: true });
+                  agreeBox.current?.scrollIntoView?.({ block: "center" });
+                }}
+              >
+                칸으로 가기
+              </Button>
+            ) : null}
             <Button block onClick={() => void pay()} disabled={!agreed || !ready || busy}>
               {info.provider === "play" ? `Google Play로 ${won(info.amount)} 결제하기` : `${won(info.amount)} 결제하기`}
             </Button>
@@ -418,17 +493,7 @@ export function CheckoutView({ productId, returnTo, navigate = (url) => window.l
         <div role="alert" className={s.panel}>
           <p className={s.title}>{error.title}</p>
           {error.body ? <p>{error.body}</p> : null}
-          {error.action === "retry" ? (
-            <Button
-              block
-              onClick={() => {
-                setError(null);
-                setAttempt((n) => n + 1);
-              }}
-            >
-              다시 시도
-            </Button>
-          ) : null}
+          {retry}
           <Button href={returnTo} variant="secondary" block>
             풀이로 돌아가기
           </Button>

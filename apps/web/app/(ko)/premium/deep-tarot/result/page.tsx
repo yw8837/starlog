@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: PREMIUM["tarot-deep"].name, robots: N
 
 /**
  * 켈틱 크로스 10장's preview and opening (Task 19). Rendered per request: a 404 unless premium is visible here
- * or the logged-in user holds a purchase of it (plan-reconciled §4.7). `?unlock=paid` is checkout's return.
+ * or the logged-in user holds a purchase of it (plan-reconciled §4.7). `?unlock=paid` is checkout's return, `?login=` a login's.
  */
 export default async function DeepResultPage({ searchParams }: PageProps<"/premium/deep-tarot/result">) {
   if (!(await premiumPageOpen("tarot-deep"))) notFound();
@@ -20,7 +20,7 @@ export default async function DeepResultPage({ searchParams }: PageProps<"/premi
     <div className="page-shell">
       <NightSky fixed moon={false} />
       <main className="page-col page-wide">
-        <DeepResult instant={query.instant === "1"} autoUnlock={query.unlock === "paid"} />
+        <DeepResult instant={query.instant === "1"} autoUnlock={query.unlock === "paid"} loginFlag={typeof query.login === "string" ? query.login : null} />
       </main>
       <Footer />
     </div>

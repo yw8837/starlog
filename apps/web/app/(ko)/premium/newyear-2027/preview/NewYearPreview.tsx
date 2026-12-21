@@ -14,7 +14,7 @@ import { ReportReading } from "@/components/report/ReportReading";
 import { Paper } from "@/components/tarot/Paper";
 import { Stepper } from "@/components/tarot/Stepper";
 import s from "@/app/(ko)/tarot/result/FreeResult.module.css";
-import { keptUnknown, loginHref, useAccount, useShown } from "@/lib/account/client";
+import { keptUnknown, loginHref, loginMessage, useAccount, useShown } from "@/lib/account/client";
 import { approxCharsText } from "@/lib/pricing";
 import { premiumApiPath } from "@/lib/premium/client";
 import { opensAtText } from "@/lib/premium/offer";
@@ -45,7 +45,7 @@ const birthKey = (b: unknown) => {
  * free summary, the 21 locked headings and the open panel. Before an opening date (none since owner 2026-10-20: on sale
  * now) the preview's 409 says when it opens instead of an error. Opening writes the three parts and opens the chapter.
  */
-export function NewYearPreview({ autoUnlock = false }: { autoUnlock?: boolean }) {
+export function NewYearPreview({ autoUnlock = false, loginFlag = null }: { autoUnlock?: boolean; loginFlag?: string | null }) {
   const router = useRouter();
   const { profile } = useSajuProfile();
   const context = useSajuContext();
@@ -209,6 +209,7 @@ export function NewYearPreview({ autoUnlock = false }: { autoUnlock?: boolean })
                 body="입력한 정보는 그대로 있어요. 카카오나 Google로 로그인하면 바로 이어서 보여 드려요."
                 href={loginHref(PREVIEW_PATH)}
                 action="로그인하고 미리보기 보기"
+                note={loginMessage(loginFlag)}
               />
             ) : teaserError ? (
               <ErrorPanel view={teaserError} onRetry={() => setAttempt((n) => n + 1)} editHref="/premium/newyear-2027/new" />

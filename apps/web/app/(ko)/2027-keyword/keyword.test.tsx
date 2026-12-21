@@ -192,7 +192,7 @@ describe("the CTAs", () => {
     premiumStatus(true);
     render(<KeywordCtas />);
     await screen.findByRole("heading", { name: "2027 신년운세 전체 풀이" });
-    expect(screen.getByRole("link", { name: "2027 신년운세 자세히 보기" }).getAttribute("href")).toBe("/premium/newyear-2027");
+    expect(screen.getByRole("link", { name: "2027 신년운세 무료 미리보기와 샘플 보기" }).getAttribute("href")).toBe("/premium/newyear-2027");
     expect(screen.getByRole("link", { name: "사주 풀이 보기" }).getAttribute("href")).toBe("/saju/start?new=1");
     expect(gapja.slug).toBe("gap-ja");
   });
