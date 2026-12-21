@@ -110,9 +110,10 @@ type FieldsOptions = {
 /**
  * The birth fields on their own, for a form that is not the saju flow's (the premium forms): they start from
  * `initial` (or empty), save nothing and go nowhere; `onDone` gets the checked form. One per screen (its ids).
+ * `ready` false while the page is still reading what `initial` comes from: the selects take no pick until then.
  */
-export function SajuFields({ initial, initialContext = {}, ...options }: { initial: SajuFormValue | null; initialContext?: SajuContext } & FieldsOptions) {
-  return <SajuFormFields initial={initial ? draftOf(initial) : EMPTY_SAJU_DRAFT} initialContext={initialContext} ready {...options} />;
+export function SajuFields({ initial, initialContext = {}, ready = true, ...options }: { initial: SajuFormValue | null; initialContext?: SajuContext; ready?: boolean } & FieldsOptions) {
+  return <SajuFormFields initial={initial ? draftOf(initial) : EMPTY_SAJU_DRAFT} initialContext={initialContext} ready={ready} {...options} />;
 }
 
 function FieldError({ id, message }: { id: string; message: string | undefined }) {

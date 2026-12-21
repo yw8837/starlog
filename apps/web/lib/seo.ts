@@ -148,6 +148,7 @@ export function sitemapEntries({ premium = false, now = Date.now() }: { premium?
     { path: "/", changeFrequency: "daily", priority: 1 },
     { path: "/tarot/new", changeFrequency: "monthly", priority: 0.9 },
     { path: "/saju/new", changeFrequency: "monthly", priority: 0.9 },
+    { path: "/manseryeok", changeFrequency: "monthly", priority: 0.8 },
     { path: "/now", changeFrequency: "monthly", priority: 0.8 },
     { path: "/today", changeFrequency: "daily", priority: 0.8 },
     // 나를 닮은 타로 카드: the form only; its 22 result pages are noindex (NOINDEX_FOLLOW), so not listed.

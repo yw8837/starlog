@@ -151,7 +151,7 @@ describe("premium readings in the English chapter (plan 2026-12-07 task 8.4)", (
 
   it("the three-card tarot reading from the account: the question, the cards, the reading's sections, follow-ups and the offer of deep tarot", async () => {
     const createdAt = Date.now() - 24 * 60 * 60 * 1000;
-    serve({ ...CHAPTERS.tarot, chapterToken: "tt", createdAt });
+    serve({ ...CHAPTERS.tarot, chapterToken: "tt", createdAt }, createdAt);
     const { container } = render(<EnChapter {...props()} />);
     await screen.findByRole("heading", { level: 1, name: "Tarot reading" });
     expect(screen.getByText("How do I mend things with my friend?")).toBeTruthy();

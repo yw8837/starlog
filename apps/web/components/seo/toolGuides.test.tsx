@@ -4,12 +4,12 @@ import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SITE, won } from "@/lib/config";
 import { findArticle } from "@/lib/guide";
-import { NowGuide, SajuGuide, TarotGuide, TodayGuide } from "./toolGuides";
+import { ManseryeokGuide, NowGuide, SajuGuide, TarotGuide, TodayGuide } from "./toolGuides";
 
 afterEach(cleanup);
 
 /** Paths on the app host the guides may link to. */
-const APP_PATHS = new Set(["/now", "/today", "/tarot/new", "/saju/new", "/pricing", "/evidence", "/birth-card"]);
+const APP_PATHS = new Set(["/now", "/today", "/tarot/new", "/saju/new", "/pricing", "/evidence", "/birth-card", "/manseryeok", "/saju/grade"]);
 
 /** Visible characters without spaces, as the SEO plan measured the pages (2026-10-08). */
 const charCount = (el: HTMLElement) => (el.textContent ?? "").replace(/\s/g, "").length;
@@ -22,6 +22,7 @@ describe.each([
   ["오늘의 한 장", TodayGuide],
   ["타로", TarotGuide],
   ["사주", SajuGuide],
+  ["만세력", ManseryeokGuide],
 ])("the %s guide (SEO plan B1)", (name, Guide) => {
   it("is one section under one h2, with steps, links and questions, and enough text to say what the page is", () => {
     const { container } = render(<Guide />);

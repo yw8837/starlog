@@ -1,4 +1,5 @@
 import { OpeningOnly } from "@/components/ui/OpeningOnly";
+import { BIRTH_PLACE_ROWS } from "@/lib/birthPlaces";
 import { OPENING_LAST_DAY, SITE, won } from "@/lib/config";
 import { openingFreeText, times } from "@/lib/helpGuide";
 import { guideHref } from "@/lib/hosts";
@@ -313,6 +314,7 @@ export function SajuGuide() {
       links={{
         title: "함께 보면 좋은 곳",
         items: [
+          { href: "/manseryeok", label: "무료 만세력" },
           { href: guide("four-pillars"), label: "사주 명식 읽는 법" },
           { href: guide("manseryeok"), label: "만세력으로 여덟 글자 찾기" },
           { href: guide("five-elements"), label: "오행" },
@@ -330,6 +332,65 @@ export function SajuGuide() {
           { q: "음력 생일로 넣어도 돼요?", a: "네. 양력과 음력 가운데 고를 수 있고, 윤달도 넣을 수 있어요." },
           { q: "AI가 쓴 풀이인가요?", a: "명식은 스타로그의 계산 프로그램이 먼저 세우고, 풀이는 그 결과를 바탕으로 생성형 AI가 써요." },
           { q: "입력한 태어난 정보는 어디에 남아요?", a: "사주 입력 정보는 이 기기의 브라우저에 저장되고, 내 정보에서 바로 지울 수 있어요. 로그인해 결제하고 연 풀이는 입력한 정보와 함께 암호화해 계정에도 보관돼요. 자세한 내용은 개인정보 처리방침에 있어요." },
+        ],
+      }}
+    />
+  );
+}
+
+/** /manseryeok: 무료 만세력 (computed in the browser). The rules are the ones /faq and /evidence state. */
+export function ManseryeokGuide() {
+  return (
+    <ToolGuide
+      id="manseryeok-guide"
+      title="만세력은 이렇게 계산해요"
+      intro={[
+        "만세력은 날짜마다 간지와 절기가 드는 시각을 적어 둔 달력이에요. 태어난 해, 달, 날, 시를 만세력에서 찾으면 두 글자씩 네 기둥, 모두 여덟 글자의 사주가 나와요.",
+        "태어난 시를 넣으면 시계 시각을 태어난 곳의 해 움직임에 맞춰 보정한 뒤에 기둥을 세워요. 보정한 시각은 결과 아래 '적용한 기준'에서 볼 수 있어요.",
+      ]}
+      steps={{
+        title: "표를 읽는 순서",
+        items: [
+          "일간을 먼저 찾아요. 일주의 위 글자이고, 나를 가리켜요.",
+          "월주의 아래 글자(월지)를 봐요. 태어난 계절이라 다른 글자들의 바탕이 돼요.",
+          "글자 위아래에 적힌 십성을 봐요. 일간과 그 글자가 어떤 사이인지 알려 주는 이름이에요.",
+          "지장간과 오행을 봐요. 겉으로 보이는 글자 안에 무엇이 들어 있고, 어느 기운이 많은지 알 수 있어요.",
+        ],
+      }}
+      parts={[
+        {
+          title: "이 만세력이 맞춰 보는 것",
+          list: true,
+          items: [
+            "해가 바뀌는 때: 1월 1일이나 설날이 아니라 입춘이 드는 시각이에요. 2월 초에 태어났다면 앞 해의 띠와 연주가 나올 수 있어요.",
+            "달이 바뀌는 때: 음력 1일이 아니라 절기가 드는 시각이에요. 절기가 든 날에 태어났다면 분 단위까지 따져요.",
+            `태어난 곳: 국내 시·군과 광역시 ${BIRTH_PLACE_ROWS.length}곳의 경도로 시각을 보정해요. 지금의 표준시로 서울에서 태어났다면 32분쯤 당겨져요.`,
+            "그때의 시계: 서머타임 기간에 태어났다면 앞당긴 1시간을 빼요. 표준시가 지금보다 30분 늦던 기간에는 그때의 표준시로 계산해서 서울도 2분쯤만 당겨져요.",
+            "자정 무렵: 보정한 시각으로 날을 나눠요. 그래서 자정 직후에 태어났다면 전날 일주가 나올 수 있어요. 보정한 시각이 밤 11시대면 일주는 그날로 두고 시주만 다음 날 기준으로 봐요.",
+          ],
+        },
+      ]}
+      links={{
+        title: "이어서 보기",
+        items: [
+          { href: "/saju/grade", label: "올해의 사주 등급" },
+          { href: "/2027-keyword", label: "2027년 나의 키워드" },
+          { href: guide("manseryeok"), label: "만세력 보는 법" },
+          { href: guide("four-pillars"), label: "사주 명식 읽는 법" },
+          { href: guide("ten-gods"), label: "십성" },
+          { href: guide("saju-without-birth-time"), label: "태어난 시를 모를 때" },
+          { href: guide("ipchun-jeolgi"), label: "입춘과 절기" },
+          { href: "/evidence", label: "계산을 무엇과 대조했는지" },
+        ],
+      }}
+      faq={{
+        title: "자주 묻는 질문",
+        items: [
+          { q: "태어난 시를 몰라도 되나요?", a: "네. '몰라요'를 고르면 시주를 비우고 여섯 글자로 보여 드려요. 정오 같은 시각을 대신 넣지 않아요." },
+          { q: "음력 생일로 볼 수 있나요?", a: "네. 음력을 고르면 양력 날짜로 바꿔 계산해요. 평달인지 윤달인지 모르면 '모름'을 골라도 돼요." },
+          { q: "넣은 생일이 저장되나요?", a: "아니요. 이 화면 안에서만 계산하고 서버로 보내지 않아요. '이 생일로 사주 풀이 보기'를 누를 때만 이 기기에 저장하고, 로그인했다면 맛보기 풀이를 쓰려고 출생 정보를 서버로 보내요." },
+          { q: "다른 만세력과 결과가 달라요", a: "태어난 곳의 경도, 서머타임, 밤 11시대를 다루는 기준이 만세력마다 달라서 그래요. '적용한 기준'에 적힌 보정 시각과 비교해 보면 어디서 갈렸는지 찾을 수 있어요." },
+          { q: "만세력과 사주 풀이는 어떻게 달라요?", a: "만세력은 태어난 때를 여덟 글자로 바꿔 보여 주는 계산이에요. 풀이는 그 글자들이 내 성향과 지금의 흐름에서 무엇을 말하는지 글로 읽어 드려요." },
         ],
       }}
     />

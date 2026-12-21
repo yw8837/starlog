@@ -1,0 +1,48 @@
+/* 무료 만세력 (/manseryeok). Phone first: one column, the tool, then the guide. */
+
+.screen {
+  display: grid;
+  gap: 24px;
+  padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+}
+
+.intro {
+  display: grid;
+  gap: 6px;
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--fs-title);
+  line-height: 1.35;
+}
+
+.lead {
+  margin: 0;
+  color: var(--ink-sub);
+  font-size: var(--fs-sub);
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+.view {
+  display: grid;
+  gap: 16px;
+  outline: none;
+  scroll-margin-top: 12px;
+}
+
+.actions {
+  display: grid;
+  gap: 10px;
+}
+
+.note {
+  margin: 0;
+  color: var(--ink-sub);
+  font-size: var(--fs-sub);
+  line-height: 1.6;
+  text-align: center;
+  word-break: keep-all;
+}

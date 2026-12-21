@@ -23,7 +23,8 @@ const CheckIcon = () => (
  * A premium product page (plan-reconciled §4.6), rendered on the server per request: the name, the price and one gold
  * 시작하기 (or when it opens / 준비 중이에요), 이렇게 읽어요 (what is read, three steps, what one purchase holds), a sample
  * excerpt and the whole sample, the same action again as a secondary, the guide article and three questions, and the
- * refund summary. `open`: this device may start it now (premiumOpen).
+ * refund summary. With `insideFirst` (2027 신년운세) what it holds sits beside the price and the sample comes before 이렇게 읽어요.
+ * `open`: this device may start it now (premiumOpen).
  */
 export function PremiumLanding({ id, open, now }: { id: PremiumId; open: boolean; now: number }) {
   const spec = PREMIUM[id];
@@ -41,6 +42,32 @@ export function PremiumLanding({ id, open, now }: { id: PremiumId; open: boolean
       <p className={s.state}>{soon && spec.opensAt !== undefined ? opensAtText(spec.opensAt) : "준비 중이에요"}</p>
     );
 
+  const inside = (
+    <ul className={s.checks} aria-label="한 번 결제하면 담기는 것">
+      {spec.scope.map((line) => (
+        <li key={line}>
+          <CheckIcon />
+          <span>{line}</span>
+        </li>
+      ))}
+    </ul>
+  );
+  const sample = excerpt ? (
+    <section className={s.section} aria-labelledby="premium-sample">
+      <h2 id="premium-sample" className={s.sectionTitle}>
+        샘플로 미리 보기
+      </h2>
+      <p className={s.note}>{`가상의 입력으로 만든 샘플이에요 · ${PREMIUM_SAMPLES[id].input.summary}`}</p>
+      <Paper as="div" className={s.excerpt}>
+        <h3 className={s.excerptHeading}>{excerpt.heading}</h3>
+        <p className={s.excerptBody}>{excerpt.body}</p>
+      </Paper>
+      <Link href={`${premiumPath(id)}/sample`} className={s.more}>
+        샘플 전체 보기 →
+      </Link>
+    </section>
+  ) : null;
+
   return (
     <article className={s.page} aria-labelledby="premium-title">
       <header className={s.head}>
@@ -49,12 +76,15 @@ export function PremiumLanding({ id, open, now }: { id: PremiumId; open: boolean
           {spec.name}
         </h1>
         <p className={s.sub}>{spec.sub}</p>
+        {copy.insideFirst ? inside : null}
         <p className={s.price}>
           {won(spec.krw)}
           <span className={s.priceUnit}>1회</span>
         </p>
         {action(true)}
       </header>
+
+      {copy.insideFirst ? sample : null}
 
       <section className={s.section} aria-labelledby="premium-how">
         <h2 id="premium-how" className={s.sectionTitle}>
@@ -66,32 +96,15 @@ export function PremiumLanding({ id, open, now }: { id: PremiumId; open: boolean
             <li key={step}>{step}</li>
           ))}
         </ol>
-        <h3 className={s.subTitle}>한 번 결제하면 담기는 것</h3>
-        <ul className={s.checks}>
-          {spec.scope.map((line) => (
-            <li key={line}>
-              <CheckIcon />
-              <span>{line}</span>
-            </li>
-          ))}
-        </ul>
+        {copy.insideFirst ? null : (
+          <>
+            <h3 className={s.subTitle}>한 번 결제하면 담기는 것</h3>
+            {inside}
+          </>
+        )}
       </section>
 
-      {excerpt ? (
-        <section className={s.section} aria-labelledby="premium-sample">
-          <h2 id="premium-sample" className={s.sectionTitle}>
-            샘플로 미리 보기
-          </h2>
-          <p className={s.note}>{`가상의 입력으로 만든 샘플이에요 · ${PREMIUM_SAMPLES[id].input.summary}`}</p>
-          <Paper as="div" className={s.excerpt}>
-            <h3 className={s.excerptHeading}>{excerpt.heading}</h3>
-            <p className={s.excerptBody}>{excerpt.body}</p>
-          </Paper>
-          <Link href={`${premiumPath(id)}/sample`} className={s.more}>
-            샘플 전체 보기 →
-          </Link>
-        </section>
-      ) : null}
+      {copy.insideFirst ? null : sample}
 
       <div className={s.again}>{action(false)}</div>
 

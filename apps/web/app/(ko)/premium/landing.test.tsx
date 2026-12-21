@@ -88,8 +88,9 @@ describe("the premium product pages (stage 3, plan-reconciled §4.6)", () => {
       expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(entry);
       expect(container.textContent).toContain(price);
       const how = screen.getByRole("region", { name: "이렇게 읽어요" });
-      expect(within(how).getAllByRole("listitem").length).toBeGreaterThanOrEqual(3 + 3);
-      expect(how.textContent).toContain("이어서 물어보기 3번");
+      expect(within(how).getAllByRole("listitem").length).toBeGreaterThanOrEqual(3);
+      expect(container.textContent).toContain("이어서 물어보기 3번");
+      expect(container.textContent!.split("이 기기와 계정에 보관")).toHaveLength(2);
       // every product shows its approved sample (the 궁합's real ones from 2026-10-20)
       expect(screen.getByRole("region", { name: "샘플로 미리 보기" }).textContent).toContain("가상의 입력으로 만든 샘플이에요");
       expect(screen.getByRole("link", { name: /샘플 전체 보기/ }).getAttribute("href")).toBe(`/premium/${slug}/sample`);
@@ -136,6 +137,21 @@ describe("the premium product pages (stage 3, plan-reconciled §4.6)", () => {
     expect(screen.getAllByRole("link", { name: /시작하기/ }).length).toBeGreaterThan(0);
     expect(container.textContent).not.toMatch(/열려요|오픈 예정|2026년 11월 15일/);
     expect(container.textContent).toContain("2027년 11월 30일까지 열 수 있어요");
+  });
+
+  it("2027 신년운세 says what it holds beside the price and shows the sample before how it is read (2026-12-21); the others keep their order", async () => {
+    gate.visible = true;
+    gate.open = true;
+    for (const { id, Page } of PAGES) {
+      const { container } = await show(Page);
+      const text = container.textContent ?? "";
+      const [holds, start, how, sample] = ["자 이상", "시작하기", "이렇게 읽어요", "샘플로 미리 보기"].map((words) => text.indexOf(words)) as [number, number, number, number];
+      if (id === "newyear-2027") {
+        expect(text).toContain("열두 달 풀이 전체 · 4,200자 이상");
+        expect([holds < text.indexOf("14,900원"), text.indexOf("14,900원") < start, start < sample, sample < how]).toEqual([true, true, true, true]);
+      } else expect([start < how, how < holds, holds < sample]).toEqual([true, true, true]);
+      cleanup();
+    }
   });
 
   it("an undated product this device cannot start says 준비 중이에요, no button", async () => {

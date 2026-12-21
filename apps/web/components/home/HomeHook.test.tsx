@@ -4,7 +4,7 @@ import { join, resolve } from "node:path";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { assertVoice } from "@/lib/voice/banned";
-import { HomeHook, HomeIntro, KeywordLine, QuickCards } from "./HomeEntries";
+import { HomeHook, HomeIntro, KeywordLine, ManseryeokLine, QuickCards } from "./HomeEntries";
 
 afterEach(cleanup);
 
@@ -43,6 +43,13 @@ describe("below the entries", () => {
     const link = screen.getByRole("link", { name: /2027년 내 키워드는\?/ });
     expect(link.getAttribute("href")).toBe("/2027-keyword");
     expect(link.textContent).toContain("생일만 넣으면 무료");
+    assertVoice(link.textContent ?? "");
+  });
+
+  it("offers the free 만세력 in one thin line", () => {
+    render(<ManseryeokLine />);
+    const link = screen.getByRole("link", { name: /무료 만세력/ });
+    expect(link.getAttribute("href")).toBe("/manseryeok");
     assertVoice(link.textContent ?? "");
   });
 

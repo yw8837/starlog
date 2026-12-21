@@ -1,0 +1,90 @@
+/* The same glass panel as the chart above it (ChartPanel.module.css). */
+.section {
+  display: grid;
+  gap: 8px;
+  padding: 20px 16px 18px;
+  border: 1px solid var(--glass-line);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.title {
+  font-size: var(--fs-h2);
+}
+
+.note {
+  color: var(--ink-sub);
+  font-size: var(--fs-sub);
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.table th {
+  padding: 6px 0 8px;
+  border-bottom: 1px solid var(--glass-line);
+  color: var(--ink-sub);
+  font-size: var(--fs-sub);
+  font-weight: 700;
+  text-align: center;
+}
+
+.branch {
+  display: block;
+  color: var(--ink);
+}
+
+.table td {
+  padding: 10px 2px 0;
+  text-align: center;
+  vertical-align: top;
+}
+
+.list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The glyph with its element's dot, the role under it: three short lines fit a 320px phone's quarter column. */
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: 5px;
+  color: var(--ink-sub);
+  font-size: var(--fs-body);
+  line-height: 1.4;
+}
+
+.main {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--el);
+}
+
+.role {
+  flex-basis: 100%;
+  color: var(--ink-sub);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.unknown {
+  color: var(--ink-sub);
+  font-size: var(--fs-body);
+}

@@ -62,6 +62,18 @@ export function KeywordLine() {
   );
 }
 
+/** 무료 만세력 in one thin line, under the keyword's (2026-12-21): free, no login. */
+export function ManseryeokLine() {
+  return (
+    <Link href="/manseryeok" className={s.thinLine}>
+      <span>
+        <strong className={s.thinLineTitle}>무료 만세력</strong> · 내 사주 여덟 글자 보기
+      </span>
+      <ChevronIcon size={16} />
+    </Link>
+  );
+}
+
 /**
  * Row 1: the ivory 타로 보기 card (the hook above is the screen's one gold button, spec 2026-11-11 3.1), with the cat
  * astrologer standing inside it on the left. The cat is a sibling laid over the card, not part of the link: tapping it

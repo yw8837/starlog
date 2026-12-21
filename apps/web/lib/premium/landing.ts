@@ -21,6 +21,8 @@ export interface LandingCopy {
   faqs: ReadonlyArray<{ q: string; a: string }>;
   /** the guide article it links (lib/guide) */
   guide: string;
+  /** What one purchase holds goes up beside the price, and the sample ahead of 이렇게 읽어요 (owner 2026-12-21). */
+  insideFirst?: true;
   /** where 시작하기 goes: 켈틱 크로스 10장 skips the 다리 화면 into its builder */
   start: string;
 }
@@ -88,6 +90,7 @@ export const LANDING: Readonly<Record<PremiumId, LandingCopy>> = {
       { q: "받다가 화면을 닫으면 어떻게 돼요?", a: REOPEN },
     ],
     guide: "new-year-fortune",
+    insideFirst: true,
     start: `${premiumPath("newyear-2027")}/new`,
   },
 };
