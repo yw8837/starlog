@@ -87,6 +87,16 @@ describe("prices and 오픈 기념 무료 come from the config", () => {
   });
 });
 
+describe("the 만세력 guide's reference tables", () => {
+  it("links the four 원본 자료 articles the calculation rests on (절입 시각, 경도, 서머타임, 엔진 비교)", () => {
+    const { container } = render(<ManseryeokGuide />);
+    const slugs = [...container.querySelectorAll("a")].map((a) => a.getAttribute("href")!.match(/\/guide\/([a-z0-9-]+)$/)?.[1]);
+    for (const slug of ["jeolip-times-2026-2027", "birthplace-longitude-table", "korea-dst-standard-time", "manseryeok-engine-comparison"]) {
+      expect(slugs, slug).toContain(slug);
+    }
+  });
+});
+
 // Review 2026-12-22 round 2 (손님 1): both buttons under the result save the birth on this device, and the answer says when it is
 // sent. This FAQ is shown text only: the page carries no FAQPage JSON-LD, so there is no second copy to keep in step.
 describe("the 만세력 guide's storage answer", () => {

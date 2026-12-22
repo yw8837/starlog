@@ -380,6 +380,10 @@ export function ManseryeokGuide() {
           { href: guide("ten-gods"), label: "십성" },
           { href: guide("saju-without-birth-time"), label: "태어난 시를 모를 때" },
           { href: guide("ipchun-jeolgi"), label: "입춘과 절기" },
+          { href: guide("jeolip-times-2026-2027"), label: "2026·2027년 절입 시각표" },
+          { href: guide("birthplace-longitude-table"), label: "출생지별 경도 보정표" },
+          { href: guide("korea-dst-standard-time"), label: "서머타임·표준시 연표" },
+          { href: guide("manseryeok-engine-comparison"), label: "만세력 엔진 11종 비교" },
           { href: "/evidence", label: "계산을 무엇과 대조했는지" },
         ],
       }}
