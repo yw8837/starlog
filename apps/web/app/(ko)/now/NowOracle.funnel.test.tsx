@@ -59,7 +59,8 @@ describe("지금의 한 장: the funnel events", () => {
     fireEvent.click(tableCards()[3]!);
     expect(trackKo.mock.calls).toEqual([["tool_start", { tool: "now" }]]);
     await screen.findByRole("button", { name: "한 번 더 뽑기" });
-    expect(trackKoWhenReady.mock.calls).toEqual([["free_result_view", { tool: "now", entry: "form" }]]);
+    // The card turns just after the button shows; the event follows the turn, so wait for it rather than race it.
+    await waitFor(() => expect(trackKoWhenReady.mock.calls).toEqual([["free_result_view", { tool: "now", entry: "form" }]]));
 
     // The free next steps stay; the offers come under them.
     expect(screen.getByRole("link", { name: /카드 3장|이어 읽기/ })).toBeTruthy();
