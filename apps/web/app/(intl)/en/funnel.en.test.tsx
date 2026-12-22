@@ -94,7 +94,8 @@ describe("/en/now", () => {
     fireEvent.click(screen.getAllByRole("button", { name: /^Card \d+$/ })[2]!);
     expect(trackEn.mock.calls).toEqual([["tool_start", { tool: "now" }]]);
     await screen.findByTestId("pricing");
-    expect(trackEnWhenReady.mock.calls).toEqual([["free_result_view", { tool: "now", entry: "landing" }]]);
+    // The answer opens in a timer: the event follows it, so wait for it rather than race the pricing slot.
+    await waitFor(() => expect(trackEnWhenReady.mock.calls).toEqual([["free_result_view", { tool: "now", entry: "landing" }]]));
     expect(resultEntryEn).toHaveBeenCalledWith("now");
   });
 });
