@@ -31,6 +31,6 @@ overrides:
 # zod's index re-exports the error messages of 60 languages (`z.locales`), which no code here uses, and a namespace import
 # keeps them all: three copies in the Worker (2026-12-25, the size gate). The patch drops that line; English, the default, stays.
 # On a zod upgrade: `pnpm patch zod@<new>`, delete the `export * as locales` line in v4/classic/external and v4/core/index (.js, .d.ts,
-# .d.cts of each: the types this code reads are the .d.cts), `pnpm patch-commit`.
+# .d.cts of each: the types this code reads are the .d.cts), `pnpm patch-commit`. `zod/mini`, unused here, still has its own such line.
 patchedDependencies:
   zod@4.6.5: patches/zod@4.6.5.patch

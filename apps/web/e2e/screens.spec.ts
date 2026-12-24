@@ -38,6 +38,19 @@ const FLOW = {
   note: "요즘은 제가 먼저 안 하면 조용해요",
 };
 
+/** The same question for the visitor's own deck, two of its three places laid. */
+const FLOW_OWN = {
+  ...FLOW,
+  own: "rws1909",
+  laid: [{ cardId: "major-01-magician", orientation: "reversed" }, { cardId: "cups-03", orientation: "upright" }, null],
+};
+
+/** Ten laid cards, long names among them. */
+const TEN_CARDS = [
+  "major-10-wheel-of-fortune", "major-17-star", "cups-03", "major-01-magician", "swords-10",
+  "pentacles-10", "wands-10", "major-00-fool", "major-02-high-priestess", "cups-10",
+];
+
 /** Typed parts: 나와 그 사람 (엄마) · 전세 계약 · 다음 주 금요일 면접. */
 const FLOW_CUSTOM = { who: "us", whoText: "엄마", topicText: "전세 계약", whenText: "다음 주 금요일 면접", conditions: {}, note: "" };
 
@@ -329,6 +342,47 @@ const SCREENS: Screen[] = [
   { name: "saju-reading", path: "/chapter/screendd04", setup: async (page) => { await memberOnThisDevice(page); await setStorage(page, "localStorage", "starlog.chapters", [await sajuChapter(page, "screendd04")]); } },
   { name: "manseryeok", path: "/manseryeok" },
   { name: "my-cards", path: "/my-cards" },
+  // 내 카드로 보기 opened: a card read from a photo, the places of the spread, and the list by name.
+  {
+    name: "my-cards-read",
+    path: "/my-cards",
+    prepare: async (page) => {
+      await page.getByRole("button", { name: "카드 한 장 비춰 보기" }).click();
+      const scanner = page.getByRole("dialog", { name: "내 카드 비추기" });
+      await scanner.locator('input[type="file"]').setInputFiles("public/cards/major-17-star.webp");
+      await expect(scanner.getByRole("status")).toHaveText("별, 정방향으로 보여요", { timeout: 35_000 });
+    },
+  },
+  { name: "tarot-own", path: "/tarot/own", setup: (page) => seedFlow(page, FLOW_OWN) },
+  {
+    name: "tarot-own-pick",
+    path: "/tarot/own",
+    setup: (page) => seedFlow(page, FLOW_OWN),
+    prepare: async (page) => {
+      await page.getByRole("button", { name: "이름으로 고르기" }).first().click();
+      await expect(page.getByRole("searchbox")).toBeVisible();
+    },
+  },
+  // 켈틱 크로스 10장, all laid: the longest position names, five to a row. The cards of a row stay level.
+  {
+    name: "tarot-own-ten",
+    path: "/tarot/own",
+    setup: async (page) => {
+      await page.route("**/api/premium/status", (route) =>
+        route.fulfill({ json: { products: [{ id: "tarot-deep", open: true, visible: true, opensAt: null, closesAt: null }] } }),
+      );
+      await seedFlow(page, { ...FLOW_OWN, spread: "deep", laid: TEN_CARDS.map((cardId, i) => ({ cardId, orientation: i % 3 ? "upright" : "reversed" })) });
+    },
+    prepare: async (page) => {
+      await expect(page.getByRole("button", { name: /이 카드로 풀이 보기/ })).toBeVisible();
+      const tops = await page.locator("ol[data-many] > li").evaluateAll((places) =>
+        places.map((place) => Math.round(place.querySelector("[data-face]")!.getBoundingClientRect().top)),
+      );
+      expect(tops).toHaveLength(10);
+      expect.soft(new Set(tops.slice(0, 5)).size, `card tops of the first row: ${tops.slice(0, 5)}`).toBe(1);
+      expect.soft(new Set(tops.slice(5)).size, `card tops of the second row: ${tops.slice(5)}`).toBe(1);
+    },
+  },
   { name: "keyword-2027", path: "/2027-keyword" },
   { name: "keyword-2027-result", path: "/2027-keyword/jeong-mi" },
   { name: "today", path: "/today", setup: (page) => ownAddress(page) },
@@ -538,7 +592,7 @@ async function audit(page: Page, metaCopy: string[]): Promise<Audit> {
       .map(describe);
 
     return {
-      overflow: document.documentElement.scrollWidth - window.innerWidth,
+      overflow: Math.max(document.documentElement.scrollWidth - window.innerWidth, modal ? modal.scrollWidth - modal.clientWidth : 0),
       smallText: [...smallText],
       goldPrimaries,
       mains: document.querySelectorAll("main").length,

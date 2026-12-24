@@ -182,7 +182,7 @@
 .origin {
   margin-top: 2px;
   color: var(--ink-sub);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .maybe {
@@ -266,7 +266,7 @@
 
 .privacy {
   color: var(--ink-sub);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
   text-align: center;
   word-break: keep-all;

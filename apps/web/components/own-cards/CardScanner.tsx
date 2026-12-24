@@ -592,6 +592,7 @@ export function CardScanner({ notes, onClose, onAccept, acceptLabel, position, p
         ref={file}
         type="file"
         accept="image/*"
+        aria-label="카드 사진 넣기"
         hidden
         onChange={(e) => {
           const picture = e.target.files?.[0];

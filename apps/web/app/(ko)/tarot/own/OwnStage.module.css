@@ -64,8 +64,10 @@
   word-break: keep-all;
 }
 
+/* Five to a row, a name takes up to three lines on a phone: room for them, so the cards of a row stay level. */
 .slots[data-many] .position {
-  font-size: 12px;
+  min-height: 3.9em;
+  font-size: 13px;
 }
 
 .card,
@@ -103,7 +105,7 @@
 }
 
 .slots[data-many] .name {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .tips {
@@ -165,7 +167,7 @@
 .sent {
   margin-top: 10px;
   color: var(--ink-sub);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
   text-align: center;
 }
