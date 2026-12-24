@@ -78,7 +78,7 @@ const SEGMENT = "[^/.]+";
  * root domain serves itself and the dev-only pages (lib/hostRoutes.test.ts reads app/ to keep this list whole).
  */
 export const APP_SEGMENTS = [
-  "2027-keyword", "about", "account-deletion", "b", "birth-card", "bonds", "chapter", "evidence", "faq", "help", "how", "invite", "login", "lucky", "manseryeok", "me",
+  "2027-keyword", "about", "account-deletion", "b", "birth-card", "bonds", "chapter", "deck", "evidence", "faq", "help", "how", "invite", "login", "lucky", "manseryeok", "me",
   "my-cards", "now", "owner", "pay", "premium", "pricing", "ranking", "refund", "s", "saju", "story", "tarot", "today", "w", "worries",
 ] as const;
 

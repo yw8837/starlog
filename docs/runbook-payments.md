@@ -282,6 +282,15 @@ Only after the Toss overseas inquiry (O5) is answered yes for this business and 
 - A mismatch closes English sales, the owner's too, instead of charging another currency than the pages show: when the Worker secret's provider takes another currency than the build's (`STARLOG_INTL_PROVIDER=toss` on a dollar build, or `dodo` on a won build), the orders API answers `NOT_AVAILABLE` for English orders and `/api/pay/intl/status` says closed (no pay button), each time logging `pay.intl_currency_mismatch` (`built`, `provider`, `charged`). Korean sales are untouched. Fix it by redeploying with the matching `INTL_PROVIDER` (or setting the secret back).
 - The success page leaves its address at `/en/pay/success?order=<id>&via=toss`; a reload there only asks `GET /api/pay/orders?id=` (which settles a Toss order still being confirmed) and never confirms again.
 
+## 15. 의견과 덱 소식 on /owner (owner 2026-12-25)
+
+- Where: https://starlog.yeolmaeapps.kr/owner on the owner-pass browser, above the reviews: **의견과 덱 소식**. The API is `GET/POST /api/owner/opinions`, owner pass only (403 otherwise). It shows how often each reason was picked under each preview's pay box, the lines readers wrote (the last 200, each can be deleted), how often the question was on screen, and how many saw and signed up for 덱 소식. Never an address, never who wrote a line (neither is tied to an account).
+- Dates (`lib/legal.ts`): the question opens to everyone on `OPINIONS_DATE` (2027-01-02), `/deck` on `DECK_NEWS_DATE` (2027-01-15), with no deploy; the owner's device has both before. The privacy policy promises 7 days' notice, so a deploy later than 7 days before a date has to move that date first.
+- Migration 0032 (`opinions`, `deck_news`, `seen_counts`; CREATE TABLE only): apply it before deploying the code (docs/runbook-deploy.md). Code first answers 500 on the two forms and on this desk, and the daily purge reports failures; nothing else reads them.
+- Rows go a year after they were made (the cron); a cancelled sign-up at once. `scripts/ops/d1-backup.sh` leaves the `deck_news` rows out of its file, which is kept with no end date; D1 Time Travel has them for 30 days.
+- The plan's decision (2027-02-14): sign-ups per 500 devices that saw the form. 40 or more: order a sample; 15 to 39: count again on 03-14; fewer: drop it.
+- The mail itself is not built. Before the first one: a sender, `(광고)` at the start of the subject, the operator's name, address and phone, and a free unsubscribe that works without a login (정보통신망법 제50조); a new processor in the privacy policy. `/deck` promises the answer by the end of March 2027 either way, two mails at most, and the addresses deleted within 5 days of a "no" (the policy and the FAQ on `/deck`): empty `deck_news` then.
+
 ## Follow-ups (not in P4)
 
 Kakao 연결 끊기 알림 callback (needs the admin key), premium generators (P5), cash receipts if 계좌이체 is ever enabled, moving the device's earlier readings into an account (cut from P4), the P3 인연 link (cut from P4), a second reading-key version if the account secret must ever change.

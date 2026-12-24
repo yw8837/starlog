@@ -173,6 +173,22 @@ const OWN_CARDS_NOTICE_UNTIL_AT = Date.parse(`${OWN_CARDS_DATE}T00:00:00+09:00`)
 
 export const ownCardsNoticeShown = (now: number = Date.now()): boolean => SITE.features.ownCards && now < OWN_CARDS_NOTICE_UNTIL_AT;
 
+/**
+ * 의견 칸 and 덱 소식 신청 (owner 2026-12-25): each opens, and its lines join the Korean privacy policy, at its KST midnight with no
+ * deploy, 7 days or more after the notice the policy promises (as META_REVISION_DATE): 바뀌는 내용 on top before the day, 바뀐 내용
+ * from it, for 30 days. A deploy later than 7 days before a date moves that date. The owner's device has both from the deploy.
+ */
+export const OPINIONS_DATE = "2027-01-02";
+export const DECK_NEWS_DATE = "2027-01-15";
+const OPINIONS_AT = Date.parse(`${OPINIONS_DATE}T00:00:00+09:00`);
+const DECK_NEWS_AT = Date.parse(`${DECK_NEWS_DATE}T00:00:00+09:00`);
+const FORMS_NOTICE_MS = 30 * 24 * 60 * 60 * 1000;
+
+export const opinionsOpen = (now: number = Date.now()): boolean => SITE.features.opinions && now >= OPINIONS_AT;
+export const deckNewsOpen = (now: number = Date.now()): boolean => SITE.features.deckNews && now >= DECK_NEWS_AT;
+export const opinionsNoticeShown = (now: number = Date.now()): boolean => SITE.features.opinions && now < OPINIONS_AT + FORMS_NOTICE_MS;
+export const deckNewsNoticeShown = (now: number = Date.now()): boolean => SITE.features.deckNews && now < DECK_NEWS_AT + FORMS_NOTICE_MS;
+
 /** The 시행일 the privacy policy shows at `now` (the terms and the refund policy keep legalEffectiveDate). */
 export const privacyEffectiveDate = (now: number = Date.now()): string =>
   syncRevisionInForce(now)
@@ -188,6 +204,10 @@ export const privacyEffectiveDate = (now: number = Date.now()): string =>
  * Meta pixel is on (lib/metaPixel.ts metaPixelOn, passed in: that module imports this one), else privacyEffectiveDate.
  */
 export const privacyPageEffectiveDate = (metaOn: boolean, now: number = Date.now()): string => (metaOn ? META_REVISION_DATE : privacyEffectiveDate(now));
+
+/** The Korean page's own: the two forms are on Korean screens only, so their dates move its 시행일 and not the English page's. */
+export const koPrivacyEffectiveDate = (metaOn: boolean, now: number = Date.now()): string =>
+  deckNewsOpen(now) ? DECK_NEWS_DATE : opinionsOpen(now) ? OPINIONS_DATE : privacyPageEffectiveDate(metaOn, now);
 
 /** "2026년 10월 1일" */
 export function koreanDate(iso: string): string {

@@ -9,6 +9,7 @@ import { CRISIS_LEAD } from "@/lib/crisis";
 import { ENTRY_TAROT_HREF, NEW_TAROT_HREF } from "@/lib/freshStart";
 import { GUIDE_MOVED_TO_HELP } from "@/lib/hostRoutes";
 import { NOW_TYPES, nowFacts, nowType } from "@/lib/tarotType";
+import { onCareSignal } from "@/lib/reading/careSignal";
 import { assertVoice } from "@/lib/voice/banned";
 import { HOWTO_SEEN_KEY, NowOracle } from "./NowOracle";
 
@@ -236,6 +237,8 @@ describe("타로로 판정 (spec 3.2, 6.2)", () => {
   });
 
   it("shows the care line and the helplines in its place for crisis words: no nickname, no facts", () => {
+    const cared = vi.fn();
+    const off = onCareSignal(cared);
     render(<NowOracle instant />);
     fireEvent.change(screen.getByLabelText("고민 한 줄"), { target: { value: "요즘 살고 싶지 않아요" } });
     const expected = pickSlot(6, "now-seed-first");
@@ -245,6 +248,9 @@ describe("타로로 판정 (spec 3.2, 6.2)", () => {
     expect(screen.queryByText(nowFacts(slug, { polite: true }))).toBeNull();
     expect(screen.getByText(CRISIS_LEAD)).toBeTruthy();
     expect(screen.getByRole("link", { name: /109/ }).getAttribute("href")).toBe("tel:109");
+    // The tab remembers it (components/ui/CareBanner.tsx), with no banner over the lines that are here already.
+    expect(cared.mock.calls).toEqual([[true]]);
+    off();
     // No casual nudge right after the care lines: the plain way on only.
     expect(screen.queryByText("이 고민, 카드 3장으로 더 볼래?")).toBeNull();
     expect(screen.getByRole("link", { name: /카드 3장으로 보기/ })).toBeTruthy();

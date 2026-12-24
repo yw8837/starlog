@@ -7,9 +7,11 @@ import s from "@/components/legal/legal.module.css";
 import { adsConfig } from "@/lib/ads";
 import { GA_MEASUREMENT_ID } from "@/lib/analytics";
 import { OPENING_LAST_DATE, SITE, openingFreeOn } from "@/lib/config";
+import { DECK_NEWS_PATH } from "@/lib/deckNews/shared";
 import { appHref } from "@/lib/hosts";
 import {
   BOND_LOGIN_DATE,
+  DECK_NEWS_DATE,
   GA_REVISION_DATE,
   KEPT_RULE_DATE,
   LOGIN_RULE_DATE,
@@ -18,20 +20,25 @@ import {
   META_REVISION_DATE,
   OPENING_ACCOUNT_DATE,
   OPENING_RETENTION_DATE,
+  OPINIONS_DATE,
   PRIVACY_REVISION_DATE,
   SYNC_REVISION_DATE,
   appRevisionNoticeShown,
   appRevisionTitle,
   bondLoginNoticeShown,
   contactChannels,
+  deckNewsNoticeShown,
+  deckNewsOpen,
   gaRevisionInForce,
   keptRuleNoticeShown,
+  koPrivacyEffectiveDate,
   koreanDate,
   loginRuleNoticeShown,
   metaNoticeShown,
+  opinionsNoticeShown,
+  opinionsOpen,
   premiumChangeNoticeShown,
   premiumLegalInForce,
-  privacyPageEffectiveDate,
   privacyRevisionInForce,
   syncRevisionInForce,
 } from "@/lib/legal";
@@ -88,8 +95,9 @@ const GA_ITEMS = [
  * 국외 이전 disclosures (개인정보 보호법 제28조의8): recipient, country, items, when and how, purpose, retention, contact.
  * `premium`: the premium clauses are in force (lib/legal.ts), so Anthropic's items name the 궁합's too. `ga`: the GA
  * revision is in force, so Google LLC is listed, on the visitor's consent (제1항 제1호) rather than as needed for the service.
+ * `forms`: what 덱 소식 신청 and 의견 칸 keep on Cloudflare, "" before they open.
  */
-const processors = (premium: boolean, ga: boolean, synced: boolean): readonly Processor[] => [
+const processors = (premium: boolean, ga: boolean, synced: boolean, forms: string): readonly Processor[] => [
   {
     name: "Anthropic, PBC",
     rows: [
@@ -113,16 +121,16 @@ const processors = (premium: boolean, ga: boolean, synced: boolean): readonly Pr
       ["국가", "미국"],
       [
         "맡기는 일",
-        `서비스 호스팅과 전송, 하루 이용 횟수와 오늘의 한 장의 임시 저장, 접속 기록 보관, 회원·결제 기록과 ${synced ? SYNC_KEPT : KEPT}의 저장(D1)${BONDS ? ", 별자리 인연 정보의 저장(Cloudflare D1 데이터베이스)" : ""}`,
+        `서비스 호스팅과 전송, 하루 이용 횟수와 오늘의 한 장의 임시 저장, 접속 기록 보관, 회원·결제 기록과 ${synced ? SYNC_KEPT : KEPT}${forms ? `, ${forms}` : ""}의 저장(D1)${BONDS ? ", 별자리 인연 정보의 저장(Cloudflare D1 데이터베이스)" : ""}`,
       ],
       [
         "이전 항목",
-        `서비스를 이용하며 주고받는 정보, 쿠키, 접속 기록(IP 주소, 브라우저 정보, 접속 일시, 요청한 페이지), 아래 3항의 임시 기록, 회원 정보(카카오 회원번호나 Google 계정 식별값을 바꾼 값, 닉네임)와 결제 기록, ${synced ? SYNC_KEPT : KEPT}(암호화)${BONDS ? ", 별자리 인연의 닉네임·한 줄·고른 카드·인연 점수와 궁합 기준값(아래 4항)" : ""}`,
+        `서비스를 이용하며 주고받는 정보, 쿠키, 접속 기록(IP 주소, 브라우저 정보, 접속 일시, 요청한 페이지), 아래 3항의 임시 기록, 회원 정보(카카오 회원번호나 Google 계정 식별값을 바꾼 값, 닉네임)와 결제 기록, ${synced ? SYNC_KEPT : KEPT}(암호화)${forms ? `, ${forms}` : ""}${BONDS ? ", 별자리 인연의 닉네임·한 줄·고른 카드·인연 점수와 궁합 기준값(아래 4항)" : ""}`,
       ],
       ["이전 시기와 방법", "서비스에 접속할 때마다 암호화된 연결(HTTPS)로 전송"],
       [
         "보유·이용 기간",
-        `접속 기록은 최대 7일, 임시 기록은 아래 3항의 기간 동안 보관한 뒤 자동 삭제. 회원·결제 기록과 계정에 보관한 풀이는 아래 3항의 기간 동안 보관${BONDS ? ". 별자리 인연 정보는 아래 3항과 4항의 기간 동안 보관" : ""}`,
+        `접속 기록은 최대 7일, 임시 기록은 아래 3항의 기간 동안 보관한 뒤 자동 삭제. 회원·결제 기록과 계정에 보관한 풀이${forms ? `, ${forms}` : ""}${forms ? "은" : "는"} 아래 3항의 기간 동안 보관${BONDS ? ". 별자리 인연 정보는 아래 3항과 4항의 기간 동안 보관" : ""}`,
       ],
       ["개인정보 문의", <a href="https://www.cloudflare.com/privacypolicy/">cloudflare.com/privacypolicy</a>],
     ],
@@ -242,7 +250,11 @@ export default function PrivacyPage() {
   const synced = syncRevisionInForce(now);
   // The Meta pixel (sales 2026-11-10 item 7): only where an id is built in; in the text from META_REVISION_DATE.
   const meta = metaPixelOn(META_PIXEL_ID, now);
-  const effective = privacyPageEffectiveDate(meta, now);
+  // 의견 칸 and 덱 소식 신청 (owner 2026-12-25): each from its own date (lib/legal.ts).
+  const opinions = opinionsOpen(now);
+  const deckNews = deckNewsOpen(now);
+  const formsKept = [deckNews ? "덱 소식 신청 정보(이메일 주소, 동의 기록)" : "", opinions ? "의견" : ""].filter(Boolean).join("와 ");
+  const effective = koPrivacyEffectiveDate(meta, now);
 
   return (
     <LegalPage
@@ -275,6 +287,22 @@ export default function PrivacyPage() {
           <h2 id="app-revision-privacy-title" className={s.noteTitle}>{appRevisionTitle(now)}</h2>
           <p>안드로이드 앱의 Google Play 결제와 환불, 무료 결과 화면 아래의 Google AdMob 광고, 풀이 신고 기록에 관한 내용을 더했어요.</p>
           <p>처리를 맡기는 곳에 Google LLC(Google Play 결제, AdMob)를 더했고, 풀이 신고 기록은 1년 동안 보관해요.</p>
+        </aside>
+      ) : null}
+      {/* 덱 소식 신청 and 의견 칸: announced before their dates, then said on top for 30 days (lib/legal.ts DECK_NEWS_DATE, OPINIONS_DATE). */}
+      {deckNewsNoticeShown(now) ? (
+        <aside className={s.note} aria-labelledby="deck-news-privacy-title">
+          <h2 id="deck-news-privacy-title" className={s.noteTitle}>{`${koreanDate(DECK_NEWS_DATE)}${deckNews ? " 바뀐 내용" : "부터 바뀌는 내용"}`}</h2>
+          <p>타로 덱 소식을 이메일로 받는 신청을 열면서, 동의한 분의 이메일 주소와 동의한 시각, 동의 문구 버전, 취소에 쓰는 무작위 값을 보관해요. 덱 소식(광고성 정보) 메일을 보내고, 신청 수를 세어 덱을 만들지 정하는 데만 써요.</p>
+          <p>신청한 날부터 최장 1년 보관하고, 로그인하지 않아도 취소할 수 있어요. 취소하면 바로 지워요. Cloudflare, Inc.(미국)의 서버에 보관해요.</p>
+          <p>전에는 로그인하지 않으면 이름이나 연락처를 받지 않는다고 안내했어요. 이날부터는 덱 소식을 신청할 때 적은 이메일 말고는 받지 않아요.</p>
+        </aside>
+      ) : null}
+      {opinionsNoticeShown(now) ? (
+        <aside className={s.note} aria-labelledby="opinions-privacy-title">
+          <h2 id="opinions-privacy-title" className={s.noteTitle}>{`${koreanDate(OPINIONS_DATE)}${opinions ? " 바뀐 내용" : "부터 바뀌는 내용"}`}</h2>
+          <p>맛보기 화면에 의견을 남기는 칸을 열면서, 고른 답과 직접 적은 한 줄, 의견을 남긴 화면의 종류와 날짜를 1년 동안 보관해요. 운영자가 읽고 서비스를 고치는 데만 써요. 이 의견은 전에는 받지 않던 정보예요.</p>
+          <p>계정이나 IP 주소, 기기 식별값은 의견과 함께 저장하지 않아요.</p>
         </aside>
       ) : null}
       {/* 내 타로 카드로 보기: said on top for 30 days (lib/legal.ts OWN_CARDS_DATE). */}
@@ -352,7 +380,7 @@ export default function PrivacyPage() {
       <LegalNote>
         <p className={s.noteTitle}>한눈에 보기</p>
         <p>
-          {`로그인하지 않으면 이름이나 연락처를 받지 않고, 풀이에 쓰는 질문과 출생 정보는 풀이를 만드는 동안에만 운영자의 서버를 거쳐 AI 사업자에게 전달될 뿐 서버에 남기지 않습니다. ${
+          {`로그인하지 않으면 ${deckNews ? "덱 소식을 신청할 때 적은 이메일 말고는 " : ""}이름이나 연락처를 받지 않고, 풀이에 쓰는 질문과 출생 정보는 풀이를 만드는 동안에만 운영자의 서버를 거쳐 AI 사업자에게 전달될 뿐 서버에 남기지 않습니다. ${
             synced ? "카카오나 Google로 로그인한 상태로 연 풀이와, 이 기기에만 보관된 풀이 가운데 직접 골라 계정으로 옮긴 풀이는" : `카카오나 Google로 ${KEPT}는`
           } 질문·출생 정보와 함께 암호화해 운영자의 저장소(Cloudflare D1)에 보관하고, 내 정보에서 지우거나 탈퇴하면 파기합니다. 회원 정보로는 카카오 회원번호나 Google 계정 식별값을 되돌릴 수 없게 바꾼 값과 닉네임만 둡니다.`}
         </p>
@@ -416,6 +444,23 @@ export default function PrivacyPage() {
         <ul className={s.list}>
           <li>풀이 신고(안드로이드 앱): 신고한 풀이의 종류와 번호, 고른 사유, 직접 적은 메모, 로그인한 경우 계정. 풀이 내용은 저장하지 않으며, 탈퇴하면 계정과 메모를 지웁니다. 보관 기간: 1년</li>
         </ul>
+        {/* lib/deckNews/store.ts and lib/opinions/store.ts, migrations/0032; purged after a year (lib/pay/maintenance.ts). */}
+        {deckNews ? (
+          <>
+            <h3 className={s.sub}>덱 소식을 신청할 때(동의를 받아 처리)</h3>
+            <ul className={s.list}>
+              <li>이메일 주소, 동의한 시각과 동의 문구 버전, 취소에 쓰는 무작위 값. 신청 화면이 보인 횟수는 누구인지 남기지 않고 날짜별 합계만 셉니다</li>
+            </ul>
+          </>
+        ) : null}
+        {opinions ? (
+          <>
+            <h3 className={s.sub}>의견을 남길 때</h3>
+            <ul className={s.list}>
+              <li>고른 답, 직접 적은 한 줄(쓴 경우), 의견을 남긴 화면의 종류, 날짜. 계정, IP 주소, 기기 식별값은 의견과 함께 저장하지 않습니다. 의견 칸이 보인 횟수는 누구인지 남기지 않고 날짜별 합계만 셉니다</li>
+            </ul>
+          </>
+        ) : null}
         {/* 프리미엄 풀이와 궁합의 상대방 정보: 개정 예정 until it comes in force (lib/legal.ts), then part of the text. */}
         {inForce ? (
           <PremiumPrivacy />
@@ -477,6 +522,8 @@ export default function PrivacyPage() {
           <li>{synced ? "로그인한 상태로 연 풀이와 계정으로 옮긴 풀이를 다른 기기에서 보여 주기" : `${KEPT}를 다른 기기에서 보여 주기`}</li>
           <li>풀이 후기를 보여 주고, 운영 원칙(욕설·개인정보·광고·관계없는 글 금지)에 맞게 관리하기</li>
           <li>이용자가 만든 공유 링크로 풀이를 다른 사람에게 보여 주기</li>
+          {deckNews ? <li>신청한 분에게 타로 덱 소식(광고성 정보)을 이메일로 보내고, 신청 수를 세어 덱을 만들지 정하기</li> : null}
+          {opinions ? <li>남겨 주신 의견을 읽고 서비스를 고치기</li> : null}
         </ul>
       </LegalSection>
 
@@ -508,6 +555,8 @@ export default function PrivacyPage() {
           <li>
             {`풀이의 공유 사본은 그 풀이에서 공유 그만하기를 누르거나, 공유한 기기에서 그 풀이를 지우거나, 로그인한 상태로 공유했다면 회원 탈퇴할 때까지 보관하고, 그때 바로 지웁니다. ${revised ? "그 전이라도 공유한 날부터 180일이 지나면 링크와 함께 자동으로 지웁니다. " : ""}링크를 아는 사람은 누구나 볼 수 있지만 검색에는 나오지 않게 합니다.`}
           </li>
+          {deckNews ? <li>덱 소식 신청 정보는 신청한 날부터 최장 1년 동안 보관하고, 취소하면 지체 없이 파기합니다. 덱을 만들지 않기로 하면 그 소식을 보낸 뒤 5일 안에 파기합니다.</li> : null}
+          {opinions ? <li>의견은 1년 동안 보관한 뒤 파기합니다.</li> : null}
           <li>호스팅 서버의 접속 기록은 최대 7일 동안 보관된 뒤 자동으로 삭제됩니다.</li>
           {ga ? (
             <li>
@@ -524,8 +573,9 @@ export default function PrivacyPage() {
           <li>가입 선물은 더 이상 드리지 않습니다. 이미 지급한 가입 선물의 지급 기록(카카오 회원번호나 Google 계정 식별값을 되돌릴 수 없게 바꾼 값과 지급 시각)은 탈퇴 뒤 1년 동안 보관한 뒤 파기합니다.</li>
           <li>보유 기간이 끝나거나 처리 목적을 이룬 정보는 지체 없이 파기하며, 전자 파일은 복구할 수 없는 방법으로 지웁니다.</li>
           <li>
-            회원·결제 기록과 계정에 보관한 풀이를 담는 데이터베이스(Cloudflare D1)는 장애에 대비해 지난 30일 안의 상태로 되돌릴 수 있는 복구
-            기록(Time Travel)을 자동으로 남깁니다. 그래서 내 정보에서 지우거나 탈퇴해 파기한 정보도 이 복구 기록에는 최대 30일 동안 남아 있다가 사라집니다.
+            {formsKept
+              ? `회원·결제 기록과 계정에 보관한 풀이, ${formsKept}을 담는 데이터베이스(Cloudflare D1)는 장애에 대비해 지난 30일 안의 상태로 되돌릴 수 있는 복구 기록(Time Travel)을 자동으로 남깁니다. 그래서 내 정보에서 지우거나 탈퇴하거나${deckNews ? " 덱 소식 신청을 취소해" : " 보관 기간이 끝나"} 파기한 정보도 이 복구 기록에는 최대 30일 동안 남아 있다가 사라집니다.`
+              : "회원·결제 기록과 계정에 보관한 풀이를 담는 데이터베이스(Cloudflare D1)는 장애에 대비해 지난 30일 안의 상태로 되돌릴 수 있는 복구 기록(Time Travel)을 자동으로 남깁니다. 그래서 내 정보에서 지우거나 탈퇴해 파기한 정보도 이 복구 기록에는 최대 30일 동안 남아 있다가 사라집니다."}
           </li>
         </ul>
       </LegalSection>
@@ -547,7 +597,7 @@ export default function PrivacyPage() {
       <LegalSection id="processors" title={`${num(4)}. 처리 위탁과 국외 이전`}>
         <p>{`운영자는 서비스를 제공하${ga ? "고, 허용한 분의 방문 통계를 분석하" : ""}기 위해 아래 사업자에게 개인정보 처리를 맡기며, 이 중 일부는 「개인정보 보호법」 제28조의8에 따라 국외로 이전됩니다.`}</p>
         <div className={s.cards}>
-          {processors(inForce, ga, synced).map((processor) => (
+          {processors(inForce, ga, synced, formsKept).map((processor) => (
             <section key={processor.name} id={processor.id} className={s.card} aria-label={processor.name}>
               <h3 className={s.cardTitle}>{processor.name}</h3>
               <Facts rows={processor.rows} stack />
@@ -557,10 +607,10 @@ export default function PrivacyPage() {
         <ul className={s.list}>
           <li>
             {ga
-              ? "Anthropic과 Cloudflare로의 이전은 이용자가 요청한 풀이를 만들고 서비스를 제공하는 데 필요한 처리 위탁과 보관이며, 「개인정보 보호법」에 따라 이 방침으로 알려 드립니다. Google LLC(방문 통계)로의 이전은 방문 통계를 허용한 분의 동의에 따른 것으로, 허용한 경우에만 이뤄집니다. Google LLC(Google Play 결제)와 Google LLC(AdMob)로의 이전 근거는 각 카드에 적었습니다."
+              ? `Anthropic과 Cloudflare로의 이전은 이용자가 요청한 풀이를 만들고 서비스를 제공하는 데${deckNews ? ", 그리고 신청한 덱 소식을 보내는 데" : ""} 필요한 처리 위탁과 보관이며, 「개인정보 보호법」에 따라 이 방침으로 알려 드립니다. Google LLC(방문 통계)로의 이전은 방문 통계를 허용한 분의 동의에 따른 것으로, 허용한 경우에만 이뤄집니다. Google LLC(Google Play 결제)와 Google LLC(AdMob)로의 이전 근거는 각 카드에 적었습니다.`
               : "이 이전은 이용자가 요청한 풀이를 만들고 서비스를 제공하는 데 필요한 처리 위탁과 보관이며, 「개인정보 보호법」에 따라 이 방침으로 알려 드립니다."}
           </li>
-          <li>무료 풀이를 요청하면 자동화된 접근을 막기 위해 Cloudflare Turnstile이 브라우저 신호(브라우저·기기 정보와 IP 주소)로 사람이 보낸 요청인지 확인할 수 있습니다.</li>
+          <li>{deckNews ? "무료 풀이를 요청하거나 덱 소식을 신청하면" : "무료 풀이를 요청하면"} 자동화된 접근을 막기 위해 Cloudflare Turnstile이 브라우저 신호(브라우저·기기 정보와 IP 주소)로 사람이 보낸 요청인지 확인할 수 있습니다.</li>
           <li>AI 사업자로의 국외 이전을 원하지 않으면 AI 풀이를 요청하지 않으시면 됩니다. 이 경우 AI 풀이를 받을 수 없고, AI를 거치지 않는 지금의 한 장은 계속 쓸 수 있습니다. 호스팅은 서비스 제공에 꼭 필요해, 거부하시면 서비스를 이용할 수 없습니다.</li>
         </ul>
       </LegalSection>
@@ -581,6 +631,7 @@ export default function PrivacyPage() {
         <Facts rows={COOKIES} stack />
         <ul className={s.list}>
           <li>입력하신 내용과 풀이 기록은 쿠키가 아닌 브라우저 저장소에 보관합니다.</li>
+          {opinions ? <li>{`같은 질문을 되풀이하지 않고 보인 횟수를 하루 한 번만 세려고, 의견 칸을 본 날의 수와 마지막 날짜, 답했는지를 브라우저 저장소에 둡니다. 상담 전화 안내가 나온 탭에서는 의견을 묻지 않으려고, 안내가 나왔는지를 그 탭을 닫을 때까지 둡니다.${deckNews ? " 덱 소식 신청 화면이 보인 횟수를 브라우저마다 한 번만 세려고, 본 적이 있는지도 둡니다." : ""}`}</li> : null}
           {BONDS ? <li>별자리 인연과 행운 번호의 표시용 정보(내 태양 별자리, 새 별을 마지막으로 본 시각, 이번 주 번호)도 브라우저 저장소에 둡니다. 생년월일은 두지 않습니다.</li> : null}
           <li>브라우저 설정에서 쿠키 저장을 거부하거나 저장된 쿠키와 사이트 데이터를 지울 수 있습니다. 거부하시면 하루 이용 횟수가 맞게 표시되지 않거나 오늘의 한 장을 다시 열 수 없는 등 일부 기능을 쓰기 어려울 수 있습니다.</li>
         </ul>
@@ -669,13 +720,19 @@ export default function PrivacyPage() {
           <li>{`${synced ? SYNC_KEPT : KEPT}는 내 정보에서 지울 수 있고, 탈퇴도 내 정보에서 할 수 있습니다.`}</li>
           {BONDS ? <li>별자리 인연에서 주인은 별을 직접 지우고 랭킹 공개를 끌 수 있습니다. 별자리 전체나 친구로 남긴 별의 삭제는 아래 개인정보 보호책임자에게 요청해 주세요.</li> : null}
           <li>운영자가 보관하는 정보에 대한 요구는 아래 개인정보 보호책임자에게 해 주시면 지체 없이 조치합니다. 법정대리인이나 위임을 받은 사람을 통해서도 요구할 수 있습니다.</li>
+          {deckNews ? (
+            <li>
+              덱 소식 신청은 신청을 마친 화면이나 <a href={appHref(`${DECK_NEWS_PATH}#cancel`)}>덱 소식 화면의 신청 취소</a>에서 로그인 없이 취소할 수 있습니다. 취소하면 이메일 주소와 동의 기록을 바로 지웁니다.
+            </li>
+          ) : null}
+          {opinions ? <li>의견은 누가 남겼는지 알 수 없게 보관해, 특정 의견을 찾아 드리거나 지워 드리기 어렵습니다.</li> : null}
           <li>탈퇴하는 방법과 탈퇴하면 지워지는 정보, 남는 정보는 <a href={appHref("/account-deletion")}>계정 삭제 안내</a>에 모아 두었습니다.</li>
         </ul>
       </LegalSection>
 
       <LegalSection id="children" title={`${num(7)}. 만 14세 미만 아동`}>
         <p>
-          {`${nameKo}는 만 14세 이상만 이용할 수 있으며, 만 14세 미만 아동의 개인정보를 받지 않습니다. 만 14세 미만 아동의 정보가 처리된 사실을 알게 되면 바로 파기합니다.${BONDS ? " 별자리 인연을 시작하거나 친구로 참여할 때도 만 14세 이상인지 확인합니다." : ""}`}
+          {`${nameKo}는 만 14세 이상만 이용할 수 있으며, 만 14세 미만 아동의 개인정보를 받지 않습니다. 만 14세 미만 아동의 정보가 처리된 사실을 알게 되면 바로 파기합니다.${BONDS ? " 별자리 인연을 시작하거나 친구로 참여할 때도 만 14세 이상인지 확인합니다." : ""}${deckNews ? " 덱 소식을 신청할 때도 만 14세 이상인지 확인합니다." : ""}`}
         </p>
       </LegalSection>
 

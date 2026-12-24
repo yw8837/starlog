@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { CARE_BANNER } from "@/lib/crisis";
 import { onCareSignal } from "@/lib/reading/careSignal";
+import { careStore } from "@/lib/reading/careStore";
 import { CrisisContacts } from "./CrisisContacts";
 import s from "./CareBanner.module.css";
 
@@ -43,7 +44,14 @@ export function CareBanner() {
     }
     setOpen(false);
   }, []);
-  useEffect(() => onCareSignal(() => setOpen(!closedRecently(Date.now()))), []);
+  useEffect(
+    () =>
+      onCareSignal((shown) => {
+        careStore.save(true);
+        if (!shown) setOpen(!closedRecently(Date.now()));
+      }),
+    [],
+  );
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {

@@ -188,6 +188,24 @@ export async function postJson<T>(path: string, body: unknown, options: CallOpti
   return response ? readJsonResult<T>(response) : { ok: false, error: NETWORK };
 }
 
+/**
+ * postJson for a form the server may answer with BOT_CHECK (덱 소식 신청, app/api/deck-news): the challenge runs and the request goes
+ * once more with its token, as postGeneration does.
+ */
+export async function postChecked<T>(path: string, body: unknown, options: CallOptions & { botToken?: typeof turnstileToken } = {}): Promise<ApiResult<T>> {
+  const { botToken = turnstileToken } = options;
+  const once = async (token?: string | null): Promise<ApiResult<T>> => {
+    const response = await send(path, body, "application/json", options, token ?? undefined);
+    return response ? readJsonResult<T>(response) : { ok: false, error: NETWORK };
+  };
+  const known = botSiteKeys.get(path);
+  const first = await once(known ? await botToken(known) : null);
+  if (first.ok || first.error.code !== "BOT_CHECK" || !first.error.siteKey) return first;
+  botSiteKeys.set(path, first.error.siteKey);
+  const token = await botToken(first.error.siteKey);
+  return token ? once(token) : first;
+}
+
 type StreamEvent =
   | { type: "section"; key: string; index: number }
   | { type: "retry" }
@@ -319,6 +337,7 @@ async function attempt<T>(path: string, body: unknown, options: GenerationOption
       if (isRecord(result.data) && result.data.care === true) signalCare();
       return result;
     }
+    if (result.error.care) signalCare(true);
     // A timer ended the call (an answer or an error that did arrive stays as it is).
     return timedOut && result.error.code === "NETWORK" ? { ok: false, error: { code: "TIMEOUT", status: 0 } } : result;
   };

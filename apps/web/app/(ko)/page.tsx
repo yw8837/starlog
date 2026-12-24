@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BondsHomeRow } from "@/components/bonds/BondsHomeRow";
+import { DeckNewsLine } from "@/components/deckNews/DeckNewsLine";
 import { HomeFaq, HomeGuide, HomeHook, HomeIntro, KeywordLine, ManseryeokLine, MyCardsLine, QuickCards, SajuEntry, TarotEntry } from "@/components/home/HomeEntries";
 import { HomeTopBar } from "@/components/home/HomeTopBar";
 import { HomeSetLine, HomeYearBanner, OpeningNotice } from "@/components/home/HomeYearBanner";
@@ -65,6 +66,8 @@ export default function HomePage() {
           <div className={s.wide}>
             <ManseryeokLine />
           </div>
+          {/* 덱 소식 신청, from its opening day (owner 2026-12-25). */}
+          <DeckNewsLine className={s.wide} />
           <div className={s.wide}>
             <QuickCards />
           </div>

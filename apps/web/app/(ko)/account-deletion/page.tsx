@@ -3,7 +3,8 @@ import Link from "next/link";
 import { Facts, LegalPage, LegalSection } from "@/components/legal/LegalPage";
 import s from "@/components/legal/legal.module.css";
 import { OPENING_LAST_DATE, SITE, openingFreeOn } from "@/lib/config";
-import { BOND_LOGIN_DATE, contactChannels, koreanDate } from "@/lib/legal";
+import { DECK_NEWS_PATH } from "@/lib/deckNews/shared";
+import { BOND_LOGIN_DATE, contactChannels, deckNewsOpen, koreanDate, opinionsOpen } from "@/lib/legal";
 import { pageMetadata } from "@/lib/seo";
 
 const { business, name, nameKo } = SITE;
@@ -98,6 +99,13 @@ export default function AccountDeletionPage() {
           ) : null}
           {BONDS ? (
             <li>{`계정에 연결하지 않고 기기에서 만든 별자리와 ${koreanDate(BOND_LOGIN_DATE)} 전에 로그인 없이 참여한 별은 계정에 연결되어 있지 않아 탈퇴로 지워지지 않습니다. 삭제는 위 2항의 개인정보 보호책임자에게 요청해 주세요.`}</li>
+          ) : null}
+          {opinionsOpen(now) ? <li>맛보기 화면의 의견 칸에 남긴 의견은 누가 남겼는지 알 수 없게 보관하므로 탈퇴로 지워지지 않고, 1년 동안 보관한 뒤 파기합니다.</li> : null}
+          {deckNewsOpen(now) ? (
+            <li>
+              덱 소식 신청에 적은 이메일 주소와 동의 기록은 계정에 연결되어 있지 않아 탈퇴로 지워지지 않습니다. <Link href={`${DECK_NEWS_PATH}#cancel`}>덱 소식 화면의 신청 취소</Link>에서 로그인 없이 바로 지울 수
+              있고, 취소하지 않으면 신청한 날부터 최장 1년 동안 보관합니다.
+            </li>
           ) : null}
           <li>
             회원·결제 기록과 계정에 보관한 풀이를 담는 데이터베이스는 장애에 대비해 지난 30일 안의 상태로 되돌릴 수 있는 복구 기록을 자동으로 남깁니다. 그래서 탈퇴해

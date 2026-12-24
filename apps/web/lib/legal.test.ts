@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SITE } from "./config";
 import {
+  DECK_NEWS_DATE, OPINIONS_DATE, deckNewsNoticeShown, deckNewsOpen, koPrivacyEffectiveDate, opinionsNoticeShown, opinionsOpen,
   APP_REVISION_DATE, APP_REVISION_NOTICED_ON, BOND_LOGIN_DATE, GA_REVISION_DATE, LEGAL_EFFECTIVE_DATE, LEGAL_LINKS, KEPT_RULE_DATE, LOGIN_RULE_DATE, PRIVACY_REVISION_DATE, SYNC_REVISION_DATE, appRevisionNoticeShown, appRevisionTitle, contactChannels, gaRevisionInForce,
   keptRuleNoticeShown, koreanDate, legalEffectiveDate, bondLoginNoticeShown, loginRuleNoticeShown, privacyEffectiveDate, privacyPageEffectiveDate, privacyRevisionInForce, syncRevisionInForce, termsEffectiveDate,
 } from "./legal";
@@ -50,6 +51,17 @@ describe("legal helpers", () => {
     expect(privacyPageEffectiveDate(false, now)).toBe("2026-10-31");
     const before = Date.parse("2026-10-30T12:00:00+09:00");
     expect(privacyPageEffectiveDate(false, before)).toBe(privacyEffectiveDate(before));
+  });
+
+  it("opens 의견 칸 on 2027-01-02 and 덱 소식 신청 on 2027-01-15, 00:00 KST, each said on top until 30 days after it; only the Korean page's 시행일 follows them", () => {
+    const [opinions, deck] = [OPINIONS_DATE, DECK_NEWS_DATE].map((date) => Date.parse(`${date}T00:00:00+09:00`)) as [number, number];
+    const month = 30 * 24 * 60 * 60 * 1000;
+    expect([opinionsOpen(opinions - 1), opinionsOpen(opinions), deckNewsOpen(deck - 1), deckNewsOpen(deck)]).toEqual([false, true, false, true]);
+    expect([opinionsNoticeShown(opinions + month - 1), opinionsNoticeShown(opinions + month), deckNewsNoticeShown(deck + month - 1), deckNewsNoticeShown(deck + month)]).toEqual([true, false, true, false]);
+    expect([opinions - 1, opinions, deck - 1, deck].map((now) => koPrivacyEffectiveDate(true, now))).toEqual(["2026-11-17", "2027-01-02", "2027-01-02", "2027-01-15"]);
+    expect(privacyPageEffectiveDate(true, deck)).toBe("2026-11-17");
+    // The policy promises 7 days' notice: a deploy after 12월 26일 (1월 8일) has to move the date.
+    expect([OPINIONS_DATE, DECK_NEWS_DATE]).toEqual(["2027-01-02", "2027-01-15"]);
   });
 
   it("says what changed on the deploy day 2026-11-05 (AI 풀이 needs a login, counted per account) on top of the terms and the privacy policy for 30 days, as the 30 days' notice it skipped", () => {

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { BackLink } from "@/app/(ko)/birth-card/BackLink";
+import { DeckNewsLine } from "@/components/deckNews/DeckNewsLine";
 import { Footer } from "@/components/layout/Footer";
 import { CardNoteView } from "@/components/own-cards/CardNoteView";
 import { MyCardsGuide } from "@/components/own-cards/MyCardsGuide";
@@ -82,6 +83,7 @@ export default function MyCardsPage() {
         </section>
 
         <MyCardsGuide />
+        <DeckNewsLine />
       </main>
       <Footer />
     </div>

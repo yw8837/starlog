@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CARE_BANNER, CARE_BODY, CARE_TITLE, TEXT_HELP } from "@/lib/crisis";
 import { parseApiError, postGeneration } from "@/lib/reading/api";
 import { signalCare } from "@/lib/reading/careSignal";
+import { careStore } from "@/lib/reading/careStore";
 import { describeApiError } from "@/lib/reading/errors";
 import { CareBanner, resetCareBanner } from "./CareBanner";
 import { CrisisContacts } from "./CrisisContacts";
@@ -11,6 +12,7 @@ import { CrisisContacts } from "./CrisisContacts";
 afterEach(cleanup);
 beforeEach(() => {
   localStorage.clear();
+  careStore.clear();
   resetCareBanner();
 });
 
@@ -79,6 +81,14 @@ describe("CareBanner", () => {
     act(() => signalCare());
     expect(banner()).toBeNull();
     denied.mockRestore();
+  });
+
+  it("stays closed for a refused reading, whose own screen has the helplines, but the tab remembers it (no 의견 칸 there)", async () => {
+    render(<CareBanner />);
+    const refused = async () => Response.json({ code: "REFUSED", care: true }, { status: 422 });
+    await act(async () => void (await postGeneration("/api/tarot/teaser", {}, { accept: (d: unknown): d is unknown => Boolean(d), fetchImpl: refused as unknown as typeof fetch })));
+    expect(screen.queryByRole("complementary", { name: "마음 돌봄 안내" })).toBeNull();
+    expect(careStore.read()).toBe(true);
   });
 
   it("is signalled by a generation whose body says care, and only then", async () => {

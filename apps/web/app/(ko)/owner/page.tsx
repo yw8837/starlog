@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { NightSky } from "@/components/sky/NightSky";
+import { OpinionDesk } from "./OpinionDesk";
 import { OwnerForm } from "./OwnerForm";
 import { ReadingReportDesk } from "./ReadingReportDesk";
 import { ReviewDesk } from "./ReviewDesk";
@@ -13,6 +14,7 @@ export default function OwnerPage() {
       <NightSky fixed glow="center" />
       <main className="page-col">
         <OwnerForm />
+        <OpinionDesk />
         <ReviewDesk />
         <ReadingReportDesk />
       </main>

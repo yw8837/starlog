@@ -25,9 +25,10 @@ describe("policy pages", () => {
       const { container } = render(<Page />);
       expect(container.querySelectorAll("h1")).toHaveLength(1);
       expect(container.querySelector('time[datetime="2026-10-20"]')).not.toBeNull();
-      // Allowed: "IP 주소" (a logged item in the privacy policy) and SITE.business.address with its label.
+      // Allowed: "IP 주소" (a logged item in the privacy policy), "이메일 주소" (what 덱 소식 신청 asks for) and SITE.business.address with its label.
       const rest = (container.textContent ?? "")
         .replaceAll("IP 주소", "")
+        .replaceAll("이메일 주소", "")
         .replaceAll("사업장 주소", "")
         .replaceAll(SITE.business.address, "");
       expect(rest).not.toContain("주소");

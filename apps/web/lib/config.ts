@@ -123,6 +123,12 @@ export const SITE = {
      * (/my-cards, /tarot/own). Off: no entry shows, both pages send on to the usual draw and the server refuses `own`.
      */
     ownCards: true as boolean,
+    /**
+     * 의견 칸 under the pay box of the previews, from OPINIONS_DATE (lib/legal.ts), and 덱 소식 신청 (/deck), from DECK_NEWS_DATE (owner
+     * 2026-12-25). Off: the form and its lines in the privacy policy are gone, so empty its table first if it was open.
+     */
+    opinions: true as boolean,
+    deckNews: true as boolean,
   },
 } as const;
 

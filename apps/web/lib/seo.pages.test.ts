@@ -24,6 +24,7 @@ import { metadata as helpMeta } from "@/app/(ko)/help/page";
 import { metadata as howMeta } from "@/app/(ko)/how/page";
 import { metadata as layoutMeta } from "@/app/(ko)/layout";
 import { metadata as reviewLoginMeta } from "@/app/(ko)/login/review/page";
+import { generateMetadata as deckMetadata } from "@/app/(ko)/deck/page";
 import { generateMetadata as luckyMeta } from "@/app/(ko)/lucky/page";
 import { metadata as meMeta } from "@/app/(ko)/me/page";
 import { metadata as nowMeta } from "@/app/(ko)/now/page";
@@ -142,6 +143,15 @@ const RESULT_PAGES: Array<[path: string, meta: Metadata]> = [
 /** In INDEXABLE for its own metadata, but out of the sitemaps (none since /ranking went noindex,follow). */
 const UNLISTED: string[] = [];
 
+/** 덱 소식 신청 as it is from its opening day (a 404 before, lib/legal.ts DECK_NEWS_DATE). */
+async function deckMeta(): Promise<Metadata> {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(Date.parse("2027-01-15T00:00:00+09:00"));
+  const meta = await deckMetadata();
+  vi.useRealTimers();
+  return meta;
+}
+
 const NOINDEX: Array<[path: string, meta: Metadata]> = [
   ["/chapter/sample", await chapterMeta(params({ id: "sample" }))],
   ["/story", storyMeta],
@@ -157,6 +167,8 @@ const NOINDEX: Array<[path: string, meta: Metadata]> = [
   ["/login/review", reviewLoginMeta],
   // 이번 주 행운 번호 is drawn in the browser from a birth date: the server sends a form and a loading line (SEO P2-4).
   ["/lucky", await luckyMeta()],
+  // 덱 소식 신청 (owner 2026-12-25): a count to decide by, reached from the app and the owner's posts.
+  ["/deck", await deckMeta()],
   // Their lists load in the browser, so the server sends a "불러오는 중" shell: thin to a crawler.
   ...(await Promise.all(CONSTELLATIONS.map(async (sign) => [`/ranking/${sign.id}`, await rankingSignMeta(params({ sign: sign.id }))] as [string, Metadata]))),
 ];

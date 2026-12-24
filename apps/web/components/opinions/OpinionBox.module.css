@@ -1,0 +1,127 @@
+/* 의견 칸: quiet glass well under the pay box, so it never competes with it. No gold. */
+.box {
+  display: grid;
+  gap: 10px;
+  margin-top: 24px;
+  padding: 18px 16px;
+  border: 1px solid var(--glass-line);
+  border-radius: 20px;
+  background: var(--glass);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--fs-body);
+  font-weight: 700;
+  line-height: 1.5;
+  text-wrap: balance;
+  word-break: keep-all;
+}
+
+.note,
+.owner {
+  color: var(--ink-sub);
+  font-size: var(--fs-sub);
+  line-height: 1.55;
+  word-break: keep-all;
+}
+
+.owner {
+  padding: 8px 10px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 10px;
+}
+
+.reasons {
+  display: grid;
+  gap: 8px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reason {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-body);
+  line-height: 1.4;
+  text-align: left;
+  word-break: keep-all;
+  cursor: pointer;
+}
+
+.reason:hover {
+  background: var(--glass);
+}
+
+.reason:focus-visible,
+.line:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.reason:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.form {
+  display: grid;
+  gap: 8px;
+}
+
+.thanks {
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+.thanks:focus,
+.care:focus {
+  outline: none;
+}
+
+.thanks a {
+  color: var(--ink);
+  text-underline-offset: 3px;
+}
+
+.label {
+  margin-top: 4px;
+  color: var(--ink-sub);
+  font-size: var(--fs-sub);
+}
+
+.line {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--night-0);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px; /* 16px keeps iOS from zooming into the field */
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.care {
+  font-size: var(--fs-body);
+}
+
+.problem {
+  color: var(--error);
+  font-size: var(--fs-sub);
+}
+
+@media print {
+  .box {
+    display: none;
+  }
+}

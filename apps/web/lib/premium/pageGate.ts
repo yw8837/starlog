@@ -20,7 +20,7 @@ async function thisRequest(): Promise<Request> {
 }
 
 /** The owner pass, read from this request's cookie. */
-async function ownerHere(now: number): Promise<boolean> {
+export async function ownerHere(now: number): Promise<boolean> {
   // First, before anything can return: the build has no signing secret, so a gate that read no request
   // let Next prerender its page with premium off, and the switch never reached it (2026-10-17, as /login 10/14).
   await connection();

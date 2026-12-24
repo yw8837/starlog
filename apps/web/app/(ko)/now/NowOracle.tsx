@@ -15,6 +15,7 @@ import { CrisisContacts } from "@/components/ui/CrisisContacts";
 import { resultEntry, trackKo, trackKoWhenReady } from "@/lib/analytics.ko";
 import { createNowShareLink } from "@/lib/share/client";
 import { drawNow, type NowDraw } from "@/lib/decision";
+import { signalCare } from "@/lib/reading/careSignal";
 import { backImage, useDeckPrefs } from "@/lib/deck";
 import { guideHref } from "@/lib/hosts";
 import { NOW_TYPES, nowFacts, nowShareText, nowType, nowWithSlug, pairLine, type NowTypeSlug } from "@/lib/tarotType";
@@ -227,6 +228,10 @@ export function NowOracle({ instant = false }: NowOracleProps) {
   // Crisis words of any tier, or a plain wish to end one's life or vanish (lib/voice/tone.ts STRONG_NEAR): no card line or
   // why, only the card's plain name and the care lines (review 2026-11-11 #4, coordinator 2026-11-11).
   const careOnly = tone.tone === "crisis" || tone.tone === "care";
+  const careShown = turned && careOnly;
+  useEffect(() => {
+    if (careShown) signalCare(true);
+  }, [careShown]);
   // 둘의 별명 (§1): the friend's nickname beside this one, only where this one is shown (spicy, no care lines).
   const pair = turned && typeSlug && nickShown && friend ? { friend, mine: typeSlug } : null;
   // 이어 읽기 (spec 2026-11-26 beyond trend §3): this card goes first in a three-card spread. The care and crisis screens

@@ -4,12 +4,14 @@
  */
 const EVENT = "starlog:care";
 
-export function signalCare(): void {
+/** `shown`: this screen has the helplines on it already (a refused reading, /now), so the banner stays closed. */
+export function signalCare(shown = false): void {
   if (typeof window === "undefined") return;
-  window.dispatchEvent(new Event(EVENT));
+  window.dispatchEvent(new CustomEvent(EVENT, { detail: { shown } }));
 }
 
-export function onCareSignal(listener: () => void): () => void {
-  window.addEventListener(EVENT, listener);
-  return () => window.removeEventListener(EVENT, listener);
+export function onCareSignal(listener: (shown: boolean) => void): () => void {
+  const heard = (event: Event) => listener((event as CustomEvent<{ shown?: boolean } | null>).detail?.shown === true);
+  window.addEventListener(EVENT, heard);
+  return () => window.removeEventListener(EVENT, heard);
 }

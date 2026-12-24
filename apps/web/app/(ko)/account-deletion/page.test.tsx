@@ -47,6 +47,22 @@ describe("account deletion page", () => {
     expect(section).toContain("탈퇴하면 열지 않은 결제 풀이는 전액 환불합니다.");
   });
 
+  it("says from their opening days that 의견 and the 덱 소식 address are not tied to the account, and where to delete the address", () => {
+    const stays = () => [...render(<AccountDeletionPage />).container.querySelectorAll("section")].find((el) => el.textContent!.startsWith("4."))!;
+    vi.setSystemTime(Date.parse("2027-01-02T00:00:00+09:00") - 1);
+    expect(stays().textContent).not.toContain("의견 칸");
+    cleanup();
+    vi.setSystemTime(Date.parse("2027-01-15T00:00:00+09:00") - 1);
+    const before = stays().textContent;
+    expect(before).toContain("의견은 누가 남겼는지 알 수 없게 보관하므로 탈퇴로 지워지지 않고, 1년 동안 보관한 뒤 파기합니다.");
+    expect(before).not.toContain("덱 소식");
+    cleanup();
+    vi.setSystemTime(Date.parse("2027-01-15T00:00:00+09:00"));
+    const open = stays();
+    expect(open.textContent).toContain("덱 소식 신청에 적은 이메일 주소와 동의 기록은 계정에 연결되어 있지 않아 탈퇴로 지워지지 않습니다.");
+    expect(open.querySelector('a[href="/deck#cancel"]')).toBeTruthy();
+  });
+
   it("gives the contact to ask without logging in: the privacy officer, by email and phone", () => {
     const { container } = render(<AccountDeletionPage />);
     const section = container.querySelector("#request");

@@ -1,0 +1,300 @@
+.screen {
+  display: grid;
+  gap: 28px;
+  padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px));
+}
+
+.owner {
+  padding: 8px 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 10px;
+  color: var(--ink-sub);
+  font-size: var(--fs-sub);
+}
+
+/* ---- the cards ---- */
+
+.hero {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  min-width: 0;
+}
+
+/* Five cards held like a hand: the middle one in front and upright, the outer ones turned and lower. */
+.fan {
+  --card-w: clamp(104px, 34vw, 148px);
+  position: relative;
+  height: calc(var(--card-w) * 1.9);
+}
+
+.fanCard {
+  position: absolute;
+  top: calc(var(--card-w) * 0.04);
+  left: calc(50% - var(--card-w) / 2);
+  transform-origin: 50% 130%;
+}
+
+.at0 {
+  transform: rotate(-24deg);
+}
+
+.at1 {
+  transform: rotate(24deg);
+}
+
+.at2 {
+  transform: rotate(-12deg);
+}
+
+.at3 {
+  transform: rotate(12deg);
+}
+
+.at4 {
+  transform: none;
+}
+
+.ai {
+  color: var(--ink-sub);
+  font-size: var(--fs-sub);
+  line-height: 1.55;
+  text-align: center;
+  text-wrap: balance;
+  word-break: keep-all;
+}
+
+/* ---- what it is ---- */
+
+.intro {
+  display: grid;
+  gap: 10px;
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--fs-title);
+  line-height: 1.35;
+  text-wrap: balance;
+  word-break: keep-all;
+}
+
+.lead {
+  color: var(--ink-sub);
+  line-height: 1.65;
+  text-wrap: balance;
+  word-break: keep-all;
+}
+
+.lead strong,
+.price strong {
+  color: var(--ink);
+}
+
+.price {
+  color: var(--ink-sub);
+  font-size: var(--fs-body);
+}
+
+.price span {
+  display: block;
+  font-size: var(--fs-sub);
+}
+
+/* ---- the form ---- */
+
+.form,
+.cancel {
+  display: grid;
+  gap: 12px;
+  padding: 20px 16px;
+  border: 1px solid var(--glass-line);
+  border-radius: 22px;
+  background: rgba(13, 10, 38, 0.55);
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+.form form,
+.cancel form {
+  display: grid;
+  gap: 12px;
+}
+
+.cancel {
+  background: none;
+}
+
+.cancel form {
+  justify-items: start;
+}
+
+.h2 {
+  margin: 0;
+  font-size: var(--fs-h2);
+  line-height: 1.45;
+}
+
+.h2:focus {
+  outline: none;
+}
+
+.fieldRow {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  font-size: var(--fs-sub);
+}
+
+.field {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--night-0);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px; /* 16px keeps iOS from zooming into the field */
+}
+
+.field::placeholder {
+  color: var(--ink-sub);
+  opacity: 0.7;
+}
+
+.field:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.field[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
+.consent {
+  display: grid;
+  gap: 8px;
+}
+
+.terms {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0 4px 0 16px;
+  font-size: var(--fs-sub);
+  line-height: 1.55;
+}
+
+.terms div {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.terms dt {
+  color: var(--ink-sub);
+}
+
+.terms dd {
+  margin: 0;
+}
+
+/* The purpose and how long it is kept have to stand out (개인정보 처리 방법 고시 제4조). */
+.terms strong {
+  font-size: var(--fs-body);
+  text-decoration: underline;
+  text-decoration-color: var(--gold-deep);
+  text-underline-offset: 4px;
+}
+
+.sub {
+  color: var(--ink-sub);
+  font-size: var(--fs-sub);
+  line-height: 1.55;
+  word-break: keep-all;
+}
+
+.address {
+  overflow-wrap: anywhere;
+}
+
+.problem {
+  color: var(--error);
+  font-size: var(--fs-sub);
+}
+
+.answer {
+  font-size: var(--fs-sub);
+}
+
+.answer:empty {
+  display: none;
+}
+
+/* ---- more cards ---- */
+
+.more,
+.faq,
+.facts {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.row {
+  display: flex;
+  gap: 12px;
+  margin: 0 calc(var(--gutter) * -1);
+  padding: 4px var(--gutter) 10px;
+  overflow-x: auto;
+  scroll-padding-inline: var(--gutter);
+  scroll-snap-type: x proximity;
+  list-style: none;
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.row li {
+  display: grid;
+  flex: none;
+  gap: 6px;
+  color: var(--ink-sub);
+  font-size: var(--fs-sub);
+  text-align: center;
+  scroll-snap-align: start;
+}
+
+.rowCard {
+  --card-w: 132px;
+}
+
+/* ---- what is decided ---- */
+
+.facts dl {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  line-height: 1.65;
+  word-break: keep-all;
+}
+
+.facts dt {
+  color: var(--ink-sub);
+  font-size: var(--fs-sub);
+}
+
+.facts dd {
+  margin: 0 0 10px;
+}
+
+.facts a {
+  display: inline-block;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  text-underline-offset: 3px;
+}

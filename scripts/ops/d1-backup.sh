@@ -16,4 +16,6 @@ if ! npx wrangler d1 export starlog --remote --output "$FILE"; then
   npx wrangler d1 export starlog --remote --output "$FILE"
 fi
 [ -s "$FILE" ] || { echo "backup file is empty: $FILE" >&2; exit 1; }
+# 덱 소식 addresses are deleted the moment someone cancels (/privacy), so the copy that outlives that leaves them out.
+sed -i '/^INSERT INTO "deck_news"/d' "$FILE"
 echo "saved $FILE ($(wc -c < "$FILE") bytes)"

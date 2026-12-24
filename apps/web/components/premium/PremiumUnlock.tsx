@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { OpinionBox } from "@/components/opinions/OpinionBox";
 import { Button } from "@/components/ui/Button";
 import { CrisisContacts } from "@/components/ui/CrisisContacts";
 import s from "@/components/tarot/UnlockSheet.module.css";
@@ -175,6 +176,7 @@ export function PremiumUnlock({ id, account, status, returnTo, onOpen, resumable
   const ownerOpen = Boolean(account?.owner) && !openedHref && !checking && offer.mode !== "in-progress" && offer.mode !== "open-paid" && !error?.care;
   const refundable = !(offer.mode === "open-paid" && offer.refundable === false);
   return (
+    <>
     <section className={s.sheet} aria-labelledby={`premium-unlock-${id}`}>
       <span className={s.handle} aria-hidden="true" />
       <h2 id={`premium-unlock-${id}`} className={s.title}>
@@ -219,5 +221,8 @@ export function PremiumUnlock({ id, account, status, returnTo, onOpen, resumable
         {caption && !checking && !openedHref ? <p className={s.caption}>{caption}</p> : null}
       </div>
     </section>
+    {/* As under the free sheet (UnlockSheet). */}
+    {(offer.mode === "pay" || offer.mode === "login") && !openedHref && !checking && !error ? <OpinionBox place={id} owner={Boolean(account?.owner)} /> : null}
+    </>
   );
 }

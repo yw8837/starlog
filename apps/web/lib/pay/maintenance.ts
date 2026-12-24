@@ -32,6 +32,10 @@ export const READING_REPORT_KEEP_MS = 365 * DAY_MS;
 export const NOTIFY_SENT_KEEP_MS = 30 * DAY_MS;
 export const NOTIFY_UNSUBSCRIBED_KEEP_MS = 30 * DAY_MS;
 export const NOTIFY_SIGNUP_KEEP_MS = 365 * DAY_MS;
+/** 의견 and 덱 소식 신청 (migrations/0032_opinions_deck_news.sql) are kept a year (app/(ko)/privacy); a cancelled sign-up is deleted at once.
+ * Whoever builds the mail empties deck_news within 5 days of the last one (the privacy policy, the FAQ on /deck). */
+export const OPINION_KEEP_MS = 365 * DAY_MS;
+export const DECK_NEWS_KEEP_MS = 365 * DAY_MS;
 /** An order still `created` after this never reached Toss's confirm: it is closed (ABANDONED). */
 export const ABANDON_AFTER_MS = 60 * 60_000;
 /**
@@ -107,6 +111,10 @@ export interface MaintenanceReport {
   readingReports: number;
   /** 출시 알림 rows past NOTIFY_SENT_KEEP_MS, NOTIFY_UNSUBSCRIBED_KEEP_MS or NOTIFY_SIGNUP_KEEP_MS */
   launchNotify: number;
+  /** 의견 older than OPINION_KEEP_MS */
+  opinions: number;
+  /** 덱 소식 신청 older than DECK_NEWS_KEEP_MS */
+  deckNews: number;
   purgedAccounts: number;
   /** Google Play purchases granted and consumed only now (their consume at the purchase failed) */
   playConsumed: number;
@@ -226,7 +234,7 @@ export async function runMaintenance(
 ): Promise<MaintenanceReport> {
   const clock = options.clock ?? Date.now;
   const report: MaintenanceReport = {
-    confirming: 0, refunding: 0, released: 0, expired: 0, abandoned: 0, erased: 0, sessions: 0, giftClaims: 0, openingClaims: 0, chapterTurns: 0, shares: 0, accountCounts: 0, readingReports: 0, launchNotify: 0, purgedAccounts: 0,
+    confirming: 0, refunding: 0, released: 0, expired: 0, abandoned: 0, erased: 0, sessions: 0, giftClaims: 0, openingClaims: 0, chapterTurns: 0, shares: 0, accountCounts: 0, readingReports: 0, launchNotify: 0, opinions: 0, deckNews: 0, purgedAccounts: 0,
     playConsumed: 0, playVoided: 0, playRefunds: 0, dodoConfirming: 0, dodoRefunding: 0, dodoEvents: 0, dodoEventsGivenUp: 0, disputeReminders: 0, providerEvents: 0, failed: 0,
   };
   /** One item or step: its result, or null when it threw (logged, counted, and the run goes on). */
@@ -313,6 +321,14 @@ export async function runMaintenance(
         )
         .bind(now - NOTIFY_SENT_KEEP_MS, now - NOTIFY_UNSUBSCRIBED_KEEP_MS, now - NOTIFY_SIGNUP_KEEP_MS, ROWS_PER_PURGE)
         .run()).meta?.changes ?? 0;
+  });
+  await attempt("cron.purge_failed", async () => {
+    report.opinions =
+      (await db.prepare("DELETE FROM opinions WHERE id IN (SELECT id FROM opinions WHERE day < ? LIMIT ?)").bind(kstDay(now - OPINION_KEEP_MS), ROWS_PER_PURGE).run()).meta?.changes ?? 0;
+  });
+  await attempt("cron.purge_failed", async () => {
+    report.deckNews =
+      (await db.prepare("DELETE FROM deck_news WHERE id IN (SELECT id FROM deck_news WHERE consent_at < ? LIMIT ?)").bind(now - DECK_NEWS_KEEP_MS, ROWS_PER_PURGE).run()).meta?.changes ?? 0;
   });
   await attempt("cron.purge_failed", async () => {
     const purgeable = await db

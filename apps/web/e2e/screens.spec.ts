@@ -240,6 +240,21 @@ const SCREENS: Screen[] = [
     prepare: waitForSheet,
   },
   {
+    // 의견 칸 under the pay box, one reason picked (owner 2026-12-25); the owner's device has it before its date too.
+    name: "tarot-result-opinion",
+    path: "/tarot/result",
+    setup: async (page) => {
+      await member(page);
+      await dealtFlow(page);
+      await fail(page, "**/api/opinions", 200, { ok: true, id: "screens-opinion-000000" });
+    },
+    prepare: async (page) => {
+      await waitForSheet(page);
+      await page.getByRole("button", { name: "가격이 부담돼요" }).click();
+      await expect(page.getByLabel("한 줄 더 남겨 주세요 (선택)")).toBeVisible();
+    },
+  },
+  {
     name: "tarot-result-generating",
     path: "/tarot/result",
     spread: true,
@@ -342,6 +357,23 @@ const SCREENS: Screen[] = [
   { name: "saju-reading", path: "/chapter/screendd04", setup: async (page) => { await memberOnThisDevice(page); await setStorage(page, "localStorage", "starlog.chapters", [await sajuChapter(page, "screendd04")]); } },
   { name: "manseryeok", path: "/manseryeok" },
   { name: "my-cards", path: "/my-cards" },
+  // 덱 소식 신청: the owner's device has it before DECK_NEWS_DATE (lib/legal.ts).
+  { name: "deck", path: "/deck", setup: (page) => ownerPass(page, test.info()) },
+  {
+    name: "deck-done",
+    path: "/deck",
+    setup: async (page) => {
+      await ownerPass(page, test.info());
+      await fail(page, "**/api/deck-news", 200, { ok: true });
+    },
+    prepare: async (page) => {
+      const form = page.getByRole("region", { name: "덱 소식을 이메일로 받아 보세요" });
+      await form.getByLabel("이메일", { exact: true }).fill("a-rather-long-address.for-a-narrow-phone@example-mail-service.com");
+      for (const words of ["만 14세 이상이에요", "개인정보 수집·이용에 동의해요", "광고성 정보"]) await form.locator("label", { hasText: words }).click();
+      await form.getByRole("button", { name: "덱 소식 메일로 받기" }).click();
+      await expect(page.getByRole("heading", { name: "덱 소식 신청이 끝났어요" })).toBeVisible();
+    },
+  },
   // 내 카드로 보기 opened: a card read from a photo, the places of the spread, and the list by name.
   {
     name: "my-cards-read",
@@ -642,7 +674,7 @@ test.beforeEach(async ({ page }) => fakeBrowserClock(page));
 const LOGIN_SCREENS = new Set([
   "home-bonds", "bonds-filling", "bonds-complete", "bonds-ranking", "bonds-join",
   // the 맛보기 and 오늘의 한 장 need a login (owner 2026-11-04)
-  "tarot-result", "tarot-result-generating", "tarot-result-error", "tarot-result-limit", "tarot-unlock-generating",
+  "tarot-result", "tarot-result-opinion", "tarot-result-generating", "tarot-result-error", "tarot-result-limit", "tarot-unlock-generating",
   "saju-chart-own", "saju-chart-topic", "saju-reading", "today-opened",
   // its saju record is read with a 맛보기 (sajuChapter logs in)
   "story-records",

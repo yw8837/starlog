@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { OpinionBox } from "@/components/opinions/OpinionBox";
 import { Button } from "@/components/ui/Button";
 import { CrisisContacts } from "@/components/ui/CrisisContacts";
 import { SITE, won } from "@/lib/config";
@@ -227,6 +228,7 @@ export function UnlockSheet({
   }
 
   return (
+    <>
     <section className={s.sheet} aria-labelledby="unlock-title">
       <span className={s.handle} aria-hidden="true" />
       <h2 id="unlock-title" className={s.title}>
@@ -304,5 +306,8 @@ export function UnlockSheet({
         {signedIn ? <p className={s.caption}>{`${signedIn === "review" ? "심사용" : signedIn === "google" ? "Google" : "카카오"} 계정으로 로그인돼 있어요`}</p> : null}
       </div>
     </section>
+    {/* Why not, for whoever stops here: only while there is something to pay for and nothing is opening, opened or wrong. */}
+    {(offer.mode === "pay" || offer.mode === "login") && !openedHref && !checking && !error ? <OpinionBox place={kind} owner={owner} /> : null}
+    </>
   );
 }
