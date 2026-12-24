@@ -34,3 +34,8 @@
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+
+/* The other way to get the cards, under the one gold button. */
+.other {
+  margin-top: 8px;
+}

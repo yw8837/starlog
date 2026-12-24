@@ -4,6 +4,7 @@ import { createRequire } from "node:module";
 import { describe, expect, it, vi } from "vitest";
 import { metadata as keywordMeta } from "@/app/(ko)/2027-keyword/page";
 import { metadata as manseryeokMeta } from "@/app/(ko)/manseryeok/page";
+import { metadata as myCardsMeta } from "@/app/(ko)/my-cards/page";
 import { generateMetadata as keywordResultMeta } from "@/app/(ko)/2027-keyword/[ilju]/page";
 import { metadata as aboutMeta } from "@/app/(ko)/about/page";
 import { metadata as accountDeletionMeta } from "@/app/(ko)/account-deletion/page";
@@ -100,6 +101,7 @@ const INDEXABLE: Array<[path: string, meta: Metadata]> = [
   ["/today", todayMeta],
   ["/2027-keyword", keywordMeta],
   ["/manseryeok", manseryeokMeta],
+  ["/my-cards", myCardsMeta],
   ["/guide/tarot", guideTarotMeta],
   ["/guide/saju", guideSajuMeta],
   ["/guide/about", guideAboutMeta],

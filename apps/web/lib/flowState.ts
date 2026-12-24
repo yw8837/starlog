@@ -1,6 +1,7 @@
 import { useCallback, useSyncExternalStore } from "react";
 import { TOPICS_BY_WHO, getCard, type Orientation, type TopicDef, type When, type Who } from "@starlog/core";
 import { SITE } from "./config";
+import { FRONT_DECKS, deckPrefs, type FrontDeck } from "./deck";
 import { FLOW_LOGIN_BACKUP_KEY, dropFlowBackup, freshBackup, isRecord, pruneFlowBackup, readFlowBackup } from "./flowBackupPrune";
 import { isStale } from "./freshStart";
 import { useFlowVisit } from "./useFlowVisit";
@@ -59,6 +60,12 @@ export interface FlowKeep {
   worry?: string;
 }
 
+/** 내 카드로 보기: a card laid by hand or by the camera, from the visitor's own deck. */
+export interface LaidCard {
+  cardId: string;
+  orientation: Orientation;
+}
+
 export interface FlowState {
   who?: Who;
   /** Detail on 누구 (not with 나), e.g. "엄마". */
@@ -81,6 +88,13 @@ export interface FlowState {
   spread?: "deep";
   /** 이어 읽기: /now's card for the first position (FlowKeep); dropped while SITE.features.beyond.carry is off. */
   keep?: FlowKeep;
+  /**
+   * 내 카드로 보기: the cards come from the visitor's own deck (/tarot/own), not from the screen's draw. Its value is the
+   * picture the reading describes: the 1909 one, or the Starlog deck when those cards are on the table.
+   */
+  own?: FrontDeck;
+  /** The own cards laid so far, by position (null: still empty); kept so a refresh or a step back loses none. */
+  laid?: (LaidCard | null)[];
   /** When the flow was last saved (ms); the builder starts clean once it is 30 minutes old. */
   savedAt?: number;
 }
@@ -142,6 +156,18 @@ function sanitizeKeep(value: unknown): FlowKeep | undefined {
   return { cardId: value.cardId, orientation: value.orientation, ...(worry ? { worry } : {}) };
 }
 
+/** Own cards the deck knows, each once, by position; undefined for anything else, or while the feature is off. */
+function sanitizeLaid(value: unknown): (LaidCard | null)[] | undefined {
+  if (!Array.isArray(value) || value.length > 10) return undefined;
+  const seen = new Set<string>();
+  return value.map((card) => {
+    if (!isRecord(card) || !knownCard(card.cardId) || seen.has(card.cardId)) return null;
+    if (card.orientation !== "upright" && card.orientation !== "reversed") return null;
+    seen.add(card.cardId);
+    return { cardId: card.cardId, orientation: card.orientation };
+  });
+}
+
 /** Keeps only values the catalog still knows, so stale or edited storage can never break a page. */
 export function sanitizeFlow(value: unknown): FlowState {
   if (!isRecord(value)) return EMPTY_FLOW;
@@ -166,6 +192,8 @@ export function sanitizeFlow(value: unknown): FlowState {
   const savedAt = typeof value.savedAt === "number" && Number.isFinite(value.savedAt) ? value.savedAt : undefined;
   const spread = value.spread === "deep" ? ("deep" as const) : undefined;
   const keep = sanitizeKeep(value.keep);
+  const own = SITE.features.ownCards ? FRONT_DECKS.find((deck) => deck === value.own) : undefined;
+  const laid = own ? sanitizeLaid(value.laid) : undefined;
   return {
     ...(who ? { who } : {}),
     ...(whoText ? { whoText } : {}),
@@ -178,6 +206,8 @@ export function sanitizeFlow(value: unknown): FlowState {
     ...(draw ? { draw } : {}),
     ...(spread ? { spread } : {}),
     ...(keep ? { keep } : {}),
+    ...(own ? { own } : {}),
+    ...(laid ? { laid } : {}),
     ...(savedAt !== undefined ? { savedAt } : {}),
   };
 }
@@ -257,6 +287,9 @@ export function tarotInput(flow: FlowState, summary: FlowSummary): TarotInput {
     ...(whenText ? { whenText } : {}),
   };
 }
+
+/** The picture a reading of this flow describes: the own deck's, or the card design this device shows. */
+export const flowDeck = (flow: FlowState | null): FrontDeck => flow?.own ?? deckPrefs().front;
 
 export interface FlowFlags {
   /** Skip shuffle, reveal and generating delays (tests). */

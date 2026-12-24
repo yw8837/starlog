@@ -10,7 +10,8 @@ import { LoginPanel } from "./LoginPanel";
  * (purposes, ?login= flags, 오픈 기념, review login, the checkout's way back), an app's browser, a tap before the 만 14세
  * box, and a check the server refused. Words changed on purpose (each with its test in LoginPanel.test.tsx) are changed in
  * the file by hand, those words only, so it keeps guarding every other byte and shows what the screen says: 2026-12-22, the
- * checkout's and the home's failed-login bubble and title, and the app's-browser line. Never run -u on this file.
+ * checkout's and the home's failed-login bubble and title, and the app's-browser line; 2026-12-24, what the two logins ask
+ * for (every case) and the home's plain login. Never run -u on this file.
  */
 afterEach(() => {
   cleanup();

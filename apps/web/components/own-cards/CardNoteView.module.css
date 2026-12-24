@@ -1,0 +1,115 @@
+.note {
+  display: grid;
+  gap: 8px;
+  text-align: left;
+}
+
+.keywords {
+  color: var(--gold);
+  font-size: var(--fs-body);
+  font-weight: 700;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.label {
+  margin-top: 6px;
+  color: var(--ink-sub);
+  font-size: var(--fs-sub);
+}
+
+.look {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: look;
+}
+
+.look li {
+  display: grid;
+  gap: 2px;
+}
+
+.look[data-numbered] li {
+  position: relative;
+  padding-left: 32px;
+}
+
+/* The same number as the pin on the picture. */
+.look[data-numbered] li::before {
+  counter-increment: look;
+  content: counter(look);
+  position: absolute;
+  top: 1px;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--gold);
+  border-radius: 50%;
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.see {
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.means {
+  color: var(--ink-sub);
+  font-size: 14px;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.means b,
+.mixup b,
+.source figcaption b {
+  margin-right: 4px;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.mixup {
+  margin-top: 4px;
+  color: var(--ink-sub);
+  font-size: 14px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+.source {
+  margin: 8px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--glass-line);
+}
+
+.source blockquote {
+  margin: 0;
+  font-family: var(--font-display), serif;
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+.source figcaption {
+  margin-top: 4px;
+  color: var(--ink-sub);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.source a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

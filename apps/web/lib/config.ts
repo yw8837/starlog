@@ -118,6 +118,11 @@ export const SITE = {
      * goes back to 카드 3장으로 보기; the other two simply do not show.
      */
     beyond: { handoff: true as boolean, jump: true as boolean, carry: true as boolean },
+    /**
+     * 내 카드로 보기 (2026-12-24): a reading of cards drawn from the visitor's own deck, named by the camera or by hand
+     * (/my-cards, /tarot/own). Off: no entry shows, both pages send on to the usual draw and the server refuses `own`.
+     */
+    ownCards: true as boolean,
   },
 } as const;
 

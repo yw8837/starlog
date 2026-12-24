@@ -27,6 +27,25 @@ export const ENTRY_SAJU_HREF = "/saju/start";
 export const DEEP_TAROT_HREF = "/tarot/new?new=1&spread=deep";
 /** Back into the ten-card builder from inside its flow (the answers stay). */
 export const DEEP_BUILDER_HREF = "/tarot/new?spread=deep";
+/** 내 카드로 보기 (cards drawn from the visitor's own deck): the public page, and the flow's step that lays them. */
+export const MY_CARDS_PATH = "/my-cards";
+/** Said before the last button (the table and 내 카드 놓기): the reading asks for a login (owner 2026-11-04). True for everyone, so it asks no session. */
+export const LOGIN_AHEAD = "풀이는 로그인하고 무료로 먼저 볼 수 있어요.";
+
+export const OWN_DRAW_PATH = "/tarot/own";
+/**
+ * The builder and the situation step from inside a flow, with its display flags: a refresh there starts clean, and the flags keep
+ * it on the ten cards and on the visitor's own deck.
+ */
+type FlowFlags = { own?: boolean; deep?: boolean };
+const flagged = (path: string, { own, deep }: FlowFlags): string => {
+  const flags = [own && "own=1", deep && "spread=deep"].filter(Boolean).join("&");
+  return flags ? `${path}?${flags}` : path;
+};
+export const builderHref = (flags: FlowFlags): string => flagged("/tarot/new", flags);
+export const situationHref = (flags: FlowFlags): string => flagged("/tarot/new/situation", flags);
+/** The builder for a reading of own cards: `own=1` stays in the address like `spread=deep`, so a refresh keeps it, but only a flow just begun takes it. */
+export const OWN_TAROT_HREF = "/tarot/new?new=1&own=1";
 /** The 다리 화면 (일반 타로 or 켈틱 크로스 10장); only while premium is visible, else it sends on to NEW_TAROT_HREF. */
 export const TAROT_BRIDGE_HREF = "/tarot/start";
 /** Saju starts at the topic step (owner 2026-10-14); with the topics off it sends on to /saju/new. */

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { BIRTH_CARD_PATH } from "./birthCard";
 import { SITE } from "./config";
+import { MY_CARDS_PATH } from "./freshStart";
 import { ALL_GUIDE_ARTICLES, GUIDE_ABOUT_PATH, GUIDE_ARTICLES, GUIDE_CATEGORIES, guideIndexPath, lastReviewed, publishedArticles } from "./guide";
 import { GUIDE_EDITOR } from "./guideReview";
 import { FEED_URL, GUIDE_HOST_PAGES, absoluteUrl, isGuidePath, originOf, type SiteHost } from "./hosts";
@@ -150,6 +151,7 @@ export function sitemapEntries({ premium = false, now = Date.now() }: { premium?
     { path: "/saju/new", changeFrequency: "monthly", priority: 0.9 },
     { path: "/manseryeok", changeFrequency: "monthly", priority: 0.8 },
     { path: "/now", changeFrequency: "monthly", priority: 0.8 },
+    ...(SITE.features.ownCards ? [{ path: MY_CARDS_PATH, changeFrequency: "monthly", priority: 0.8 } as const] : []),
     { path: "/today", changeFrequency: "daily", priority: 0.8 },
     // 나를 닮은 타로 카드: the form only; its 22 result pages are noindex (NOINDEX_FOLLOW), so not listed.
     { path: BIRTH_CARD_PATH, changeFrequency: "monthly", priority: 0.7 },

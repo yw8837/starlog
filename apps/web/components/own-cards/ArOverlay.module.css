@@ -1,0 +1,101 @@
+.overlay {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+
+.overlay[data-on] {
+  opacity: 1;
+}
+
+.overlay svg {
+  position: absolute;
+  inset: 0;
+}
+
+/* The table around the card steps back a little. */
+.shade {
+  fill: rgba(13, 10, 38, 0.42);
+}
+
+.corners {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 6px rgba(243, 220, 161, 0.55));
+}
+
+.pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+}
+
+.dot {
+  position: absolute;
+  top: -13px;
+  left: -13px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  background: rgba(13, 10, 38, 0.86);
+  color: var(--gold);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 2px 10px rgba(5, 3, 15, 0.5);
+  animation: pinIn 320ms cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+
+.plate {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  padding: 7px 14px;
+  border: 1px solid rgba(243, 220, 161, 0.5);
+  border-radius: 10px;
+  background: rgba(13, 10, 38, 0.86);
+  color: var(--ink);
+  font-family: var(--font-display), serif;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.detail {
+  display: block;
+  color: var(--ink-sub);
+  font-family: var(--font-body), sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  text-align: center;
+}
+
+@keyframes pinIn {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay {
+    transition: none;
+  }
+
+  .dot {
+    animation: none;
+  }
+}

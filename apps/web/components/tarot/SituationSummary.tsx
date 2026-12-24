@@ -7,6 +7,9 @@ type SituationSummaryProps = {
   noteLimit?: number;
 };
 
+/** 내 카드로 보기: the cards were drawn by hand from the visitor's own deck. */
+export const OWN_CARDS_CHIP = { label: "카드", value: "내 덱에서 직접 뽑음" };
+
 /** "선택한 상황": only the conditions the user picked, plus the start of their note (a blank note shows nothing). */
 export function SituationSummary({ conditions, note, noteLimit = 48 }: SituationSummaryProps) {
   const text = note.trim();

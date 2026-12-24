@@ -1,4 +1,5 @@
 import { SITE, won } from "./config";
+import { MY_CARDS_PATH } from "./freshStart";
 import { evidenceHighlights } from "./evidence";
 import { faqGroups } from "./faq";
 import { GUIDE_ARTICLES, GUIDE_CATEGORIES, GUIDE_CATEGORY_LABEL, articlesIn, guideIndexPath, guideSectionText, type GuideArticle } from "./guide";
@@ -56,6 +57,7 @@ export function llmsTxt(site: Site = SITE): string {
     link("사주 보기", "/saju/new", "태어난 날과 시, 태어난 곳으로 만세력 명식을 세우고 풀이를 봐요."),
     link("무료 만세력", "/manseryeok", "태어난 곳의 경도, 서머타임, 절기 시각을 반영해 사주 여덟 글자와 십성, 지장간, 오행, 대운을 보여 주는 무료 만세력이에요. 로그인 없이 브라우저에서만 계산해요."),
     link("지금의 한 장", "/now", "고민 하나에 카드 한 장으로 짧은 답을 듣는 무료 원카드 타로예요."),
+    ...(site.features.ownCards ? [link("내 타로 카드로 보기", MY_CARDS_PATH, "라이더 웨이트 타로 카드를 카메라로 비추면 카드 이름과 뜻, 웨이트 해설서의 쪽수를 보여 줘요. 직접 뽑은 카드로 질문 풀이도 봐요. 영상은 기기 안에서만 확인해요.")] : []),
     link("오늘의 한 장", "/today", "로그인하면 하루 한 번 카드 한 장으로 오늘의 운세를 보는 무료 메뉴예요."),
     link("올해의 사주 등급", "/saju/grade", "생일로 보는 올해의 사주 등급 카드예요. 로그인 없이 무료이고, 생일은 브라우저에서만 계산해요."),
     link(

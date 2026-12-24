@@ -32,8 +32,11 @@ describe("Footer prefetch (F-05)", () => {
       "/terms": "auto",
       "/privacy": "auto",
       "/refund": "false",
+      "/contact": "auto",
       // Both hosts serve /privacy, so its 방문 통계 setting is never a cross-host redirect.
       "/privacy#analytics": "auto",
+      // 사업자정보 확인: a plain link out.
+      "https://www.ftc.go.kr/bizCommPop.do?wrkr_no=6653801736": null,
     });
   });
 });

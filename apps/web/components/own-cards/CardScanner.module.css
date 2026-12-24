@@ -1,0 +1,298 @@
+.dialog {
+  width: 100%;
+  max-width: var(--col-max);
+  height: 100dvh;
+  max-height: none;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  background: var(--night-0);
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+
+.dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.dialog::backdrop {
+  background: var(--night-0);
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  align-items: center;
+  min-height: 56px;
+  padding: env(safe-area-inset-top, 0px) 4px 0;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.close:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -4px;
+}
+
+.title {
+  overflow: hidden;
+  font-size: 17px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.progress {
+  color: var(--ink-sub);
+  font-size: var(--fs-sub);
+  text-align: center;
+}
+
+.stage {
+  position: relative;
+  min-height: 200px;
+  overflow: hidden;
+  background: #000;
+}
+
+.video,
+.still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.video {
+  object-fit: cover;
+}
+
+.still {
+  object-fit: contain;
+}
+
+.still,
+.stage[data-mode="photo"] .video {
+  display: none;
+}
+
+.stage[data-mode="photo"] .still {
+  display: block;
+}
+
+/* Where a card fits best, before one is found: a card's own shape. */
+.frame {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  height: min(74%, 430px);
+  aspect-ratio: 600 / 1040;
+  border: 1.5px dashed rgba(243, 220, 161, 0.6);
+  border-radius: 14px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.hint {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  left: 16px;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: rgba(13, 10, 38, 0.82);
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.problem {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  padding: 24px;
+  background: var(--night-0);
+  color: var(--ink-sub);
+  line-height: 1.6;
+  text-align: center;
+  text-wrap: balance;
+  word-break: keep-all;
+}
+
+.problemTitle {
+  color: var(--ink);
+  font-family: var(--font-display), serif;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* Grows with the card's note up to half the screen, then scrolls; the actions come first so they are always in reach. */
+.panel {
+  display: grid;
+  gap: 12px;
+  max-height: 52dvh;
+  padding: 16px var(--gutter) calc(18px + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  border-top: 1px solid var(--glass-line);
+  background: linear-gradient(180deg, #241f5a 0%, #171239 100%);
+  overscroll-behavior: contain;
+}
+
+.ask {
+  color: var(--ink-sub);
+  font-size: var(--fs-sub);
+  text-align: center;
+}
+
+.record {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.record .plate {
+  --card-w: 52px;
+
+  flex: none;
+}
+
+.record .name {
+  margin-top: 0;
+  text-align: left;
+}
+
+.origin {
+  margin-top: 2px;
+  color: var(--ink-sub);
+  font-size: 12px;
+}
+
+.maybe {
+  display: grid;
+  gap: 8px;
+  color: var(--ink-sub);
+  font-size: 14px;
+  text-align: center;
+}
+
+.near {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.nearCard {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-width: 84px;
+  padding: 8px 6px;
+  border: 1px solid var(--glass-line);
+  border-radius: 12px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.nearFace {
+  --card-w: 56px;
+}
+
+.name {
+  margin-top: -8px;
+  font-family: var(--font-display), serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.name span {
+  display: block;
+  color: var(--ink-sub);
+  font-family: var(--font-body), sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.actions {
+  display: grid;
+  gap: 2px;
+}
+
+.others {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.others > * {
+  flex: 1 1 0;
+}
+
+.missed {
+  color: var(--ink-sub);
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.missed .name {
+  margin: 0 0 4px;
+  color: var(--ink);
+  font-size: 18px;
+}
+
+.privacy {
+  color: var(--ink-sub);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.light {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 22px;
+  background: rgba(13, 10, 38, 0.7);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.light[aria-pressed="true"] {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.light:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}

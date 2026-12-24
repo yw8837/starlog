@@ -1,5 +1,6 @@
 import type { Orientation } from "@starlog/core";
 import { BoldText } from "@/components/reading/BoldText";
+import { CardSource } from "@/components/tarot/CardSource";
 import { Paper } from "@/components/tarot/Paper";
 import r from "@/components/tarot/ReadingArticle.module.css";
 import { TarotCard } from "@/components/tarot/TarotCard";
@@ -79,6 +80,7 @@ export function DeepTarotArticle({ reading, cards, deck, showSpread = true }: De
             <p className={r.prose}>
               <BoldText text={section.body} />
             </p>
+            {card ? <CardSource cardId={card.cardId} /> : null}
           </Paper>
         );
       })}

@@ -2,7 +2,7 @@
   "schema": "starlog-tarot-kb-i18n/1",
   "id": "pentacles-01",
   "locale": "ja",
-  "sourceHash": "2f597cfeda1d1879",
+  "sourceHash": "7edb5907926e9014",
   "name": "ペンタクルのエース",
   "aliases": [
     "金貨のエース",
@@ -18,7 +18,7 @@
     "hand-pentacle": "左の雲から出た手が、手のひらの上に大きな金色のペンタクルをのせている",
     "glow": "手のまわりに淡い光が広がっている",
     "garden-lilies": "下の庭に白いユリが咲いている",
-    "hedge-arch": "生け垣にアーチ形の門があり、その向こうへ道が続いている",
+    "hedge-arch": "生け垣にアーチ形の門があり、手前の黄色い道がその門まで続いている",
     "mountains": "アーチの向こうに青い山が見える",
     "lawn-path": "緑の芝生の間に、黄色い道が通っている"
   },

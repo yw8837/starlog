@@ -163,6 +163,8 @@ export function PremiumLanding({ id, open, now }: { id: PremiumId; open: boolean
           결제와 환불
         </h2>
         <p className={s.text}>
+          {/* The Android app pays with Google Play. */}
+          <span className="web-only">토스페이먼츠에서 한 번만 결제하고, 자동으로 다시 결제되지 않아요. </span>
           {`결제하면 바로 풀이를 적기 시작하고, 적기 시작하면 청약철회가 제한돼요. 열기 전에는 결제일로부터 ${REFUND_DAYS}일 안에 전액 환불받을 수 있어요. 다 받기 전에 화면을 닫거나 연결이 끊겨도 3번까지 다시 열어 끝까지 받을 수 있어요. `}
           <Link href="/refund">환불 정책</Link>
         </p>

@@ -37,6 +37,7 @@ const hrefsIn = (root: HTMLElement) => within(root).getAllByRole("link").map((a)
 
 const TOOLS = [
   ["지금의 한 장", "/now"],
+  ["내 타로 카드로 보기", "/my-cards"],
   ["오늘의 한 장", "/today"],
   ["나를 닮은 타로 카드", "/birth-card"],
   ["무료 만세력", "/manseryeok"],
@@ -124,7 +125,7 @@ describe("the hub", () => {
       expect([...recent.querySelectorAll("time")].map((time) => time.getAttribute("datetime"))).toEqual(expected.map(lastReviewed));
     });
 
-    it(`${tab.category}: the app's five free tools, each with a one-line description`, () => {
+    it(`${tab.category}: the app's six free tools, each with a one-line description`, () => {
       render(<tab.Page />);
       const tools = section("hub-tools-title");
       expect(within(tools).getByRole("heading", { level: 2 }).textContent).toBe("무료로 해 보기");

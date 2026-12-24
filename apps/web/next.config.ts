@@ -39,7 +39,8 @@ const SECURITY_HEADERS = [
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
   { key: "Content-Security-Policy-Report-Only", value: SCRIPT_POLICY },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  // The camera names cards on 내 카드로 보기; the policy is the first document's for a whole visit, so every page allows it.
+  { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" },
 ];
 
 /**

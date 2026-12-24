@@ -2,7 +2,7 @@
   "schema": "starlog-tarot-kb-i18n/1",
   "id": "pentacles-01",
   "locale": "en",
-  "sourceHash": "2f597cfeda1d1879",
+  "sourceHash": "7edb5907926e9014",
   "name": "Ace of Pentacles",
   "aliases": [
     "Ace of Coins",
@@ -18,7 +18,7 @@
     "hand-pentacle": "A hand coming out of a cloud on the left holds a large gold pentacle on its palm.",
     "glow": "Pale rays of light spread around the hand.",
     "garden-lilies": "White lilies bloom in the garden below.",
-    "hedge-arch": "An arched gateway is cut into the hedge, and a path continues beyond it.",
+    "hedge-arch": "An arched gateway is cut into the hedge, and the yellow path in front runs up to it.",
     "mountains": "Blue mountains can be seen beyond the arch.",
     "lawn-path": "A yellow path runs through the green lawn."
   },

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetAccountForTests } from "@/lib/account/client";
 import { FLOW_KEY } from "@/lib/flowState";
@@ -8,7 +8,8 @@ import { resetPremiumStatusForTests } from "@/lib/premium/status";
 import { QuestionBuilder } from "./QuestionBuilder";
 import { SituationPicker } from "./situation/SituationPicker";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
+const router = { push: vi.fn(), replace: vi.fn() };
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
 const stored = () => JSON.parse(sessionStorage.getItem(FLOW_KEY) ?? "{}");
 const status = (visible: boolean) => Response.json({ products: [{ id: "tarot-deep", open: visible, visible, opensAt: null }] });
@@ -27,6 +28,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
   resetAccountForTests();
   resetPremiumStatusForTests();
+  router.push.mockReset();
+  router.replace.mockReset();
   sessionStorage.clear();
   window.history.replaceState(null, "", "/");
 });
@@ -77,5 +80,21 @@ describe("the question builder for 켈틱 크로스 10장 (the same builder, a c
     render(<SituationPicker />);
     expect(await screen.findByText(CHIP)).toBeTruthy();
     expect(screen.getByRole("link", { name: /질문 만들기로/ }).getAttribute("href")).toBe("/tarot/new?spread=deep");
+  });
+
+  it("goes on to a situation step whose address keeps the ten cards and the own deck, so a refresh there comes back to the same builder", async () => {
+    stub(true);
+    const flow = { who: "me", topicId: "money", when: "week", conditions: {}, note: "", spread: "deep", own: "rws1909", savedAt: Date.now() };
+    sessionStorage.setItem(FLOW_KEY, JSON.stringify(flow));
+    window.history.replaceState(null, "", "/tarot/new?keep=1&spread=deep");
+    render(<QuestionBuilder />);
+    await screen.findByText(CHIP);
+    fireEvent.click(screen.getByRole("button", { name: /^다음/ }));
+    expect(router.push).toHaveBeenCalledWith("/tarot/new/situation?own=1&spread=deep");
+    cleanup();
+    sessionStorage.clear();
+    window.history.replaceState(null, "", "/tarot/new/situation?own=1&spread=deep");
+    render(<SituationPicker />);
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/tarot/new?own=1&spread=deep"));
   });
 });

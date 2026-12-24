@@ -55,6 +55,24 @@
   line-height: var(--lh-prose);
 }
 
+.source {
+  margin-top: 16px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(43, 33, 64, 0.14);
+  color: #5d4d7a;
+  font-size: 13px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+.source a {
+  display: inline-block;
+  padding: 6px 0;
+  color: var(--navy);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .scenarios {
   display: grid;
   gap: 10px;

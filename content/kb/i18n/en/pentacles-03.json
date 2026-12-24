@@ -2,7 +2,7 @@
   "schema": "starlog-tarot-kb-i18n/1",
   "id": "pentacles-03",
   "locale": "en",
-  "sourceHash": "8a3929045e98ee70",
+  "sourceHash": "fcb5eaca78ca67bd",
   "name": "Three of Pentacles",
   "aliases": [
     "Three of Coins",
@@ -16,7 +16,7 @@
   ],
   "facts": {
     "mason-bench": "A stonemason stands on a long bench, smoothing the wall of a stone-built interior.",
-    "two-figures": "On the right, a hooded monk and a person in a patterned cloak stand talking with the mason.",
+    "two-figures": "On the right, a monk with a shaved crown and a person in a patterned, hooded cloak stand talking with the mason.",
     "plan-paper": "The person in the middle holds a paper like a plan.",
     "carved-pentacles": "Three pentacles are carved in the arch overhead.",
     "stone-arch": "The background is a stone-built arched interior."

@@ -155,8 +155,8 @@ describe("the 60 result pages", () => {
       expect(main.getByRole("heading", { name: "내 키워드 찾기" })).toBeTruthy();
       expect(main.getByRole("link", { name: "가족·친구 것도 보기" }).getAttribute("href")).toBe("#find");
       expect(main.getByRole("link", { name: "사주 풀이 보기" }).getAttribute("href")).toBe("/saju/start?new=1");
-      // No year, month or day anywhere in a link: the only number is 2027.
-      for (const a of container.querySelectorAll("a[href]")) expect(a.getAttribute("href")!.replaceAll("2027", ""), ilju.slug).not.toMatch(/\d{4}/);
+      // No year, month or day anywhere in a link: the only number is 2027 (and our own registration number, on the 공정거래위원회's page).
+      for (const a of container.querySelectorAll('a[href]:not([href^="https://www.ftc.go.kr/"])')) expect(a.getAttribute("href")!.replaceAll("2027", ""), ilju.slug).not.toMatch(/\d{4}/);
       cleanup();
     }
     // Sixty full pages: several seconds when the whole suite shares the machine.

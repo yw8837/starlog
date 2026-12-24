@@ -2,7 +2,7 @@
   "schema": "starlog-tarot-kb-i18n/1",
   "id": "pentacles-01",
   "locale": "zh-hant",
-  "sourceHash": "2f597cfeda1d1879",
+  "sourceHash": "7edb5907926e9014",
   "name": "錢幣王牌",
   "aliases": [
     "星幣王牌",
@@ -18,7 +18,7 @@
     "hand-pentacle": "左邊雲中伸出一隻手，掌心上托著一枚大大的金色錢幣",
     "glow": "手的周圍擴散著淡淡的光芒",
     "garden-lilies": "下方的花園裡開著白百合",
-    "hedge-arch": "樹籬上開著一道拱形的門，門外有小路延伸",
+    "hedge-arch": "樹籬上開著一道拱形的門，前方的黃色小路通到門前",
     "mountains": "拱門外可以看到藍色的山",
     "lawn-path": "綠色草坪間有一條黃色的小路"
   },

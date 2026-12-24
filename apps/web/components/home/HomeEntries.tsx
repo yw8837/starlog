@@ -8,12 +8,13 @@ import info from "@/components/info/info.module.css";
 import { faqGroups, type FaqEntry } from "@/lib/faq";
 import { GUIDE_CATEGORIES, GUIDE_CATEGORY_LABEL, articlesIn, guideIndexPath } from "@/lib/guide";
 import { guideHref } from "@/lib/hosts";
+import { SITE } from "@/lib/config";
 import { INFO_PAGES } from "@/lib/infoPages";
 import { HookBacks } from "./HookBacks";
 import { ArrowIcon, ChevronIcon } from "./icons";
 import { TarotEntryLink } from "./TarotEntryLink";
 import s from "./home.module.css";
-import { ENTRY_SAJU_HREF } from "@/lib/freshStart";
+import { ENTRY_SAJU_HREF, MY_CARDS_PATH } from "@/lib/freshStart";
 
 /**
  * The home's one hook (spec 2026-11-11 entry funnel renewal 3.1, 6.1 H1-H5): 타로로's question as the page's one <h1>, and
@@ -56,6 +57,19 @@ export function KeywordLine() {
     <Link href="/2027-keyword" className={s.thinLine}>
       <span>
         <strong className={s.thinLineTitle}>2027년 내 키워드는?</strong> · 생일만 넣으면 무료
+      </span>
+      <ChevronIcon size={16} />
+    </Link>
+  );
+}
+
+/** 내 카드로 보기 in one thin line: a deck of one's own under the camera, free and without a login. */
+export function MyCardsLine() {
+  if (!SITE.features.ownCards) return null;
+  return (
+    <Link href={MY_CARDS_PATH} className={s.thinLine}>
+      <span>
+        <strong className={s.thinLineTitle}>내 타로 카드로 보기</strong> · 카메라로 비춰 보세요
       </span>
       <ChevronIcon size={16} />
     </Link>

@@ -2,7 +2,7 @@
   "schema": "starlog-tarot-kb-i18n/1",
   "id": "pentacles-03",
   "locale": "zh-hant",
-  "sourceHash": "8a3929045e98ee70",
+  "sourceHash": "fcb5eaca78ca67bd",
   "name": "錢幣三",
   "aliases": [
     "星幣三",
@@ -16,7 +16,7 @@
   ],
   "facts": {
     "mason-bench": "石匠站在長凳上，修整著石造室內的牆面",
-    "two-figures": "右邊站著一位戴兜帽的修士和一位披著花紋斗篷的人，正與石匠交談",
+    "two-figures": "右邊站著一位剃去頭頂頭髮的修士和一位披著帶兜帽花紋斗篷的人，正與石匠交談",
     "plan-paper": "中間的人拿著一張像設計圖的紙",
     "carved-pentacles": "頭頂的拱門上刻著三枚錢幣",
     "stone-arch": "背景是石造的拱形室內"

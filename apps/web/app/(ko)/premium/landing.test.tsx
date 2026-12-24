@@ -101,6 +101,7 @@ describe("the premium product pages (stage 3, plan-reconciled §4.6)", () => {
       expect(container.querySelector(`a[href="${guide}"]`)).not.toBeNull();
       expect(container.querySelectorAll("details")).toHaveLength(id === "newyear-2027" ? 5 : 3);
       expect(screen.getByRole("region", { name: "결제와 환불" }).querySelector('a[href="/refund"]')).not.toBeNull();
+      expect(screen.getByRole("region", { name: "결제와 환불" }).textContent).toContain("토스페이먼츠에서 한 번만 결제하고, 자동으로 다시 결제되지 않아요.");
       // One gold primary: the free preview at the top; the repeat further down is a secondary. Both say it is free, and
       // the line right under each says what is free and what is paid (review 2026-12-22).
       const starts = screen.getAllByRole("link", { name: action });

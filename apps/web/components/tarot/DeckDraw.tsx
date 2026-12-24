@@ -44,6 +44,8 @@ type DeckDrawProps = {
   keep?: { cardId: string; orientation: "upright" | "reversed" };
   /** The way out when the server refuses the kept card (code review 2026-11-27): the page drops it, three cards are picked. */
   onDropKeep?: () => void;
+  /** Said under 결과 보기 once every card is picked: what comes next (DrawStage: the login the reading needs). */
+  note?: string;
 };
 
 const FLIP_GAP_MS = 400;
@@ -80,7 +82,7 @@ const UndoIcon = () => (
  * The page owns where the draw is kept and where it goes next (the standard tarot flow, the 10-card
  * reading). Renders the screen's children; the page gives the screen box.
  */
-export function DeckDraw({ instant, templateId, heading, step, onDealt, onRevealed, keep: asked, onDropKeep }: DeckDrawProps) {
+export function DeckDraw({ instant, templateId, heading, step, onDealt, onRevealed, keep: asked, onDropKeep, note }: DeckDrawProps) {
   const known = heading !== null;
   const template = TEMPLATES[templateId];
   const total = template.positions.length;
@@ -250,7 +252,7 @@ export function DeckDraw({ instant, templateId, heading, step, onDealt, onReveal
         ) : null}
       </div>
 
-      <div className={s.cta} data-phase={phase}>
+      <div className={s.cta} data-phase={phase} data-note={note ? "" : undefined}>
         {phase === "pick" && picked.length === max ? (
           <Button block onClick={reveal} disabled={dealing} trailing="→">
             {dealError ? "다시 시도" : "결과 보기"}
@@ -270,6 +272,12 @@ export function DeckDraw({ instant, templateId, heading, step, onDealt, onReveal
           >
             새로 세 장 뽑기
           </Button>
+        ) : null}
+        {note && phase === "pick" ? (
+          // Right under the button it is about; its room is kept from the first pick, so saying it moves no button under a finger.
+          <p className={s.note} data-hidden={picked.length === max && !dealError ? undefined : ""}>
+            {note}
+          </p>
         ) : null}
         {phase === "pick" ? (
           // Keeps its room while hidden, so the table never moves under a finger on the first pick.

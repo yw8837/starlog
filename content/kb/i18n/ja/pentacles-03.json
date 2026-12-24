@@ -2,7 +2,7 @@
   "schema": "starlog-tarot-kb-i18n/1",
   "id": "pentacles-03",
   "locale": "ja",
-  "sourceHash": "8a3929045e98ee70",
+  "sourceHash": "fcb5eaca78ca67bd",
   "name": "ペンタクルの3",
   "aliases": [
     "金貨の3",
@@ -16,7 +16,7 @@
   ],
   "facts": {
     "mason-bench": "石工が長い椅子の上に立ち、石造りの室内の壁を整えている",
-    "two-figures": "右に、頭巾をかぶった修道士と、模様のあるマントをまとった人が立ち、石工と話している",
+    "two-figures": "右に、頭頂を剃った修道士と、模様のある頭巾付きのマントをまとった人が立ち、石工と話している",
     "plan-paper": "真ん中の人は、設計図のような紙を持っている",
     "carved-pentacles": "頭上のアーチに、ペンタクルが三つ刻まれている",
     "stone-arch": "背景は石造りのアーチ形の室内だ"

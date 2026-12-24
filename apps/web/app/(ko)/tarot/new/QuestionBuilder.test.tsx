@@ -47,6 +47,30 @@ describe("QuestionBuilder", () => {
     expect(stored().when).toBe("month");
   });
 
+  it("lets go of cards laid for another question, and keeps them for the same one", () => {
+    const laid = ["cups-01", "cups-02", "cups-03"].map((cardId) => ({ cardId, orientation: "upright" }));
+    seed({ who: "me", topicId: "money", when: "week", own: "rws1909", laid });
+    render(<QuestionBuilder />);
+    fireEvent.click(screen.getByRole("button", { name: "나", exact: true } as never));
+    expect(stored().laid).toEqual(laid);
+    fireEvent.click(screen.getByRole("button", { name: "이번 달" }));
+    expect(stored().laid).toBeUndefined();
+    expect(stored().own).toBe("rws1909");
+  });
+
+  it("takes own=1 for a flow just begun, a refresh too, but not back over the screen's cards chosen since", () => {
+    seed({ who: "me", topicId: "money", when: "week" }, 0, false);
+    window.history.replaceState(null, "", "/tarot/new?own=1");
+    render(<QuestionBuilder />);
+    expect(stored().own).toBe("rws1909");
+    cleanup();
+    seed({ who: "me", topicId: "money", when: "week", draw: DRAW });
+    window.history.replaceState(null, "", "/tarot/new?own=1");
+    render(<QuestionBuilder />);
+    expect(stored().own).toBeUndefined();
+    expect(stored().draw).toEqual(DRAW);
+  });
+
   it("takes a 무엇 or 언제 chip back on a second tap; 다음 waits until both are set again", () => {
     seed({ who: "me", topicId: "money", when: "week" });
     render(<QuestionBuilder />);

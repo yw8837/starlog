@@ -23,6 +23,7 @@ function footerCss(): string {
   return file ?? "";
 }
 const original = { ...business };
+const FTC = "https://www.ftc.go.kr/bizCommPop.do?wrkr_no=6653801736";
 
 describe("Footer", () => {
   beforeEach(() => {
@@ -50,7 +51,9 @@ describe("Footer", () => {
       ["이용약관", "/terms"],
       ["개인정보처리방침", "/privacy"],
       ["환불 정책", "/refund"],
+      ["문의", "/contact"],
       ["방문 통계 설정", "/privacy#analytics"],
+      ["사업자정보 확인", FTC],
     ]);
   });
 
@@ -69,7 +72,9 @@ describe("Footer", () => {
       ["이용약관", "/terms"],
       ["개인정보처리방침", "/privacy"],
       ["환불 정책", "/refund"],
+      ["문의", "/contact"],
       ["방문 통계 설정", "/privacy#analytics"],
+      ["사업자정보 확인", FTC],
     ]);
   });
 
@@ -104,7 +109,9 @@ describe("Footer", () => {
       ["이용약관", `${SITE.url}/terms`],
       ["개인정보처리방침", `${SITE.url}/privacy`],
       ["환불 정책", `${SITE.url}/refund`],
+      ["문의", `${SITE.url}/contact`],
       ["방문 통계 설정", "/privacy#analytics"],
+      ["사업자정보 확인", FTC],
     ]);
   });
 
@@ -125,7 +132,7 @@ describe("Footer", () => {
   it("keeps every link in one labelled row", () => {
     render(<Footer />);
     const rows = screen.getAllByRole("navigation").map((nav) => [nav.getAttribute("aria-label"), within(nav).getAllByRole("link").length]);
-    expect(rows).toEqual([["사이트 안내", 11]]);
+    expect(rows).toEqual([["사이트 안내", 13]]);
   });
 
   it("spaces items with gaps, never a '·' that could start or end a wrapped line", () => {

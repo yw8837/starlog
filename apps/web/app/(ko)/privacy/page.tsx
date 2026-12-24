@@ -13,6 +13,8 @@ import {
   GA_REVISION_DATE,
   KEPT_RULE_DATE,
   LOGIN_RULE_DATE,
+  OWN_CARDS_DATE,
+  ownCardsNoticeShown,
   META_REVISION_DATE,
   OPENING_ACCOUNT_DATE,
   OPENING_RETENTION_DATE,
@@ -95,7 +97,7 @@ const processors = (premium: boolean, ga: boolean, synced: boolean): readonly Pr
       ["맡기는 일", `AI 풀이 생성(타로·사주 풀이, 후속 질문의 답, 오늘의 한 장${BONDS ? ", 별자리 인연의 오늘의 인연 카드 한두 줄" : ""})`],
       [
         "이전 항목",
-        `타로: 질문, 고른 주제와 상황, 직접 쓰기 칸에 적은 내용, 메모 · 사주: 출생 정보로 계산한 명식과 계산 기준(태어난 해, 양력·음력 구분, 보정한 시각, 대운 시기), ${sajuPrivacySent(TOPICS)} · 공통: 후속 질문과 앞선 풀이, 이 기기에 남은 지난 풀이 요약(최대 3개)${BONDS ? " · 오늘의 인연 카드: 뽑힌 카드의 이름과 방향만(닉네임, 한 줄, 인연 점수, 생년월일은 보내지 않습니다)" : ""}${premium ? ` · ${MATCH_AI_ROW}` : ""}`,
+        `타로: 질문, 고른 주제와 상황, 직접 쓰기 칸에 적은 내용, 메모, 뽑거나 놓은 카드의 이름·자리·방향 · 사주: 출생 정보로 계산한 명식과 계산 기준(태어난 해, 양력·음력 구분, 보정한 시각, 대운 시기), ${sajuPrivacySent(TOPICS)} · 공통: 후속 질문과 앞선 풀이, 이 기기에 남은 지난 풀이 요약(최대 3개)${BONDS ? " · 오늘의 인연 카드: 뽑힌 카드의 이름과 방향만(닉네임, 한 줄, 인연 점수, 생년월일은 보내지 않습니다)" : ""}${premium ? ` · ${MATCH_AI_ROW}` : ""}`,
       ],
       ["이전 시기와 방법", "풀이를 요청할 때마다 암호화된 연결(TLS)로 API에 전송"],
       [
@@ -275,6 +277,14 @@ export default function PrivacyPage() {
           <p>처리를 맡기는 곳에 Google LLC(Google Play 결제, AdMob)를 더했고, 풀이 신고 기록은 1년 동안 보관해요.</p>
         </aside>
       ) : null}
+      {/* 내 타로 카드로 보기: said on top for 30 days (lib/legal.ts OWN_CARDS_DATE). */}
+      {ownCardsNoticeShown(now) ? (
+        <aside className={s.note} aria-labelledby="own-cards-privacy-title">
+          <h2 id="own-cards-privacy-title" className={s.noteTitle}>{`${koreanDate(OWN_CARDS_DATE)} 바뀐 내용`}</h2>
+          <p>내 타로 카드로 보기를 열면서, 직접 놓은 카드의 이름과 자리, 방향을 풀이에 쓰는 항목으로 적었어요.</p>
+          <p>카메라 영상과 고른 사진은 이용자의 기기 안에서 카드를 알아보는 데만 써요. 수집하거나 저장하거나 전송하지 않아요.</p>
+        </aside>
+      ) : null}
       {/* A friend logs in to join 별자리 인연 (owner 2026-11-10): in force from this deploy, said on top for 30 days (lib/legal.ts BOND_LOGIN_DATE). */}
       {BONDS && bondLoginNoticeShown(now) ? (
         <aside className={s.note} aria-labelledby="bond-login-privacy-title">
@@ -358,6 +368,9 @@ export default function PrivacyPage() {
         <h3 className={s.sub}>타로 풀이를 볼 때</h3>
         <ul className={s.list}>
           <li>질문, 고른 주제와 상황, 직접 쓰기 칸에 적은 내용(누구·무엇·언제), 메모(적은 경우)</li>
+          {SITE.features.ownCards ? (
+            <li>내 카드로 볼 때는 카드 이름과 자리, 방향. 카메라 영상과 고른 사진은 이용자의 기기 안에서 카드를 알아보는 데만 쓰고, 수집하거나 저장하거나 전송하지 않습니다.</li>
+          ) : null}
         </ul>
         <h3 className={s.sub}>사주 풀이를 볼 때</h3>
         <ul className={s.list}>
@@ -373,7 +386,7 @@ export default function PrivacyPage() {
         <h3 className={s.sub}>회원(카카오·Google 로그인)</h3>
         <ul className={s.list}>
           <li>카카오 회원번호: 되돌릴 수 없는 값(HMAC)으로 바꿔서만 저장하며, 카카오의 접근 토큰은 저장하지 않습니다</li>
-          <li>Google 계정 식별값(Google로 로그인한 경우): 되돌릴 수 없는 값(HMAC)으로 바꿔서만 저장하며, Google의 토큰은 저장하지 않습니다. Google에서는 이 식별값만 받고 이름, 이메일, 프로필 사진은 받지 않습니다</li>
+          <li>Google 계정 식별값(Google로 로그인한 경우): 되돌릴 수 없는 값(HMAC)으로 바꿔서만 저장하며, Google의 토큰은 저장하지 않습니다. 웹에서는 Google에 이 식별값만 요청합니다. Android 앱에서 로그인할 때 Google이 보내는 로그인 토큰에는 이름, 이메일, 프로필 사진이 함께 들어 있을 수 있지만, 식별값을 확인하는 데만 쓰고 나머지는 저장하지 않습니다</li>
           <li>닉네임(카카오 동의 항목. Google로 로그인한 경우 ‘별손님’), 만 14세 이상 확인 시각, 로그인 세션</li>
           <li>{`오픈 기념 무료를 받았는지와 받은 시각(${OPENING_LAST_DATE}까지 진행하는 오픈 기념 무료를 계정마다 한 번만 드리기 위해)`}</li>
           <li>그날 본 맛보기와 새로 쓴 오늘의 한 장의 횟수, 오늘의 한 장(고른 카드와 운세, 고른 자리): 계정 식별값을 되돌릴 수 없는 값(HMAC)으로 바꾼 값과 날짜로 묶어 둡니다. 맛보기에 입력한 질문과 출생 정보는 저장하지 않습니다</li>

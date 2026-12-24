@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { BondsHomeRow } from "@/components/bonds/BondsHomeRow";
-import { HomeFaq, HomeGuide, HomeHook, HomeIntro, KeywordLine, ManseryeokLine, QuickCards, SajuEntry, TarotEntry } from "@/components/home/HomeEntries";
+import { HomeFaq, HomeGuide, HomeHook, HomeIntro, KeywordLine, ManseryeokLine, MyCardsLine, QuickCards, SajuEntry, TarotEntry } from "@/components/home/HomeEntries";
 import { HomeTopBar } from "@/components/home/HomeTopBar";
 import { HomeSetLine, HomeYearBanner, OpeningNotice } from "@/components/home/HomeYearBanner";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -58,6 +58,9 @@ export default function HomePage() {
           )}
           <div className={s.wide}>
             <KeywordLine />
+          </div>
+          <div className={s.wide}>
+            <MyCardsLine />
           </div>
           <div className={s.wide}>
             <ManseryeokLine />

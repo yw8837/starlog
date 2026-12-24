@@ -124,11 +124,13 @@ describe("policies for the paid launch", () => {
     expect(page).not.toMatch(MODEL_NAMES);
   });
 
-  it("/privacy: Google login keeps only a keyed value of the Google account id, and receives no name, email or picture", () => {
+  it("/privacy: Google login keeps only a keyed value of the Google account id, and says what the Android app's token may carry", () => {
     const page = text(<PrivacyPage />);
     expect(page).toContain("회원(카카오·Google 로그인)");
     expect(page).toContain("Google 계정 식별값(Google로 로그인한 경우): 되돌릴 수 없는 값(HMAC)으로 바꿔서만 저장하며");
-    expect(page).toContain("이름, 이메일, 프로필 사진은 받지 않습니다");
+    // The web asks for scope=openid only; the app's ID token (Credential Manager) can carry the profile, of which only `sub` is used.
+    expect(page).toContain("웹에서는 Google에 이 식별값만 요청합니다");
+    expect(page).toContain("로그인 토큰에는 이름, 이메일, 프로필 사진이 함께 들어 있을 수 있지만, 식별값을 확인하는 데만 쓰고 나머지는 저장하지 않습니다");
     expect(page).toContain("수집 출처: 카카오(카카오 로그인 시 회원번호와 닉네임), Google(Google 로그인 시 계정 식별값)");
     expect(page).toContain("카카오 회원번호나 Google 계정 식별값을 되돌릴 수 없게 바꾼 값과 지급 시각");
     expect(page).toContain("카카오·Google 로그인이 이 브라우저에서 시작됐는지 확인하는 값입니다");

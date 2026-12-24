@@ -4,7 +4,7 @@ import { join, resolve } from "node:path";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { assertVoice } from "@/lib/voice/banned";
-import { HomeHook, HomeIntro, KeywordLine, ManseryeokLine, QuickCards } from "./HomeEntries";
+import { HomeHook, HomeIntro, KeywordLine, ManseryeokLine, MyCardsLine, QuickCards } from "./HomeEntries";
 
 afterEach(cleanup);
 
@@ -43,6 +43,13 @@ describe("below the entries", () => {
     const link = screen.getByRole("link", { name: /2027년 내 키워드는\?/ });
     expect(link.getAttribute("href")).toBe("/2027-keyword");
     expect(link.textContent).toContain("생일만 넣으면 무료");
+    assertVoice(link.textContent ?? "");
+  });
+
+  it("offers a reading with one's own deck in one thin line", () => {
+    render(<MyCardsLine />);
+    const link = screen.getByRole("link", { name: /내 타로 카드로 보기/ });
+    expect(link.getAttribute("href")).toBe("/my-cards");
     assertVoice(link.textContent ?? "");
   });
 

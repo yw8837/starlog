@@ -23,8 +23,8 @@ const GUIDE_NOTICE = "가이드 글은 오락과 자기 성찰을 위한 참고 
  */
 const ANALYTICS_SETTING = { href: "/privacy#analytics", label: "방문 통계 설정" };
 
-/** What the service is and how it works, then prices and policies: one wrapped row. */
-const LINKS: ReadonlyArray<FooterLink> = [...SERVICE_LINKS, ...LEGAL_LINKS].map((link) => ({ ...link, label: SHORT_LABEL[link.href] ?? link.label }));
+/** What the service is and how it works, then prices, policies and 문의: one wrapped row. */
+const LINKS: ReadonlyArray<FooterLink> = [...SERVICE_LINKS, ...LEGAL_LINKS, { href: "/contact", label: "문의" }].map((link) => ({ ...link, label: SHORT_LABEL[link.href] ?? link.label }));
 
 /**
  * On the guide host: the guide's own pages, 문의 and the two policies (all served on the root domain itself), and the app
@@ -39,6 +39,12 @@ const GUIDE_LINKS: ReadonlyArray<FooterLink> = [
   { href: "/privacy", label: "개인정보처리방침", emphasis: true },
   { href: INFO_PAGES.about.path, label: `${SITE.nameKo} 앱 소개` },
 ];
+
+/**
+ * 사업자정보 확인: the 공정거래위원회 page of this 통신판매업자, which a shop's first page has to link (전자상거래법 시행규칙 제7조 제2항).
+ * On the app's footer only: the root domain sells nothing.
+ */
+const FTC_CHECK = `https://www.ftc.go.kr/bizCommPop.do?wrkr_no=${SITE.business.regNo.replaceAll("-", "")}`;
 
 const linksFor = (host: SiteHost | "either"): ReadonlyArray<FooterLink> => (host === "guide" ? GUIDE_LINKS : LINKS);
 
@@ -81,6 +87,13 @@ export function Footer({ host = "app" }: { host?: SiteHost | "either" }) {
                 {ANALYTICS_SETTING.label}
               </Link>
             </li>
+            {host === "guide" ? null : (
+              <li>
+                <a href={FTC_CHECK} target="_blank" rel="noopener noreferrer" className={styles.link}>
+                  사업자정보 확인
+                </a>
+              </li>
+            )}
           </ul>
         </nav>
         {host === "guide" ? <p className={styles.business}>{GUIDE_NOTICE}</p> : null}

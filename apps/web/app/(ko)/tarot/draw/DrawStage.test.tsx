@@ -26,6 +26,9 @@ const queryTableCards = () => screen.queryAllByRole("button", { name: /^카드 \
 /** Slots holding a picked card, still face down. */
 const filledSlots = () => screen.queryAllByRole("img", { name: /자리, 아직 뒤집지 않은 카드$/ });
 const click = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+const AHEAD = "풀이는 로그인하고 무료로 먼저 볼 수 있어요.";
+/** Said, or only keeping its room (so that saying it moves no button). */
+const aheadSaid = () => !screen.getByText(AHEAD).hasAttribute("data-hidden");
 const status = () => screen.getByRole("status").textContent;
 
 beforeEach(() => {
@@ -53,9 +56,12 @@ describe("DrawStage deals through the server", () => {
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("이번 주 내 재물 흐름은 어떨까?");
     const chosen = [2, 9, 15].map((i) => tableCards()[i]!);
     const picks = chosen.map((b) => Number(b.dataset.card));
+    expect(aheadSaid()).toBe(false);
     for (const card of chosen) fireEvent.click(card);
     expect(filledSlots()).toHaveLength(3);
     expect(status()).toBe("모두 골랐어요");
+    // The login the reading needs is said before 결과 보기, not after it (2026-12-24).
+    expect(aheadSaid()).toBe(true);
 
     await act(async () => {
       click("결과 보기");
@@ -83,6 +89,7 @@ describe("DrawStage deals through the server", () => {
     });
     expect(status()).toBe("연결이 잠시 끊겼어요. 다시 시도해 주세요.");
     expect(filledSlots()).toHaveLength(3);
+    expect(aheadSaid()).toBe(false);
     await act(async () => {
       click("다시 시도");
     });

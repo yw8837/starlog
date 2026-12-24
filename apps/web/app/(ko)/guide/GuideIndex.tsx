@@ -19,6 +19,7 @@ import {
   type GuideCategory,
 } from "@/lib/guide";
 import { SITE } from "@/lib/config";
+import { MY_CARDS_PATH } from "@/lib/freshStart";
 import { GUIDE_EDITOR } from "@/lib/guideReview";
 import { appHref, linkHref } from "@/lib/hosts";
 import { KEYWORD_PATH, KEYWORD_TITLE } from "@/lib/keyword2027";
@@ -69,6 +70,7 @@ const TAB_COPY: Record<
 /** 무료로 해 보기: the app's free tools, each with one line on what it does (after its own page's description). */
 const FREE_TOOLS: ReadonlyArray<{ path: string; name: string; line: string }> = [
   { path: "/now", name: "지금의 한 장", line: "고민 하나를 떠올리고 카드 한 장을 골라요. 횟수 제한 없이 무료예요." },
+  ...(SITE.features.ownCards ? [{ path: MY_CARDS_PATH, name: "내 타로 카드로 보기", line: "집에 있는 라이더 웨이트 카드를 카메라로 비추면 이름이 카드 위에 뜨고 뜻도 바로 볼 수 있어요. 로그인하지 않아도 돼요." }] : []),
   { path: "/today", name: "오늘의 한 장", line: "로그인하면 하루 한 번, 카드 한 장으로 오늘의 운세와 색, 숫자를 봐요." },
   { path: BIRTH_CARD_PATH, name: BIRTH_CARD_TITLE, line: "생년월일로 메이저 아르카나 22장 가운데 나를 닮은 카드를 찾아요." },
   { path: "/manseryeok", name: "무료 만세력", line: "생년월일시로 사주 여덟 글자와 지장간, 대운을 바로 봐요. 로그인하지 않아도 돼요." },

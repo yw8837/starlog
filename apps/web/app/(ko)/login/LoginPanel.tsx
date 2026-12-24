@@ -65,7 +65,10 @@ function purpose(next: string, opening: boolean, status: string | null): { bubbl
   }
   if (path === "/pay/checkout") return { bubble: "로그인하면 결제 화면으로 바로 이어져요", title: "로그인하고 결제 이어 하기" };
   // A login with no page to come back to (the Kakao and Google callbacks): there is no reading to promise.
-  if (path === "/" && status && NOT_IN.has(status)) return { bubble: "로그인하면 홈에서 다시 시작해요", title: "다시 로그인하기" };
+  if (path === "/") {
+    if (status && NOT_IN.has(status)) return { bubble: "로그인하면 홈에서 다시 시작해요", title: "다시 로그인하기" };
+    return { bubble: "연 풀이를 계정에 적어둘게요", title: "로그인하고 시작하기" };
+  }
   return { bubble: `이 풀이를 ${SITE.nameKo}에 적어둘게요`, title: "로그인하고 전체 풀이 보기" };
 }
 
@@ -150,6 +153,10 @@ export function LoginPanel({ next, status, opening = false, reviewLoginOn = fals
         </button>
         {inApp && status !== "in-app" ? <p className={s.consent}>앱 안에서는 카카오로 로그인해 주세요. Google로 가입했다면 Safari·Chrome에서 열어 주세요.</p> : null}
 
+        {/* What is kept of the two logins (lib/account/kakao.ts, google.ts), where the visitor decides, not only in the policy. Kept, not received: the Android app's Google token may carry the email, which is dropped (googleIdToken.ts). */}
+        <p className={s.consent}>
+          카카오는 회원번호와 닉네임만, Google은 계정 구분 번호만 저장해요. 이메일과 전화번호는 저장하지 않아요.
+        </p>
         <p className={s.consent}>
           계속하면 <Link href="/terms">이용약관</Link>과 <Link href="/privacy">개인정보처리방침</Link>에 동의하게 돼요
         </p>

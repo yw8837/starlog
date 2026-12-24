@@ -2,6 +2,7 @@ import { BoldText } from "@/components/reading/BoldText";
 import { stripBold } from "@/lib/reading/bold";
 import type { TarotReadingData } from "@/lib/reading/types";
 import { partialTarotReading } from "@/lib/reading/validate";
+import { CardSource } from "./CardSource";
 import { CopyButton } from "./CopyButton";
 import { Paper } from "./Paper";
 import s from "./ReadingArticle.module.css";
@@ -68,6 +69,7 @@ export function ReadingArticle({ paid }: ReadingArticleProps) {
           <p className={s.prose}>
             <BoldText text={card.body} />
           </p>
+          <CardSource cardId={card.cardId} />
         </Paper>
       ))}
 

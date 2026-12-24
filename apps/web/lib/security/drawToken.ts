@@ -1,11 +1,12 @@
 import "server-only";
-import { DEFAULT_REVERSAL_RATE, TEMPLATES, createDeck, pickCards, type DeckState, type DrawnCard, type Orientation, type TemplateId } from "@starlog/core";
+import { CARDS, DEFAULT_REVERSAL_RATE, TEMPLATES, createDeck, pickCards, type DeckState, type DrawnCard, type Orientation, type TemplateId } from "@starlog/core";
 import { keyedHash, randomId, signToken, verifyToken, type SignedPayload } from "./sign";
 
 /**
  * Server-fixed tarot draws. The server shuffles with a random seed, the client only says which
  * face-down positions were tapped, and the resulting cards travel as a signed draw token, so the
- * client can never choose or swap cards. Readings recompute the cards from the token.
+ * client can never swap cards. Readings recompute the cards from the token. Two draws take cards the visitor says:
+ * 이어 읽기 (its first card) and 내 카드로 보기 (all of them, drawn from a deck at home).
  */
 
 export const DRAW_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
@@ -23,7 +24,16 @@ export interface KeptCard {
 /** The spreads a draw may keep a card in: the standard three-card ones (never 켈틱 크로스 10장, 오늘의 한 장 or 궁합's). */
 export const KEEP_TEMPLATES: ReadonlySet<TemplateId> = new Set<TemplateId>(["relationship-contact", "relationship", "work", "choice", "self-flow", "group"]);
 
-/** v1: the server dealt every position. v2 (이어 읽기): `keep` is the first position, `picks` deal the rest. */
+/** A card the visitor drew from their own deck (내 카드로 보기). */
+export type OwnCard = KeptCard;
+
+/** The spreads that take the visitor's own cards: the standard three-card ones and 켈틱 크로스 10장. */
+export const OWN_TEMPLATES: ReadonlySet<TemplateId> = new Set<TemplateId>([...KEEP_TEMPLATES, "deep-tarot"]);
+
+/**
+ * v1: the server dealt every position. v2 (이어 읽기): `keep` is the first position, `picks` deal the rest. v3 (내 카드로
+ * 보기, OwnPayload): the visitor said every card, so there is no seed to recompute from.
+ */
 type DrawPayload = SignedPayload & {
   k: "draw";
   seed: string;
@@ -35,6 +45,15 @@ type DrawPayload = SignedPayload & {
   iat: number;
   exp: number;
 } & ({ v: 1 } | { v: 2; keep: [string, Orientation] });
+
+type OwnPayload = SignedPayload & {
+  k: "draw";
+  v: 3;
+  templateId: TemplateId;
+  cards: Array<[string, Orientation]>;
+  iat: number;
+  exp: number;
+};
 
 export interface OpenedDraw {
   templateId: TemplateId;
@@ -57,7 +76,8 @@ export async function issueDraw(templateId: TemplateId, picks: number[], secret:
 
 /** The draw behind a token, or null when the token is forged, expired or inconsistent. */
 export async function openDraw(token: unknown, secret: string, now: number): Promise<OpenedDraw | null> {
-  const p = await verifyToken<DrawPayload>(token, "draw", secret, now);
+  const p = await verifyToken<DrawPayload | OwnPayload>(token, "draw", secret, now);
+  if (p?.v === 3) return openOwn(p);
   if (!p || (p.v !== 1 && p.v !== 2) || !Object.hasOwn(TEMPLATES, p.templateId) || !Array.isArray(p.picks) || !Array.isArray(p.cards)) return null;
   // v2 recomputes with its kept card (a token issued while 이어 읽기 was on still opens after it is switched off).
   if (p.v === 2 && (!Array.isArray(p.keep) || p.keep.length !== 2)) return null;
@@ -69,6 +89,41 @@ export async function openDraw(token: unknown, secret: string, now: number): Pro
   }
   const same = cards.length === p.cards.length && cards.every((c, i) => c.cardId === p.cards[i]?.[0] && c.orientation === p.cards[i]?.[1]);
   return same ? { templateId: p.templateId, cards } : null;
+}
+
+/**
+ * 내 카드로 보기: the cards drawn from the visitor's own deck, one per position in the spread's order. Taken as said (as
+ * 이어 읽기 takes its card): it only chooses what the visitor's own reading is about, with no effect on price or count.
+ * Throws RangeError on a wrong count, a repeated or unknown card, or a spread that takes none.
+ */
+export async function issueOwnDraw(templateId: TemplateId, own: readonly OwnCard[], secret: string, now: number): Promise<{ cards: DrawnCard[]; drawToken: string }> {
+  const cards = ownCards(templateId, own);
+  const payload: OwnPayload = { k: "draw", v: 3, templateId, cards: cards.map((c) => [c.cardId, c.orientation]), iat: now, exp: now + DRAW_TOKEN_TTL_MS };
+  return { cards, drawToken: await signToken(payload, secret) };
+}
+
+function openOwn(p: OwnPayload): OpenedDraw | null {
+  // Only a token issued as one of these: a dealt draw (it carries a seed) never opens under another version.
+  if (Object.hasOwn(p, "seed") || !Array.isArray(p.cards) || !p.cards.every((card) => Array.isArray(card) && card.length === 2)) return null;
+  try {
+    return { templateId: p.templateId, cards: ownCards(p.templateId, p.cards.map(([cardId, orientation]) => ({ cardId, orientation }))) };
+  } catch {
+    return null;
+  }
+}
+
+const CARD_IDS: ReadonlySet<string> = new Set(CARDS.map((card) => card.id));
+
+function ownCards(templateId: TemplateId, own: readonly OwnCard[]): DrawnCard[] {
+  if (!OWN_TEMPLATES.has(templateId)) throw new RangeError(`Template "${templateId}" takes no own cards`);
+  const { positions } = TEMPLATES[templateId];
+  if (own.length !== positions.length) throw new RangeError(`Template "${templateId}" needs ${positions.length} cards, got ${own.length}`);
+  if (new Set(own.map((card) => card.cardId)).size !== own.length) throw new RangeError("The same card cannot be laid twice");
+  return own.map(({ cardId, orientation }, slot) => {
+    if (!CARD_IDS.has(cardId)) throw new RangeError(`Unknown card id: ${cardId}`);
+    if (orientation !== "upright" && orientation !== "reversed") throw new RangeError("Bad orientation");
+    return { cardId, orientation, position: positions[slot]!, slot };
+  });
 }
 
 function drawCards(seed: string, rate: number, templateId: TemplateId, picks: number[], keep?: KeptCard): DrawnCard[] {

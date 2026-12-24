@@ -125,7 +125,21 @@
   min-height: 100px;
 }
 
+/* The line under the primary has its room as well. */
+.cta[data-note][data-phase="shuffle"],
+.cta[data-note][data-phase="pick"] {
+  min-height: calc(104px + 1.5 * var(--fs-sub));
+}
+
+.note {
+  color: var(--ink-sub);
+  font-size: var(--fs-sub);
+  line-height: 1.5;
+  text-align: center;
+}
+
 /* Hidden but still taking its room (no layout jump on the first pick); hidden from focus and AT. */
-.undo[data-hidden] {
+.undo[data-hidden],
+.note[data-hidden] {
   visibility: hidden;
 }

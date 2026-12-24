@@ -6,7 +6,8 @@ import { Footer } from "./Footer";
 
 /**
  * The Korean footer byte for byte, as Korean pages render it (plan 2026-12-02 Stage 1.3, golden first): recorded against
- * the code before the English footer existed, and never re-recorded. Each host, one origin and split hosts; the
+ * the code before the English footer existed, and never re-recorded (2026-12-24: 문의 and 사업자정보 확인 put in by hand, those
+ * two links only, on the app's footer). Each host, one origin and split hosts; the
  * 프리미엄 풀이 island as the server renders it (its status not answered yet: fetch never settles, and nothing leaves).
  */
 beforeEach(() => vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {}))));

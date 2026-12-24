@@ -10,7 +10,7 @@ import { TAROT_WORRY_PATHS } from "./worryPaths";
  * into the flow when its start is pressed, so the situation step it opens keeps it.
  */
 const FLOW_ROUTES: Readonly<Record<FlowName, readonly string[]>> = {
-  tarot: ["/tarot/new", "/tarot/new/situation", "/tarot/draw", "/tarot/result", "/premium/deep-tarot/result", ...TAROT_WORRY_PATHS],
+  tarot: ["/tarot/new", "/tarot/new/situation", "/tarot/draw", "/tarot/own", "/tarot/result", "/premium/deep-tarot/result", ...TAROT_WORRY_PATHS],
   saju: ["/saju/start", "/saju/new", "/saju/chart"],
 };
 

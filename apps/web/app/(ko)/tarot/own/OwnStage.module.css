@@ -1,0 +1,171 @@
+.head {
+  margin-top: 16px;
+  text-align: center;
+}
+
+.question {
+  font-size: 20px;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.lead {
+  margin-top: 6px;
+  color: var(--ink-sub);
+  font-size: 14px;
+  line-height: 1.5;
+  text-wrap: balance;
+  word-break: keep-all;
+}
+
+.slots {
+  display: grid;
+  gap: 12px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.slots[data-many] {
+  gap: 14px 6px;
+}
+
+.slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.slot:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 4px;
+}
+
+.position {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 2.6em;
+  margin-bottom: 8px;
+  color: var(--gold);
+  font-size: var(--fs-sub);
+  font-weight: 700;
+  line-height: 1.3;
+  word-break: keep-all;
+}
+
+.slots[data-many] .position {
+  font-size: 12px;
+}
+
+.card,
+.empty {
+  --card-w: 100%;
+}
+
+.empty {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 600 / 1040;
+  border: 1.5px dashed rgba(243, 220, 161, 0.4);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(243, 220, 161, 0.6);
+}
+
+/* The place whose turn it is. */
+.slot[data-next] .empty {
+  border-color: var(--gold);
+  border-style: solid;
+  background: rgba(243, 220, 161, 0.1);
+  color: var(--gold);
+}
+
+.name {
+  min-height: 1.4em;
+  margin-top: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.slots[data-many] .name {
+  font-size: 12px;
+}
+
+.tips {
+  display: grid;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 0;
+  color: var(--ink-sub);
+  font-size: 14px;
+  line-height: 1.55;
+  list-style: none;
+  word-break: keep-all;
+}
+
+.tips li {
+  position: relative;
+  padding-left: 14px;
+}
+
+.tips li::before {
+  content: "";
+  position: absolute;
+  top: 0.65em;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.other {
+  margin-top: 4px;
+}
+
+.error {
+  margin-bottom: 14px;
+  color: var(--error);
+  text-align: center;
+}
+
+.sheet {
+  display: grid;
+  gap: 14px;
+}
+
+.sheetPosition {
+  color: var(--gold);
+  font-size: var(--fs-sub);
+  font-weight: 700;
+  text-align: center;
+}
+
+.sheetName {
+  margin-top: -10px;
+  font-size: 24px;
+  text-align: center;
+}
+
+.sent {
+  margin-top: 10px;
+  color: var(--ink-sub);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}

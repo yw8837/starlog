@@ -328,6 +328,7 @@ const SCREENS: Screen[] = [
   },
   { name: "saju-reading", path: "/chapter/screendd04", setup: async (page) => { await memberOnThisDevice(page); await setStorage(page, "localStorage", "starlog.chapters", [await sajuChapter(page, "screendd04")]); } },
   { name: "manseryeok", path: "/manseryeok" },
+  { name: "my-cards", path: "/my-cards" },
   { name: "keyword-2027", path: "/2027-keyword" },
   { name: "keyword-2027-result", path: "/2027-keyword/jeong-mi" },
   { name: "today", path: "/today", setup: (page) => ownAddress(page) },

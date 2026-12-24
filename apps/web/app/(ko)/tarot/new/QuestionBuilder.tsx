@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { CustomField } from "@/components/ui/CustomField";
 import { EMPTY_FLOW, WHEN_OPTIONS, WHO_OPTIONS, allowedWhens, builderTopics, findTopic, summarizeFlow, useFlowState, useFreshFlowOnEntry, type FlowState } from "@/lib/flowState";
+import { SITE } from "@/lib/config";
+import { situationHref } from "@/lib/freshStart";
 import { PREMIUM } from "@/lib/premium/products";
 import { CUSTOM_MAX, WHO_MAX } from "@/lib/question";
 import f from "../flow.module.css";
@@ -44,6 +46,12 @@ export function QuestionBuilder() {
     if (new URLSearchParams(window.location.search).get("spread") !== "deep") return;
     setFlow((prev) => (prev.spread === "deep" ? prev : { ...prev, spread: "deep", draw: undefined }));
   }, [setFlow]);
+  // 내 카드로 보기 (OWN_TAROT_HREF): the same, for cards drawn from the visitor's own deck, but only for a flow just begun:
+  // coming back here after choosing the screen's cards (화면에서 뽑을게요) must not undo that.
+  useLayoutEffect(() => {
+    if (!SITE.features.ownCards || new URLSearchParams(window.location.search).get("own") !== "1") return;
+    setFlow((prev) => (prev.own || prev.who ? prev : { ...prev, own: "rws1909", draw: undefined }));
+  }, [setFlow]);
   const { spread, gate } = useFlowSpread(flow, setFlow);
   const state = flow ?? EMPTY_FLOW;
   const topic = findTopic(state.who, state.topicId);
@@ -51,12 +59,12 @@ export function QuestionBuilder() {
   const summary = summarizeFlow(flow);
   const question = summary?.question ?? null;
 
-  // Any change to the question drops cards dealt for an earlier one (tapping the chip already
+  // Any change to the question drops cards dealt, or laid by hand, for an earlier one (tapping the chip already
   // chosen changes nothing, so the draw stays).
   const update = (change: (prev: FlowState) => FlowState) =>
     setFlow((prev) => {
       const next = change(prev);
-      return next === prev ? prev : { ...next, draw: undefined };
+      return next === prev ? prev : { ...next, draw: undefined, laid: undefined };
     });
 
   const pickWho = (who: Who) =>
@@ -87,10 +95,11 @@ export function QuestionBuilder() {
 
   return (
     <div className={f.screen}>
-      <Stepper step={1} label="질문 만들기" backHref="/" backLabel="홈으로" />
+      {/* 내 카드로 보기 is said here, not as a chip: it is known only after hydration, and a line put in then moves the chips under a finger. */}
+      <Stepper step={1} label={state.own ? "내 카드로 볼 질문" : "질문 만들기"} backHref="/" backLabel="홈으로" />
 
       {gate}
-      {state.keep && spread !== "deep" ? <KeptCardNotice keep={state.keep} onDrop={dropKeep} /> : null}
+      {state.keep && !state.own && spread !== "deep" ? <KeptCardNotice keep={state.keep} onDrop={dropKeep} /> : null}
       <div className={f.intro}>
         {spread === "deep" ? <SpreadChip>{PREMIUM["tarot-deep"].name}</SpreadChip> : null}
         <h1 className={f.title}>어떤 이야기를 타로로 볼까요?</h1>
@@ -179,7 +188,7 @@ export function QuestionBuilder() {
       </section>
 
       <div className={f.footer}>
-        <Button block disabled={!question} onClick={() => router.push("/tarot/new/situation")} trailing="→">
+        <Button block disabled={!question} onClick={() => router.push(situationHref({ own: Boolean(state.own), deep: spread === "deep" }))} trailing="→">
           다음
         </Button>
       </div>

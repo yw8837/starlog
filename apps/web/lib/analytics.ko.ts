@@ -13,7 +13,7 @@ import { gaRevisionInForce } from "./legal";
 export type KoEvent = "tool_start" | "free_result_view" | "paid_cta_click" | "family_cta_click" | "checkout_start" | "purchase";
 export type KoParams = Record<string, string | number | undefined>;
 /** The Korean free tools whose start and result are counted. */
-export type KoTool = "keyword_2027" | "birth_card" | "now";
+export type KoTool = "keyword_2027" | "birth_card" | "now" | "own_cards";
 /** The results with a 가족·친구 것도 보기 link: two free tools and three paid readings (tool values in one style, underscores). */
 export type KoFamilyTool = "keyword_2027" | "birth_card" | "saju" | "newyear_2027" | "match";
 /** Where a free result was opened from: the tool's own form on this page load, or straight in (a shared link, a search). */

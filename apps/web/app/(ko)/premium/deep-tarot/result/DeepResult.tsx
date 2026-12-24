@@ -15,7 +15,7 @@ import { LockedToc } from "@/components/tarot/LockedToc";
 import { ReportReading } from "@/components/report/ReportReading";
 import { Paper } from "@/components/tarot/Paper";
 import { ReadingLayout } from "@/components/tarot/ReadingLayout";
-import { SituationSummary } from "@/components/tarot/SituationSummary";
+import { OWN_CARDS_CHIP, SituationSummary } from "@/components/tarot/SituationSummary";
 import { Stepper } from "@/components/tarot/Stepper";
 import s from "@/app/(ko)/tarot/result/FreeResult.module.css";
 import { keptUnknown, loginHref, loginMessage, useAccount, useShown } from "@/lib/account/client";
@@ -65,7 +65,9 @@ export function DeepResult({ instant, autoUnlock = false, loginFlag = null }: { 
   }, [spread, gate, instant, router]);
 
   // The design the reader sees: the reading quotes its picture, and the record shows the cards in it.
-  const [deck] = useState(() => deckPrefs().front);
+  const [design] = useState(() => deckPrefs().front);
+  // 내 카드로 보기: the visitor's own deck instead.
+  const deck = flow?.own ?? design;
   const input = flow && summary && draw ? { drawToken: draw.drawToken, input: { ...tarotInput(flow, summary), deck } } : null;
   const teaserKey = input ? `${ID}|${JSON.stringify(input)}` : null;
 
@@ -186,7 +188,7 @@ export function DeepResult({ instant, autoUnlock = false, loginFlag = null }: { 
             <header className={s.head}>
               <SpreadChip>{PREMIUM[ID].name}</SpreadChip>
               <h1 className={s.question}>{summary.question}</h1>
-              <SituationSummary conditions={summary.conditions} note={summary.note} />
+              <SituationSummary conditions={flow?.own ? [OWN_CARDS_CHIP, ...summary.conditions] : summary.conditions} note={summary.note} />
             </header>
           }
           spread={<CrossSpread cards={draw.cards} deck={deck} />}

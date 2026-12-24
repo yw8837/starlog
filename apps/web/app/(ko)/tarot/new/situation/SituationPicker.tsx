@@ -8,7 +8,9 @@ import { Stepper } from "@/components/tarot/Stepper";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { NOTE_MAX, summarizeFlow, useFlowState, useFreshFlowOnEntry } from "@/lib/flowState";
-import { DEEP_BUILDER_HREF } from "@/lib/freshStart";
+import { SITE } from "@/lib/config";
+import type { FrontDeck } from "@/lib/deck";
+import { builderHref, OWN_DRAW_PATH } from "@/lib/freshStart";
 import { PREMIUM } from "@/lib/premium/products";
 import { notePlaceholder } from "@/lib/notePlaceholder";
 import f from "../../flow.module.css";
@@ -25,12 +27,12 @@ export function SituationPicker() {
   // Answers stay only on a move inside the flow; a refresh or an entry from elsewhere starts clean.
   useFreshFlowOnEntry();
   const { spread, gate } = useFlowSpread(flow, setFlow);
-  // Back into the same builder: the ten-card one keeps its display flag.
-  const builderHref = spread === "deep" ? DEEP_BUILDER_HREF : "/tarot/new";
 
-  // A direct visit without a question goes back to the builder.
+  // A direct visit (or a refresh) without a question goes back to the same builder.
   useEffect(() => {
-    if (flow && !summary) router.replace("/tarot/new");
+    if (!flow || summary) return;
+    const asked = new URLSearchParams(window.location.search);
+    router.replace(builderHref({ own: asked.get("own") === "1", deep: asked.get("spread") === "deep" }));
   }, [flow, summary, router]);
 
   if (!flow || !summary) {
@@ -53,11 +55,17 @@ export function SituationPicker() {
   // 새로 세 장 뽑기 (spec 2026-11-26 beyond trend §3): the card from /now is let go; the flow goes on as today's.
   const dropKeep = () => setFlow(({ keep: _dropped, ...rest }) => ({ ...rest, draw: undefined }));
 
+  // 내 카드로 보기, or back to the screen's own draw: the question and the situation stay.
+  const switchDeck = (own: FrontDeck | undefined) => {
+    setFlow(({ own: _own, laid: _laid, ...rest }) => ({ ...rest, ...(own ? { own } : {}), draw: undefined }));
+    router.push(own ? OWN_DRAW_PATH : "/tarot/draw");
+  };
+
   return (
     <div className={f.screen}>
       {gate}
-      <Stepper step={1} label="상황 고르기" backHref={builderHref} backLabel="질문 만들기로" />
-      {flow.keep && spread !== "deep" ? <KeptCardNotice keep={flow.keep} onDrop={dropKeep} /> : null}
+      <Stepper step={1} label="상황 고르기" backHref={builderHref({ own: Boolean(flow.own), deep: spread === "deep" })} backLabel="질문 만들기로" />
+      {flow.keep && !flow.own && spread !== "deep" ? <KeptCardNotice keep={flow.keep} onDrop={dropKeep} /> : null}
 
       <div className={f.sentence}>
         <p className={f.sentenceText}>{summary.question}</p>
@@ -105,9 +113,22 @@ export function SituationPicker() {
       </section>
 
       <div className={f.footer}>
-        <Button block onClick={() => router.push("/tarot/draw")} trailing="→">
-          카드 뽑기
-        </Button>
+        {flow.own ? (
+          <Button block onClick={() => router.push(OWN_DRAW_PATH)} trailing="→">
+            내 카드 놓기
+          </Button>
+        ) : (
+          <Button block onClick={() => router.push("/tarot/draw")} trailing="→">
+            카드 뽑기
+          </Button>
+        )}
+        {SITE.features.ownCards ? (
+          <div className={s.other}>
+            <Button variant="ghost" size="md" block onClick={() => switchDeck(flow.own ? undefined : "rws1909")}>
+              {flow.own ? "화면에서 뽑을게요" : "집에 있는 내 타로 카드로 볼게요"}
+            </Button>
+          </div>
+        ) : null}
       </div>
     </div>
   );

@@ -187,10 +187,10 @@ describe("the root domain's footer", () => {
     expect(byLabel["개인정보처리방침"]).toBe("/privacy");
   });
 
-  it("keeps the app host's footer as it is", () => {
+  it("keeps the guide's own page out of the app host's footer, which has 문의 too (2026-12-24)", () => {
     render(<Footer />);
     const labels = within(screen.getByRole("navigation", { name: "사이트 안내" })).getAllByRole("link").map((a) => a.textContent);
     expect(labels).not.toContain("편집 원칙");
-    expect(labels).not.toContain("문의");
+    expect(labels).toContain("문의");
   });
 });

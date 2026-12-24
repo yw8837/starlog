@@ -1,6 +1,6 @@
 "use client";
 
-import { deckPrefs } from "@/lib/deck";
+import type { FrontDeck } from "@/lib/deck";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ReportReading } from "@/components/report/ReportReading";
@@ -11,14 +11,14 @@ import { GeneratingState } from "@/components/tarot/GeneratingState";
 import { LockedToc } from "@/components/tarot/LockedToc";
 import { Paper } from "@/components/tarot/Paper";
 import { ReadingLayout } from "@/components/tarot/ReadingLayout";
-import { SituationSummary } from "@/components/tarot/SituationSummary";
+import { OWN_CARDS_CHIP, SituationSummary } from "@/components/tarot/SituationSummary";
 import { SpreadRow, faceUpCard } from "@/components/tarot/SpreadRow";
 import { Stepper } from "@/components/tarot/Stepper";
 import { UnlockSheet } from "@/components/tarot/UnlockSheet";
 import { keptUnknown, loginHref, loginKind, loginMessage, refreshAccount, useAccount, useShown } from "@/lib/account/client";
 import { SITE, openingFreeOn } from "@/lib/config";
 import { approxCharsText } from "@/lib/pricing";
-import { backupFlowForLogin, dropFlowBackup, newResumeNonce, restoreFlowAfterLogin, resultGate, summarizeFlow, tarotInput, useFlowState, withFlags } from "@/lib/flowState";
+import { backupFlowForLogin, dropFlowBackup, flowDeck, newResumeNonce, restoreFlowAfterLogin, resultGate, summarizeFlow, tarotInput, useFlowState, withFlags } from "@/lib/flowState";
 import { standardProduct } from "@/lib/pay/catalog";
 import { checkoutHref, unlockOffer } from "@/lib/pay/offer";
 import { ShareResultButton } from "@/components/share/ShareResultButton";
@@ -52,11 +52,11 @@ const UNSETTLED = new Set(["QUALITY", "UPSTREAM", "NETWORK", "TIMEOUT", "INVALID
 
 /**
  * The reading input with up to 3 recent readings on this device (omitted when there are none) and
- * the card design shown here, whose picture the reading quotes.
+ * the card design shown here (or the visitor's own deck, 내 카드로 보기), whose picture the reading quotes.
  */
-function withHistory(input: TarotInput): TarotInput {
+function withHistory(input: TarotInput, deck: FrontDeck): TarotInput {
   const history = historyFor(listChapters());
-  const withDeck = { ...input, deck: deckPrefs().front };
+  const withDeck = { ...input, deck };
   return history.length > 0 ? { ...withDeck, history } : withDeck;
 }
 
@@ -121,7 +121,7 @@ export function FreeResult({ instant, autoUnlock = null, loginFlag = null, resum
   useEffect(() => {
     if (!teaserKey || !draw || !input || !asks) return;
     const plan = progressPlan("tarot-teaser", { positions: draw.cards.map((card) => card.position) });
-    void runTeaser("/api/tarot/teaser", { drawToken: draw.drawToken, input: withHistory(input) }, plan, isTarotTeaser).then((result) => {
+    void runTeaser("/api/tarot/teaser", { drawToken: draw.drawToken, input: withHistory(input, flowDeck(flow)) }, plan, isTarotTeaser).then((result) => {
       if (!result?.ok) return;
       saveTeaser("tarot", teaserKey, result.data);
       setFresh({ key: teaserKey, data: result.data });
@@ -229,7 +229,7 @@ export function FreeResult({ instant, autoUnlock = null, loginFlag = null, resum
     window.scrollTo(0, 0);
     // the teaser's seal (감질맛): the reading keeps its two cards and reads on from the cut
     const body = {
-      drawToken: draw.drawToken, input: withHistory(input), ...(chosen === "opening" ? {} : { unlock: { method: chosen } }),
+      drawToken: draw.drawToken, input: withHistory(input, flowDeck(flow)), ...(chosen === "opening" ? {} : { unlock: { method: chosen } }),
       ...(teaser?.seal ? { seal: teaser.seal } : {}),
     };
     const startedAt = Date.now();
@@ -348,13 +348,13 @@ export function FreeResult({ instant, autoUnlock = null, loginFlag = null, resum
           head={
             <header className={s.head}>
               <h1 className={s.question}>{summary.question}</h1>
-              <SituationSummary conditions={summary.conditions} note={summary.note} />
+              <SituationSummary conditions={flow?.own ? [OWN_CARDS_CHIP, ...summary.conditions] : summary.conditions} note={summary.note} />
               {/* 공유하기 (owner 2026-10-23): the free part only, as the server sealed it; while it is written it says so, and on a
                   question answered with the helplines that there is none (live check 2026-11-01). */}
               <div className={s.share}>
                 <ShareResultButton
                   kind="tarot-free"
-                  text={`${SITE.nameKo}에서 뽑은 카드 · ${cards.map((card) => card.name ?? card.position).join(" · ")}`}
+                  text={`${flow?.own ? "내가 뽑은 카드" : `${SITE.nameKo}에서 뽑은 카드`} · ${cards.map((card) => card.name ?? card.position).join(" · ")}`}
                   create={() => (teaser?.share ? createFreeShareLink(teaser.share) : Promise.resolve({ ok: false as const, message: FREE_SHARE_LATER }))}
                   stop={() => (teaser?.share ? stopFreeShareLink(teaser.share) : Promise.resolve(false))}
                   current={() => (teaser?.share ? knownFreeShareLink(teaser.share) : null)}
@@ -369,7 +369,7 @@ export function FreeResult({ instant, autoUnlock = null, loginFlag = null, resum
               </div>
             </header>
           }
-          spread={<SpreadRow size="md" cards={cards} />}
+          spread={<SpreadRow size="md" cards={cards} deck={flow?.own} />}
         >
           {teaser ? (
             <>

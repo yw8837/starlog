@@ -13,6 +13,9 @@ const WHEN = z.enum(["today", "week", "month", "year"]);
 /** The spreads /api/tarot/draw deals. The 프리미엄 궁합 reads no cards since 2026-10-17 (owner), so none is dealt for it. */
 export const DRAW_TEMPLATES = ["relationship-contact", "relationship", "work", "choice", "self-flow", "group", "deep-tarot"] as const;
 
+/** A card the visitor names, with its side. */
+const SaidCard = z.object({ cardId: z.string().min(1).max(40), orientation: z.enum(["upright", "reversed"]) });
+
 export const DrawBody = z.object({
   templateId: z.enum(DRAW_TEMPLATES),
   // The template fixes the exact count (pickCards throws → 400); 10 is the largest spread.
@@ -21,8 +24,11 @@ export const DrawBody = z.object({
    * 이어 읽기 (spec 2026-11-26 beyond trend §3): /now's card for the first position of a standard three-card spread; the
    * picks then deal the other two (lib/security/drawToken.ts issueDraw: an unknown card or another spread throws → 400).
    */
-  keep: z.object({ cardId: z.string().min(1).max(40), orientation: z.enum(["upright", "reversed"]) }).optional(),
+  keep: SaidCard.optional(),
 });
+
+/** 내 카드로 보기: every card of the spread, as drawn from the visitor's own deck (issueOwnDraw checks count, ids and repeats). */
+export const OwnDrawBody = z.strictObject({ templateId: z.enum(DRAW_TEMPLATES), own: z.array(SaidCard).min(1).max(10) });
 
 /** Free text the user typed under a chip (question builder C4): trimmed, at most 30 characters. */
 const customText = z.string().trim().max(30).optional();

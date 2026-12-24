@@ -6,7 +6,7 @@ import { MiniSpread } from "@/components/tarot/MiniSpread";
 import { Stepper } from "@/components/tarot/Stepper";
 import { SpeechBubble } from "@/components/ui/SpeechBubble";
 import { SITE, won } from "@/lib/config";
-import { DEEP_TAROT_HREF, NEW_TAROT_HREF } from "@/lib/freshStart";
+import { DEEP_TAROT_HREF, MY_CARDS_PATH, NEW_TAROT_HREF } from "@/lib/freshStart";
 import { PREMIUM } from "@/lib/premium/products";
 import s from "./TarotBridge.module.css";
 
@@ -89,6 +89,12 @@ export function TarotBridge() {
             </Link>
           </li>
         </ul>
+        {SITE.features.ownCards ? (
+          <Link href={MY_CARDS_PATH} className={s.own}>
+            집에 있는 내 타로 카드로 보기
+            <ChevronIcon size={16} />
+          </Link>
+        ) : null}
       </div>
     </div>
   );

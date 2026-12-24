@@ -170,7 +170,8 @@ describe("LoginPanel", () => {
     // 사주's own lock sheet marks its login ?for=full (review 2026-11-11 #7a), so it is not taken for the 맛보기's.
     ["/saju/chart?for=full", `이 풀이를 스타로그에 적어둘게요`, "로그인하고 전체 풀이 보기"],
     ["/saju/chart?topic=money&for=full", `이 풀이를 스타로그에 적어둘게요`, "로그인하고 전체 풀이 보기"],
-    ["/", `이 풀이를 스타로그에 적어둘게요`, "로그인하고 전체 풀이 보기"],
+    // No page to come back to: no reading to promise either.
+    ["/", "연 풀이를 계정에 적어둘게요", "로그인하고 시작하기"],
   ])("names why the visitor came from %s", (next, bubble, title) => {
     render(<LoginPanel next={next} status={null} navigate={() => {}} />);
     expect(screen.getByRole("heading", { level: 1, name: title })).toBeTruthy();
@@ -220,7 +221,9 @@ describe("LoginPanel", () => {
 
   it("promises no signup gift (removed, owner 2026-10-14 evening)", () => {
     const { container } = render(<LoginPanel next="/" status={null} navigate={() => {}} />);
-    expect(screen.getByRole("heading", { level: 1, name: "로그인하고 전체 풀이 보기" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "로그인하고 시작하기" })).toBeTruthy();
+    // What is kept of the two logins, said before the buttons' consent line (kakao.ts, google.ts, googleIdToken.ts).
+    expect(container.textContent).toContain("카카오는 회원번호와 닉네임만, Google은 계정 구분 번호만 저장해요. 이메일과 전화번호는 저장하지 않아요.");
     expect(container.textContent).not.toMatch(/선물|무료로 드려요|별조각|달빛|\d+개/);
   });
 

@@ -1,0 +1,155 @@
+.screen {
+  display: grid;
+  gap: 24px;
+  padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+}
+
+.intro {
+  display: grid;
+  gap: 8px;
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--fs-title);
+  line-height: 1.35;
+  text-wrap: balance;
+  word-break: keep-all;
+}
+
+.lead {
+  margin: 0;
+  color: var(--ink-sub);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  text-wrap: pretty;
+  word-break: keep-all;
+}
+
+.example {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--glass-line);
+  border-radius: 22px;
+  background: rgba(13, 10, 38, 0.55);
+}
+
+/* A wooden table under a lamp: where a card really lies. */
+.table {
+  display: grid;
+  place-items: center;
+  padding: 34px 0 40px;
+  background:
+    radial-gradient(80% 70% at 50% 40%, rgba(243, 220, 161, 0.24), transparent 70%),
+    repeating-linear-gradient(92deg, #3a2a24 0 38px, #35261f 38px 40px, #3e2d26 40px 84px, #33241e 84px 86px);
+  perspective: 900px;
+}
+
+.card {
+  position: relative;
+  width: 190px;
+  aspect-ratio: 600 / 1040;
+  transform: rotateX(16deg) rotateZ(-5deg);
+}
+
+.face {
+  --card-w: 190px;
+}
+
+.corners {
+  --arm: 34px;
+  --line: 3px;
+  position: absolute;
+  inset: -7px;
+  border-radius: 6px;
+  background:
+    linear-gradient(var(--gold) 0 0) 0 0 / var(--arm) var(--line),
+    linear-gradient(var(--gold) 0 0) 0 0 / var(--line) var(--arm),
+    linear-gradient(var(--gold) 0 0) 100% 0 / var(--arm) var(--line),
+    linear-gradient(var(--gold) 0 0) 100% 0 / var(--line) var(--arm),
+    linear-gradient(var(--gold) 0 0) 0 100% / var(--arm) var(--line),
+    linear-gradient(var(--gold) 0 0) 0 100% / var(--line) var(--arm),
+    linear-gradient(var(--gold) 0 0) 100% 100% / var(--arm) var(--line),
+    linear-gradient(var(--gold) 0 0) 100% 100% / var(--line) var(--arm);
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 6px rgba(243, 220, 161, 0.55));
+}
+
+.pin {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  background: rgba(13, 10, 38, 0.86);
+  color: var(--gold);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.note {
+  display: grid;
+  gap: 6px;
+  padding: 18px 20px 20px;
+}
+
+.noteName {
+  font-family: var(--font-display), serif;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.actions {
+  display: grid;
+  gap: 10px;
+}
+
+.free {
+  color: var(--ink-sub);
+  font-size: var(--fs-sub);
+  text-align: center;
+}
+
+.basis {
+  display: grid;
+  gap: 12px;
+  line-height: 1.65;
+  word-break: keep-all;
+}
+
+.h2 {
+  font-size: 19px;
+}
+
+.facts {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.facts li {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.facts strong {
+  color: var(--gold);
+  font-family: var(--font-display), serif;
+  font-size: 22px;
+}
+
+.more {
+  justify-self: start;
+  padding: 10px 0;
+  color: var(--gold);
+  text-underline-offset: 4px;
+}
