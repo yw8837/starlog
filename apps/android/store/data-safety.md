@@ -37,7 +37,7 @@
 | 기기 또는 기타 ID | 예 | 예(광고) | 필수(광고 SDK) | 광고 또는 마케팅, 사기 방지·보안, 분석 | 광고 ID·앱 세트 ID(AdMob, 병합 매니페스트의 `AD_ID`); 웹뷰 쿠키의 기기 id 해시 `web/lib/bonds/identity.ts:47-50`; 동의 시 GA 쿠키 |
 | 위치 > 대략적인 위치 | 예 | 예(광고) | 필수(광고 SDK) | 광고 또는 마케팅, 분석 | AdMob: "Collects device's IP address, which may be used to estimate the general location"; 동의 시 GA가 IP로 국가·도시 추정 `web/app/privacy/page.tsx:79-80`. 앱은 위치 권한이 없음 |
 | 위치 > 정확한 위치 | 아니요 | — | — | — | 위치 권한 없음(소스·병합 매니페스트) |
-| 사진·동영상, 오디오, 파일, 캘린더, 연락처, 건강, 웹 탐색 기록 | 아니요 | — | — | — | 앱에는 카메라·파일 권한과 코드가 없음(내 카드로 보기는 앱에서 직접 고르기만 보임: `web/components/own-cards/CardScanner.tsx` `app`). 웹은 2026-12-24부터 `Permissions-Policy: camera=(self), microphone=(), geolocation=()` `web/next.config.ts`이고, 영상과 사진은 기기 안에서만 읽고 보내지 않음 |
+| 사진·동영상, 오디오, 파일, 캘린더, 연락처, 건강, 웹 탐색 기록 | 아니요 | — | — | — | 앱에는 카메라·파일 권한과 코드가 없음(내 카드로 보기는 앱에서 직접 고르기만 보임: `web/components/own-cards/CardScanner.tsx` `app`). 웹은 2026-12-25부터 `Permissions-Policy: camera=(self), microphone=(), geolocation=()` `web/next.config.ts`이고, 영상과 사진은 기기 안에서만 읽고 보내지 않음 |
 
 각 유형의 추가 질문:
 - "이 데이터는 일시적으로 처리되나요?": 사용자 ID·구매 내역·후기·저장 풀이는 **아니요**(저장). 비로그인 맛보기의 질문·출생 정보는 저장하지 않지만,

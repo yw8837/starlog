@@ -1,3 +1,15 @@
+diff --git a/v4/classic/external.d.cts b/v4/classic/external.d.cts
+index 7e9ce5e74a26696ebda836a0ac8c0fa0f5815936..f844c520a398909a03566308e5b7e64fbe1b2b33 100644
+--- a/v4/classic/external.d.cts
++++ b/v4/classic/external.d.cts
+@@ -12,7 +12,6 @@ export { toJSONSchema } from "../core/json-schema-processors.cjs";
+ export { fromJSONSchema } from "./from-json-schema.cjs";
+ export { deepPartial } from "./deep-partial.cjs";
+ export { input, output } from "./in-out.cjs";
+-export * as locales from "../locales/index.cjs";
+ export { ZodISODateTime, ZodISODate, ZodISOTime, ZodISODuration } from "./iso.cjs";
+ export * as iso from "./iso.cjs";
+ export type { ZodCoercedString, ZodCoercedNumber, ZodCoercedBigInt, ZodCoercedBoolean, ZodCoercedDate, } from "./coerce.cjs";
 diff --git a/v4/classic/external.d.ts b/v4/classic/external.d.ts
 index 8b5af4497534fc5b876333725ace4dedeb485622..e335dc4b146c5fc48d3955c261e97527a6730b50 100644
 --- a/v4/classic/external.d.ts
@@ -22,6 +34,18 @@ index 435be167fc6c2c2276f9c0236526b22b2eed3f05..af256c99086a5633acb0879dfcc48e43
  // iso must be exported from top-level https://github.com/colinhacks/zod/issues/4491
  export { ZodISODateTime, ZodISODate, ZodISOTime, ZodISODuration } from "./iso.js";
  export * as iso from "./iso.js";
+diff --git a/v4/core/index.d.cts b/v4/core/index.d.cts
+index 890121b016a9e529c2f4be6a81382dcbc639e0bd..a9a076f0f58ef3db5c2f3e10fe0be2340b656612 100644
+--- a/v4/core/index.d.cts
++++ b/v4/core/index.d.cts
+@@ -8,7 +8,6 @@ export * from "./versions.cjs";
+ export * as util from "./util.cjs";
+ export { toZod } from "./util.cjs";
+ export * as regexes from "./regexes.cjs";
+-export * as locales from "../locales/index.cjs";
+ export * from "./registries.cjs";
+ export * from "./doc.cjs";
+ export * from "./compile.cjs";
 diff --git a/v4/core/index.d.ts b/v4/core/index.d.ts
 index f5bc49efd057a69b43ee57658cf1ad2a53d457ac..110a254fbca654cb3919ddb1260a733d8c97735c 100644
 --- a/v4/core/index.d.ts
