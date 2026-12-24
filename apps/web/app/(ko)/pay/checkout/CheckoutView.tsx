@@ -356,7 +356,7 @@ export function CheckoutView({ productId, returnTo, loginFlag = null, navigate =
           </ul>
           {/* Sales 2026-11-10 item 1: what the reading holds (titles only) and the one line a buyer hesitates on. */}
           <p className={s.trust}>
-            {`${info.productId === SET_PRODUCT_ID ? `한 번 결제로 ${SITE.price.set.includes.map((id) => PREMIUM[id].name).join("와 ")}이 하나씩 열려요.` : "한 번 결제로 풀이 하나가 열려요."} 자동결제는 없어요. ${refundRule(info.productId)}`}
+            {`${info.productId === SET_PRODUCT_ID ? `한 번 결제로 ${SITE.price.set.includes.map((id) => PREMIUM[id].name).join("와 ")}이 하나씩 열려요.` : "한 번 결제로 풀이 하나가 열려요."} 자동결제는 없어요. 연 풀이는 글로 남아서 내 기록에서 다시 볼 수 있어요. ${refundRule(info.productId)}`}
           </p>
           {tocs(info.productId).map(({ name, titles }, i) => (
             <section key={name ?? "toc"} className={s.toc} aria-labelledby={`toc-title-${i}`}>

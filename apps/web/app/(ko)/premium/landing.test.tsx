@@ -99,7 +99,7 @@ describe("the premium product pages (stage 3, plan-reconciled §4.6)", () => {
       expect(screen.getByRole("region", { name: "샘플로 미리 보기" }).textContent).toContain("가상의 입력으로 만든 샘플이에요");
       expect(screen.getByRole("link", { name: /샘플 전체 보기/ }).getAttribute("href")).toBe(`/premium/${slug}/sample`);
       expect(container.querySelector(`a[href="${guide}"]`)).not.toBeNull();
-      expect(container.querySelectorAll("details")).toHaveLength(id === "newyear-2027" ? 5 : 3);
+      expect(container.querySelectorAll("details")).toHaveLength(id === "newyear-2027" ? 6 : 3);
       expect(screen.getByRole("region", { name: "결제와 환불" }).querySelector('a[href="/refund"]')).not.toBeNull();
       expect(screen.getByRole("region", { name: "결제와 환불" }).textContent).toContain("토스페이먼츠에서 한 번만 결제하고, 자동으로 다시 결제되지 않아요.");
       // One gold primary: the free preview at the top; the repeat further down is a secondary. Both say it is free, and
@@ -166,7 +166,7 @@ describe("the premium product pages (stage 3, plan-reconciled §4.6)", () => {
     gate.visible = true;
     gate.open = true;
     const { container } = await show(YearPage);
-    const [free, made, when] = [...container.querySelectorAll("details")].map((d) => d.textContent ?? "") as [string, string, string];
+    const [free, made, when, chatbot] = [...container.querySelectorAll("details")].map((d) => d.textContent ?? "") as [string, string, string, string];
     expect(free).toContain("띠별 무료 운세와 무엇이 달라요?");
     expect(free).toContain("1월부터 12월까지 달마다");
     expect(free).toContain("이어서 물어보기로 3번");
@@ -175,6 +175,10 @@ describe("the premium product pages (stage 3, plan-reconciled §4.6)", () => {
     expect(made).toContain("AI가 풀이를 써요");
     expect(made).toContain("자동 검사로 걸러요");
     expect(when).toContain("언제 볼 수 있어요?");
+    // 2026-12-24: why pay when a free chatbot answers; no claim to be more accurate
+    expect(chatbot).toContain("무료 챗봇에 물어봐도 되는데, 왜 여기서 봐요?");
+    expect(chatbot).toContain("다시 열어도 같은 글이에요");
+    expect(chatbot).toContain("비교한 적이 없어요");
   });
 
   it("2027 신년운세 names the set under its second button only while the set is sold, against its two real prices, through the free preview (2026-12-22)", async () => {
