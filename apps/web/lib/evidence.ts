@@ -119,6 +119,17 @@ function factValue(id: string): string {
   return found.valueKo;
 }
 
+/** The years KASI's solar terms were checked for, as that fact's detail states them ("2021~2028년"). */
+function kasiYears(): string {
+  const years = /\d{4}~\d{4}년/.exec(FACTS.find((item) => item.id === "saju-kasi-solar-terms")?.detailKo ?? "")?.[0];
+  if (!years) throw new Error("content/evidence.json: saju-kasi-solar-terms must state its years such as '2021~2028년'");
+  return years;
+}
+
+/** 2027 신년운세's trust line under its price (실행안 D2): how the chart is made, in the evidence page's own numbers (every solar term within a minute: that fact's detail). */
+export const chartTrustLine = (): string =>
+  `사주 여덟 글자(명식)는 계산으로 세워요 · 천문연 ${kasiYears()} 절기 시각 ${factValue("saju-kasi-solar-terms")}와 1분 안에서 일치 · 출생 정보 ${factValue("saju-wide-sweep")}으로 교차검증`;
+
 /** The four numbers at the top of the evidence page: each one is a value the facts or the source files state. */
 export function evidenceHighlights(): { value: string; label: string }[] {
   return [

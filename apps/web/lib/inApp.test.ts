@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isInAppBrowser, isIos, isKakaoTalk } from "./inApp";
+import { isInAppBrowser, isIos, isKakaoTalk, isMetaInApp } from "./inApp";
 
 const UA = {
   chromeAndroid: "Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Mobile Safari/537.36",
@@ -33,6 +33,13 @@ describe("in-app browsers (PDF로 저장: window.print() does nothing there)", (
     expect(isKakaoTalk(UA.kakao.replace("KAKAOTALK", "kakaotalk"))).toBe(true);
     expect(isKakaoTalk(UA.instagram)).toBe(false);
     expect(isKakaoTalk(UA.chromeAndroid)).toBe(false);
+  });
+});
+
+describe("Threads, Instagram and Facebook (the 앱 안 브라우저 notice over the sales screens)", () => {
+  it("names only those three, never KakaoTalk, the other apps or the phone's own browsers", () => {
+    for (const ua of [UA.instagram, UA.threads, UA.facebook]) expect(isMetaInApp(ua), ua).toBe(true);
+    for (const ua of [UA.kakao, UA.naver, UA.line, UA.daum, UA.everytime, UA.twitter, UA.chromeAndroid, UA.safariIos, UA.samsung, UA.desktop, ""]) expect(isMetaInApp(ua), ua).toBe(false);
   });
 });
 

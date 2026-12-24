@@ -4,6 +4,7 @@ import info from "@/components/info/info.module.css";
 import { Paper } from "@/components/tarot/Paper";
 import { Button } from "@/components/ui/Button";
 import { SITE, won } from "@/lib/config";
+import { chartTrustLine, evidenceHref } from "@/lib/evidence";
 import { findArticle } from "@/lib/guide";
 import { guideHref } from "@/lib/hosts";
 import { REFUND_DAYS } from "@/lib/pay/catalog";
@@ -28,7 +29,8 @@ const SET_APART = PREMIUM["newyear-2027"].krw + PREMIUM.match.krw;
  * A premium product page (plan-reconciled §4.6), rendered on the server per request: the name, the price and one gold
  * button to the free preview with a line on what is free and what is paid (or when it opens / 준비 중이에요), 이렇게 읽어요 (what is read, three steps, what one purchase holds), a sample
  * excerpt and the whole sample, the same action again as a secondary, the guide article and its questions, and the
- * refund summary. With `insideFirst` (2027 신년운세) what it holds sits beside the price and the sample comes before 이렇게 읽어요.
+ * refund summary. With `insideFirst` (2027 신년운세) what it holds sits beside the price and the sample comes before 이렇게 읽어요;
+ * under its price, a month's share of it and how the chart is made, linked to the evidence page (실행안 D2·D7).
  * `open`: this device may start it now (premiumOpen).
  */
 export function PremiumLanding({ id, open, now }: { id: PremiumId; open: boolean; now: number }) {
@@ -54,7 +56,7 @@ export function PremiumLanding({ id, open, now }: { id: PremiumId; open: boolean
 
   const inside = (
     <ul className={s.checks} aria-label="한 번 결제하면 담기는 것">
-      {spec.scope.map((line) => (
+      {(copy.inside ?? spec.scope).map((line) => (
         <li key={line}>
           <CheckIcon />
           <span>{line}</span>
@@ -92,7 +94,16 @@ export function PremiumLanding({ id, open, now }: { id: PremiumId; open: boolean
           {won(spec.krw)}
           <span className={s.priceUnit}>1회</span>
         </p>
+        {copy.perMonth ? <p className={`${s.note} ${s.perMonth}`}>{copy.perMonth}</p> : null}
+        {id === "newyear-2027" ? (
+          <p className={s.trust}>
+            {/* no-break space: the dot stays with the words before it when the link wraps */}
+            {`${chartTrustLine()}\u00a0· `}
+            <Link href={evidenceHref("saju")}>근거 보기 →</Link>
+          </p>
+        ) : null}
         {action(true)}
+        {open && copy.easy ? <p className={s.note}>{copy.easy}</p> : null}
       </header>
 
       {copy.insideFirst ? sample : null}

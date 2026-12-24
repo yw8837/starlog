@@ -38,6 +38,13 @@
   gap: 10px;
 }
 
+.share {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
 .note {
   margin: 0;
   color: var(--ink-sub);

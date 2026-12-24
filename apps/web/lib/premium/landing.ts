@@ -23,6 +23,12 @@ export interface LandingCopy {
   guide: string;
   /** What one purchase holds goes up beside the price, and the sample ahead of 이렇게 읽어요 (owner 2026-12-21). */
   insideFirst?: true;
+  /** What one purchase holds on this page, item by item, in place of checkout's scope lines (실행안 D7). */
+  inside?: readonly string[];
+  /** Small, right under the price: a month's share of it, never a cut price (실행안 D7). */
+  perMonth?: string;
+  /** Under the first button, while it can be started: what the form does not need (실행안 D7). */
+  easy?: string;
   /** where the page's two buttons (`next.action`, the free preview) go: 켈틱 크로스 10장 skips the 다리 화면 into its builder */
   start: string;
   /** under those buttons, before the price: what the preview shows for free after a login */
@@ -109,6 +115,15 @@ export const LANDING: Readonly<Record<PremiumId, LandingCopy>> = {
     ],
     guide: "new-year-fortune",
     insideFirst: true,
+    // the reading's own parts (NewYearArticle), its least length and its follow-ups
+    inside: [
+      `한 해 큰 흐름 · 일·돈·관계·몸과 생활 · 1~12월 달마다 · ${year.minChars.toLocaleString("en-US")}자 이상`,
+      `읽고 나서 이어서 물어보기 ${year.followUps}번`,
+      "이 기기와 계정에 보관",
+    ],
+    perMonth: `열두 달 풀이 · 한 달에 약 ${won(Math.round(year.krw / 120) * 10)}`,
+    // 태어난 시: 몰라요 (components/saju/SajuForm.tsx); the chart is then read from six letters
+    easy: "태어난 시간을 몰라도 돼요 · 모르면 시주 없이 여섯 글자로 읽어요",
     start: `${premiumPath("newyear-2027")}/new`,
     free: "제목과 한 해 요약은 로그인하면 무료",
     next: {

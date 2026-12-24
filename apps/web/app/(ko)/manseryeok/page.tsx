@@ -3,6 +3,7 @@ import { BackLink } from "@/app/(ko)/birth-card/BackLink";
 import { Footer } from "@/components/layout/Footer";
 import { ManseryeokGuide } from "@/components/seo/toolGuides";
 import { NightSky } from "@/components/sky/NightSky";
+import { InAppNotice } from "@/components/ui/InAppNotice";
 import { pagePreview } from "@/lib/og/pages";
 import { pageMetadata } from "@/lib/seo";
 import { ManseryeokView } from "./ManseryeokView";
@@ -21,6 +22,7 @@ export default function ManseryeokPage() {
     <div className="page-shell">
       <NightSky fixed moon={false} seed={28} />
       <main className={`page-col ${s.screen}`}>
+        <InAppNotice />
         <BackLink href="/" label="홈으로" />
         <header className={s.intro}>
           <h1 className={s.title}>무료 만세력</h1>

@@ -8,7 +8,9 @@ import { InputLine } from "@/components/saju/InputLine";
 import { SajuFields } from "@/components/saju/SajuForm";
 import { chartFor, type ChartResult } from "@/components/saju/useSajuChart";
 import { Button } from "@/components/ui/Button";
-import { won } from "@/lib/config";
+import { ShareButton } from "@/components/ui/ShareButton";
+import { SITE, won } from "@/lib/config";
+import { pagePreview } from "@/lib/og/pages";
 import { PREMIUM } from "@/lib/premium/products";
 import { usePremiumStatus } from "@/lib/premium/status";
 import { saveSajuContext, saveSajuProfile, useSajuProfile } from "@/lib/sajuFlow";
@@ -16,6 +18,10 @@ import type { SajuForm } from "@/lib/sajuForm";
 import s from "./manseryeok.module.css";
 
 const CONSENT = "출생 정보를 만세력 계산에 쓰는 데 동의해요";
+
+/** What the result shares (실행안 D4): this tool's own page, the same for everyone; never the birth or the chart. */
+const SHARE_TEXT = "무료 만세력 · 내 사주 여덟 글자 보기";
+const SHARE_TARGET = { url: `${SITE.url}/manseryeok`, imageUrl: `${SITE.url}${pagePreview("manseryeok").url}`, button: "만세력 보기" };
 
 /**
  * /manseryeok's tool: the birth fields, then the chart computed here in the browser. The birth stays in this component's state
@@ -81,6 +87,11 @@ export function ManseryeokView() {
           <Button variant="secondary" block onClick={again}>
             다른 생일로 보기
           </Button>
+          {/* One small button: the phone's share sheet, else the link copied (no Kakao button beside it). */}
+          <div className={s.share}>
+            <ShareButton label="무료 만세력 공유하기" text={SHARE_TEXT} target={SHARE_TARGET} kakao="" />
+            <p className={s.note}>공유 링크에는 생일이 들어가지 않아요.</p>
+          </div>
         </div>
       </div>
     );

@@ -8,11 +8,12 @@ import { SajuFields } from "@/components/saju/SajuForm";
 import { Stepper } from "@/components/tarot/Stepper";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
+import { InAppNotice } from "@/components/ui/InAppNotice";
 import f from "@/app/(ko)/tarot/flow.module.css";
 import n from "@/app/(ko)/tarot/new/situation/SituationPicker.module.css";
 import { useAccount } from "@/lib/account/client";
 import { SITE, won } from "@/lib/config";
-import { isInAppBrowser, isKakaoTalk } from "@/lib/inApp";
+import { isInAppBrowser, isKakaoTalk, isMetaInApp } from "@/lib/inApp";
 import { PREMIUM, premiumPath } from "@/lib/premium/products";
 import { SET_START_PARAM } from "@/lib/premium/setStart";
 import { usePremiumStatus } from "@/lib/premium/status";
@@ -22,7 +23,8 @@ import { useFreshForm } from "@/lib/useFreshForm";
 
 const PREVIEW_PATH = "/premium/newyear-2027/preview";
 const noSubscribe = () => () => {};
-const outsideKakao = () => isInAppBrowser(navigator.userAgent) && !isKakaoTalk(navigator.userAgent);
+/** An app's own browser other than KakaoTalk's and the three that get InAppNotice (Threads, Instagram, Facebook). */
+const otherApp = () => isInAppBrowser(navigator.userAgent) && !isKakaoTalk(navigator.userAgent) && !isMetaInApp(navigator.userAgent);
 const fromSetLink = () => new URLSearchParams(window.location.search).get(SET_START_PARAM) === "1";
 
 /**
@@ -31,7 +33,8 @@ const fromSetLink = () => new URLSearchParams(window.location.search).get(SET_ST
  * 2027년 미리 보기 keeps the profile and the chips on this device, as the saju flow does, and opens the
  * preview; no birth data ever enters a URL. Under the title: from a set link (`?set=1`), while the set is sold, when it can be
  * bought; and to a known visitor in an app's own browser other than KakaoTalk's, that the Kakao login works right here
- * (another browser does not have what was entered here).
+ * (another browser does not have what was entered here). In Threads, Instagram and Facebook that line gives way to
+ * InAppNotice at the top of the screen (실행안 D1), so the two never say it twice.
  */
 export function NewYearForm() {
   const router = useRouter();
@@ -42,7 +45,7 @@ export function NewYearForm() {
   const profile = fresh ? null : savedProfile;
   const account = useAccount();
   const status = usePremiumStatus();
-  const inApp = useSyncExternalStore(noSubscribe, outsideKakao, () => false);
+  const inApp = useSyncExternalStore(noSubscribe, otherApp, () => false);
   const fromSet = useSyncExternalStore(noSubscribe, fromSetLink, () => false);
   const [editing, setEditing] = useState(false);
   const [context, setContext] = useState<SajuContext | null>(null);
@@ -50,7 +53,13 @@ export function NewYearForm() {
     if (saved !== undefined && fresh !== undefined && context === null) setContext(fresh ? {} : saved);
   }, [saved, fresh, context]);
 
-  const stepper = <Stepper step={1} total={2} label={PREMIUM["newyear-2027"].name} backHref={premiumPath("newyear-2027")} backLabel={`${PREMIUM["newyear-2027"].name} 소개로 돌아가기`} />;
+  const stepper = (
+    <>
+      {/* the saved birth stays in this app's browser */}
+      <InAppNotice note={profile ? "다른 브라우저에서는 생일을 다시 넣어야 해요." : undefined} />
+      <Stepper step={1} total={2} label={PREMIUM["newyear-2027"].name} backHref={premiumPath("newyear-2027")} backLabel={`${PREMIUM["newyear-2027"].name} 소개로 돌아가기`} />
+    </>
+  );
   const notes = (
     <>
       {fromSet && status?.set?.open ? <p className={p.hint}>{`신년운세 미리보기를 본 뒤 세트 ${won(SITE.price.set.krw)}으로 결제할 수 있어요`}</p> : null}

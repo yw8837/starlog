@@ -11,6 +11,9 @@ export const isKakaoTalk = (userAgent: string): boolean => /KAKAOTALK/i.test(use
 export const isInAppBrowser = (userAgent: string): boolean =>
   isKakaoTalk(userAgent) || /Instagram|Barcelona|FBAN|FBAV|NAVER\(inapp|\bLine\/|DaumApps|everytimeApp|\bTwitter/.test(userAgent);
 
+/** Threads, Instagram, Facebook: their browsers may not open the KakaoTalk app for the Kakao login (components/ui/InAppNotice.tsx). */
+export const isMetaInApp = (userAgent: string): boolean => !isKakaoTalk(userAgent) && /Instagram|Barcelona|FBAN|FBAV/.test(userAgent);
+
 /** iPhone, iPad (one asking for the desktop site says Macintosh, with touch): its Safari may never send beforeprint. */
 export const isIos = (userAgent: string, touchPoints = 0): boolean =>
   /iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && touchPoints > 1);

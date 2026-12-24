@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
+import evidence from "@content/evidence.json";
 import type { ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import DeepPage, { metadata as deepMeta } from "./deep-tarot/page";
@@ -8,6 +9,8 @@ import MatchPage, { metadata as matchMeta } from "./match/page";
 import MatchSample from "./match/sample/page";
 import YearPage, { metadata as yearMeta } from "./newyear-2027/page";
 import YearSample from "./newyear-2027/sample/page";
+import { IN_APP_NOTICE } from "@/components/ui/InAppNotice";
+import { refreshAccount } from "@/lib/account/client";
 import { DECK_KEY } from "@/lib/deck";
 import { MATCH_SECOND_SAMPLE, PREMIUM_SAMPLES } from "@/lib/premium/samples";
 
@@ -151,7 +154,7 @@ describe("the premium product pages (stage 3, plan-reconciled §4.6)", () => {
       const text = container.textContent ?? "";
       const [holds, start, how, sample] = ["자 이상", action, "이렇게 읽어요", "샘플로 미리 보기"].map((words) => text.indexOf(words)) as [number, number, number, number];
       if (id === "newyear-2027") {
-        expect(text).toContain("열두 달 풀이 전체 · 4,200자 이상");
+        expect(text).toContain("1~12월 달마다 · 4,200자 이상");
         expect([holds < text.indexOf("14,900원"), text.indexOf("14,900원") < start, start < sample, sample < how]).toEqual([true, true, true, true]);
       } else expect([start < how, how < holds, holds < sample]).toEqual([true, true, true]);
       cleanup();
@@ -237,6 +240,79 @@ describe("the premium product pages (stage 3, plan-reconciled §4.6)", () => {
       cleanup();
     }
   });
+
+  it("2027 신년운세 names what it holds item by item, a month's share of its price and that the birth time may be unknown (실행안 D7)", async () => {
+    gate.visible = true;
+    gate.open = true;
+    const { container } = await show(YearPage);
+    const holds = screen.getByRole("list", { name: "한 번 결제하면 담기는 것" });
+    // the reading's own parts (NewYearArticle: the year, the four areas, twelve months) and its follow-ups (products.ts)
+    expect([...holds.querySelectorAll("li")].map((li) => li.textContent)).toEqual(["한 해 큰 흐름 · 일·돈·관계·몸과 생활 · 1~12월 달마다 · 4,200자 이상", "읽고 나서 이어서 물어보기 3번", "이 기기와 계정에 보관"]);
+    const text = container.textContent ?? "";
+    // 14,900 ÷ 12 = 1,241.7: about 1,240원 a month, a share of the one price, never a cut one
+    const month = screen.getByText("열두 달 풀이 · 한 달에 약 1,240원");
+    expect(month.className).toMatch(/note/);
+    expect(text).not.toMatch(/할인|정가|특가/);
+    // the form takes 몰라요 for the hour (SajuFields), and the sample itself was read without one
+    expect(text).toContain("태어난 시간을 몰라도 돼요 · 모르면 시주 없이 여섯 글자로 읽어요");
+    const at = (words: string) => text.indexOf(words);
+    expect([at("14,900원") < at("한 달에 약"), at("한 달에 약") < at("내 2027년 무료로 미리 보기"), at("태어난 시간을 몰라도") < at("샘플로 미리 보기")]).toEqual([true, true, true]);
+    cleanup();
+    // not under 준비 중이에요: the form cannot be opened then
+    gate.open = false;
+    expect((await show(YearPage)).container.textContent).not.toContain("태어난 시간을 몰라도");
+    cleanup();
+    gate.open = true;
+    for (const Page of [DeepPage, MatchPage]) {
+      const other = await show(Page);
+      expect(other.container.textContent).not.toMatch(/한 달에 약|태어난 시간을 몰라도|읽고 나서/);
+      cleanup();
+    }
+  });
+
+  it("2027 신년운세 says right under its price how the chart is made, with the evidence page's own numbers and a link to them (실행안 D2)", async () => {
+    gate.visible = true;
+    gate.open = true;
+    const { container } = await show(YearPage);
+    const fact = (id: string) => evidence.find((f) => f.id === id)!;
+    // the numbers /evidence shows: 192 solar terms all within a minute, 14,539 birth inputs
+    expect(fact("saju-kasi-solar-terms").valueKo).toBe("192개");
+    expect(fact("saju-kasi-solar-terms").detailKo).toContain("2021~2028년 24절기 시각 192개");
+    expect(fact("saju-kasi-solar-terms").detailKo).toContain("192개 모두 1분 이내로 맞았고");
+    expect(fact("saju-wide-sweep").valueKo).toBe("14,539건");
+    const trust = screen.getByText(/계산으로 세워요/);
+    expect(trust.textContent!.replace("\u00a0", " ")).toBe("사주 여덟 글자(명식)는 계산으로 세워요 · 천문연 2021~2028년 절기 시각 192개와 1분 안에서 일치 · 출생 정보 14,539건으로 교차검증 · 근거 보기 →");
+    expect(within(trust).getByRole("link", { name: "근거 보기 →" }).getAttribute("href")).toBe("/evidence#saju");
+    const text = container.textContent ?? "";
+    expect(text.indexOf("14,900원") < text.indexOf("계산으로 세워요") && text.indexOf("계산으로 세워요") < text.indexOf("내 2027년 무료로 미리 보기")).toBe(true);
+    expect(text).not.toMatch(BANS);
+    cleanup();
+    for (const Page of [DeepPage, MatchPage]) {
+      const other = await show(Page);
+      expect(other.container.textContent).not.toContain("계산으로 세워요");
+      cleanup();
+    }
+  });
+
+  it("2027 신년운세 puts the 앱 안 브라우저 notice first in Threads, nowhere in a phone's own browser (실행안 D1)", async () => {
+    gate.visible = true;
+    gate.open = true;
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ payments: true, login: true, owner: false, user: null })));
+    await refreshAccount();
+    try {
+      vi.stubGlobal("navigator", { ...navigator, userAgent: "Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 Mobile/15E148 Barcelona 350.0" });
+      await show(YearPage);
+      const notice = await screen.findByText(IN_APP_NOTICE);
+      expect(notice.compareDocumentPosition(screen.getByRole("heading", { level: 1 })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      cleanup();
+      vi.stubGlobal("navigator", { ...navigator, userAgent: "Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1" });
+      await show(YearPage);
+      await act(async () => {});
+      expect(screen.queryByText(IN_APP_NOTICE)).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
 
 describe("the premium sample pages", () => {
@@ -317,6 +393,77 @@ describe("the premium sample pages", () => {
       }
     } finally {
       localStorage.removeItem(DECK_KEY);
+    }
+  });
+
+  it("2027 신년운세's sample opens with what it holds, each a jump to a part it really has, then one plain sentence before the reading (실행안 D5)", async () => {
+    gate.visible = true;
+    gate.open = true;
+    const { container } = await show(YearSample);
+    const holds = screen.getByRole("navigation", { name: "이 샘플에 담긴 것" });
+    const links = within(holds).getAllByRole("link");
+    expect(links.map((a) => a.textContent)).toEqual(["한 해 큰 흐름", "지금의 10년", "일·돈·관계·몸과 생활", "가볍게 돕는 것", "1~12월 달마다", "한 해를 보내는 방법"]);
+    const reading = PREMIUM_SAMPLES["newyear-2027"].reading;
+    const headings = [reading.overview.heading, reading.luck.heading, reading.areas.heading, reading.lucky.heading, reading.months[0]!.heading, reading.closing.heading];
+    links.forEach((a, i) => {
+      const place = container.querySelector(`[id="${a.getAttribute("href")!.slice(1)}"]`);
+      expect(place, a.textContent!).not.toBeNull();
+      expect(place!.querySelector("h2")!.textContent).toBe(headings[i]);
+    });
+    // the plain sentence: what the sample's own overview says, then that the terms follow
+    const lead = screen.getByText(/^이 사람에게 2027년은/);
+    expect(lead.textContent).toBe("이 사람에게 2027년은 속으로만 굴리던 생각을 말과 손으로 꺼내고 싶어지는 해로 읽혀요. 아래는 그 이유를 사주 용어와 함께 풀어 쓴 거예요.");
+    for (const words of ["속으로만 굴리던 생각을 꺼내 놓고 싶어진", "말, 표현, 손으로 만들어 내는 일에 힘이 쏠리기 쉬워요"]) expect(reading.overview.body).toContain(words);
+    const first = screen.getByRole("heading", { level: 2, name: reading.overview.heading });
+    expect(holds.compareDocumentPosition(lead) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(lead.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(container.textContent).not.toMatch(BANS);
+    cleanup();
+    for (const Sample of [DeepSample, MatchSample]) {
+      await show(Sample);
+      expect(screen.queryByRole("navigation", { name: "이 샘플에 담긴 것" })).toBeNull();
+      expect(screen.queryByText(/^이 사람에게 2027년은/)).toBeNull();
+      cleanup();
+    }
+  });
+
+  it("2027 신년운세's sample pins its start to the screen's bottom once past the first screen, and hides it while the end's own button shows (실행안 D5)", async () => {
+    gate.visible = true;
+    gate.open = true;
+    const scrollTo = (y: number) =>
+      act(async () => {
+        Object.defineProperty(window, "scrollY", { configurable: true, value: y });
+        window.dispatchEvent(new Event("scroll"));
+      });
+    const height = window.innerHeight;
+    try {
+      const { container } = await show(YearSample);
+      const next = screen.getByRole("region", { name: "이번엔 내 2027년을 볼 차례예요" });
+      // room above the end's box for the pinned button's height
+      expect(next.className).toMatch(/nextPinned/);
+      let endTop = height * 10;
+      next.getBoundingClientRect = () => ({ top: endTop }) as DOMRect;
+      const pinned = () => screen.queryByRole("complementary", { name: "내 2027년 무료로 미리 보기" });
+      // the first screen: nothing pinned
+      await scrollTo(0);
+      expect(pinned()).toBeNull();
+      // past it: the same start as the end's button, outside the article (which still ends with that box)
+      await scrollTo(height + 1);
+      const bar = pinned()!;
+      expect(within(bar).getByRole("link", { name: "내 2027년 무료로 미리 보기" }).getAttribute("href")).toBe("/premium/newyear-2027/new");
+      expect(container.querySelector("article")!.contains(bar)).toBe(false);
+      // the end's own button on screen: the pinned one goes
+      endTop = height - 100;
+      await scrollTo(height * 9);
+      expect(pinned()).toBeNull();
+      cleanup();
+      // while it cannot be started here, nothing is pinned
+      gate.open = false;
+      await show(YearSample);
+      await scrollTo(height + 1);
+      expect(pinned()).toBeNull();
+    } finally {
+      Object.defineProperty(window, "scrollY", { configurable: true, value: 0 });
     }
   });
 });

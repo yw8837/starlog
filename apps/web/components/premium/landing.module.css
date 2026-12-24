@@ -126,6 +126,23 @@
   line-height: 1.5;
 }
 
+/* How the chart is made, under the price: small, with its link to the evidence page. */
+.trust {
+  color: var(--ink-sub);
+  font-size: var(--fs-sub);
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+.trust a {
+  /* a 44px tap area without a taller line */
+  padding: 13px 4px;
+  color: var(--gold);
+  font-weight: 700;
+  white-space: nowrap;
+  text-underline-offset: 3px;
+}
+
 .excerpt {
   display: grid;
   gap: 10px;
@@ -216,6 +233,79 @@
   padding: 20px 0 40px;
 }
 
+/* 이 샘플에 담긴 것: wrapped jump chips above the reading. */
+.jumps {
+  display: grid;
+  gap: 10px;
+}
+
+.jumpsTitle {
+  color: var(--ink);
+  font-size: var(--fs-body);
+}
+
+.jumps ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jumps a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--glass-line);
+  border-radius: 22px;
+  background: var(--glass);
+  color: var(--ink);
+  font-size: var(--fs-sub);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.jumps a:hover {
+  border-color: var(--gold);
+}
+
+.jumps a:focus-visible,
+.trust a:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* The sample's start pinned to the bottom of the screen while its end is not in view (SamplePin). */
+.pin {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  padding: 12px var(--gutter) calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--glass-line);
+  background: #0d0a26;
+}
+
+.pinInner {
+  max-width: calc(var(--col-max) - 2 * var(--gutter));
+  margin: 0 auto;
+}
+
+/* Keyboard focus and jumps stop above the pinned button. */
+:root:has(.pin) {
+  scroll-padding-bottom: 96px;
+}
+
+@media print {
+  .pin,
+  .jumps {
+    display: none;
+  }
+}
+
 /* The sample's end: the visitor's own free preview, the page's one gold button. */
 .next {
   display: grid;
@@ -226,10 +316,20 @@
   background: var(--glass);
 }
 
+/* Under the pinned button: room for its height and a little more, so the reading's last lines clear it before it goes. */
+.nextPinned {
+  margin-top: calc(76px + env(safe-area-inset-bottom, 0px));
+}
+
 .head .note,
 .again .note,
 .next .note {
   text-align: center;
+}
+
+/* Right under the price, on its side. */
+.head .perMonth {
+  text-align: start;
 }
 
 @media (prefers-reduced-motion: reduce) {

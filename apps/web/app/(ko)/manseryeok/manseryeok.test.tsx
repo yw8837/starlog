@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { chartFor } from "@/components/saju/useSajuChart";
+import { IN_APP_NOTICE } from "@/components/ui/InAppNotice";
+import { refreshAccount } from "@/lib/account/client";
 import { inScope } from "@/lib/i18n/scope";
 import { llmsTxt } from "@/lib/llms";
 import { won } from "@/lib/config";
@@ -138,7 +140,7 @@ describe("ManseryeokView", () => {
     submit();
     const year = await screen.findByRole("button", { name: /이 생일로 2027년 무료 미리 보기/ });
     const view = screen.getByRole("group", { name: "만세력 결과" });
-    expect(within(view).getAllByRole("button").map((b) => b.textContent).slice(-3)).toEqual(["이 생일로 2027년 무료 미리 보기→", "이 생일로 사주 풀이 보기→", "다른 생일로 보기"]);
+    expect(within(view).getAllByRole("button").map((b) => b.textContent).slice(-4)).toEqual(["이 생일로 2027년 무료 미리 보기→", "이 생일로 사주 풀이 보기→", "다른 생일로 보기", "무료 만세력 공유하기"]);
     expect(within(view).getAllByRole("button").filter((b) => /(^|_|\s)primary(_|\s|$)/.test(b.className))).toEqual([year]);
     // the hour is unknown here: the offer and its lines are the same
     const price = screen.getByText(`제목과 한 해 요약은 로그인하면 무료, 전체 풀이는 ${won(PREMIUM["newyear-2027"].krw)}이에요.`);
@@ -173,6 +175,39 @@ describe("ManseryeokView", () => {
     });
   }
 
+  /** 1990-02-01's result, on a phone (`share`) or a browser with only a clipboard. */
+  async function result(extra: Partial<Navigator>) {
+    vi.stubGlobal("navigator", { ...navigator, share: undefined, canShare: undefined, ...extra });
+    render(<ManseryeokView />);
+    expect(screen.queryByRole("button", { name: "무료 만세력 공유하기" })).toBeNull();
+    fill();
+    fireEvent.click(screen.getByLabelText(CONSENT));
+    submit();
+    return screen.findByRole("button", { name: "무료 만세력 공유하기" });
+  }
+  const PAGE_URL = "https://starlog.yeolmaeapps.kr/manseryeok";
+
+  it("the result's 공유하기 hands the phone's share sheet the tool's own page and no birth (실행안 D4)", async () => {
+    const share = vi.fn(async (_: ShareData) => {});
+    const button = await result({ share: share as Navigator["share"] });
+    // a small secondary, never the screen's gold button
+    expect(button.className).toMatch(/secondary/);
+    expect(button.className).not.toMatch(/primary|block/);
+    fireEvent.click(button);
+    await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
+    expect(share.mock.calls[0]![0]).toEqual({ title: "스타로그", text: "무료 만세력 · 내 사주 여덟 글자 보기", url: PAGE_URL });
+    expect(screen.getByText("공유 링크에는 생일이 들어가지 않아요.")).toBeTruthy();
+    expect(localStorage.getItem(SAJU_PROFILE_KEY)).toBeNull();
+  });
+
+  it("without a share sheet the result's 공유하기 copies that same address (실행안 D4)", async () => {
+    const writeText = vi.fn(async () => {});
+    const button = await result({ clipboard: { writeText } as unknown as Clipboard });
+    fireEvent.click(button);
+    expect(await screen.findByText("링크를 복사했어요")).toBeTruthy();
+    expect(writeText.mock.calls).toEqual([[PAGE_URL]]);
+  });
+
   it("the server's HTML takes no pick before the saved birth is read, so none is lost", () => {
     const html = renderToStaticMarkup(<ManseryeokView />);
     expect(html).toMatch(/<select[^>]*aria-label="태어난 연도"[^>]*disabled=""/);
@@ -199,6 +234,22 @@ describe("/manseryeok page", () => {
     for (const words of ["무료 만세력", "입춘", "서머타임", "경도", "지장간", "태어난 시를 몰라도"]) expect(html, words).toContain(words);
     expect(html).toContain('id="manseryeok-guide"');
     expect(metadata.alternates?.canonical).toBe("/manseryeok");
+  });
+
+  it("opens with the 앱 안 브라우저 notice in Instagram, not in KakaoTalk (실행안 D1)", async () => {
+    vi.stubGlobal("fetch", async () => Response.json({ payments: true, login: true, owner: false, user: null }));
+    await refreshAccount();
+    const agent = (userAgent: string) => vi.stubGlobal("navigator", { ...navigator, userAgent });
+    expect(renderToStaticMarkup(<ManseryeokPage />)).not.toContain("주소 복사");
+    agent("Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 Mobile/15E148 Instagram 350.0");
+    render(<ManseryeokPage />);
+    const notice = await screen.findByText(IN_APP_NOTICE);
+    expect(notice.compareDocumentPosition(screen.getByRole("link", { name: /홈으로/ })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    cleanup();
+    agent("Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 Mobile/15E148 KAKAOTALK 11.0.0");
+    render(<ManseryeokPage />);
+    await act(async () => {});
+    expect(screen.queryByText(IN_APP_NOTICE)).toBeNull();
   });
 
   it("is on the app's sitemap and llms.txt, Korean only", () => {

@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { Footer } from "@/components/layout/Footer";
 import { PremiumLanding } from "@/components/premium/PremiumLanding";
 import { NightSky } from "@/components/sky/NightSky";
+import { InAppNotice } from "@/components/ui/InAppNotice";
 import { pagePreview } from "@/lib/og/pages";
 import { LANDING } from "@/lib/premium/landing";
 import { premiumStateHere } from "@/lib/premium/pageGate";
@@ -23,6 +24,7 @@ export default async function NewYearLandingPage({ searchParams }: Partial<PageP
     <div className="page-shell">
       <NightSky fixed moon={false} />
       <main className="page-col">
+        <InAppNotice />
         <PremiumLanding id="newyear-2027" open={state.open} now={Date.now()} />
       </main>
       <Footer />

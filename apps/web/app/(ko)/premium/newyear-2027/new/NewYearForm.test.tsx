@@ -7,6 +7,7 @@ import { refreshAccount } from "@/lib/account/client";
 import { resetPremiumStatusForTests } from "@/lib/premium/status";
 import { SAJU_CONTEXT_KEY, SAJU_PROFILE_KEY } from "@/lib/sajuFlow";
 import { DEFAULT_SAJU_FORM } from "@/lib/sajuForm";
+import { IN_APP_NOTICE } from "@/components/ui/InAppNotice";
 import { assertVoice } from "@/lib/voice/banned";
 import { NewYearForm } from "./NewYearForm";
 
@@ -84,14 +85,36 @@ describe("2027 신년운세's form from a set link", () => {
 describe("2027 신년운세's form in an app's own browser", () => {
   const LINE = "앱 안에서는 카카오로 로그인해 주세요. 안 되면 Safari·Chrome에서 열고 생일을 다시 넣어 주세요.";
   const THREADS = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36 Barcelona 350.0.0.0";
+  const AGAIN = "다른 브라우저에서는 생일을 다시 넣어야 해요.";
+  const NAVER = "Mozilla/5.0 (Linux; Android 14; wv) Chrome/129.0 Mobile Safari/537.36 NAVER(inapp; search; 2000; 12.10.1)";
   const agent = (userAgent: string) => vi.stubGlobal("navigator", { ...navigator, userAgent });
 
-  it("tells a visitor under the title that the login works here, with or without a saved birth; nothing in KakaoTalk, Safari, Chrome or the Starlog app", async () => {
-    assertVoice(LINE, { loginProviders: true });
+  it("in Threads, Instagram and Facebook: the notice with 주소 복사 is the first thing on the screen, with or without a saved birth, and the old line is not said again", async () => {
     agent(THREADS);
+    render(<NewYearForm />);
+    const notice = await screen.findByText(IN_APP_NOTICE);
+    expect(notice.compareDocumentPosition(screen.getByRole("link", { name: "2027 신년운세 소개로 돌아가기" })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole("button", { name: "주소 복사" })).toBeTruthy();
+    expect(screen.queryByText(LINE)).toBeNull();
+    // nothing saved yet: nothing to enter again
+    expect(screen.queryByText(AGAIN)).toBeNull();
+    cleanup();
+    localStorage.setItem(SAJU_PROFILE_KEY, JSON.stringify(DEFAULT_SAJU_FORM));
+    render(<NewYearForm />);
+    expect(await screen.findByText(IN_APP_NOTICE)).toBeTruthy();
+    expect(screen.queryByText(LINE)).toBeNull();
+    // the saved birth stays in this app's browser
+    assertVoice(AGAIN);
+    expect(screen.getByText(AGAIN)).toBeTruthy();
+  });
+
+  it("in another app's browser (NAVER, X…) tells a visitor under the title that the login works here; nothing in KakaoTalk, Safari, Chrome or the Starlog app", async () => {
+    assertVoice(LINE, { loginProviders: true });
+    agent(NAVER);
     render(<NewYearForm />);
     const line = await screen.findByText(LINE);
     expect(line.compareDocumentPosition(screen.getByRole("heading", { level: 1 })) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
+    expect(screen.queryByText(IN_APP_NOTICE)).toBeNull();
     cleanup();
     localStorage.setItem(SAJU_PROFILE_KEY, JSON.stringify(DEFAULT_SAJU_FORM));
     render(<NewYearForm />);
@@ -105,19 +128,26 @@ describe("2027 신년운세's form in an app's own browser", () => {
       agent(other);
       render(<NewYearForm />);
       await screen.findByRole("heading", { level: 1 });
+      await act(async () => {});
       expect(screen.queryByText(/앱 안에서는 카카오로/), other).toBeNull();
+      expect(screen.queryByText(IN_APP_NOTICE), other).toBeNull();
     }
   });
 
-  it("says nothing to a member, nor while the login is not known", async () => {
-    agent(THREADS);
-    for (const user of [MEMBER, undefined]) {
-      answer(user);
-      await refreshAccount();
-      render(<NewYearForm />);
-      await screen.findByRole("heading", { level: 1 });
-      expect(screen.queryByText(/여기서는 카카오로/)).toBeNull();
-      cleanup();
+  it("says nothing to a member; a login that could not be read keeps only the top notice", async () => {
+    for (const ua of [THREADS, NAVER]) {
+      agent(ua);
+      for (const user of [MEMBER, undefined]) {
+        answer(user);
+        await refreshAccount();
+        render(<NewYearForm />);
+        await screen.findByRole("heading", { level: 1 });
+        await act(async () => {});
+        expect(screen.queryByText(LINE)).toBeNull();
+        // the top notice needs no login to be known (a failed read), only not a member
+        expect(Boolean(screen.queryByText(IN_APP_NOTICE))).toBe(ua === THREADS && user === undefined);
+        cleanup();
+      }
     }
   });
 
@@ -128,10 +158,11 @@ describe("2027 신년운세's form in an app's own browser", () => {
     const container = document.createElement("div");
     document.body.append(container);
     container.innerHTML = renderToString(<NewYearForm />);
-    expect(container.textContent).not.toMatch(/여기서는 카카오로|세트/);
+    expect(container.textContent).not.toMatch(/카카오톡|주소 복사|세트/);
     const mismatch = vi.fn();
     const root = await act(async () => hydrateRoot(container, <NewYearForm />, { onRecoverableError: mismatch }));
-    expect(container.textContent).toContain(LINE);
+    await act(async () => {});
+    expect(container.textContent).toContain(IN_APP_NOTICE);
     expect(container.textContent).toContain("세트 18,900원");
     expect(mismatch).not.toHaveBeenCalled();
     await act(async () => root.unmount());
