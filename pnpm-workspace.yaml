@@ -28,3 +28,8 @@ overrides:
   "undici@<7.29.1": "~7.29.1"
   "sharp@<0.35.5": "^0.35.5"
   "source-map-js": "^1.2.2"
+# zod's index re-exports the error messages of 60 languages (`z.locales`), which no code here uses, and a namespace import
+# keeps them all: three copies in the Worker (2026-12-25, the size gate). The patch drops that line; English, the default, stays.
+# On a zod upgrade: `pnpm patch zod@<new>`, delete the two `export * as locales` lines (.js and .d.ts), `pnpm patch-commit`.
+patchedDependencies:
+  zod@4.6.5: patches/zod@4.6.5.patch

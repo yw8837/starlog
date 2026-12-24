@@ -163,12 +163,12 @@ export const setRuleInForce = (now: number = Date.now()): boolean => now >= SET_
 export const setRuleNoticeShown = (now: number = Date.now()): boolean => now < SET_RULE_NOTICE_UNTIL_AT;
 
 /**
- * 내 타로 카드로 보기 (2026-12-24): the visitor names or shows cards of their own deck. The privacy policy gains one line, that
+ * 내 타로 카드로 보기 (live 2026-12-25): the visitor names or shows cards of their own deck. The privacy policy gains one line, that
  * the cards named go with the question as drawn ones do, and that the camera's picture and a chosen photo never leave the
  * device. Nothing new is kept, so, as with KEPT_RULE_DATE, it is said dated on top for 30 days from the day it goes live:
  * move the date if the deploy goes out on another day. The 시행일 shown stays.
  */
-export const OWN_CARDS_DATE = "2026-12-24";
+export const OWN_CARDS_DATE = "2026-12-25";
 const OWN_CARDS_NOTICE_UNTIL_AT = Date.parse(`${OWN_CARDS_DATE}T00:00:00+09:00`) + 30 * 24 * 60 * 60 * 1000;
 
 export const ownCardsNoticeShown = (now: number = Date.now()): boolean => SITE.features.ownCards && now < OWN_CARDS_NOTICE_UNTIL_AT;

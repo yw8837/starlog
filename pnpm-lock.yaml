@@ -167,6 +167,9 @@ overrides:
   sharp@<0.35.5: ^0.35.5
   source-map-js: ^1.2.2
 
+patchedDependencies:
+  zod@4.6.5: d916584fb5a840dccbebfa576844e1c64ebbdd8dae132425ecab40b455db2a06
+
 importers:
 
   .:
@@ -188,7 +191,7 @@ importers:
     dependencies:
       '@anthropic-ai/sdk':
         specifier: ^0.129.0
-        version: 0.129.0(zod@4.6.5)
+        version: 0.129.0(zod@4.6.5(patch_hash=d916584fb5a840dccbebfa576844e1c64ebbdd8dae132425ecab40b455db2a06))
       next:
         specifier: 16.3.8
         version: 16.3.8(@playwright/test@1.63.0)(@types/node@24.19.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -200,7 +203,7 @@ importers:
         version: 19.3.0(react@19.3.0)
       zod:
         specifier: ^4.6.5
-        version: 4.6.5
+        version: 4.6.5(patch_hash=d916584fb5a840dccbebfa576844e1c64ebbdd8dae132425ecab40b455db2a06)
     devDependencies:
       '@opennextjs/cloudflare':
         specifier: ^1.20.7
@@ -2775,12 +2778,12 @@ packages:
 
 snapshots:
 
-  '@anthropic-ai/sdk@0.129.0(zod@4.6.5)':
+  '@anthropic-ai/sdk@0.129.0(zod@4.6.5(patch_hash=d916584fb5a840dccbebfa576844e1c64ebbdd8dae132425ecab40b455db2a06))':
     dependencies:
       json-schema-to-ts: 3.1.1
       standardwebhooks: 1.1.1
     optionalDependencies:
-      zod: 4.6.5
+      zod: 4.6.5(patch_hash=d916584fb5a840dccbebfa576844e1c64ebbdd8dae132425ecab40b455db2a06)
 
   '@asamuzakjp/css-color@7.1.2':
     dependencies:
@@ -5357,4 +5360,4 @@ snapshots:
       cookie: 1.1.1
       youch-core: 0.3.3
 
-  zod@4.6.5: {}
+  zod@4.6.5(patch_hash=d916584fb5a840dccbebfa576844e1c64ebbdd8dae132425ecab40b455db2a06): {}
