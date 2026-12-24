@@ -56,6 +56,7 @@ export default function ContactPage() {
             </Link>
             {"에 있어요."}
           </li>
+          <li>숨겨진 후기: 풀이 종류, 후기를 쓴 날짜와 닉네임을 적어 주세요. 다시 확인할게요.</li>
         </ul>
         <p>
           {"가이드를 누가 어떻게 쓰고 확인하는지는 "}

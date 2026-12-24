@@ -31,6 +31,8 @@ export interface PublicReview {
 
 export interface MyReview extends PublicReview {
   hidden: boolean;
+  /** Why the owner hid it, told to its writer only (null while it shows). */
+  hiddenReason: string | null;
 }
 
 /** The average shows only from this many reviews on (a smaller sample would mislead). */
@@ -49,6 +51,7 @@ interface Row {
   body: string | null;
   nickname: string;
   status: string;
+  hidden_reason?: string | null;
   created_at: number;
   edited_at: number | null;
   helpful: number;
@@ -69,7 +72,7 @@ const toPublic = (row: Row): PublicReview => ({
 });
 
 /** The first `?` is the viewer whose 도움돼요 mark `helpfulByMe` reports (null: none). */
-const SELECT = `SELECT r.id, r.product, r.topic_label, r.rating, r.body, r.nickname, r.status, r.created_at, r.edited_at,
+const SELECT = `SELECT r.id, r.product, r.topic_label, r.rating, r.body, r.nickname, r.status, r.hidden_reason, r.created_at, r.edited_at,
   (SELECT COUNT(*) FROM review_helpful h WHERE h.review_id = r.id) AS helpful,
   (SELECT COUNT(*) FROM review_helpful m WHERE m.review_id = r.id AND m.user_id = ?) AS marked FROM reviews r`;
 
@@ -140,7 +143,7 @@ export async function writeReview(
   return isTombstone(stored) ? { ok: false, reason: "removed" } : { ok: true, review: toMine(stored) };
 }
 
-const toMine = (row: Row): MyReview => ({ ...toPublic(row), hidden: row.status === "hidden" });
+const toMine = (row: Row): MyReview => ({ ...toPublic(row), hidden: row.status === "hidden", hiddenReason: row.hidden_reason ?? null });
 
 const reviewRow = (db: D1Binding, userId: string, readingId: string) =>
   db.prepare(`${SELECT} WHERE r.reading_id = ? AND r.user_id = ?`).bind(userId, readingId, userId).first<Row>();

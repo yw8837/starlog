@@ -18,6 +18,8 @@ export interface PublicReview {
 
 export interface MyReview extends PublicReview {
   hidden: boolean;
+  /** Why the owner hid it (null while it shows). */
+  hiddenReason: string | null;
 }
 
 export interface ReviewPage {

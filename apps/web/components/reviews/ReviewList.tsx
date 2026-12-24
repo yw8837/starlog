@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { kstMonthDay } from "@/lib/kst";
@@ -114,6 +115,25 @@ export function ReviewList({ title = "이용 후기" }: { title?: string }) {
           {page.summary.average !== null ? <span className={s.average}> · 평균 ★ {page.summary.average.toFixed(1)}</span> : null}
         </p>
       </div>
+      {/* 전자상거래법 시행령 제27조의3 (2026-07-21): the four facts on the screen that shows reviews, right under its title. The rules are 약관 제8조의3's. */}
+      <details className={s.rules} open>
+        <summary>후기 운영 기준: 누가 쓰고 언제 숨기나요?</summary>
+        <dl>
+          <dt>누가 쓰나요</dt>
+          <dd>
+            계정에 저장된 풀이를 연 사람만, 풀이 하나에 하나씩 써요. 오픈 기념 무료로 연 풀이와 기기에서 계정으로 옮긴 풀이에는 쓸 수 없어요. 후기를 써도 혜택은 드리지 않아요.
+          </dd>
+          <dt>언제까지 보이나요</dt>
+          <dd>쓴 사람이 후기를 지우거나 탈퇴할 때까지 보여요. 풀이를 지워도 후기는 남으니, 후기를 먼저 지우거나 문의로 알려 주세요.</dd>
+          <dt>별점은 어떻게 매기나요</dt>
+          <dd>풀이가 얼마나 와닿았는지 쓴 사람이 1~5점으로 매겨요. 고른 종류의 후기가 5개 모이면 평균도 보여 줘요. 별점이 낮아도 최신순 그대로 보여 줘요.</dd>
+          <dt>언제 숨기나요</dt>
+          <dd>
+            욕설·비하, 다른 사람의 개인정보, 연락처·광고, 풀이와 관계없는 글만 숨기고, 쓴 사람에게는 그 풀이 화면에서 사유를 보여 줘요. 잘못 숨긴 것 같으면{" "}
+            <Link href="/contact">문의</Link>로 알려 주세요. 다시 확인할게요.
+          </dd>
+        </dl>
+      </details>
       <div className={s.filters}>
         {FILTERS.map((filter) => (
           <button key={filter.id} type="button" className={s.chip} aria-pressed={product === filter.id} onClick={() => setProduct(filter.id)}>
@@ -132,7 +152,6 @@ export function ReviewList({ title = "이용 후기" }: { title?: string }) {
           {more ? "불러오는 중…" : "후기 더 보기"}
         </Button>
       ) : null}
-      <p className={s.note}>풀이를 연 사람만 후기를 남길 수 있고, 별점과 관계없이 모든 후기를 최신순으로 보여 줘요.</p>
     </section>
   );
 }

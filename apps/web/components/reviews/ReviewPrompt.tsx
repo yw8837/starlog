@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { StarRating } from "@/components/tarot/Feedback";
@@ -76,7 +77,12 @@ export function ReviewPrompt({ readingId }: { readingId?: string }) {
           <span className={s.dim}>{"★".repeat(5 - review.rating)}</span>
         </p>
         {review.body ? <p className={s.mineBody}>{review.body}</p> : null}
-        {review.hidden ? <p className={s.note}>운영 원칙에 따라 숨긴 후기예요. 다른 사람에게는 보이지 않아요.</p> : null}
+        {review.hidden ? (
+          <p className={s.note}>
+            {`운영 원칙에 따라 숨긴 후기예요${review.hiddenReason ? `(사유: ${review.hiddenReason})` : ""}. 다른 사람에게는 보이지 않아요. 잘못 숨긴 것 같으면 `}
+            <Link href="/contact">문의</Link>로 알려 주세요. 지우면 이 풀이에는 후기를 다시 쓸 수 없어요.
+          </p>
+        ) : null}
         <div className={s.row}>
           <Button variant="ghost" size="md" onClick={() => edit(review)}>
             고치기

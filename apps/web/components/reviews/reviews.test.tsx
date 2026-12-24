@@ -46,11 +46,12 @@ describe("ReviewPrompt", () => {
 
   it("shows the review already left, and says when the owner hid it", async () => {
     account.current = { user: { id: "u1" } };
-    handle = () => ({ json: { review: { ...REVIEW, hidden: true } } });
+    handle = () => ({ json: { review: { ...REVIEW, hidden: true, hiddenReason: "광고·홍보" } } });
     render(<ReviewPrompt readingId={"a".repeat(20)} />);
     expect(await screen.findByRole("heading", { name: "내가 남긴 후기" })).toBeTruthy();
     expect(screen.getByText("생각보다 구체적이었어요")).toBeTruthy();
-    expect(screen.getByText(/운영 원칙에 따라 숨긴 후기예요/)).toBeTruthy();
+    expect(screen.getByText(/운영 원칙에 따라 숨긴 후기예요/).textContent).toContain("(사유: 광고·홍보)");
+    expect(screen.getByRole("link", { name: "문의" }).getAttribute("href")).toBe("/contact");
   });
 
   it("says why a line was not saved", async () => {
@@ -106,6 +107,20 @@ describe("ReviewList", () => {
     expect(screen.getByText(/평균 ★ 3.4/)).toBeTruthy();
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
     expect(screen.getAllByText(/별\*냥/)).toHaveLength(2);
+  });
+
+  // 전자상거래법 시행령 제27조의3: who may write, how long it shows, how ratings work, when it is hidden and how to object.
+  it("states the four rules of the reviews on the screen that shows them, with the way to object", async () => {
+    handle = () => ({ json: { reviews: [REVIEW], next: null, summary: { count: 1, average: null } } });
+    render(<ReviewList />);
+    await screen.findByRole("heading", { name: "이용 후기" });
+    expect(screen.getAllByRole("term").map((term) => term.textContent)).toEqual(["누가 쓰나요", "언제까지 보이나요", "별점은 어떻게 매기나요", "언제 숨기나요"]);
+    const rules = screen.getAllByRole("definition").map((rule) => rule.textContent);
+    expect(rules[0]).toContain("오픈 기념 무료로 연 풀이와 기기에서 계정으로 옮긴 풀이에는 쓸 수 없어요");
+    expect(rules[1]).toContain("후기를 지우거나 탈퇴할 때까지");
+    expect(rules[2]).toContain("얼마나 와닿았는지 쓴 사람이 1~5점으로");
+    expect(rules[3]).toContain("잘못 숨긴 것 같으면 문의로 알려 주세요");
+    expect(screen.getByRole("link", { name: "문의" }).getAttribute("href")).toBe("/contact");
   });
 
   it("shows nothing while there is no review", async () => {

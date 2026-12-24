@@ -41,6 +41,45 @@
   line-height: 1.5;
 }
 
+.rules {
+  color: var(--ink-sub);
+  font-size: var(--fs-sub);
+  line-height: 1.5;
+}
+
+.rules summary {
+  min-height: 44px;
+  padding: 10px 0;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.rules summary:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.rules dl,
+.rules dd {
+  margin: 0;
+}
+
+.rules dt {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.rules dd {
+  margin-bottom: 10px;
+}
+
+.rules a,
+.note a {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .problem {
   color: #ffb4a8;
   font-size: var(--fs-sub);
@@ -72,6 +111,13 @@
 .list {
   display: grid;
   gap: 14px;
+}
+
+/* The cards themselves: no browser list indent (it pushed every card 40px to the right). */
+ul.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .head {

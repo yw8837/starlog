@@ -237,7 +237,8 @@ describe("a writer cannot undo the owner's hide", () => {
     const owner = await ownerBrowser();
     await owner.send(deskPost, "/api/owner/reviews", { body: { id: review.id, hidden: true, reason: "풀이와 관계없는 글" }, origin: true });
     const res = await json(await write(alice.b, { readingId, rating: 3, body: "고쳐 썼어요 다시 보세요" }));
-    expect(res.review).toMatchObject({ rating: 3, hidden: true, edited: true });
+    // Its writer is told why (전자상거래법 시행령 제27조의3: how to object needs the reason).
+    expect(res.review).toMatchObject({ rating: 3, hidden: true, hiddenReason: "풀이와 관계없는 글", edited: true });
     expect((await json(await browser().send(listGet, "/api/reviews"))).reviews).toEqual([]);
   });
 });
