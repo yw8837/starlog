@@ -78,7 +78,7 @@ describe("/deck: the paper deck is not on sale; an address hears the answer", ()
     const { container } = await open();
     const text = container.querySelector("main")!.textContent!;
     const formAt = text.indexOf("덱 소식을 이메일로 받아 보세요");
-    for (const words of ["카드 그림은 AI로 만들었어요", "아직 팔지 않아요.", "예약이나 결제도 받지 않아요", "59,000원", "배송비는 아직 정하지 않았어요"]) {
+    for (const words of ["카드 그림은 AI로 만들었어요", "아직 팔지 않아요.", "예약이나 결제도 받지 않아요", "49,000원", "배송비는 아직 정하지 않았어요"]) {
       expect(text.indexOf(words), words).toBeGreaterThanOrEqual(0);
       expect(text.indexOf(words), words).toBeLessThan(formAt);
     }
