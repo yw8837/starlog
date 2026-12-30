@@ -177,7 +177,12 @@ test("a shared card: a visitor whose profile is on this device sees their own gr
   await expect(page.getByRole("link", { name: /내 등급 자세히 보기/ })).toHaveAttribute("href", "/saju/grade?y=2027");
 });
 
-test("entry points: the topic step's small link and the free 명식's mini card open the grade card", async ({ page }) => {
+test("entry points: the home's thin line, the topic step's small link and the free 명식's mini card open the grade card", async ({ page }) => {
+  // The home (spec 2026-11-11 B, 들어오는 곳 1): no login on the way, the card at once.
+  await page.goto("/");
+  await page.getByRole("main").getByRole("link", { name: "올해 내 사주 등급은? · 로그인 없이 무료" }).click();
+  await expect(page).toHaveURL(/\/saju\/grade$/);
+  await expect(page.getByRole("figure")).toContainText("올해의 사주 등급");
   await page.goto("/saju/start");
   // A build with 주제별 사주 off (the gate's preview) sends /saju/start on to /saju/new: the link lives on the topic step only.
   if (/\/saju\/start$/.test(page.url())) {

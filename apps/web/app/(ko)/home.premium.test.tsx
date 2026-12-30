@@ -75,8 +75,9 @@ describe("the home's 더 깊게 보기 (plan-reconciled §4.1)", () => {
     const year = main.querySelector('a[href="/premium/newyear-2027"]')!;
     const hook = within(main).getByRole("link", { name: /한 장 뽑기/ });
     const board = within(main).getByRole("region", { name: "지금 무슨 고민이야?" });
+    const grade = within(main).getByRole("link", { name: /올해 내 사주 등급은\?/ });
     const keyword = within(main).getByRole("link", { name: /2027년 내 키워드는\?/ });
-    const order = [hook, year, board, set, keyword];
+    const order = [hook, year, board, set, grade, keyword];
     for (let i = 1; i < order.length; i++) expect(order[i - 1]!.compareDocumentPosition(order[i]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(set.getAttribute("href")).toBe("/premium/newyear-2027/new?set=1");
     expect([...main.querySelectorAll("a, button")].filter((el) => /(^|_|\s)(primary|entryPrimary)(_|\s|$)/.test(el.className))).toEqual([hook]);

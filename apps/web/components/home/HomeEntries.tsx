@@ -51,6 +51,22 @@ export function HomeIntro() {
   return <p className={s.intro}>타로는 고양이 타로로가, 사주는 토끼 사주주가 내 상황에 맞춰 읽어 드려요.</p>;
 }
 
+/**
+ * 올해의 사주 등급 in one thin line (H10; grade-card spec 2026-11-11 B, 들어오는 곳 1), the approved words as on /saju/start:
+ * the card is free, needs no login and is computed by rules on the device. Not behind NEXT_PUBLIC_SAJU_GRADE, which only
+ * hides the 1,900원 block under the card.
+ */
+export function GradeLine() {
+  return (
+    <Link href="/saju/grade" className={s.thinLine}>
+      <span>
+        <strong className={s.thinLineTitle}>올해 내 사주 등급은?</strong> · 로그인 없이 무료
+      </span>
+      <ChevronIcon size={16} />
+    </Link>
+  );
+}
+
 /** 2027 키워드 in one thin line (H9): free, no login, a birth date only. */
 export function KeywordLine() {
   return (

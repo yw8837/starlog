@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { BondsHomeRow } from "@/components/bonds/BondsHomeRow";
 import { DeckNewsLine } from "@/components/deckNews/DeckNewsLine";
-import { HomeFaq, HomeGuide, HomeHook, HomeIntro, KeywordLine, ManseryeokLine, MyCardsLine, QuickCards, SajuEntry, TarotEntry } from "@/components/home/HomeEntries";
+import { GradeLine, HomeFaq, HomeGuide, HomeHook, HomeIntro, KeywordLine, ManseryeokLine, MyCardsLine, QuickCards, SajuEntry, TarotEntry } from "@/components/home/HomeEntries";
 import { HomeTopBar } from "@/components/home/HomeTopBar";
 import { HomeSetLine, HomeYearBanner, OpeningNotice } from "@/components/home/HomeYearBanner";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -20,11 +20,11 @@ export const metadata: Metadata = pageMetadata({ description: HOME_DESCRIPTION, 
 /**
  * Home, the same for every visitor, in reading order (spec 2026-11-11 entry funnel renewal 3.1): the one hook (타로로's
  * question, the only gold button, to 지금의 한 장); the 오픈 기념 line and the 2027 line; 타로 보기 and 사주 보기 (ivory and
- * hanji) with their characters; the 2027 키워드 line; the two free quick cards; who reads what; 별자리 인연 (while
+ * hanji) with their characters; the 사주 등급 line; the 2027 키워드 line; the two free quick cards; who reads what; 별자리 인연 (while
  * SITE.features.bonds is on); the guide; four FAQ questions.
  * Desktop keeps that order: the hook full width, 타로 | 사주 side by side, the rest full width.
  * With the worry catalog on (SITE.features.worries, spec 2026-11-26 §5.4): the hook, the 오픈 기념 line, the 2027 line (above
- * the 고민 판 since 2026-12-22), the 고민 판 in place of the two big cards, the 2027 set line, the 2027 키워드 line, the quick cards, 도구로 바로 보기 (타로 3장 보기 · 사주 보기),
+ * the 고민 판 since 2026-12-22), the 고민 판 in place of the two big cards, the 2027 set line, the 사주 등급 line, the 2027 키워드 line, the quick cards, 도구로 바로 보기 (타로 3장 보기 · 사주 보기),
  * who reads what, 별자리 인연, the guide, the FAQ. Off, the home is the one above.
  */
 export default function HomePage() {
@@ -57,6 +57,10 @@ export default function HomePage() {
               </div>
             </>
           )}
+          {/* The free 사주 등급 card: right under 사주 보기 where the two big cards show, the first thin line otherwise. */}
+          <div className={s.wide}>
+            <GradeLine />
+          </div>
           <div className={s.wide}>
             <KeywordLine />
           </div>

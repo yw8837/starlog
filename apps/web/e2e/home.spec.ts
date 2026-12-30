@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 /**
  * Home layout (spec 2026-11-11 entry funnel renewal 3.1, with the worry catalog of spec 2026-11-26 §5.4): one hook first —
  * 타로로's question, the first screen's only gold button, to 지금의 한 장 — then the 오픈 기념 line, the 2027 line, the 고민 판
- * (six worries where the 타로 · 사주 cards were), the 2027 set line, the 2027 키워드 line, the two quick cards, 도구로 바로 보기 (타로 3장 보기 ·
+ * (six worries where the 타로 · 사주 cards were), the 2027 set line, the 사주 등급 line, the 2027 키워드 line, the two quick cards, 도구로 바로 보기 (타로 3장 보기 ·
  * 사주 보기), 별자리 인연, the guide, the FAQ; and the navigation in the right place for the width (bottom bar on phones,
  * top-right pills from 1024px).
  */
@@ -21,6 +21,7 @@ test("home: the one hook, then the 고민 판, the free tests, the tools by name
   const tools = main.getByRole("region", { name: "도구로 바로 보기" });
   const tarot = tools.getByRole("link", { name: "타로 3장 보기" });
   const saju = tools.getByRole("link", { name: "사주 보기" });
+  const grade = main.getByRole("link", { name: "올해 내 사주 등급은? · 로그인 없이 무료" });
   const keyword = main.getByRole("link", { name: /2027년 내 키워드는\?/ });
   const today = main.getByRole("link", { name: /오늘의 한 장/ });
   const birth = main.getByRole("link", { name: /나를 닮은 타로 카드/ });
@@ -32,6 +33,7 @@ test("home: the one hook, then the 고민 판, the free tests, the tools by name
   await expect(board.getByRole("link", { name: /고민 전체 보기/ })).toHaveAttribute("href", "/worries");
   await expect(tarot).toHaveAttribute("href", "/tarot/new");
   await expect(saju).toHaveAttribute("href", "/saju/start");
+  await expect(grade).toHaveAttribute("href", "/saju/grade");
   await expect(keyword).toHaveAttribute("href", "/2027-keyword");
   await expect(today).toHaveAttribute("href", "/today");
   await expect(birth).toHaveAttribute("href", "/birth-card");
@@ -44,14 +46,15 @@ test("home: the one hook, then the 고민 판, the free tests, the tools by name
   await expect(main.getByText("초대코드로 참여")).toHaveCount(0);
 
   const box = async (locator: typeof tarot) => (await locator.boundingBox())!;
-  const [hookBox, boardBox, keywordBox, todayBox, birthBox, toolsBox] = await Promise.all([box(hookCard), box(board), box(keyword), box(today), box(birth), box(tools)]);
+  const [hookBox, boardBox, gradeBox, keywordBox, todayBox, birthBox, toolsBox] = await Promise.all([box(hookCard), box(board), box(grade), box(keyword), box(today), box(birth), box(tools)]);
   const guide = await box(page.getByRole("heading", { level: 2, name: "알아 두면 좋은 이야기" }));
   const faq = await box(page.getByRole("heading", { level: 2, name: "자주 묻는 질문" }));
   const bonds = await box(main.locator("section[aria-labelledby='bonds-home-title']"));
 
   // Reading order top to bottom.
   expect(hookBox.y + hookBox.height).toBeLessThanOrEqual(boardBox.y);
-  expect(boardBox.y + boardBox.height).toBeLessThanOrEqual(keywordBox.y);
+  expect(boardBox.y + boardBox.height).toBeLessThanOrEqual(gradeBox.y);
+  expect(gradeBox.y + gradeBox.height).toBeLessThanOrEqual(keywordBox.y);
   expect(keywordBox.y + keywordBox.height).toBeLessThanOrEqual(todayBox.y);
   expect(todayBox.y + todayBox.height).toBeLessThanOrEqual(toolsBox.y);
   expect(bonds.y).toBeGreaterThanOrEqual(toolsBox.y + toolsBox.height);

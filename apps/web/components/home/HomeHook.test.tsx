@@ -4,7 +4,7 @@ import { join, resolve } from "node:path";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { assertVoice } from "@/lib/voice/banned";
-import { HomeHook, HomeIntro, KeywordLine, ManseryeokLine, MyCardsLine, QuickCards } from "./HomeEntries";
+import { GradeLine, HomeHook, HomeIntro, KeywordLine, ManseryeokLine, MyCardsLine, QuickCards } from "./HomeEntries";
 
 afterEach(cleanup);
 
@@ -36,6 +36,16 @@ describe("below the entries", () => {
   it("says what each guide is before its name, so 타로로 never reads as 타로 + 로 (moved under the entries)", () => {
     render(<HomeIntro />);
     expect(screen.getByText("타로는 고양이 타로로가, 사주는 토끼 사주주가 내 상황에 맞춰 읽어 드려요.")).toBeTruthy();
+  });
+
+  it("offers the free 사주 등급 card in one thin line (H10), in the approved words", () => {
+    render(<GradeLine />);
+    const link = screen.getByRole("link", { name: /올해 내 사주 등급은\?/ });
+    expect(link.getAttribute("href")).toBe("/saju/grade");
+    expect(link.textContent).toBe("올해 내 사주 등급은? · 로그인 없이 무료");
+    // A thin glass line, never a second gold button.
+    expect(link.className).not.toMatch(/primary/);
+    assertVoice(link.textContent ?? "");
   });
 
   it("offers the 2027 keyword in one thin line (H9)", () => {

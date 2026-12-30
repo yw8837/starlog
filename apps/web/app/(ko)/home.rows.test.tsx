@@ -51,6 +51,7 @@ describe("the home's rows", () => {
       const hook = screen.getByRole("link", { name: /한 장 뽑기/ });
       const board = screen.getByRole("region", { name: "지금 무슨 고민이야?" });
       const worries = within(board).getAllByRole("link");
+      const grade = screen.getByRole("link", { name: /올해 내 사주 등급은\?/ });
       const keyword = screen.getByRole("link", { name: /2027년 내 키워드는\?/ });
       const today = screen.getByRole("link", { name: /오늘의 한 장/ });
       const birth = screen.getByRole("link", { name: /나를 닮은 타로 카드/ });
@@ -59,7 +60,8 @@ describe("the home's rows", () => {
       const saju = within(tools).getByRole("link", { name: "사주 보기" });
       const intro = screen.getByText("타로는 고양이 타로로가, 사주는 토끼 사주주가 내 상황에 맞춰 읽어 드려요.");
       const opening = await screen.findByText(/오픈 기념 타로 전체 풀이 무료는 11월 30일까지예요/);
-      inOrder([h1s[0]!, hook, opening, board, keyword, today, birth, tools, intro]);
+      inOrder([h1s[0]!, hook, opening, board, grade, keyword, today, birth, tools, intro]);
+      expect(grade.getAttribute("href")).toBe("/saju/grade");
       // Six worries in §5.4's order, then the way to all of them.
       expect(worries.map((a) => a.getAttribute("href"))).toEqual(["/w/some", "/w/no-reply", "/w/again", "/w/solo", "/w/money-leak", "/w/job", "/worries"]);
       expect(tarot.getAttribute("href")).toBe("/tarot/new");
@@ -102,9 +104,11 @@ describe("the home's rows", () => {
       const hook = screen.getByRole("link", { name: /한 장 뽑기/ });
       const tarot = screen.getByRole("link", { name: /타로 보기/ });
       const saju = screen.getByRole("link", { name: /사주 보기/ });
+      const grade = screen.getByRole("link", { name: /올해 내 사주 등급은\?/ });
       const keyword = screen.getByRole("link", { name: /2027년 내 키워드는\?/ });
       const intro = screen.getByText("타로는 고양이 타로로가, 사주는 토끼 사주주가 내 상황에 맞춰 읽어 드려요.");
-      inOrder([hook, tarot, saju, keyword, intro]);
+      // The grade line sits right under 사주 보기 (grade-card spec B, 들어오는 곳 1).
+      inOrder([hook, tarot, saju, grade, keyword, intro]);
       expect(tarot.textContent).toContain("카드 3장으로 고민 깊게 보기");
       const gold = [...main.querySelectorAll("a, button")].filter((el) => /(^|_|\s)(primary|entryPrimary)(_|\s|$)/.test(el.className));
       expect(gold).toEqual([hook]);
