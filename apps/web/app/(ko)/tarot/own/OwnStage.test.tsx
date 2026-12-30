@@ -82,6 +82,22 @@ describe("내 카드 놓기", () => {
     expect(router.push).toHaveBeenCalledWith("/tarot/result");
   });
 
+  it("lays Starlog cards by hand: their own pictures, no camera and nothing about the 1909 picture", async () => {
+    start({ own: "starlog" });
+    expect(screen.queryByRole("button", { name: "카메라로 비추기" })).toBeNull();
+    expect(document.body.textContent).not.toMatch(/1909|라이더|카메라|비춰/);
+    fireEvent.click(screen.getAllByRole("button", { name: /비어 있음\. 카드 고르기/ })[0]!);
+    await settle();
+    const list = screen.getByRole("dialog");
+    expect(list.querySelector('img[src^="/cards/starlog/major-17-star"]')).toBeTruthy();
+    await name("17", /^별/);
+    expect(screen.getByRole("dialog").textContent).toContain("조용한 희망");
+    expect(screen.getByRole("dialog").textContent).not.toMatch(/1909|웨이트/);
+    expect(stored().laid[0]).toEqual({ cardId: "major-17-star", orientation: "upright" });
+    await click("다른 카드로 바꾸기");
+    expect(screen.getByRole("searchbox")).toBeTruthy();
+  });
+
   it("gives the keyboard its place back: the way on once all are laid, else the place just filled", async () => {
     start({ laid: [{ cardId: "cups-01", orientation: "upright" }, { cardId: "cups-02", orientation: "upright" }, null] });
     await click(/컵 2 정방향/);

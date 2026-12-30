@@ -12,10 +12,13 @@ type CardNoteViewProps = {
   note: CardNote;
   /** Numbers matching the pins on the camera's picture. */
   numbered?: boolean;
+  /** The words alone: the rest speaks of the 1909 picture, which is not the one on the table. */
+  wordsOnly?: boolean;
 };
 
 /** What a card says on 내 카드로 보기: keywords for the side it lies on, what to look at in the picture, and Waite's own sentence with its page. */
-export function CardNoteView({ orientation, note, numbered = false }: CardNoteViewProps) {
+export function CardNoteView({ orientation, note, numbered = false, wordsOnly = false }: CardNoteViewProps) {
+  if (wordsOnly) return orientation ? <p className={s.keywords}>{note[orientation].join(" · ")}</p> : null;
   const List = numbered ? "ol" : "ul";
   return (
     <div className={s.note}>

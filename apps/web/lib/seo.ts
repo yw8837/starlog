@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BIRTH_CARD_PATH } from "./birthCard";
+import { CARD_PATH } from "./cardPath";
 import { SITE } from "./config";
 import { MY_CARDS_PATH } from "./freshStart";
 import { ALL_GUIDE_ARTICLES, GUIDE_ABOUT_PATH, GUIDE_ARTICLES, GUIDE_CATEGORIES, guideIndexPath, lastReviewed, publishedArticles } from "./guide";
@@ -155,6 +156,8 @@ export function sitemapEntries({ premium = false, now = Date.now() }: { premium?
     { path: "/today", changeFrequency: "daily", priority: 0.8 },
     // 나를 닮은 타로 카드: the form only; its 22 result pages are noindex (NOINDEX_FOLLOW), so not listed.
     { path: BIRTH_CARD_PATH, changeFrequency: "monthly", priority: 0.7 },
+    // 카드 번호로 뜻 보기: the list only; its 78 pages are noindex (NOINDEX_FOLLOW), the guide's articles hold those cards at length.
+    { path: CARD_PATH, changeFrequency: "yearly", priority: 0.6 },
     ...GUIDE_CATEGORIES.map(
       (category): SitemapEntry => ({
         path: guideIndexPath(category),

@@ -10,7 +10,7 @@ import { Chip } from "@/components/ui/Chip";
 import { NOTE_MAX, summarizeFlow, useFlowState, useFreshFlowOnEntry } from "@/lib/flowState";
 import { SITE } from "@/lib/config";
 import type { FrontDeck } from "@/lib/deck";
-import { builderHref, OWN_DRAW_PATH } from "@/lib/freshStart";
+import { builderHref, OWN_DRAW_PATH, ownDeckAsked } from "@/lib/freshStart";
 import { PREMIUM } from "@/lib/premium/products";
 import { notePlaceholder } from "@/lib/notePlaceholder";
 import f from "../../flow.module.css";
@@ -31,8 +31,8 @@ export function SituationPicker() {
   // A direct visit (or a refresh) without a question goes back to the same builder.
   useEffect(() => {
     if (!flow || summary) return;
-    const asked = new URLSearchParams(window.location.search);
-    router.replace(builderHref({ own: asked.get("own") === "1", deep: asked.get("spread") === "deep" }));
+    const { search } = window.location;
+    router.replace(builderHref({ own: ownDeckAsked(search), deep: new URLSearchParams(search).get("spread") === "deep" }));
   }, [flow, summary, router]);
 
   if (!flow || !summary) {
@@ -64,7 +64,7 @@ export function SituationPicker() {
   return (
     <div className={f.screen}>
       {gate}
-      <Stepper step={1} label="상황 고르기" backHref={builderHref({ own: Boolean(flow.own), deep: spread === "deep" })} backLabel="질문 만들기로" />
+      <Stepper step={1} label="상황 고르기" backHref={builderHref({ own: flow.own, deep: spread === "deep" })} backLabel="질문 만들기로" />
       {flow.keep && !flow.own && spread !== "deep" ? <KeptCardNotice keep={flow.keep} onDrop={dropKeep} /> : null}
 
       <div className={f.sentence}>

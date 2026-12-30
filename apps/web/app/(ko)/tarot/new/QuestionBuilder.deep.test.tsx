@@ -97,4 +97,19 @@ describe("the question builder for 켈틱 크로스 10장 (the same builder, a c
     render(<SituationPicker />);
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/tarot/new?own=1&spread=deep"));
   });
+
+  it("keeps the Starlog cards on the table in the address too, both ways", async () => {
+    stub(true);
+    const flow = { who: "me", topicId: "money", when: "week", conditions: {}, note: "", own: "starlog", savedAt: Date.now() };
+    sessionStorage.setItem(FLOW_KEY, JSON.stringify(flow));
+    window.history.replaceState(null, "", "/tarot/new?keep=1");
+    render(<QuestionBuilder />);
+    fireEvent.click(await screen.findByRole("button", { name: /^다음/ }));
+    expect(router.push).toHaveBeenCalledWith("/tarot/new/situation?own=starlog");
+    cleanup();
+    sessionStorage.clear();
+    window.history.replaceState(null, "", "/tarot/new/situation?own=starlog");
+    render(<SituationPicker />);
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/tarot/new?own=starlog"));
+  });
 });

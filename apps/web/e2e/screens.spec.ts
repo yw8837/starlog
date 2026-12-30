@@ -357,6 +357,8 @@ const SCREENS: Screen[] = [
   { name: "saju-reading", path: "/chapter/screendd04", setup: async (page) => { await memberOnThisDevice(page); await setStorage(page, "localStorage", "starlog.chapters", [await sajuChapter(page, "screendd04")]); } },
   { name: "manseryeok", path: "/manseryeok" },
   { name: "my-cards", path: "/my-cards" },
+  { name: "card-finder", path: "/card" },
+  { name: "card-meaning", path: "/card/major-10-wheel-of-fortune" },
   // 덱 소식 신청: the owner's device has it before DECK_NEWS_DATE (lib/legal.ts).
   { name: "deck", path: "/deck", setup: (page) => ownerPass(page, test.info()) },
   {
@@ -386,6 +388,7 @@ const SCREENS: Screen[] = [
     },
   },
   { name: "tarot-own", path: "/tarot/own", setup: (page) => seedFlow(page, FLOW_OWN) },
+  { name: "tarot-own-starlog", path: "/tarot/own", setup: (page) => seedFlow(page, { ...FLOW_OWN, own: "starlog" }) },
   {
     name: "tarot-own-pick",
     path: "/tarot/own",

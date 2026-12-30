@@ -71,6 +71,13 @@ describe("QuestionBuilder", () => {
     expect(stored().draw).toEqual(DRAW);
   });
 
+  it("takes own=starlog for the Starlog cards on the table", () => {
+    seed({ who: "me", topicId: "money", when: "week" }, 0, false);
+    window.history.replaceState(null, "", "/tarot/new?own=starlog");
+    render(<QuestionBuilder />);
+    expect(stored().own).toBe("starlog");
+  });
+
   it("takes a 무엇 or 언제 chip back on a second tap; 다음 waits until both are set again", () => {
     seed({ who: "me", topicId: "money", when: "week" });
     render(<QuestionBuilder />);

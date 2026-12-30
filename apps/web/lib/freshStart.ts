@@ -11,6 +11,8 @@
  * the chips and concern.
  */
 
+import type { FrontDeck } from "./deck";
+
 export const NEW_TAROT_HREF = "/tarot/new?new=1";
 /**
  * The two entries at their plain addresses, for links from outside the flows: the home, /about and the guide articles'
@@ -33,19 +35,28 @@ export const MY_CARDS_PATH = "/my-cards";
 export const LOGIN_AHEAD = "풀이는 로그인하고 무료로 먼저 볼 수 있어요.";
 
 export const OWN_DRAW_PATH = "/tarot/own";
+/** `own` in the address, by the deck on the visitor's table: 1 for a Rider-Waite one, starlog for the Starlog cards. */
+const OWN_FLAG: Record<FrontDeck, string> = { rws1909: "1", starlog: "starlog" };
+/** The deck an address asks for with `own`, if any. */
+export const ownDeckAsked = (search: string): FrontDeck | undefined => {
+  const asked = new URLSearchParams(search).get("own");
+  return (Object.keys(OWN_FLAG) as FrontDeck[]).find((deck) => OWN_FLAG[deck] === asked);
+};
 /**
  * The builder and the situation step from inside a flow, with its display flags: a refresh there starts clean, and the flags keep
  * it on the ten cards and on the visitor's own deck.
  */
-type FlowFlags = { own?: boolean; deep?: boolean };
+type FlowFlags = { own?: FrontDeck; deep?: boolean };
 const flagged = (path: string, { own, deep }: FlowFlags): string => {
-  const flags = [own && "own=1", deep && "spread=deep"].filter(Boolean).join("&");
+  const flags = [own && `own=${OWN_FLAG[own]}`, deep && "spread=deep"].filter(Boolean).join("&");
   return flags ? `${path}?${flags}` : path;
 };
 export const builderHref = (flags: FlowFlags): string => flagged("/tarot/new", flags);
 export const situationHref = (flags: FlowFlags): string => flagged("/tarot/new/situation", flags);
 /** The builder for a reading of own cards: `own=1` stays in the address like `spread=deep`, so a refresh keeps it, but only a flow just begun takes it. */
 export const OWN_TAROT_HREF = "/tarot/new?new=1&own=1";
+/** The same with the Starlog cards on the table (/card): the reading describes their pictures. */
+export const OWN_STARLOG_HREF = "/tarot/new?new=1&own=starlog";
 /** The 다리 화면 (일반 타로 or 켈틱 크로스 10장); only while premium is visible, else it sends on to NEW_TAROT_HREF. */
 export const TAROT_BRIDGE_HREF = "/tarot/start";
 /** Saju starts at the topic step (owner 2026-10-14); with the topics off it sends on to /saju/new. */

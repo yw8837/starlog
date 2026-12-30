@@ -33,8 +33,8 @@ export interface KbCard {
     /** `regex` is a JS RegExp source; a match in a card section is an invented image detail */
     misdescriptions: Array<{ wrong: string; correct: string; regex: string }>;
     glosses: Array<{ factId: string; ko: string }>;
-    /** The Starlog deck's picture of the same card (absent until written): its facts and misdescriptions. */
-    decks?: { starlog?: { facts: KbFact[]; misdescriptions: Array<{ wrong: string; correct: string; regex: string }> } };
+    /** The Starlog deck's picture of the same card (absent until written): its facts and misdescriptions, and the three words printed on it. */
+    decks?: { starlog?: { printed?: string[]; facts: KbFact[]; misdescriptions: Array<{ wrong: string; correct: string; regex: string }> } };
   };
   core: { upright: string[]; reversed: string[]; oneLine: { upright: string; reversed: string }; shadow: string };
   reversedModes: { default: ReversedMode; allowed: ReversedMode[]; gloss: Partial<Record<ReversedMode, string>> };

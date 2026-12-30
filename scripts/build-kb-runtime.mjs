@@ -36,6 +36,7 @@ function slim(card) {
       decks: imagery.decks?.starlog
         ? {
             starlog: {
+              printed: imagery.decks.starlog.printedKeywordsKo,
               facts: imagery.decks.starlog.facts.map(({ id, ko, salience }) => ({ id, ko, salience })),
               misdescriptions: imagery.decks.starlog.commonMisdescriptions.map(({ wrong, correct, regex }) => ({ wrong, correct, regex })),
             },

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { TarotCard } from "@/components/tarot/TarotCard";
 import { Chip } from "@/components/ui/Chip";
 import { Modal } from "@/components/ui/Modal";
+import type { FrontDeck } from "@/lib/deck";
 import { CARD_GROUPS, findCards, type CardGroup } from "@/lib/ownCards/search";
 import type { CardNotes } from "@/lib/ownCards/types";
 import s from "./CardPicker.module.css";
@@ -17,10 +18,12 @@ type CardPickerProps = {
   title: string;
   /** Cards lying on the table already: a deck has each card once. */
   taken?: readonly string[];
+  /** The pictures the visitor's cards wear. */
+  deck?: FrontDeck;
 };
 
 /** Names a card by hand, for a deck the camera does not know or a phone without one: by group, or by typing its name. */
-export function CardPicker({ open, onClose, onPick, notes, title, taken = [] }: CardPickerProps) {
+export function CardPicker({ open, onClose, onPick, notes, title, taken = [], deck = "rws1909" }: CardPickerProps) {
   const [group, setGroup] = useState<CardGroup>("major");
   const [query, setQuery] = useState("");
   const cards = open ? findCards(query, group, notes) : [];
@@ -55,7 +58,7 @@ export function CardPicker({ open, onClose, onPick, notes, title, taken = [] }: 
             return (
               <li key={card.id}>
                 <button type="button" className={s.card} disabled={used} onClick={() => onPick(card.id)}>
-                  <TarotCard cardId={card.id} faceUp size="sm" deck="rws1909" imageSizes="84px" loading="lazy" className={s.face} />
+                  <TarotCard cardId={card.id} faceUp size="sm" deck={deck} imageSizes="84px" loading="lazy" className={s.face} />
                   <span className={s.name}>{card.names.ko}</span>
                   {used ? <span className={s.used}>놓았어요</span> : null}
                 </button>

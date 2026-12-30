@@ -11,7 +11,7 @@ import { Chip } from "@/components/ui/Chip";
 import { CustomField } from "@/components/ui/CustomField";
 import { EMPTY_FLOW, WHEN_OPTIONS, WHO_OPTIONS, allowedWhens, builderTopics, findTopic, summarizeFlow, useFlowState, useFreshFlowOnEntry, type FlowState } from "@/lib/flowState";
 import { SITE } from "@/lib/config";
-import { situationHref } from "@/lib/freshStart";
+import { ownDeckAsked, situationHref } from "@/lib/freshStart";
 import { PREMIUM } from "@/lib/premium/products";
 import { CUSTOM_MAX, WHO_MAX } from "@/lib/question";
 import f from "../flow.module.css";
@@ -46,11 +46,12 @@ export function QuestionBuilder() {
     if (new URLSearchParams(window.location.search).get("spread") !== "deep") return;
     setFlow((prev) => (prev.spread === "deep" ? prev : { ...prev, spread: "deep", draw: undefined }));
   }, [setFlow]);
-  // 내 카드로 보기 (OWN_TAROT_HREF): the same, for cards drawn from the visitor's own deck, but only for a flow just begun:
+  // 내 카드로 보기 (OWN_TAROT_HREF, OWN_STARLOG_HREF): the same, for cards drawn from the visitor's own deck, but only for a flow just begun:
   // coming back here after choosing the screen's cards (화면에서 뽑을게요) must not undo that.
   useLayoutEffect(() => {
-    if (!SITE.features.ownCards || new URLSearchParams(window.location.search).get("own") !== "1") return;
-    setFlow((prev) => (prev.own || prev.who ? prev : { ...prev, own: "rws1909", draw: undefined }));
+    const own = SITE.features.ownCards ? ownDeckAsked(window.location.search) : undefined;
+    if (!own) return;
+    setFlow((prev) => (prev.own || prev.who ? prev : { ...prev, own, draw: undefined }));
   }, [setFlow]);
   const { spread, gate } = useFlowSpread(flow, setFlow);
   const state = flow ?? EMPTY_FLOW;
@@ -188,7 +189,7 @@ export function QuestionBuilder() {
       </section>
 
       <div className={f.footer}>
-        <Button block disabled={!question} onClick={() => router.push(situationHref({ own: Boolean(state.own), deep: spread === "deep" }))} trailing="→">
+        <Button block disabled={!question} onClick={() => router.push(situationHref({ own: state.own, deep: spread === "deep" }))} trailing="→">
           다음
         </Button>
       </div>

@@ -39,6 +39,9 @@ export function OwnStage({ notes }: { notes: CardNotes }) {
   const [dealing, setDealing] = useState(false);
   const [error, setError] = useState<ErrorView | null>(null);
   const own = Boolean(flow?.own);
+  // The camera knows the 1909 pictures only: Starlog cards are named by hand.
+  const byHand = flow?.own === "starlog";
+  const fill = byHand ? "pick" : "scan";
   // Where the keyboard goes once a card's window has closed: the place just dealt with, or the way on when all are laid.
   const slots = useRef<HTMLOListElement>(null);
   const footer = useRef<HTMLDivElement>(null);
@@ -61,11 +64,11 @@ export function OwnStage({ notes }: { notes: CardNotes }) {
   // A visit without a question goes to the builder; a flow on the screen's own cards draws them there.
   useEffect(() => {
     if (!flow) return;
-    if (!summary) router.replace(builderHref({ own: true, deep: flow.spread === "deep" }));
+    if (!summary) router.replace(builderHref({ own: flow.own ?? "rws1909", deep: flow.spread === "deep" }));
     else if (!own) router.replace("/tarot/draw");
   }, [flow, summary, own, router]);
 
-  const stepper = <Stepper step={2} label="내 카드 놓기" backHref={situationHref({ own: true, deep: spread === "deep" })} backLabel="상황 고르기로" />;
+  const stepper = <Stepper step={2} label="내 카드 놓기" backHref={situationHref({ own: flow?.own ?? "rws1909", deep: spread === "deep" })} backLabel="상황 고르기로" />;
   if (!flow || !summary || !own || !spread) {
     return (
       <div className={f.screen}>
@@ -153,8 +156,8 @@ export function OwnStage({ notes }: { notes: CardNotes }) {
                 className={s.slot}
                 disabled={dealing}
                 data-next={!card && i === start ? "" : undefined}
-                aria-label={card ? `${slotOf(i)}: ${name} ${side}. 눌러서 보거나 바꾸기` : `${slotOf(i)}: 비어 있음. 카드 비추기`}
-                onClick={() => setOpen({ kind: card ? "card" : "scan", slot: i })}
+                aria-label={card ? `${slotOf(i)}: ${name} ${side}. 눌러서 보거나 바꾸기` : `${slotOf(i)}: 비어 있음. 카드 ${byHand ? "고르기" : "비추기"}`}
+                onClick={() => setOpen({ kind: card ? "card" : fill, slot: i })}
               >
                 <span className={s.position}>{slotOf(i)}</span>
                 {card ? (
@@ -175,10 +178,20 @@ export function OwnStage({ notes }: { notes: CardNotes }) {
 
       {left === positions.length ? (
         <ul className={s.tips}>
-          <li>카드는 뽑은 방향 그대로 두고, 휴대폰은 똑바로 세워서 비춰 주세요. 내 쪽에서 봤을 때 그림이 거꾸로면 역방향이에요.</li>
-          {many ? <li>켈틱 크로스는 카드가 겹쳐요. 한 장씩 비춘 다음 자리에 놓아 주세요.</li> : null}
-          <li>라이더 웨이트 그림의 덱은 카메라가 알아봐요. 그림이 다른 덱은 이름으로 고르면 돼요.</li>
-          <li>풀이는 1909년 원판 그림을 기준으로 해요.</li>
+          {byHand ? (
+            <>
+              <li>카드는 뽑은 방향 그대로 두세요. 내 쪽에서 봤을 때 그림이 거꾸로면 역방향이에요.</li>
+              <li>카드 아래쪽에 적힌 이름이나 위쪽 번호로 찾으면 돼요.</li>
+              <li>풀이는 스타로그 카드 그림을 기준으로 해요.</li>
+            </>
+          ) : (
+            <>
+              <li>카드는 뽑은 방향 그대로 두고, 휴대폰은 똑바로 세워서 비춰 주세요. 내 쪽에서 봤을 때 그림이 거꾸로면 역방향이에요.</li>
+              {many ? <li>켈틱 크로스는 카드가 겹쳐요. 한 장씩 비춘 다음 자리에 놓아 주세요.</li> : null}
+              <li>라이더 웨이트 그림의 덱은 카메라가 알아봐요. 그림이 다른 덱은 이름으로 고르면 돼요.</li>
+              <li>풀이는 1909년 원판 그림을 기준으로 해요.</li>
+            </>
+          )}
         </ul>
       ) : null}
 
@@ -195,8 +208,12 @@ export function OwnStage({ notes }: { notes: CardNotes }) {
               {error ? "다시 시도" : "이 카드로 풀이 보기"}
             </Button>
             <p className={s.sent}>{LOGIN_AHEAD}</p>
-            <p className={s.sent}>영상과 사진은 보내지 않아요. 풀이에는 카드와 방향, 고른 질문과 상황, 메모, 이 기기에 남은 지난 풀이 요약을 써요.</p>
+            <p className={s.sent}>{byHand ? null : "영상과 사진은 보내지 않아요. "}풀이에는 카드와 방향, 고른 질문과 상황, 메모, 이 기기에 남은 지난 풀이 요약을 써요.</p>
           </>
+        ) : byHand ? (
+          <Button block onClick={() => setOpen({ kind: "pick", slot: start })}>
+            이름으로 고르기
+          </Button>
         ) : (
           <>
             <Button block onClick={() => setOpen({ kind: "scan", slot: start })}>
@@ -233,6 +250,7 @@ export function OwnStage({ notes }: { notes: CardNotes }) {
         open={open?.kind === "pick"}
         onClose={() => shut("pick")}
         notes={notes}
+        deck={flow.own}
         title={open ? `${positions[open.slot]} · 카드 고르기` : "카드 고르기"}
         taken={taken}
         onPick={(cardId) => {
@@ -258,7 +276,7 @@ export function OwnStage({ notes }: { notes: CardNotes }) {
                 { value: "reversed", label: "역방향" },
               ]}
             />
-            <CardNoteView orientation={shown.orientation} note={notes[shown.cardId]!} />
+            <CardNoteView orientation={shown.orientation} note={notes[shown.cardId]!} wordsOnly={byHand} />
             <Button
               block
               onClick={() => {
@@ -274,7 +292,7 @@ export function OwnStage({ notes }: { notes: CardNotes }) {
               block
               onClick={() => {
                 lay(open.slot, null);
-                setOpen({ kind: "scan", slot: open.slot });
+                setOpen({ kind: fill, slot: open.slot });
               }}
             >
               다른 카드로 바꾸기

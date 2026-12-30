@@ -1,4 +1,4 @@
-import { CONSTELLATIONS } from "@starlog/core";
+import { CARDS, CONSTELLATIONS } from "@starlog/core";
 import type { Metadata } from "next";
 import { createRequire } from "node:module";
 import { describe, expect, it, vi } from "vitest";
@@ -24,6 +24,8 @@ import { metadata as helpMeta } from "@/app/(ko)/help/page";
 import { metadata as howMeta } from "@/app/(ko)/how/page";
 import { metadata as layoutMeta } from "@/app/(ko)/layout";
 import { metadata as reviewLoginMeta } from "@/app/(ko)/login/review/page";
+import { metadata as cardFinderMeta } from "@/app/(ko)/card/page";
+import { generateMetadata as cardMeaningMeta } from "@/app/(ko)/card/[id]/page";
 import { generateMetadata as deckMetadata } from "@/app/(ko)/deck/page";
 import { generateMetadata as luckyMeta } from "@/app/(ko)/lucky/page";
 import { metadata as meMeta } from "@/app/(ko)/me/page";
@@ -119,6 +121,7 @@ const INDEXABLE: Array<[path: string, meta: Metadata]> = [
   ["/contact", await servedOn("starlog.yeolmaeapps.kr", "/contact")],
   ...(await Promise.all(GUIDE_ARTICLES.map(async (article) => [`/guide/${article.slug}`, await guideArticleMeta(params({ slug: article.slug }))] as [string, Metadata]))),
   ["/birth-card", birthCardMeta],
+  ["/card", cardFinderMeta],
   // 올해의 사주 등급 and its rule page (spec 2026-11-11 B: the rule page is open to search)
   ["/saju/grade", sajuGradeMeta],
   ["/saju/grade/how", sajuGradeHowMeta],
@@ -312,6 +315,24 @@ describe("result pages (2027 keyword, birth card, 사주 등급)", () => {
     for (const path of ["/2027-keyword", "/birth-card"]) {
       expect(INDEXABLE.map(([listed]) => listed)).toContain(path);
       expect(sitemapEntriesFor("app").map((entry) => entry.path)).toContain(path);
+    }
+  });
+});
+
+/**
+ * 카드 번호로 뜻 보기's 78 pages: short, one template, and the guide's articles already hold the same cards at length, so
+ * search keeps the articles and these stay out; the hub (/card) is listed.
+ */
+describe("card meaning pages (/card/<id>)", () => {
+  it("are noindex,follow with their own canonical and picture, and out of the sitemap", async () => {
+    expect(CARDS).toHaveLength(78);
+    for (const { id } of CARDS) {
+      const meta = await cardMeaningMeta(params({ id }));
+      const path = `/card/${id}`;
+      expect(resolveRobots(meta.robots), path).toEqual({ basic: "noindex, follow", googleBot: null });
+      expect(meta.alternates?.canonical).toBe(path);
+      expect((meta.openGraph as { images?: Array<{ url: string }> }).images?.[0]?.url).toBe(`/cards/starlog/${id}.webp`);
+      expect(SITEMAP_PATHS).not.toContain(path);
     }
   });
 });

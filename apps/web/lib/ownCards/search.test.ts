@@ -19,4 +19,10 @@ describe("findCards", () => {
     expect(ids("XIII")).toEqual(["major-13-death"]);
     expect(ids("없는카드")).toEqual([]);
   });
+
+  it("finds a major card by its number, ahead of the minor cards that hold it", () => {
+    expect(ids("17")).toEqual(["major-17-star"]);
+    expect(ids("3")[0]).toBe("major-03-empress");
+    expect(ids("3")).toContain("cups-03");
+  });
 });
