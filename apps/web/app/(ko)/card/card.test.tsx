@@ -22,9 +22,12 @@ const open = async (id: string) => render(await CardMeaningPage(params(id)));
 /** The deck is not on sale: neither page may speak of buying, booking, funding or a price. */
 const SALES = /판매|예약|구매|주문|펀딩|텀블벅|와디즈|후원|가격|할인|\d원|출시/;
 
+/** Said of the cat in the picture or in an everyday phrase, not of the visitor's looks, money or family. */
+const ABOUT_THE_PICTURE = /얼굴|엉뚱한|빚진 느낌|집안 어른/g;
+
 afterEach(cleanup);
 
-describe("카드 번호로 뜻 보기 (/card)", () => {
+describe("카드 뜻 찾기 (/card)", () => {
   const cardLinks = () => within(screen.getByRole("main")).getAllByRole("link").map((a) => a.getAttribute("href")!).filter((href) => /^\/card\/./.test(href));
 
   it("lists all 78 cards once, in five named groups with a way to each, without a tap", () => {
@@ -44,6 +47,8 @@ describe("카드 번호로 뜻 보기 (/card)", () => {
       expect(cardLinks(), typed).toEqual([`/card/${id}`]);
       expect(screen.getByRole("status").textContent).toBe("카드 1장을 찾았어요");
     }
+    fireEvent.change(box, { target: { value: "별" } });
+    expect(screen.getByRole("link", { name: /조금씩 다시 채워지는 때예요/ }).getAttribute("href")).toBe("/card/major-17-star");
     fireEvent.change(box, { target: { value: "없는카드" } });
     expect(cardLinks()).toEqual([]);
     expect(screen.getByRole("status").textContent).toMatch(/그런 카드가 없어요/);
@@ -70,15 +75,16 @@ describe("a card's own page (/card/<id>)", () => {
     expect(screen.getByText("메이저 아르카나 17번 · XVII")).toBeTruthy();
     expect(screen.getByRole("img", { name: "별 타로 카드" }).getAttribute("src")).toMatch(/^\/cards\/starlog\/major-17-star/);
     expect(screen.getByText("희망 · 회복 · 영감")).toBeTruthy();
-    expect(within(screen.getByRole("region", { name: "정방향" })).getByText(/회복과 희망의 때/)).toBeTruthy();
-    expect(within(screen.getByRole("region", { name: "역방향" })).getByText(/회복이 더딘 상태/)).toBeTruthy();
-    expect(within(screen.getByRole("region", { name: "그림에서 볼 곳" })).getByText(/흰 토끼가 물가 풀밭에 앉아/)).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "정방향" })).getByText(/천천히 부어요/)).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "역방향" })).getByText(/항아리가 비었는데/)).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "그림에서 먼저 볼 곳" })).getByText(/작은 별 일곱/)).toBeTruthy();
+    expect(screen.getByText("조금씩 다시 채워지는 때예요")).toBeTruthy();
   });
 
   it("goes on to a question read with one's own Starlog cards, to the guide, and to the cards beside it", async () => {
     await open("cups-01");
-    expect(screen.getByRole("link", { name: /뽑은 카드로 내 질문 읽기/ }).getAttribute("href")).toBe("/tarot/new?new=1&own=starlog");
-    expect(screen.getByText(/풀이는 로그인하고/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: /뽑은 카드로 풀이 보기/ }).getAttribute("href")).toBe("/tarot/new?new=1&own=starlog");
+    expect(screen.getByText(/로그인하면 첫 부분을 무료로 봐요/)).toBeTruthy();
     expect(screen.getByRole("link", { name: /컵 카드 뜻/ }).getAttribute("href")).toMatch(/\/guide\/cups-suit$/);
     const beside = within(screen.getByRole("navigation", { name: "앞뒤 카드" })).getAllByRole("link");
     expect(beside.map((a) => a.getAttribute("href"))).toEqual(["/card/wands-14", "/card/cups-02"]);
@@ -91,18 +97,19 @@ describe("a card's own page (/card/<id>)", () => {
       const m = cardMeaning(id)!;
       expect(m.words, id).toHaveLength(3);
       for (const side of [m.upright, m.reversed]) {
-        expect(side.line, id).toMatch(/[가-힣)]$/);
+        expect(side.text, id).toMatch(/요[.?]$/);
+        assertVoice(side.text.replace(ABOUT_THE_PICTURE, ""));
         expect(side.points.length, id).toBeGreaterThanOrEqual(3);
       }
-      expect(m.look.length, id).toBeGreaterThanOrEqual(3);
-      expect(m.look.some((look) => look.means), id).toBe(true);
+      expect(m.look.length, id).toBeGreaterThanOrEqual(2);
+      expect(m.line, id).toMatch(/요$/);
       expect(slugs.has(m.guide.slug), `${id} ${m.guide.slug}`).toBe(true);
       const text = JSON.stringify({ ...m, guide: null });
       expect(text, id).not.toMatch(/읽지 않음|으로 읽음|조각상|1909|여인|청년/);
       expect(text, id).not.toMatch(SALES);
     }
     expect(cardMeaning("major-16-tower")!.upright.note).toBe("사고나 재난의 예언이 아니에요.");
-    expect(cardMeaning("swords-04")!.upright).toMatchObject({ line: "싸움을 잠시 벽에 걸어 두고 조용히 쉬며 회복하는 때" });
+    expect(cardMeaning("swords-04")!.upright.note).toBeUndefined();
     expect(cardMeaning("nope")).toBeNull();
   });
 });

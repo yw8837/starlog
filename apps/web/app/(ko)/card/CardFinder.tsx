@@ -8,7 +8,7 @@ import { cardPath } from "@/lib/cardPath";
 import { CARD_GROUPS, findCards } from "@/lib/ownCards/search";
 import s from "./card.module.css";
 
-type Names = Parameters<typeof findCards>[2];
+type Names = Readonly<Record<string, { aka: readonly string[]; line: string }>>;
 
 function Cards({ cards }: { cards: readonly CardDef[] }) {
   return (
@@ -26,6 +26,20 @@ function Cards({ cards }: { cards: readonly CardDef[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** The only card found: larger, its line beside it. */
+function OneCard({ card, line }: { card: CardDef; line: string }) {
+  return (
+    <Link href={cardPath(card.id)} prefetch={false} className={s.one}>
+      <TarotCard cardId={card.id} faceUp size="sm" deck="starlog" imageSizes="120px" className={s.oneFace} />
+      <span className={s.oneText}>
+        <strong>{card.names.ko}</strong>
+        <span>{line}</span>
+        <span className={s.more}>뜻 보기</span>
+      </span>
+    </Link>
   );
 }
 
@@ -51,10 +65,12 @@ export function CardFinder({ names }: { names: Names }) {
           enterKeyHint="search"
         />
         <p className={s.status} role="status">
-          {!typed ? "" : found.length > 0 ? `카드 ${found.length}장을 찾았어요` : "그런 카드가 없어요. 카드 아래쪽에 적힌 이름을 넣어 보세요."}
+          {!typed ? "메이저는 위쪽 번호, 나머지는 아래쪽 이름을 넣어요." : found.length > 0 ? `카드 ${found.length}장을 찾았어요` : "그런 카드가 없어요. 메이저는 위쪽 번호, 나머지는 아래쪽 이름을 넣어요."}
         </p>
       </div>
-      {typed ? (
+      {found.length === 1 ? (
+        <OneCard card={found[0]!} line={names[found[0]!.id]!.line} />
+      ) : typed ? (
         <Cards cards={found} />
       ) : (
         <>

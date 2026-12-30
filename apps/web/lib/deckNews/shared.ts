@@ -10,7 +10,8 @@ export const DECK_NEWS_PATH = "/deck";
  */
 export const DECK_NEWS_FORM = "2027-01-15";
 
-export const DECK_PRICE_KRW = 49_000;
+/** The one place for the price in mind, the same as the funding draft's (the owner has not settled it yet). */
+export const DECK_PRICE_KRW = 59_000;
 /** By when it is decided, whatever the answer. */
 export const DECK_DECISION = "2027년 3월";
 

@@ -320,7 +320,7 @@ describe("result pages (2027 keyword, birth card, 사주 등급)", () => {
 });
 
 /**
- * 카드 번호로 뜻 보기's 78 pages: short, one template, and the guide's articles already hold the same cards at length, so
+ * 카드 뜻 찾기's 78 pages: short, one template, and the guide's articles already hold the same cards at length, so
  * search keeps the articles and these stay out; the hub (/card) is listed.
  */
 describe("card meaning pages (/card/<id>)", () => {

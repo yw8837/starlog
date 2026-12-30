@@ -48,7 +48,7 @@ export function MyCardsGuide() {
         title: "함께 보면 좋은 곳",
         items: [
           { href: NEW_TAROT_HREF, label: "화면에서 카드 3장 뽑기" },
-          { href: CARD_PATH, label: "스타로그 카드 번호로 뜻 보기" },
+          { href: CARD_PATH, label: "스타로그 카드 뜻 찾기" },
           { href: guide("how-to-read-tarot"), label: "타로 카드 읽는 법" },
           { href: guide("upright-and-reversed"), label: "정방향과 역방향" },
           { href: guide("major-arcana-overview"), label: "메이저 아르카나 22장" },

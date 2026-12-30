@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * 카드 번호로 뜻 보기 (/card): the page the QR on the Starlog cards' box and book opens. No login and nothing generated on the
+ * 카드 뜻 찾기 (/card): the page the QR on the Starlog cards' box and book opens. No login and nothing generated on the
  * way to a meaning; from there a question is read with the Starlog cards on the visitor's table, named by hand.
  */
 
@@ -27,7 +27,7 @@ test("a card is found by its number and opens at its own address, without a logi
 
 test("a question is read with Starlog cards laid by hand, their own pictures all the way", async ({ page }) => {
   await page.goto("/card/cups-03");
-  await page.getByRole("link", { name: /뽑은 카드로 내 질문 읽기/ }).click();
+  await page.getByRole("link", { name: /뽑은 카드로 풀이 보기/ }).click();
   await expect(page.getByText("내 카드로 볼 질문")).toBeVisible();
   await page.getByRole("button", { name: "나의 일", exact: true }).click();
   await page.getByRole("button", { name: "직업·이직", exact: true }).click();

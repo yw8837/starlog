@@ -136,6 +136,7 @@
 .search:focus-visible,
 .groups a:focus-visible,
 .card:focus-visible,
+.one:focus-visible,
 .guide:focus-visible,
 .beside a:focus-visible {
   outline: 2px solid var(--focus-ring);
@@ -187,7 +188,13 @@
   word-break: keep-all;
 }
 
-.points,
+.text {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: 1.65;
+  word-break: keep-all;
+}
+
 .look {
   display: grid;
   gap: 6px;
@@ -197,14 +204,42 @@
   word-break: keep-all;
 }
 
-.look {
-  gap: 12px;
+.body {
+  display: grid;
+  align-content: start;
+  gap: 24px;
+  min-width: 0;
 }
 
-.means {
-  display: block;
-  color: var(--ink-sub);
-  font-size: 15px;
+.one {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  align-items: center;
+  gap: 18px;
+  border-radius: 14px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.oneFace {
+  --card-w: 120px;
+}
+
+.oneText {
+  display: grid;
+  gap: 8px;
+  line-height: 1.55;
+  word-break: keep-all;
+}
+
+.oneText strong {
+  font-size: 22px;
+}
+
+.more {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .actions {
@@ -243,8 +278,26 @@
   text-align: right;
 }
 
-@media (min-width: 720px) {
-  .sides {
-    grid-template-columns: 1fr 1fr;
+/* The card stays beside its meaning. */
+@media (min-width: 860px) {
+  .wide {
+    max-width: 940px;
+    grid-template-columns: 280px minmax(0, 1fr);
+    column-gap: 48px;
+  }
+
+  .wide > :first-child {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .wide .head {
+    position: sticky;
+    top: 24px;
+    align-self: start;
+  }
+
+  .wide .big {
+    --card-w: 240px;
   }
 }
