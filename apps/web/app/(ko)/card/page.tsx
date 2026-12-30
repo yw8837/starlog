@@ -11,7 +11,7 @@ import s from "./card.module.css";
 
 export const metadata: Metadata = pageMetadata({
   title: "카드 뜻 찾기 · 타로 카드 78장",
-  description: "뽑은 카드의 이름이나 번호를 넣으면 그 카드의 뜻이 나와요. 스타로그 타로 78장의 핵심 낱말, 정방향과 역방향 뜻, 그림에서 먼저 볼 곳을 로그인 없이 무료로 볼 수 있어요.",
+  description: "카드 이름이나 번호를 넣으면 그 카드의 뜻이 나와요. 스타로그 타로 78장의 핵심 낱말, 정방향과 역방향 뜻, 그림에서 먼저 볼 곳을 로그인 없이 무료로 볼 수 있어요.",
   path: CARD_PATH,
 });
 
@@ -30,7 +30,7 @@ export default function CardFinderPage() {
         <BackLink href="/" label="홈으로" />
         <header className={s.intro}>
           <h1 className={s.title}>카드 뜻 찾기</h1>
-          <p className={s.lead}>카드에 적힌 이름이나 번호를 넣어 보세요. 그림을 눌러 골라도 돼요.</p>
+          <p className={s.lead}>카드 이름이나 번호를 넣어 보세요. 그림을 눌러 골라도 돼요.</p>
         </header>
         <CardFinder names={NAMES} />
       </main>

@@ -9,8 +9,7 @@ import { TarotCard } from "@/components/tarot/TarotCard";
 import { Button } from "@/components/ui/Button";
 import { cardMeaning, type CardSide } from "@/lib/cardMeaning";
 import { CARD_PATH, cardGroup, cardPath } from "@/lib/cardPath";
-import { SITE } from "@/lib/config";
-import { OWN_STARLOG_HREF } from "@/lib/freshStart";
+import { NEW_TAROT_HREF } from "@/lib/freshStart";
 import { guideHref } from "@/lib/hosts";
 import { CARD_GROUPS } from "@/lib/ownCards/search";
 import { NOINDEX_FOLLOW, NOT_FOUND_METADATA, pageMetadata } from "@/lib/seo";
@@ -96,14 +95,13 @@ export default async function CardMeaningPage({ params }: PageProps<"/card/[id]"
             </ul>
           </section>
 
-          {SITE.features.ownCards ? (
-            <div className={s.actions}>
-              <Button href={OWN_STARLOG_HREF} block trailing="→">
-                뽑은 카드로 풀이 보기
-              </Button>
-              <p className={s.sub}>질문을 고르고 카드를 놓으면 풀이가 나와요. 로그인하면 첫 부분을 무료로 봐요.</p>
-            </div>
-          ) : null}
+          {/* Drawn on the screen while no paper deck exists; once people hold one, this is OWN_STARLOG_HREF (their own cards). */}
+          <div className={s.actions}>
+            <Button href={NEW_TAROT_HREF} block trailing="→">
+              내 질문으로 카드 3장 뽑기
+            </Button>
+            <p className={s.sub}>질문을 고르고 카드를 뽑으면 풀이가 나와요. 로그인하면 첫 부분을 무료로 봐요.</p>
+          </div>
 
           <a href={guideHref(`/guide/${guide.slug}`)} className={s.guide}>
             가이드에서 더 읽기: {guide.title}

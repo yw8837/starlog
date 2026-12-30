@@ -81,9 +81,9 @@ describe("a card's own page (/card/<id>)", () => {
     expect(screen.getByText("조금씩 다시 채워지는 때예요")).toBeTruthy();
   });
 
-  it("goes on to a question read with one's own Starlog cards, to the guide, and to the cards beside it", async () => {
+  it("goes on to a question with cards drawn on the screen (no paper deck exists yet), to the guide, and to the cards beside it", async () => {
     await open("cups-01");
-    expect(screen.getByRole("link", { name: /뽑은 카드로 풀이 보기/ }).getAttribute("href")).toBe("/tarot/new?new=1&own=starlog");
+    expect(screen.getByRole("link", { name: /내 질문으로 카드 3장 뽑기/ }).getAttribute("href")).toBe("/tarot/new?new=1");
     expect(screen.getByText(/로그인하면 첫 부분을 무료로 봐요/)).toBeTruthy();
     expect(screen.getByRole("link", { name: /컵 카드 뜻/ }).getAttribute("href")).toMatch(/\/guide\/cups-suit$/);
     const beside = within(screen.getByRole("navigation", { name: "앞뒤 카드" })).getAllByRole("link");

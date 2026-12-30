@@ -55,7 +55,7 @@ export const builderHref = (flags: FlowFlags): string => flagged("/tarot/new", f
 export const situationHref = (flags: FlowFlags): string => flagged("/tarot/new/situation", flags);
 /** The builder for a reading of own cards: `own=1` stays in the address like `spread=deep`, so a refresh keeps it, but only a flow just begun takes it. */
 export const OWN_TAROT_HREF = "/tarot/new?new=1&own=1";
-/** The same with the Starlog cards on the table (/card): the reading describes their pictures. */
+/** The same with the Starlog cards on the table: the reading describes their pictures. No link leads here until a paper deck exists (/card draws on the screen). */
 export const OWN_STARLOG_HREF = "/tarot/new?new=1&own=starlog";
 /** The 다리 화면 (일반 타로 or 켈틱 크로스 10장); only while premium is visible, else it sends on to NEW_TAROT_HREF. */
 export const TAROT_BRIDGE_HREF = "/tarot/start";

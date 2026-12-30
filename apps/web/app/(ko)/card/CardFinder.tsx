@@ -65,7 +65,7 @@ export function CardFinder({ names }: { names: Names }) {
           enterKeyHint="search"
         />
         <p className={s.status} role="status">
-          {!typed ? "메이저는 위쪽 번호, 나머지는 아래쪽 이름을 넣어요." : found.length > 0 ? `카드 ${found.length}장을 찾았어요` : "그런 카드가 없어요. 메이저는 위쪽 번호, 나머지는 아래쪽 이름을 넣어요."}
+          {!typed ? "메이저는 번호로도 찾을 수 있어요." : found.length > 0 ? `카드 ${found.length}장을 찾았어요` : "그런 카드가 없어요. 메이저는 번호로도 찾을 수 있어요."}
         </p>
       </div>
       {found.length === 1 ? (
