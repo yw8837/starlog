@@ -57,7 +57,7 @@ export interface SharedNow {
   lean: Lean;
   answer: string;
   why: string;
-  /** 타로로's nickname was shown with it (spec 2026-11-11 6.2 N8): the share says it (lib/tarotType.ts, by the card alone). */
+  /** 타로냥's nickname was shown with it (spec 2026-11-11 6.2 N8): the share says it (lib/tarotType.ts, by the card alone). */
   nick?: true;
   /** Drawn on the English page (plan 2026-12-02 6.1): the line and why are the English DB's (lib/share/now.en.ts). Korean: absent. */
   locale?: "en";

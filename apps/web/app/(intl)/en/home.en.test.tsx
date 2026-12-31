@@ -63,7 +63,7 @@ describe("the English home (plan 2026-12-02 Stage 1.5)", () => {
     const cta = within(hero).getByRole("link", { name: "Pull one card, free" });
     expect(cta.getAttribute("href")).toBe("/en/now");
     expect(container.querySelectorAll('a[href="/en/now"]').length).toBeGreaterThanOrEqual(1);
-    const cat = within(hero).getByRole("img", { name: "Taroro, the cat astrologer who reads the stars" });
+    const cat = within(hero).getByRole("img", { name: "Taronyang, the cat astrologer who reads the stars" });
     // the plush cut-out the Korean home's hook draws (components/characters/plush.tsx), no new art
     expect(cat.querySelector("image")?.getAttribute("href")).toMatch(/^\/characters\/cat-tarot-card\.v1-(?:300|600)\.webp$/);
   });
@@ -227,7 +227,7 @@ describe("the English home (plan 2026-12-02 Stage 1.5)", () => {
 
   it("shows no Hangul after a tap on the cat or on any button (a character's tap bubble is Korean: review M1)", () => {
     const { container } = render(<EnHome />);
-    fireEvent.click(screen.getByLabelText("Taroro, the cat astrologer who reads the stars"));
+    fireEvent.click(screen.getByLabelText("Taronyang, the cat astrologer who reads the stars"));
     for (const button of screen.queryAllByRole("button")) fireEvent.click(button);
     expect(outsideKorean(container)).not.toMatch(HANGUL);
   });

@@ -22,7 +22,7 @@ const load = cache(async (id: string) => {
 const SHARE_IMAGE = { width: 1200, height: 600 } as const;
 
 /**
- * The share's English title (Taroro's call with the nickname, or the card) and its line; out of search like every shared
+ * The share's English title (Taronyang's call with the nickname, or the card) and its line; out of search like every shared
  * reading, while its link preview still shows (robots noindex only). Anything but an English share: the English 404's title.
  */
 export async function generateMetadata({ params }: PageProps<"/en/s/[id]">): Promise<Metadata> {
@@ -46,7 +46,7 @@ export async function generateMetadata({ params }: PageProps<"/en/s/[id]">): Pro
 
 /**
  * A friend's 지금의 한 장 in English (plan 2026-12-02 6.2), app/(ko)/s/[id]'s SharedNowView in English on the English /now
- * page's CSS: the line as the title, that the question stays with the friend, Taroro's nickname when the share carries it,
+ * page's CSS: the line as the title, that the question stays with the friend, Taronyang's nickname when the share carries it,
  * the card on its face (enFaceImage) with its English name and why, then Draw yours (/en/now) and home. Only an English share
  * (locale en, lib/share/now.en.ts findEnNowShare): a Korean one, another kind or an unknown address is the English 404.
  * The guard first, like every page here.

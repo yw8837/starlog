@@ -104,7 +104,7 @@ describe("/en/s/<id>, a friend's 지금의 한 장 in English", () => {
     expect(outsideKorean(container)).not.toMatch(HANGUL);
   });
 
-  it("shows Taroro's English nickname when the share carries one", async () => {
+  it("shows Taronyang's English nickname when the share carries one", async () => {
     const id = save("nicknamed123", { ...ENGLISH, nick: true });
     const { container } = render(await EnSharedPage(props(id)));
     const box = screen.getByRole("region", { name: enNow.shared.nick });

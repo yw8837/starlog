@@ -15,7 +15,7 @@ const read = (path: string) => readFileSync(new URL(path, root), "utf8");
 const KINDS: ReadonlyArray<readonly [UnitKind, string]> = [
   ["decision", "지금의 한 장 카드 DB"],
   ["birthCard", "나를 닮은 타로 카드"],
-  ["nowTypes", "타로로 별명과 둘의 별명 한 줄"],
+  ["nowTypes", "타로냥 별명과 둘의 별명 한 줄"],
   ["grade", "사주 등급 문구와 계산 안내"],
   ["legal", "개인정보처리방침과 이용약관 (참고 번역 목록)"],
 ];

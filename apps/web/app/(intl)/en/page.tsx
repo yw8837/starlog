@@ -46,7 +46,7 @@ const PRODUCT_IDS = Object.keys(INTL_USD_CENTS) as Array<keyof typeof INTL_USD_C
 
 /**
  * The hero card as on the Korean home's hook (components/home/home.module.css .hook: the headline as the one <h1>, the cat
- * Taroro holding a card, the subline, the one primary button to /en/now, the free note under it), then the cards of the
+ * Taronyang holding a card, the subline, the one primary button to /en/now, the free note under it), then the cards of the
  * free things whose pages are English (birth card, Four Pillars, grade card), each with one line of value. The English tab bar and footer are mounted here, after the guard, not in the
  * layout: they read English unconditionally, and the layout also wraps the Korean 404 of a closed build. No client
  * component here reads the `home` namespace, so it is not handed to LocaleProvider; `login` is, for LoginNotice, the line

@@ -67,8 +67,8 @@ describe("지금의 한 장 nicknames (6.8 D)", () => {
   });
 
   it("shares the nickname with the card (N8), or the card only when no nickname was shown (N9)", () => {
-    expect(nowShareText({ cardName: "바보", reversed: true, slug: "now-water-wait" })).toBe("타로로 판정: 마음 숙성 중 · 바보(역) | 스타로그 지금의 한 장");
-    expect(nowShareText({ cardName: "태양", reversed: false, slug: "now-fire-go" })).toBe("타로로 판정: 출발 신호 받은 직진러 · 태양 | 스타로그 지금의 한 장");
+    expect(nowShareText({ cardName: "바보", reversed: true, slug: "now-water-wait" })).toBe("타로냥 판정: 마음 숙성 중 · 바보(역) | 스타로그 지금의 한 장");
+    expect(nowShareText({ cardName: "태양", reversed: false, slug: "now-fire-go" })).toBe("타로냥 판정: 출발 신호 받은 직진러 · 태양 | 스타로그 지금의 한 장");
     expect(nowShareText({ cardName: "바보", reversed: true, slug: null })).toBe("스타로그 지금의 한 장 · 바보(역)");
   });
 

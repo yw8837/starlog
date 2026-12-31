@@ -54,7 +54,7 @@ export interface Worry {
   /** The reader's one line, in 반말 as the owner's characters speak. */
   line: string;
   category: WorryCategory;
-  /** Who reads it: 타로로 (cat) for tarot, 사주주 (rabbit) for saju and 궁합. */
+  /** Who reads it: 타로냥 (cat) for tarot, 사주주 (rabbit) for saju and 궁합. */
   reader: "cat" | "rabbit";
   /** §12.1: what the reading looks at first, then briefly what it does not, inside 이 풀이가 보는 것 (only where a name could be read as a forecast). */
   scope?: string;

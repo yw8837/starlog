@@ -8,7 +8,7 @@ import { GradeLine, HomeHook, HomeIntro, KeywordLine, ManseryeokLine, MyCardsLin
 
 afterEach(cleanup);
 
-/** Spec 2026-11-11 entry funnel renewal 3.1, 6.1: one hook on the home's first screen, 타로로's, to 지금의 한 장. */
+/** Spec 2026-11-11 entry funnel renewal 3.1, 6.1: one hook on the home's first screen, 타로냥's, to 지금의 한 장. */
 describe("the home hook", () => {
   it("asks the one question as the page's h1 and sends to 지금의 한 장 with the one gold button", () => {
     render(<HomeHook />);
@@ -19,11 +19,11 @@ describe("the home hook", () => {
     expect(go.getAttribute("href")).toBe("/now");
     // The gold primary (components/ui/Button), the first screen's only one.
     expect(go.className).toMatch(/primary/);
-    // True for every draw (review 2026-11-11 #7b): a nickname is not always shown, and the visitor, not 타로로, draws.
+    // True for every draw (review 2026-11-11 #7b): a nickname is not always shown, and the visitor, not 타로냥, draws.
     expect(screen.getByText("뽑은 카드가 고민에 한 문장으로 답해 줘")).toBeTruthy();
     expect(screen.queryByText(/별명/)).toBeNull();
-    // 타로로 holds the card (the owner's picture, public/characters/cat-tarot-card).
-    expect(screen.getByRole("img", { name: /타로로/ })).toBeTruthy();
+    // 타로냥 holds the card (the owner's picture, public/characters/cat-tarot-card).
+    expect(screen.getByRole("img", { name: /타로냥/ })).toBeTruthy();
   });
 
   it("passes the banned list (spec 2.4)", () => {
@@ -33,9 +33,9 @@ describe("the home hook", () => {
 });
 
 describe("below the entries", () => {
-  it("says what each guide is before its name, so 타로로 never reads as 타로 + 로 (moved under the entries)", () => {
+  it("says what each guide is before its name, so 타로냥 never reads as 타로 + 로 (moved under the entries)", () => {
     render(<HomeIntro />);
-    expect(screen.getByText("타로는 고양이 타로로가, 사주는 토끼 사주주가 내 상황에 맞춰 읽어 드려요.")).toBeTruthy();
+    expect(screen.getByText("타로는 고양이 타로냥이, 사주는 토끼 사주주가 내 상황에 맞춰 읽어 드려요.")).toBeTruthy();
   });
 
   it("offers the free 사주 등급 card in one thin line (H10), in the approved words", () => {

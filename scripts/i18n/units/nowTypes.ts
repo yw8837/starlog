@@ -2,7 +2,7 @@ import { NOW_TYPES, NOW_TYPE_SLUGS, PAIR_LINES } from "@/lib/tarotType";
 import type { Unit } from "./index";
 
 /**
- * 타로로's nicknames on /now and 둘의 별명 lines (plan 2026-12-02 Stage T): `nowTypes:<slug>` per nickname, its Korean the
+ * 타로냥's nicknames on /now and 둘의 별명 lines (plan 2026-12-02 Stage T): `nowTypes:<slug>` per nickname, its Korean the
  * name and the line, and `nowTypes:pair.<element>.<lean>` per pair line (16 units, 28 strings). Phase B: it gates `en` once
  * /now ships in English.
  *

@@ -101,7 +101,7 @@ const factsOf = (draw: NowDraw, polite = false) => {
   return fill(polite ? enNow.factsPolite : enNow.facts, { element: enNow.element[element], lean: enNow.lean[draw.lean] });
 };
 const answerHeading = () => screen.queryByRole("heading", { level: 2 });
-const verdict = () => screen.queryByRole("region", { name: "Taroro's call" });
+const verdict = () => screen.queryByRole("region", { name: "Taronyang's call" });
 const helplines = () => screen.queryByRole("list", { name: EN_HOTLINES_LABEL });
 const emergency = () => screen.queryByRole("list", { name: EN_EMERGENCY_LABEL });
 const shareControls = () => [...screen.queryAllByRole("button"), ...screen.queryAllByRole("link")].filter((el) => /share|kakao|copy/i.test(el.textContent ?? ""));
@@ -164,7 +164,7 @@ describe("NowOracleEn, 지금의 한 장 in English (plan 2026-12-02 Stage 3.5)"
     expect(outsideKorean(container)).not.toMatch(HANGUL);
   });
 
-  it.each(["", "Death card?", "Should I text him first?"])("%j stays playful: Taroro's call with the English nickname, its line and the facts, under the line", (question) => {
+  it.each(["", "Death card?", "Should I text him first?"])("%j stays playful: Taronyang's call with the English nickname, its line and the facts, under the line", (question) => {
     renderOracle();
     const draw = ask(question, 2);
     expect(answerHeading()?.textContent).toBe(draw.answer);
@@ -173,7 +173,7 @@ describe("NowOracleEn, 지금의 한 장 in English (plan 2026-12-02 Stage 3.5)"
     expect(box?.textContent).toContain(enNow.types[slug].name);
     expect(box?.textContent).toContain(enNow.types[slug].line);
     expect(box?.textContent).toContain(factsOf(draw));
-    expect(within(box!).getByRole("img", { name: "Taroro, the cat astrologer who reads the stars" })).toBeTruthy();
+    expect(within(box!).getByRole("img", { name: "Taronyang, the cat astrologer who reads the stars" })).toBeTruthy();
     expect(helplines()).toBeNull();
     if (question) expect(screen.getByRole("region", { name: "Your card for right now" }).textContent).toContain(`Your question${question}`);
   });
@@ -333,7 +333,7 @@ describe("Share on /en/now (plan 2026-12-02 6.3)", () => {
     Reflect.deleteProperty(navigator, "clipboard");
   });
 
-  it("makes the English link from the draw alone (locale en, never the question) and opens the share sheet with Taroro's call and /en/s/<id>", async () => {
+  it("makes the English link from the draw alone (locale en, never the question) and opens the share sheet with Taronyang's call and /en/s/<id>", async () => {
     const calls = shareRoute();
     const share = sheet();
     const { container } = renderOracle();

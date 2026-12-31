@@ -8,7 +8,7 @@ import { HOME_WORRY_IDS, WORRIES_PATH, methodLine, visibleWorries, worryPath, ty
 import s from "./worries.module.css";
 
 /**
- * One worry as a card (spec 2026-11-26 worry catalog §5.4, §12.3): its reader (타로로 or 사주주, a picture only: the text names
+ * One worry as a card (spec 2026-11-26 worry catalog §5.4, §12.3): its reader (타로냥 or 사주주, a picture only: the text names
  * the card), the name, the reader's line, its own way of reading and price from the catalog. Glass, never gold. The whole
  * card is the link to /w/<id>.
  */

@@ -22,7 +22,7 @@ const ShareIcon = () => (
 
 /**
  * Makes (or finds) the English draw's public link (app/api/share/now with locale en): only the card, its side, which line,
- * the Starlog design and whether Taroro's nickname was shown go; never the question. The full address, or null when it could not
+ * the Starlog design and whether Taronyang's nickname was shown go; never the question. The full address, or null when it could not
  * be made (the route's own message is Korean, so the page says its own).
  */
 async function makeLink(draw: NowDraw, nick: boolean): Promise<string | null> {

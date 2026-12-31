@@ -58,7 +58,7 @@ describe("the home's rows", () => {
       const tools = screen.getByRole("region", { name: "도구로 바로 보기" });
       const tarot = within(tools).getByRole("link", { name: "타로 3장 보기" });
       const saju = within(tools).getByRole("link", { name: "사주 보기" });
-      const intro = screen.getByText("타로는 고양이 타로로가, 사주는 토끼 사주주가 내 상황에 맞춰 읽어 드려요.");
+      const intro = screen.getByText("타로는 고양이 타로냥이, 사주는 토끼 사주주가 내 상황에 맞춰 읽어 드려요.");
       const opening = await screen.findByText(/오픈 기념 타로 전체 풀이 무료는 11월 30일까지예요/);
       inOrder([h1s[0]!, hook, opening, board, grade, keyword, today, birth, tools, intro]);
       expect(grade.getAttribute("href")).toBe("/saju/grade");
@@ -106,7 +106,7 @@ describe("the home's rows", () => {
       const saju = screen.getByRole("link", { name: /사주 보기/ });
       const grade = screen.getByRole("link", { name: /올해 내 사주 등급은\?/ });
       const keyword = screen.getByRole("link", { name: /2027년 내 키워드는\?/ });
-      const intro = screen.getByText("타로는 고양이 타로로가, 사주는 토끼 사주주가 내 상황에 맞춰 읽어 드려요.");
+      const intro = screen.getByText("타로는 고양이 타로냥이, 사주는 토끼 사주주가 내 상황에 맞춰 읽어 드려요.");
       // The grade line sits right under 사주 보기 (grade-card spec B, 들어오는 곳 1).
       inOrder([hook, tarot, saju, grade, keyword, intro]);
       expect(tarot.textContent).toContain("카드 3장으로 고민 깊게 보기");

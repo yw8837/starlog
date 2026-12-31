@@ -70,8 +70,8 @@ describe("둘의 별명 on /now?with=", () => {
     // The existing share, named for what it sends; no second share button under the actions.
     expect(within(box).getByRole("button", { name: "내 별명 보내기" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "공유하기" })).toBeNull();
-    // Under 타로로 판정, before the way on. No score, no verdict about the two.
-    const verdict = screen.getByRole("region", { name: "타로로 판정" });
+    // Under 타로냥 판정, before the way on. No score, no verdict about the two.
+    const verdict = screen.getByRole("region", { name: "타로냥 판정" });
     expect(verdict.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(box.compareDocumentPosition(screen.getByRole("button", { name: "한 번 더 뽑기" })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(box.textContent).not.toMatch(/점|궁합|%/);

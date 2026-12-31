@@ -36,7 +36,7 @@ describe("POST /api/share/now (지금의 한 장, owner 2026-10-23)", () => {
     expect(b.id).toBe(a.id);
   });
 
-  it("says 타로로's nickname with the card when the page showed it (spec 2026-11-11 6.2 N8), as its own link", async () => {
+  it("says 타로냥's nickname with the card when the page showed it (spec 2026-11-11 6.2 N8), as its own link", async () => {
     const db = useTestDb();
     const plain = (await (await browser().send(POST, "/api/share/now", { body: DRAW, origin: true })).json()) as { id: string };
     const res = await browser().send(POST, "/api/share/now", { body: { ...DRAW, nick: true }, origin: true });
@@ -44,11 +44,11 @@ describe("POST /api/share/now (지금의 한 장, owner 2026-10-23)", () => {
     expect(id).not.toBe(plain.id);
     expect((await findShare(db, id))?.payload).toMatchObject({ kind: "now", nick: true });
     const name = NOW_TYPES[nowType("major-17-star", "reversed")].name;
-    expect(preview.title).toBe(`타로로 판정: ${name} · 별(역) | 스타로그 지금의 한 장`);
+    expect(preview.title).toBe(`타로냥 판정: ${name} · 별(역) | 스타로그 지금의 한 장`);
     // Anything but `true` is no nickname: the plain link, as before (N9).
     const odd = (await (await browser().send(POST, "/api/share/now", { body: { ...DRAW, nick: "yes" }, origin: true })).json()) as { id: string; preview: { title: string } };
     expect(odd.id).toBe(plain.id);
-    expect(odd.preview.title).not.toContain("타로로 판정");
+    expect(odd.preview.title).not.toContain("타로냥 판정");
   });
 
   it("refuses a draw the card DB does not know, and another site's page", async () => {
@@ -103,7 +103,7 @@ describe("POST /api/share/now with locale (plan 2026-12-02 6.1)", () => {
     expect(await send(korean)).not.toBe(english);
   });
 
-  it("says Taroro's English nickname when the page showed it, as its own link", async () => {
+  it("says Taronyang's English nickname when the page showed it, as its own link", async () => {
     routeEnglish();
     const db = useTestDb();
     const plain = (await (await browser().send(POST, "/api/share/now", { body: EN_DRAW, origin: true })).json()) as { id: string };

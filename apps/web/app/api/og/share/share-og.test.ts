@@ -170,7 +170,7 @@ describe("/api/og/share/[id]", () => {
     expect(drawnParts(drawn[0] as ReactElement).text).toContain("The Star (reversed)");
   });
 
-  it("draws an English face it cannot read as an English name plate, and Taroro's English nickname first when the share carries it", async () => {
+  it("draws an English face it cannot read as an English name plate, and Taronyang's English nickname first when the share carries it", async () => {
     const db = useTestDb();
     stubFaces(false);
     const english = buildNowSharePayload({ cardId: "major-17-star", orientation: "reversed", pick: 2, deck: "rws1909", nick: true }, "en")!;

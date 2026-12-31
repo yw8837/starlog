@@ -99,7 +99,7 @@ export function sharePreview(share: SharePayload, live?: BondsPreviewData | null
       };
     case "now":
       return {
-        // With 타로로's nickname where the page showed it (spec 2026-11-11 6.2 N8); the card and its line otherwise (N9).
+        // With 타로냥's nickname where the page showed it (spec 2026-11-11 6.2 N8); the card and its line otherwise (N9).
         title: share.nick
           ? clip(nowShareText({ cardName: getCard(share.card.cardId).names.ko, reversed: share.card.orientation === "reversed", slug: nowType(share.card.cardId, share.card.orientation) }), TITLE_MAX)
           : titled(`지금의 한 장 · ${cardName(share.card)}`, firstSentence(share.answer)),

@@ -7,7 +7,7 @@
 
 - **링크는 두 개만 써.** `https://starlog.yeolmaeapps.kr/en` 과 `https://starlog.yeolmaeapps.kr/en/now`. 가격 페이지(`/en/pricing`)와 출시 알림 폼은 아직 안 켜졌어. 켜지면 링크를 `/en/pricing`으로 바꾸는 판을 따로 만들어야 해(설계서 4.7의 3번).
 - **영어 사이트는 지금 검색에 안 잡혀(noindex).** 그래서 글에 적은 주소로만 사람이 들어와.
-- **캐릭터 이름은 사이트에 이미 쓰인 그대로 썼어.** 고양이는 "Taroro, the cat astrologer", 토끼는 "Sajuju, the white rabbit librarian" (`apps/web/lib/i18n/messages/en/home.json`, `login.json`).
+- **캐릭터 이름은 사이트에 이미 쓰인 그대로 썼어.** 고양이는 "Taronyang, the cat astrologer", 토끼는 "Sajuju, the white rabbit librarian" (`apps/web/lib/i18n/messages/en/home.json`, `login.json`).
 - **그림 묘사는 실제 카드 두 장을 보고 썼어.** The Fool(고양이가 달·별 무늬 모자를 쓰고 봇짐을 메고 절벽 끝을 걷고, 토끼가 옆에서 뛰어감), The Star(토끼가 밤 호숫가에서 큰 별 아래 물병 두 개로 물을 붓고 있음).
 - **사장님이 확인해 줄 사실 3개** (내가 문서로 확인 못 한 것):
   1. "카드 그림을 AI 그림 도구로 만들고 한 장씩 골랐다"는 문장이 실제 제작 과정과 맞는지.
@@ -81,7 +81,7 @@ One person in Korea, one tarot deck, made with AI assistance. For entertainment 
 ```
 Our tarot deck has no people on it.
 
-The figures are Taroro, a cat astrologer, and Sajuju, a white rabbit librarian. On The Fool, Taroro walks along a cliff edge in a moon-and-star hat with a bundle on a stick, and Sajuju runs alongside. On The Star, Sajuju sits by a lake at night and pours water from two jugs under one big star.
+The figures are Taronyang, a cat astrologer, and Sajuju, a white rabbit librarian. On The Fool, Taronyang walks along a cliff edge in a moon-and-star hat with a bundle on a stick, and Sajuju runs alongside. On The Star, Sajuju sits by a lake at night and pours water from two jugs under one big star.
 
 The art was made with AI image tools and chosen card by card by one person.
 
@@ -90,14 +90,14 @@ For entertainment and self-reflection.
 https://starlog.yeolmaeapps.kr/en/now
 ```
 
-요지: 덱에 사람이 없고 고양이 타로로와 토끼 사주주가 나온다. 바보 카드와 별 카드 그림을 있는 그대로 묘사. AI 그림 도구로 만들었다고 밝힘.
+요지: 덱에 사람이 없고 고양이 타로냥과 토끼 사주주가 나온다. 바보 카드와 별 카드 그림을 있는 그대로 묘사. AI 그림 도구로 만들었다고 밝힘.
 
 메모: 캐릭터 성별을 정한 적이 없어서 he/she 없이 썼어. "사람이 없다"는 문장은 카드 78장 전부를 사장님이 아는 대로 한 번 확인해 줘(문장 검사와 그림 11장 확인으로는 사람이 없었어). 같이 올릴 그림은 `apps/web/public/cards/starlog-en/`의 `major-00-fool`, `major-17-star`.
 
 **틱톡 설명**
 
 ```
-A tarot deck with a cat and a rabbit instead of people. Meet Taroro and Sajuju. Art made with AI image tools. For entertainment and self-reflection. https://starlog.yeolmaeapps.kr/en/now
+A tarot deck with a cat and a rabbit instead of people. Meet Taronyang and Sajuju. Art made with AI image tools. For entertainment and self-reflection. https://starlog.yeolmaeapps.kr/en/now
 ```
 
 요지: 사람 대신 고양이와 토끼가 나오는 타로 덱. AI 그림 도구로 만듦.
@@ -206,7 +206,7 @@ What is free today:
 
 None of these need a sign-up. The free results come from fixed rules and lines written ahead of time.
 
-How it is made: I work alone, and I use AI assistance for both the code and the card art. The deck is my own. Instead of people, the cards show a cat called Taroro and a white rabbit called Sajuju. I say this plainly because I would want to know it as a user.
+How it is made: I work alone, and I use AI assistance for both the code and the card art. The deck is my own. Instead of people, the cards show a cat called Taronyang and a white rabbit called Sajuju. I say this plainly because I would want to know it as a user.
 
 What I decided not to do: no subscription, no countdown timers, no made-up visitor counts, no scores. Paid readings will be one-time purchases. Readings are for entertainment and self-reflection. They do not tell you what will happen.
 

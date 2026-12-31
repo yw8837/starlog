@@ -30,8 +30,8 @@
 }
 
 /*
- * ---- the hook: 타로로's one question and the first screen's only gold button (spec 2026-11-11 entry funnel renewal 3.1) ----
- * The question beside 타로로 (holding a card, three face-down cards behind), the line, the button, the small note.
+ * ---- the hook: 타로냥's one question and the first screen's only gold button (spec 2026-11-11 entry funnel renewal 3.1) ----
+ * The question beside 타로냥 (holding a card, three face-down cards behind), the line, the button, the small note.
  */
 
 .hook {
@@ -56,7 +56,7 @@
   backdrop-filter: blur(12px);
 }
 
-/* Each half of the question on its own line; the size follows the phone so the longer half fits beside 타로로. */
+/* Each half of the question on its own line; the size follows the phone so the longer half fits beside 타로냥. */
 .hookTitle {
   grid-area: title;
   font-size: clamp(22px, 6.2vw, 27px);
@@ -141,7 +141,7 @@
   text-align: center;
 }
 
-/* Desktop: the hook full width, the words and the button on the left, 타로로 larger on the right. */
+/* Desktop: the hook full width, the words and the button on the left, 타로냥 larger on the right. */
 @media (min-width: 1024px) {
   .hook {
     grid-template-areas:

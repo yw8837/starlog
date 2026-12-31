@@ -4,7 +4,7 @@ import { backImage, useDeckPrefs } from "@/lib/deck";
 import s from "./home.module.css";
 
 /**
- * Three face-down cards fanned behind 타로로 on the home hook (spec 2026-11-11 3.1): the back the visitor chose (내 정보 →
+ * Three face-down cards fanned behind 타로냥 on the home hook (spec 2026-11-11 3.1): the back the visitor chose (내 정보 →
  * 카드 디자인), as 지금의 한 장 deals it. Decoration only.
  */
 export function HookBacks() {

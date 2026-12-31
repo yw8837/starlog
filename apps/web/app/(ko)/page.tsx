@@ -18,7 +18,7 @@ import s from "./page.module.css";
 export const metadata: Metadata = pageMetadata({ description: HOME_DESCRIPTION, path: "/" });
 
 /**
- * Home, the same for every visitor, in reading order (spec 2026-11-11 entry funnel renewal 3.1): the one hook (타로로's
+ * Home, the same for every visitor, in reading order (spec 2026-11-11 entry funnel renewal 3.1): the one hook (타로냥's
  * question, the only gold button, to 지금의 한 장); the 오픈 기념 line and the 2027 line; 타로 보기 and 사주 보기 (ivory and
  * hanji) with their characters; the 사주 등급 line; the 2027 키워드 line; the two free quick cards; who reads what; 별자리 인연 (while
  * SITE.features.bonds is on); the guide; four FAQ questions.

@@ -221,7 +221,7 @@ export function NowOracle({ instant = false }: NowOracleProps) {
   const card = draw ? getCard(draw.cardId) : null;
   const reversed = draw?.orientation === "reversed";
   const cardLabel = card ? `${card.names.ko}${reversed ? " 역방향" : ""}` : undefined;
-  // 타로로 판정 (spec 3.2): the nickname by rule, unless the worry typed is heavy (facts only) or calls for care (lib/voice/tone.ts).
+  // 타로냥 판정 (spec 3.2): the nickname by rule, unless the worry typed is heavy (facts only) or calls for care (lib/voice/tone.ts).
   const typeSlug = draw ? nowType(draw.cardId, draw.orientation) : null;
   const tone = nowTone(question);
   const nickShown = tone.tone === "spicy";
@@ -403,7 +403,7 @@ export function NowOracle({ instant = false }: NowOracleProps) {
             ) : nickShown ? (
               <section className={s.verdict} aria-labelledby="now-verdict-title">
                 <p id="now-verdict-title" className={s.verdictHead}>
-                  타로로 판정
+                  타로냥 판정
                 </p>
                 <div className={s.verdictBody}>
                   <Cat outfit="tarot" action="glow" size={64} reactOnTap={false} />
@@ -445,7 +445,7 @@ export function NowOracle({ instant = false }: NowOracleProps) {
           {turned ? (
             <div className={s.after}>
               <div className={s.actions}>
-                {/* 타로로's casual nudge (N6) only beside the nickname: after the facts only or the care lines, the plain button alone. */}
+                {/* 타로냥's casual nudge (N6) only beside the nickname: after the facts only or the care lines, the plain button alone. */}
                 {nickShown ? <p className={s.more}>이 고민, 카드 3장으로 더 볼래?</p> : null}
                 {carry ? (
                   <Button href={ENTRY_TAROT_HREF} block trailing="→" onClick={carryOn}>

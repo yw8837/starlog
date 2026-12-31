@@ -132,15 +132,15 @@ describe("the nickname's words as templates (messages/*/now.json)", () => {
     }
   });
 
-  it("English share text names Taroro, the nickname, the card and One Card for Now at Starlog; the card only where no nickname was shown", () => {
+  it("English share text names Taronyang, the nickname, the card and One Card for Now at Starlog; the card only where no nickname was shown", () => {
     const card = en(enNow.share.reversed, { card: "The Fool" });
     expect(card).toContain("The Fool");
     expect(card).toContain("reversed");
     const withName = en(enNow.share.nickname, { name: enNow.types["now-water-wait"].name, card });
-    for (const part of ["Taroro", enNow.types["now-water-wait"].name, card, "One Card for Now", "Starlog"]) expect(withName).toContain(part);
+    for (const part of ["Taronyang", enNow.types["now-water-wait"].name, card, "One Card for Now", "Starlog"]) expect(withName).toContain(part);
     const cardOnly = en(enNow.share.cardOnly, { card });
     for (const part of [card, "One Card for Now", "Starlog"]) expect(cardOnly).toContain(part);
-    expect(cardOnly).not.toContain("Taroro");
+    expect(cardOnly).not.toContain("Taronyang");
   });
 
   it("English pair lines: one for each of the four cases, no score or verdict on the two people", () => {

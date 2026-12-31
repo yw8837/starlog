@@ -65,7 +65,7 @@ export default function AboutPage() {
           <div className={s.castCard}>
             <span className={s.castMode}>타로</span>
             <Cat outfit="tarot" size={96} reactOnTap={false} />
-            <p className={s.castName}>타로로{"\u00a0"}· 고양이 점성술사</p>
+            <p className={s.castName}>타로냥{"\u00a0"}· 고양이 점성술사</p>
             <p className={s.castRole}>카드를 섞고, 그림에 담긴 장면을 내 이야기에 비춰 읽어요</p>
           </div>
           <div className={s.castCard}>

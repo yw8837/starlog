@@ -133,7 +133,7 @@ test("별명 이어뽑기: a nicknamed share shows the nickname, 나도 한 장 
   await ownAddress(page, info);
   await page.goto("/now");
   await drawNow(page, "오늘 먼저 연락해도 될까?");
-  const nickname = (await page.getByRole("region", { name: "타로로 판정" }).locator("[class*=typeName]").textContent()) ?? "";
+  const nickname = (await page.getByRole("region", { name: "타로냥 판정" }).locator("[class*=typeName]").textContent()) ?? "";
   expect(nickname.length).toBeGreaterThan(0);
   const path = await makeLink(page, page.getByRole("button", { name: "공유하기" }));
 

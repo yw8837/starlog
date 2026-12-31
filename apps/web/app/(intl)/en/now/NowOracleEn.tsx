@@ -65,7 +65,7 @@ const Emblem = () => (
  * 지금의 한 장 in English (plan 2026-12-02 Stage 3.5), the English page's own component (controller decision 2026-12-06:
  * the Korean NowOracle, its CSS and app/(ko)/now stay untouched). Think of one question (typing it is optional), pick one
  * of 21 face-down cards of a fresh 78-card deck, and the card turns to one line of the English DB with why, on the Starlog
- * deck in its English lettering. The typed question's tone (lib/voice/toneIntl.ts) decides what else shows: Taroro's nickname for a playful one,
+ * deck in its English lettering. The typed question's tone (lib/voice/toneIntl.ts) decides what else shows: Taronyang's nickname for a playful one,
  * the facts only for a heavy one, and for crisis words the card's plain name and the English helplines instead of the
  * line (and no share). Then Share (Stage 6.3, EnNowShare: the draw only goes to /api/share/now), Draw again, and the birth
  * card and chart pages once they are English. Everything else happens in the browser; the question is sent nowhere. `lock`: the

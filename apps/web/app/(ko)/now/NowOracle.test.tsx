@@ -174,10 +174,10 @@ describe("지금의 한 장", () => {
   });
 });
 
-describe("타로로 판정 (spec 3.2, 6.2)", () => {
-  const verdict = () => screen.queryByRole("region", { name: "타로로 판정" });
+describe("타로냥 판정 (spec 3.2, 6.2)", () => {
+  const verdict = () => screen.queryByRole("region", { name: "타로냥 판정" });
 
-  it("names the turned card by rule, with 타로로's line, the facts and where the name comes from", () => {
+  it("names the turned card by rule, with 타로냥's line, the facts and where the name comes from", () => {
     render(<NowOracle instant />);
     fireEvent.change(screen.getByLabelText("고민 한 줄"), { target: { value: "오늘 먼저 연락해도 될까?" } });
     const expected = pickSlot(6, "now-seed-first");
@@ -189,8 +189,8 @@ describe("타로로 판정 (spec 3.2, 6.2)", () => {
     expect(text).toContain(NOW_TYPES[slug].line);
     expect(text).toContain(nowFacts(slug));
     expect(text).toContain("카드 원소와 기울기로 정해지는 별명이에요");
-    // 타로로 says it, as on the home's hook: the cat is the owner's picture (public/characters).
-    expect(within(block).getByRole("img", { name: /타로로/ })).toBeTruthy();
+    // 타로냥 says it, as on the home's hook: the cat is the owner's picture (public/characters).
+    expect(within(block).getByRole("img", { name: /타로냥/ })).toBeTruthy();
     // It comes after the card and its why, before the way on.
     const why = screen.getByText(expected.why);
     expect(why.compareDocumentPosition(block) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -213,7 +213,7 @@ describe("타로로 판정 (spec 3.2, 6.2)", () => {
     expect(screen.queryByText(NOW_TYPES[slug].name)).toBeNull();
     expect(screen.queryByText(NOW_TYPES[slug].line)).toBeNull();
     expect(screen.getByText(nowFacts(slug, { polite: true }))).toBeTruthy();
-    // 타로로's casual nudge (N6) belongs to the teasing step only (review 2026-11-11 #3): the plain button stays (이어 읽기
+    // 타로냥's casual nudge (N6) belongs to the teasing step only (review 2026-11-11 #3): the plain button stays (이어 읽기
     // since spec 2026-11-26 beyond trend §3: only crisis words keep the old one).
     expect(screen.queryByText("이 고민, 카드 3장으로 더 볼래?")).toBeNull();
     expect(screen.getByRole("link", { name: /이 카드로 이어 읽기 · 타로 3장/ })).toBeTruthy();

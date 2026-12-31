@@ -99,7 +99,7 @@ describe("the English share's own reader", () => {
     expect(await findEnNowShare(db, "../../x", now)).toBeNull();
   });
 
-  it("gives the link preview's picture in English: the card and its line, or Taroro's nickname first; the site's address", () => {
+  it("gives the link preview's picture in English: the card and its line, or Taronyang's nickname first; the site's address", () => {
     const origin = "https://starlog.yeolmaeapps.kr";
     const reversed = buildNowSharePayload({ ...DRAW, cardId: "major-17-star", orientation: "reversed" }, "en")!;
     const card = enNow.share.reversed.replace("{card}", cardNameIn("major-17-star", "en"));

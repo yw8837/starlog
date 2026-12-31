@@ -53,13 +53,13 @@ export function enCardLabel(card: SharedNow["card"]): string {
   return card.orientation === "reversed" ? getT("en", "now")("share.reversed", { card: name }) : name;
 }
 
-/** Taroro's English nickname the share carries (nick), or null: the card's element and the line's lean (lib/nowTypeOf.ts). */
+/** Taronyang's English nickname the share carries (nick), or null: the card's element and the line's lean (lib/nowTypeOf.ts). */
 export function enNickname(share: SharedNow): string | null {
   return share.nick ? getT("en", "now")(`types.${nowTypeOf(getCard(share.card.cardId).element, share.lean)}.name`) : null;
 }
 
 /**
- * What an English share says beside its link (the share route's answer, and /en/s/<id>'s title and link preview): Taroro's call
+ * What an English share says beside its link (the share route's answer, and /en/s/<id>'s title and link preview): Taronyang's call
  * with the nickname where the page showed it, else the card; the line as the description; Draw yours to /en/now.
  */
 export function nowSharePreviewEn(share: SharedNow): SharePreview {
@@ -104,7 +104,7 @@ export async function findEnNowShare(db: D1Binding, id: string, now: number = Da
 
 /**
  * The link preview picture of an English share (/api/og/share/<id>, lib/share/nowImage.en.tsx): "A friend's card for right
- * now", the card's English name and its line, with its face as enFaceImage picks it (the JPEG twin under cards/og); Taroro's
+ * now", the card's English name and its line, with its face as enFaceImage picks it (the JPEG twin under cards/og); Taronyang's
  * nickname as the headline when the share carries it. The site's address at the foot (never a "link in profile").
  */
 export function nowShareOgDataEn(share: SharedNow, origin: string): ShareOgData {

@@ -44,9 +44,9 @@ describe("sharePreview", () => {
     expect(preview.try).toEqual({ label: "나도 뽑아 보기", path: "/now" });
   });
 
-  it("지금의 한 장 with the nickname shown: 타로로 판정 first (spec 2026-11-11 6.2 N8)", () => {
+  it("지금의 한 장 with the nickname shown: 타로냥 판정 first (spec 2026-11-11 6.2 N8)", () => {
     const preview = sharePreview(buildNowSharePayload({ cardId: "major-00-fool", orientation: "reversed", pick: 0, deck: "starlog", nick: true })!);
-    expect(preview.title).toBe(`타로로 판정: ${NOW_TYPES[nowType("major-00-fool", "reversed")].name} · 바보(역) | 스타로그 지금의 한 장`);
+    expect(preview.title).toBe(`타로냥 판정: ${NOW_TYPES[nowType("major-00-fool", "reversed")].name} · 바보(역) | 스타로그 지금의 한 장`);
     expect(preview.try).toEqual({ label: "나도 뽑아 보기", path: "/now" });
   });
 

@@ -17,8 +17,8 @@ import s from "./home.module.css";
 import { ENTRY_SAJU_HREF, MY_CARDS_PATH } from "@/lib/freshStart";
 
 /**
- * The home's one hook (spec 2026-11-11 entry funnel renewal 3.1, 6.1 H1-H5): 타로로's question as the page's one <h1>, and
- * the first screen's only gold button, to 지금의 한 장 (no login, free, at once). 타로로 holds a card in front of three
+ * The home's one hook (spec 2026-11-11 entry funnel renewal 3.1, 6.1 H1-H5): 타로냥's question as the page's one <h1>, and
+ * the first screen's only gold button, to 지금의 한 장 (no login, free, at once). 타로냥 holds a card in front of three
  * face-down cards in the visitor's chosen back.
  */
 export function HomeHook() {
@@ -48,7 +48,7 @@ export function HomeHook() {
 
 /** Who reads what (H11): under the entries now that the hook leads. */
 export function HomeIntro() {
-  return <p className={s.intro}>타로는 고양이 타로로가, 사주는 토끼 사주주가 내 상황에 맞춰 읽어 드려요.</p>;
+  return <p className={s.intro}>타로는 고양이 타로냥이, 사주는 토끼 사주주가 내 상황에 맞춰 읽어 드려요.</p>;
 }
 
 /**

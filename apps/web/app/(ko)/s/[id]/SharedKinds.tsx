@@ -41,7 +41,7 @@ function TryOwn({ title, text, children }: { title: string; text: string; childr
 /** A shared 지금의 한 장 (owner 2026-10-23): the line as the title, the card in its design, why it says so; then one's own draw. */
 export function SharedNowView({ share }: { share: SharedNow }) {
   const name = sideName(share.card);
-  // 별명 이어뽑기 (spec 2026-11-26 beyond trend §1): a share that showed 타로로's nickname shows it large here, with 나도 한 장
+  // 별명 이어뽑기 (spec 2026-11-26 beyond trend §1): a share that showed 타로냥's nickname shows it large here, with 나도 한 장
   // 뽑기 carrying its slug (one of 12, never a person) to /now, where the two nicknames meet. Nothing goes back to the friend.
   const slug = share.nick && SITE.features.beyond.handoff ? nowType(share.card.cardId, share.card.orientation) : null;
   return (

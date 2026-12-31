@@ -4,7 +4,7 @@ import { decisionFor, type Lean } from "@/lib/decision";
 import { NOW_TYPE_SLUGS, nowTypeOf, type NowTypeSlug } from "@/lib/nowTypeOf";
 
 /**
- * 타로로's nickname for a draw (spec 2026-11-11 entry funnel renewal, 3.4 and 6.8 D). No model writes it: a rule picks it from
+ * 타로냥's nickname for a draw (spec 2026-11-11 entry funnel renewal, 3.4 and 6.8 D). No model writes it: a rule picks it from
  * the card's element (packages/core cards.ts, Golden Dawn) and its side's lean in the card DB (lib/decision.ts), so the same
  * card face always gets the same nickname and friends can compare. Shown on screen only; never sent to the server or a model.
  * B1: 지금의 한 장's 12 (every one of the 156 faces maps to one). The 3-card spread's 20 come in B2.
@@ -18,7 +18,7 @@ export interface NowTypeDef {
   lean: Lean;
   /** The nickname (spec 6.8 D 이름). */
   name: string;
-  /** 타로로's one line, 반말 (spec 6.8 D 한 줄). */
+  /** 타로냥's one line, 반말 (spec 6.8 D 한 줄). */
   line: string;
 }
 
@@ -57,7 +57,7 @@ export function nowFacts(slug: NowTypeSlug, { polite = false }: { polite?: boole
 /** The share text: the nickname and the card (6.2 N8), or the card only where no nickname was shown (N9, as before). */
 export function nowShareText({ cardName, reversed, slug }: { cardName: string; reversed: boolean; slug: NowTypeSlug | null }): string {
   const card = `${cardName}${reversed ? "(역)" : ""}`;
-  return slug ? `타로로 판정: ${NOW_TYPES[slug].name} · ${card} | ${SITE.nameKo} 지금의 한 장` : `${SITE.nameKo} 지금의 한 장 · ${card}`;
+  return slug ? `타로냥 판정: ${NOW_TYPES[slug].name} · ${card} | ${SITE.nameKo} 지금의 한 장` : `${SITE.nameKo} 지금의 한 장 · ${card}`;
 }
 
 /**

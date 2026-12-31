@@ -430,7 +430,7 @@
 }
 
 /*
- * 타로로 판정 (spec 2026-11-11 3.2): the nickname by rule, under the card and its why, as the card turns. A gold-edged card
+ * 타로냥 판정 (spec 2026-11-11 3.2): the nickname by rule, under the card and its why, as the card turns. A gold-edged card
  * like the home's hook; the cat is the owner's picture.
  */
 .verdict {
@@ -493,7 +493,7 @@
   line-height: 1.5;
 }
 
-/* 둘의 별명 (spec 2026-11-26 beyond trend §1): the two nicknames side by side under 타로로 판정, on the same glass. */
+/* 둘의 별명 (spec 2026-11-26 beyond trend §1): the two nicknames side by side under 타로냥 판정, on the same glass. */
 .pair {
   margin-top: 14px;
   padding: 14px 16px;
